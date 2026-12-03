@@ -192,3 +192,26 @@ def test_mutacao_que_impede_importacao_e_invalid(app_python: Path) -> None:
     assert idx[0].replacement == "1"
     assert idx[0].status is MutationStatus.INVALID
     assert "não iniciou" in idx[0].evidence
+
+
+def test_tempo_esgotado_fica_sem_status_e_execucao_incompleta(app_python: Path) -> None:
+    # Decisão do Tony (03/12/2026): sem status, fora do score, execução incompleta.
+    (app_python / "app" / "laco.py").write_text(
+        "def contar():\n    i = 0\n    while i < 3:\n        i += 1\n    return i\n",
+        encoding="utf-8",
+    )
+    (app_python / "tests" / "sdqe" / "test_laco.py").write_text(
+        "from app.laco import contar\n\n\ndef test_ca_010_laco():\n    assert contar() == 3\n",
+        encoding="utf-8",
+    )
+    project = Project.load(app_python)
+    project.config.mutation.timeout_s = 3
+    rep = run_mutations(project, get_adapter("python-pytest"))
+    by = {m.id: m for m in rep.mutants}
+    hang = by["app/laco.py:4:14:limite_numerico:1->0"]  # i += 0 nunca termina
+    assert hang.status is None
+    assert "tempo esgotado" in hang.evidence
+    assert rep.unclassified >= 1
+    assert any(e.code == "mutacao_nao_classificada" for e in rep.errors)
+    valid = rep.killed + rep.survived
+    assert rep.score == pytest.approx(rep.killed / valid * 100)

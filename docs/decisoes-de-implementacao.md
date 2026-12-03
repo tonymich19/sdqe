@@ -6,6 +6,7 @@ Cada item tem uma origem:
 
 - **[Recuperada]**: consta do histórico acessível e foi confirmada (D01, D10–D14, D16, D17 do pacote).
 - **[Redefinida 03/12]**: decisão nova, aprovada pelo Tony em 03/12/2026 para substituir um texto original que não foi recuperado. Não é transcrição da conversa original.
+- **[Decidida pelo Tony em 03/12]**: escolha proposta na implementação e aprovada pelo Tony.
 - **[Implementação]**: escolha técnica feita na implementação. Ela não é decisão do Tony, pode ser revista e deve ser aprovada ou ajustada.
 
 ## 1. Arquitetura e fronteiras dos cinco agentes
@@ -96,7 +97,7 @@ sdqe.json                     configuração (spec, integração, código, teste
   - A ordem é determinística e o ID é estável (`arquivo:linha:coluna:família:original->novo`). O campo `max_mutants` limita pelos primeiros da lista.
   - Classificação: erro de sintaxe → Invalid; testes que não conseguem rodar, sem nenhuma asserção falhando → Invalid (o código não iniciou); algum teste falhando → Killed; todos passando → Survived.
   - Equivalent só vale com entrada em `.sdqe/equivalencias.json`: ID, justificativa com pelo menos 20 caracteres e evidência.
-  - **Tempo esgotado** não cabe nos quatro estados aprovados. A mutação fica "sem classificação", fora do score, e a execução é marcada incompleta. **Este ponto precisa da sua aprovação.**
+  - **Tempo esgotado** [Decidida pelo Tony em 03/12/2026]: a mutação fica sem status, fora do score, listada para revisão, e a execução é marcada incompleta (código de saída 2).
   - Integridade: hash dos arquivos originais antes e depois. Se mudarem, a execução registra erro.
 
 ## 7. Segurança, integridade e falhas
@@ -115,7 +116,6 @@ sdqe.json                     configuração (spec, integração, código, teste
 
 ## 9. Pendências
 
-- Aprovar ou ajustar o tratamento de mutação com tempo esgotado.
 - Critérios de verificação detalhados dos RNF: este arquivo propõe verificações, mas elas não foram aprovadas.
 - Comandos de teste reais, dependências e o contexto de interface (`app_context`) das duas aplicações, quando elas existirem.
 - Valores de negócio das aplicações (idade mínima, faixas de desconto, elegibilidade) ficam nas especificações delas. O núcleo não os define.

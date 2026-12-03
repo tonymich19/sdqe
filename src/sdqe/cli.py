@@ -50,7 +50,7 @@ def _init(root: Path, adapter: str) -> int:
         print(f"{CONFIG_NAME} já existe; nada foi alterado.", file=sys.stderr)
         return 2
     py = adapter == "python-pytest"
-    cfg = {
+    cfg: dict[str, object] = {
         "schema_version": "1.0",
         "spec": "spec/requisitos.md",
         "adapter": adapter,

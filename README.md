@@ -25,7 +25,7 @@ scripts/verificar.sh        # ruff + mypy + pytest no próprio SDQE
 Na raiz da aplicação:
 
 ```bash
-sdqe iniciar --integracao python-pytest     # ou node-test
+sdqe iniciar --integracao python-pytest     # ou node-test, ou comando (qualquer linguagem)
 ```
 
 Ajuste o `sdqe.json`:
@@ -47,6 +47,41 @@ Ajuste o `sdqe.json`:
 - `app_context` descreve como chamar o código (módulos, funções, rotas). Os testes usam esse arquivo só para saber *como* chamar a aplicação. *O que* esperar vem sempre dos critérios de aceite.
 - `executable` aponta o Python (ou Node) que tem as dependências da aplicação.
 - `test_paths` define o que roda na execução e nas mutações. Se omitido, vale `generated_tests_dir`.
+
+## Qualquer outra linguagem: integração `comando`
+
+Para Kotlin, Java, Dart, C#, Go ou qualquer executor que grave **JUnit XML**, use `"adapter": "comando"` e descreva o executor no bloco `command`. O núcleo não muda. Exemplo com Gradle:
+
+```json
+{
+  "schema_version": "1.0",
+  "spec": "spec/requisitos.md",
+  "adapter": "comando",
+  "source_paths": ["src/main/kotlin/minha/feature"],
+  "generated_tests_dir": "src/test/kotlin/sdqe",
+  "app_context": "spec/contexto.md",
+  "timeout_s": 900,
+  "command": {
+    "language": "Kotlin (JUnit 5 + kotlin.test)",
+    "run": ["./gradlew", "test", "--rerun", "--tests", "sdqe.*"],
+    "junit_reports": ["build/test-results/test/*.xml"],
+    "source_suffixes": [".kt"],
+    "test_file": "Sdqe{Id}Test.kt",
+    "example_test": "src/test/kotlin/minha/feature/AlgumTesteExistenteTest.kt",
+    "mutation": "familia-c"
+  },
+  "mutation": {"timeout_s": 600, "max_mutants": 20}
+}
+```
+
+- `run`: o comando de teste. O marcador `{tests}` vira os caminhos de teste; sem ele, o próprio comando escolhe o que roda. Com Gradle, use `--rerun` para o teste rodar mesmo sem mudança.
+- `junit_reports`: onde o executor grava o JUnit XML. Só contam relatórios gravados durante a execução.
+- `test_file`: nome do arquivo gerado. `{id}` vira `rf001`, `{Id}` vira `Rf001` e `{ID}` vira `RF-001`.
+- `example_test`: um teste que já existe no projeto. O gerador copia dele o estilo, os imports e o framework, nunca os valores esperados.
+- `mutation`: `familia-c` (Kotlin, Java, Dart, Go, C#, TS), `python` ou `nenhuma`. Com `nenhuma`, `--mutacao` informa que não há suporte e a execução fica incompleta.
+- Opcionais: `guidance` (instruções extras para o gerador), `syntax_check` (comando com `{file}`), `test_globs`, `comment_prefix` e `ignore_dirs` (pastas de build fora das cópias de mutação).
+
+A mutação copia o projeto para cada mutante e roda o comando de novo. Em projetos JVM isso leva de segundos a minutos por mutante, então use `max_mutants` e aponte `source_paths` para a parte que interessa.
 
 ## Uso no dia a dia
 

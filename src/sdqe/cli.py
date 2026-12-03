@@ -58,6 +58,19 @@ def _init(root: Path, adapter: str) -> int:
         "generated_tests_dir": "tests/sdqe" if py else "test/sdqe",
         "app_context": "spec/contexto.md",
     }
+    if adapter == "comando":
+        # Exemplo para Gradle (Kotlin/Java); troque pelo executor do seu projeto.
+        cfg["generated_tests_dir"] = "src/test/kotlin/sdqe"
+        cfg["source_paths"] = ["src/main"]
+        cfg["command"] = {
+            "language": "Kotlin (JUnit 5)",
+            "run": ["./gradlew", "test", "--rerun", "--tests", "sdqe.*"],
+            "junit_reports": ["build/test-results/test/*.xml"],
+            "source_suffixes": [".kt"],
+            "test_file": "Sdqe{Id}Test.kt",
+            "example_test": "src/test/kotlin/CAMINHO/DE/UM/TesteExistente.kt",
+            "mutation": "familia-c",
+        }
     path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     print(f"{CONFIG_NAME} criado. Ajuste os caminhos para o seu projeto.")
     return 0

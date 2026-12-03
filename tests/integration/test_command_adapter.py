@@ -187,3 +187,12 @@ def test_lexico_familia_c_ignora_texto_bruto_kotlin() -> None:
     assert {m.line for m in muts} == {5}
     assert {m.family for m in muts} == {"comparador", "logico", "limite_numerico"}
     assert mutations_for("nenhuma", src, "F.kt") == []
+
+
+def test_cli_iniciar_comando_gera_config_valida(tmp_path: Path) -> None:
+    from sdqe.cli import main
+
+    assert main(["--projeto", str(tmp_path), "iniciar", "--integracao", "comando"]) == 0
+    project = Project.load(tmp_path)
+    assert project.config.command is not None
+    assert project.config.command.junit_reports == ["build/test-results/test/*.xml"]

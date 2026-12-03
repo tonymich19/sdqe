@@ -1,0 +1,16 @@
+SDQE 0.1.0 · execução 20261203T202637Z-eb5991 · completa
+Especificação: 3 requisitos, 6 critérios · alertas Critical 2, Warning 1, Info 2 · revisão semântica executada
+  [Critical] linha 22 RF-003: A descrição usa o termo vago "rápida" e não informa nenhum prazo mensurável. Sem esse prazo, não dá para verificar a regra.
+  [Critical] linha 28 RF-003 CA-005: O resultado esperado "prazo razoável" é subjetivo, então o teste não tem como decidir se passou ou falhou. Também falta dizer a partir de que momento o prazo é contado e o que conta como entrega concluída.
+  [Warning] linha 12 RF-002: Não está claro como o "valor do pedido" é calculado: se considera descontos, impostos ou o próprio frete. Esse cálculo muda o resultado nos valores próximos do limite.
+  [Info] linha 3 RF-001: A regra não diz se o estoque considerado é o físico ou o disponível (descontadas as reservas já feitas). Também não diz se uma reserva aceita reduz o estoque disponível.
+  [Info] linha 12 RF-002: O valor 100 aparece sem moeda nem casas decimais. Não há um critério que teste o limite com centavos, como um valor logo abaixo de 100.
+Testes RF-001: gerado test/sdqe/sdqe-rf-001.test.ts
+Testes RF-002: gerado test/sdqe/sdqe-rf-002.test.ts
+Sem testes por alerta Critical: RF-003
+Execução: 5/5 passaram · sucesso global: sim
+Cobertura: 5 de 5 automatizáveis; 0 para avaliação humana; 1 bloqueados por alerta Critical
+Mutation Score: 77.8% · Killed 7, Survived 2, Invalid 0, Equivalent 0, sem classificação 0 · originais intactos: True
+  Survived: src/estoque.ts:3 > -> >=
+  Survived: src/estoque.ts:3 0 -> 1
+Relatórios: .sdqe/runs/20261203T202637Z-eb5991/

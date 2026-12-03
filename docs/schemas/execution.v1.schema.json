@@ -1,0 +1,196 @@
+{
+  "$defs": {
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
+      "type": "object"
+    },
+    "TestOutcome": {
+      "enum": [
+        "passou",
+        "falhou",
+        "nao_executou"
+      ],
+      "title": "TestOutcome",
+      "type": "string"
+    },
+    "TestResult": {
+      "additionalProperties": false,
+      "properties": {
+        "test_id": {
+          "title": "Test Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "outcome": {
+          "$ref": "#/$defs/TestOutcome"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "criterion_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Criterion Ids",
+          "type": "array"
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration S"
+        }
+      },
+      "required": [
+        "test_id",
+        "name",
+        "outcome"
+      ],
+      "title": "TestResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "execution",
+      "default": "execution",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "adapter": {
+      "title": "Adapter",
+      "type": "string"
+    },
+    "command": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Command",
+      "type": "array"
+    },
+    "exit_code": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Exit Code"
+    },
+    "results": {
+      "items": {
+        "$ref": "#/$defs/TestResult"
+      },
+      "title": "Results",
+      "type": "array"
+    },
+    "expected_files": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Expected Files",
+      "type": "array"
+    },
+    "global_success": {
+      "title": "Global Success",
+      "type": "boolean"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StepError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "adapter",
+    "command",
+    "exit_code",
+    "results",
+    "global_success"
+  ],
+  "title": "ExecutionReport",
+  "type": "object",
+  "$id": "sdqe/execution/1.0"
+}

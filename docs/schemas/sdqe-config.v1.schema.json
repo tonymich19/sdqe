@@ -1,0 +1,158 @@
+{
+  "$defs": {
+    "LLMConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "timeout_s": {
+          "default": 300,
+          "exclusiveMinimum": 0,
+          "title": "Timeout S",
+          "type": "number"
+        }
+      },
+      "title": "LLMConfig",
+      "type": "object"
+    },
+    "MutationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_s": {
+          "default": 120,
+          "exclusiveMinimum": 0,
+          "title": "Timeout S",
+          "type": "number"
+        },
+        "max_mutants": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Mutants"
+        },
+        "equivalences": {
+          "default": ".sdqe/equivalencias.json",
+          "title": "Equivalences",
+          "type": "string"
+        }
+      },
+      "title": "MutationConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "spec": {
+      "title": "Spec",
+      "type": "string"
+    },
+    "adapter": {
+      "title": "Adapter",
+      "type": "string"
+    },
+    "source_paths": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Source Paths",
+      "type": "array"
+    },
+    "generated_tests_dir": {
+      "title": "Generated Tests Dir",
+      "type": "string"
+    },
+    "test_paths": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Test Paths"
+    },
+    "app_context": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "App Context"
+    },
+    "executable": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Executable"
+    },
+    "timeout_s": {
+      "default": 300,
+      "exclusiveMinimum": 0,
+      "title": "Timeout S",
+      "type": "number"
+    },
+    "mutation": {
+      "$ref": "#/$defs/MutationConfig",
+      "default": {
+        "timeout_s": 120.0,
+        "max_mutants": null,
+        "equivalences": ".sdqe/equivalencias.json"
+      }
+    },
+    "llm": {
+      "$ref": "#/$defs/LLMConfig",
+      "default": {
+        "model": null,
+        "timeout_s": 300.0
+      }
+    }
+  },
+  "required": [
+    "spec",
+    "adapter",
+    "source_paths",
+    "generated_tests_dir"
+  ],
+  "title": "ProjectConfig",
+  "type": "object",
+  "$id": "sdqe/sdqe-config/1.0"
+}

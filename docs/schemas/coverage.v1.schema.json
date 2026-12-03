@@ -1,0 +1,236 @@
+{
+  "$defs": {
+    "CriterionCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "coberto",
+            "sem_teste",
+            "avaliacao_humana",
+            "bloqueado_critical"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "tests": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TestResult"
+          },
+          "title": "Tests",
+          "type": "array"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "text",
+        "status"
+      ],
+      "title": "CriterionCoverage",
+      "type": "object"
+    },
+    "RequirementCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "criteria": {
+          "items": {
+            "$ref": "#/$defs/CriterionCoverage"
+          },
+          "title": "Criteria",
+          "type": "array"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "title",
+        "criteria"
+      ],
+      "title": "RequirementCoverage",
+      "type": "object"
+    },
+    "TestOutcome": {
+      "enum": [
+        "passou",
+        "falhou",
+        "nao_executou"
+      ],
+      "title": "TestOutcome",
+      "type": "string"
+    },
+    "TestResult": {
+      "additionalProperties": false,
+      "properties": {
+        "test_id": {
+          "title": "Test Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "outcome": {
+          "$ref": "#/$defs/TestOutcome"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "criterion_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Criterion Ids",
+          "type": "array"
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration S"
+        }
+      },
+      "required": [
+        "test_id",
+        "name",
+        "outcome"
+      ],
+      "title": "TestResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "coverage",
+      "default": "coverage",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "spec_sha256": {
+      "title": "Spec Sha256",
+      "type": "string"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/RequirementCoverage"
+      },
+      "title": "Requirements",
+      "type": "array"
+    },
+    "automatable_total": {
+      "title": "Automatable Total",
+      "type": "integer"
+    },
+    "automatable_with_test": {
+      "title": "Automatable With Test",
+      "type": "integer"
+    },
+    "human_review": {
+      "title": "Human Review",
+      "type": "integer"
+    },
+    "blocked": {
+      "title": "Blocked",
+      "type": "integer"
+    },
+    "uncovered_criteria": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncovered Criteria",
+      "type": "array"
+    },
+    "tests_without_criterion": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Tests Without Criterion",
+      "type": "array"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "spec_sha256",
+    "requirements",
+    "automatable_total",
+    "automatable_with_test",
+    "human_review",
+    "blocked",
+    "uncovered_criteria",
+    "summary"
+  ],
+  "title": "CoverageReport",
+  "type": "object",
+  "$id": "sdqe/coverage/1.0"
+}

@@ -1,0 +1,233 @@
+{
+  "$defs": {
+    "Alert": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/Location"
+        },
+        "source": {
+          "enum": [
+            "estrutural",
+            "semantica"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "suggestion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suggestion"
+        }
+      },
+      "required": [
+        "id",
+        "severity",
+        "code",
+        "message",
+        "location",
+        "source"
+      ],
+      "title": "Alert",
+      "type": "object"
+    },
+    "Location": {
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "requirement_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requirement Id"
+        },
+        "criterion_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Criterion Id"
+        }
+      },
+      "title": "Location",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "Critical",
+        "Warning",
+        "Info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "analysis",
+      "default": "analysis",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "spec_path": {
+      "title": "Spec Path",
+      "type": "string"
+    },
+    "spec_sha256": {
+      "title": "Spec Sha256",
+      "type": "string"
+    },
+    "requirements_found": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Requirements Found",
+      "type": "array"
+    },
+    "criteria_found": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Criteria Found",
+      "type": "array"
+    },
+    "alerts": {
+      "items": {
+        "$ref": "#/$defs/Alert"
+      },
+      "title": "Alerts",
+      "type": "array"
+    },
+    "blocked_requirements": {
+      "description": "Requisitos com alerta Critical: não recebem testes gerados.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Blocked Requirements",
+      "type": "array"
+    },
+    "semantic_review": {
+      "enum": [
+        "executada",
+        "nao_executada",
+        "falhou"
+      ],
+      "title": "Semantic Review",
+      "type": "string"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StepError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "spec_path",
+    "spec_sha256",
+    "requirements_found",
+    "criteria_found",
+    "alerts",
+    "blocked_requirements",
+    "semantic_review"
+  ],
+  "title": "AnalysisReport",
+  "type": "object",
+  "$id": "sdqe/analysis/1.0"
+}

@@ -1,0 +1,16 @@
+SDQE 0.1.0 · execução 20261203T202544Z-c20043 · completa
+Especificação: 3 requisitos, 5 critérios · alertas Critical 2, Warning 1, Info 1 · revisão semântica executada
+  [Critical] linha 21 RF-003: A descrição usa o termo vago "rápida" e não define um prazo de entrega mensurável, o que impede criar um teste objetivo.
+  [Critical] linha 27 RF-003 CA-005: O resultado esperado "prazo razoável" é subjetivo e não informa o limite a verificar nem o marco final da contagem (despacho, entrega ao cliente etc.).
+  [Warning] linha 12 RF-002: O "valor do pedido" não está definido: não se sabe se considera descontos, impostos ou o próprio frete, nem qual é a moeda do valor 100.
+  [Info] linha 12 RF-002: Nenhum critério cobre um cliente cadastrado com pedido abaixo de 100, que é o caso de fronteira negativa da regra.
+Testes RF-001: gerado tests/sdqe/test_sdqe_rf_001.py
+Testes RF-002: gerado tests/sdqe/test_sdqe_rf_002.py
+Sem testes por alerta Critical: RF-003
+Execução: 4/4 passaram · sucesso global: sim
+Cobertura: 4 de 4 automatizáveis; 0 para avaliação humana; 1 bloqueados por alerta Critical
+Mutation Score: 62.5% · Killed 5, Survived 3, Invalid 0, Equivalent 0, sem classificação 0 · originais intactos: True
+  Survived: app/estoque.py:5 > -> >=
+  Survived: app/estoque.py:5 0 -> 1
+  Survived: app/estoque.py:9 100 -> 99
+Relatórios: .sdqe/runs/20261203T202544Z-c20043/

@@ -1,0 +1,178 @@
+"""Configuração do projeto avaliado, confinamento de caminhos e identificação de versões.
+
+Escolhas de implementação:
+
+* Cada aplicação tem um ``sdqe.json`` na raiz. A raiz é o limite do projeto (RNF02):
+  todo caminho configurado é resolvido e precisa ficar dentro dela.
+* Versões (RNF04) são hashes SHA-256 do documento de requisitos, do código da
+  aplicação (``source_paths``) e dos testes (``test_paths``), mais o commit git quando houver.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from sdqe.contracts import InputVersions
+
+CONFIG_NAME = "sdqe.json"
+IGNORED_DIRS = {
+    ".git",
+    ".sdqe",
+    ".venv",
+    "venv",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    "dist",
+    "build",
+    ".tox",
+}
+
+
+class ConfigError(Exception):
+    pass
+
+
+class MutationConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    timeout_s: float = Field(default=120, gt=0)
+    max_mutants: int | None = Field(default=None, ge=1)
+    equivalences: str = ".sdqe/equivalencias.json"
+
+
+class LLMConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    model: str | None = None
+    timeout_s: float = Field(default=300, gt=0)
+
+
+class ProjectConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal["1.0"] = "1.0"
+    spec: str
+    adapter: str
+    source_paths: list[str] = Field(min_length=1)
+    generated_tests_dir: str
+    test_paths: list[str] | None = None
+    app_context: str | None = None
+    executable: str | None = None
+    timeout_s: float = Field(default=300, gt=0)
+    mutation: MutationConfig = MutationConfig()
+    llm: LLMConfig = LLMConfig()
+
+
+class Project:
+    def __init__(self, root: Path, config: ProjectConfig) -> None:
+        self.root = root.resolve()
+        self.config = config
+        for rel in [
+            config.spec,
+            *config.source_paths,
+            config.generated_tests_dir,
+            *(config.test_paths or []),
+            config.app_context or ".",
+        ]:
+            self.inside(rel)
+
+    @classmethod
+    def load(cls, root: Path) -> Project:
+        path = root / CONFIG_NAME
+        if not path.is_file():
+            raise ConfigError(f"{CONFIG_NAME} não encontrado em {root}")
+        try:
+            cfg = ProjectConfig.model_validate(json.loads(path.read_text(encoding="utf-8")))
+        except (json.JSONDecodeError, ValidationError) as exc:
+            raise ConfigError(f"{CONFIG_NAME} inválido: {exc}") from exc
+        return cls(root, cfg)
+
+    def inside(self, rel: str | Path) -> Path:
+        """Resolve ``rel`` e garante que fique dentro da raiz do projeto (RNF02)."""
+        p = (self.root / rel).resolve()
+        if p != self.root and self.root not in p.parents:
+            raise ConfigError(f"caminho fora do projeto: {rel}")
+        return p
+
+    @property
+    def spec_path(self) -> Path:
+        return self.inside(self.config.spec)
+
+    @property
+    def generated_dir(self) -> Path:
+        return self.inside(self.config.generated_tests_dir)
+
+    @property
+    def test_paths(self) -> list[str]:
+        return self.config.test_paths or [self.config.generated_tests_dir]
+
+    @property
+    def state_dir(self) -> Path:
+        return self.inside(".sdqe")
+
+
+def iter_files(base: Path, root: Path) -> list[Path]:
+    if base.is_file():
+        return [base]
+    out = []
+    for p in sorted(base.rglob("*")):
+        rel = p.relative_to(root).parts
+        if p.is_file() and not any(part in IGNORED_DIRS for part in rel):
+            out.append(p)
+    return out
+
+
+def tree_hash(root: Path, rels: list[str]) -> str:
+    h = hashlib.sha256()
+    for rel in rels:
+        base = (root / rel).resolve()
+        if not base.exists():
+            continue
+        for f in iter_files(base, root):
+            h.update(f.relative_to(root).as_posix().encode())
+            h.update(b"\0")
+            h.update(hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def git_commit(root: Path) -> str | None:
+    try:
+        res = subprocess.run(
+            ["git", "rev-parse", "HEAD"],  # noqa: S607
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if res.returncode != 0:
+        return None
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain"],  # noqa: S607
+        cwd=root,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    return res.stdout.strip() + ("+alteracoes" if dirty.stdout.strip() else "")
+
+
+def input_versions(project: Project, spec_sha256: str, label: str | None = None) -> InputVersions:
+    tests_rel = [project.config.generated_tests_dir, *(project.config.test_paths or [])]
+    return InputVersions(
+        spec_path=project.config.spec,
+        spec_sha256=spec_sha256,
+        app_sha256=tree_hash(project.root, project.config.source_paths),
+        tests_sha256=tree_hash(project.root, sorted(set(tests_rel))),
+        git_commit=git_commit(project.root),
+        label=label,
+    )

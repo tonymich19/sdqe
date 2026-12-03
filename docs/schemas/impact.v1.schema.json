@@ -1,0 +1,237 @@
+{
+  "$defs": {
+    "ChangeKind": {
+      "enum": [
+        "adicionado",
+        "alterado",
+        "removido"
+      ],
+      "title": "ChangeKind",
+      "type": "string"
+    },
+    "CriterionChange": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "change": {
+          "$ref": "#/$defs/ChangeKind"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After"
+        },
+        "tests_to_review": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Tests To Review",
+          "type": "array"
+        },
+        "coverage_gap": {
+          "default": false,
+          "title": "Coverage Gap",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "requirement_id",
+        "change"
+      ],
+      "title": "CriterionChange",
+      "type": "object"
+    },
+    "InputVersions": {
+      "additionalProperties": false,
+      "description": "Identificação das entradas usadas (RNF04).",
+      "properties": {
+        "spec_path": {
+          "title": "Spec Path",
+          "type": "string"
+        },
+        "spec_sha256": {
+          "title": "Spec Sha256",
+          "type": "string"
+        },
+        "app_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "App Sha256"
+        },
+        "tests_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tests Sha256"
+        },
+        "git_commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Git Commit"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "spec_path",
+        "spec_sha256"
+      ],
+      "title": "InputVersions",
+      "type": "object"
+    },
+    "RequirementChange": {
+      "additionalProperties": false,
+      "properties": {
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "change": {
+          "$ref": "#/$defs/ChangeKind"
+        },
+        "fields_changed": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields Changed",
+          "type": "array"
+        },
+        "tests_to_review": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Tests To Review",
+          "type": "array"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "change"
+      ],
+      "title": "RequirementChange",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "impact",
+      "default": "impact",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "previous": {
+      "$ref": "#/$defs/InputVersions"
+    },
+    "current": {
+      "$ref": "#/$defs/InputVersions"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/RequirementChange"
+      },
+      "title": "Requirements",
+      "type": "array"
+    },
+    "criteria": {
+      "items": {
+        "$ref": "#/$defs/CriterionChange"
+      },
+      "title": "Criteria",
+      "type": "array"
+    },
+    "tests_to_review": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tests To Review",
+      "type": "array"
+    },
+    "unchanged": {
+      "title": "Unchanged",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "previous",
+    "current",
+    "requirements",
+    "criteria",
+    "tests_to_review",
+    "unchanged"
+  ],
+  "title": "ImpactReport",
+  "type": "object",
+  "$id": "sdqe/impact/1.0"
+}

@@ -1,0 +1,177 @@
+"""RF01: leitura do formato aprovado e alertas estruturais e semânticos."""
+
+from __future__ import annotations
+
+from sdqe.agents.spec_analyzer import analyze
+from sdqe.contracts import Severity
+from sdqe.llm.claude_cli import LLMError
+from sdqe.spec.parser import parse_text
+
+MODELO = """# Exemplo
+
+## RF-001 — Regra A
+
+### Descrição
+Descrição da regra A.
+
+### Critérios de aceite
+- CA-001: Ao fazer X, o resultado deve ser Y.
+- CA-002: Ao fazer Z, o resultado deve ser W,
+  continuando na linha seguinte.
+
+## RNF-001 — Proteção de dados
+
+### Descrição
+Dados sensíveis protegidos.
+
+### Critérios de aceite
+- CA-003: Ao produzir um relatório de erro com credencial, o valor não aparece.
+"""
+
+
+def test_reconhece_requisitos_funcionais_nao_funcionais_e_criterios() -> None:
+    res = parse_text(MODELO)
+    doc = res.document
+    assert [r.id for r in doc.requirements] == ["RF-001", "RNF-001"]
+    assert doc.requirements[0].kind == "funcional"
+    assert doc.requirements[1].kind == "nao_funcional"
+    assert [c.id for _, c in doc.all_criteria()] == ["CA-001", "CA-002", "CA-003"]
+    assert doc.requirements[0].criteria[1].text.endswith("continuando na linha seguinte.")
+    assert doc.requirements[0].criteria[0].line == 9
+    assert res.issues == ()
+
+
+def test_documento_valido_sem_alertas_estruturais() -> None:
+    rep = analyze(parse_text(MODELO), llm=None)
+    assert rep.alerts == []
+    assert rep.semantic_review == "nao_executada"
+    assert rep.blocked_requirements == []
+
+
+def test_ignora_blocos_de_codigo() -> None:
+    text = "```md\n## RF-009 — dentro de bloco\n```\n" + MODELO
+    assert "RF-009" not in [r.id for r in parse_text(text).document.requirements]
+
+
+DEFEITOS = """## RF-001 — Sem critérios
+
+### Descrição
+Algo.
+
+## RF-002
+
+### Critérios de aceite
+- CA-001: Ao fazer A, resultado B.
+- Critério sem identificador
+
+## RF-003 — Duplicado
+
+### Descrição
+x
+
+### Critérios de aceite
+- CA-001: Repetido.
+- CA-002:
+
+### Observações
+nota
+
+## RF-003 — Duplicado de novo
+
+### Descrição
+y
+
+### Critérios de aceite
+- CA-010: ok
+
+## RF 4 — fora do padrão
+"""
+
+
+def _codes(rep, req=None):  # type: ignore[no-untyped-def]
+    return {
+        (a.code, a.severity.value)
+        for a in rep.alerts
+        if req is None or a.location.requirement_id == req
+    }
+
+
+def test_alertas_estruturais_com_localizacao_e_classificacao() -> None:
+    rep = analyze(parse_text(DEFEITOS, "spec.md"), llm=None)
+    assert ("REQ_SEM_CRITERIOS", "Critical") in _codes(rep, "RF-001")
+    assert ("REQ_SEM_TITULO", "Warning") in _codes(rep, "RF-002")
+    assert ("REQ_SEM_DESCRICAO", "Warning") in _codes(rep, "RF-002")
+    assert ("CA_SEM_IDENTIFICADOR", "Warning") in _codes(rep, "RF-002")
+    assert ("CA_ID_DUPLICADO", "Critical") in _codes(rep, "RF-003")
+    assert ("CA_ID_DUPLICADO", "Critical") in _codes(rep, "RF-002")
+    assert ("CA_VAZIO", "Critical") in _codes(rep, "RF-003")
+    assert ("REQ_ID_DUPLICADO", "Critical") in _codes(rep, "RF-003")
+    assert ("SECAO_DESCONHECIDA", "Info") in _codes(rep, "RF-003")
+    assert ("REQ_ID_FORA_DO_PADRAO", "Warning") in _codes(rep)
+    # RF01.3: toda alerta tem localização e classificação.
+    for a in rep.alerts:
+        assert a.location.line is not None
+        assert a.severity in set(Severity)
+    # Ordenação: Critical primeiro; IDs sequenciais.
+    assert rep.alerts[0].severity is Severity.CRITICAL
+    assert [a.id for a in rep.alerts] == [f"AL-{i:03d}" for i in range(1, len(rep.alerts) + 1)]
+    assert set(rep.blocked_requirements) == {"RF-001", "RF-002", "RF-003"}
+
+
+def test_documento_sem_requisitos_e_critical() -> None:
+    rep = analyze(parse_text("# Nada aqui\n"), llm=None)
+    assert [a.code for a in rep.alerts] == ["SEM_REQUISITOS"]
+
+
+def test_revisao_semantica_deriva_severidade_e_descarta_ids_inexistentes(fake_llm) -> None:  # type: ignore[no-untyped-def]
+    llm = fake_llm(
+        {
+            "analise_semantica": {
+                "findings": [
+                    {
+                        "category": "INFORMACAO_ESSENCIAL_AUSENTE",
+                        "requirement_id": "RF-001",
+                        "criterion_id": "CA-001",
+                        "message": "Valor de Y não definido.",
+                    },
+                    {
+                        "category": "AMBIGUIDADE",
+                        "requirement_id": "RNF-001",
+                        "criterion_id": None,
+                        "message": "'sensíveis' é vago.",
+                    },
+                    {
+                        "category": "SUGESTAO_CLAREZA",
+                        "requirement_id": "RF-001",
+                        "criterion_id": "CA-002",
+                        "message": "Use Dado/Quando/Então.",
+                    },
+                    {
+                        "category": "CONTRADICAO",
+                        "requirement_id": "RF-999",
+                        "criterion_id": None,
+                        "message": "inventado",
+                    },
+                ]
+            }
+        }
+    )
+    rep = analyze(parse_text(MODELO), llm)
+    sev = {(a.code, a.severity.value, a.location.criterion_id) for a in rep.alerts}
+    assert ("INFORMACAO_ESSENCIAL_AUSENTE", "Critical", "CA-001") in sev
+    assert ("AMBIGUIDADE", "Warning", None) in sev
+    assert ("SUGESTAO_CLAREZA", "Info", "CA-002") in sev
+    assert len(rep.alerts) == 3
+    assert rep.errors[0].code == "alerta_semantico_descartado"
+    assert rep.blocked_requirements == ["RF-001"]  # Warning/Info não bloqueiam
+    loc = next(a for a in rep.alerts if a.location.criterion_id == "CA-001").location
+    assert loc.line == 9  # linha calculada pelo SDQE, não pelo modelo
+    assert rep.semantic_review == "executada"
+
+
+def test_falha_da_ia_preserva_alertas_estruturais(fake_llm) -> None:  # type: ignore[no-untyped-def]
+    llm = fake_llm({"analise_semantica": LLMError("cli_tempo_esgotado", "sem resposta")})
+    rep = analyze(parse_text(DEFEITOS), llm)
+    assert rep.semantic_review == "falhou"
+    assert rep.errors[0].code == "cli_tempo_esgotado"
+    assert any(a.code == "REQ_SEM_CRITERIOS" for a in rep.alerts)

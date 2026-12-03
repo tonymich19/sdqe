@@ -1,0 +1,261 @@
+{
+  "$defs": {
+    "MutantResult": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "family": {
+          "enum": [
+            "comparador",
+            "logico",
+            "booleano",
+            "limite_numerico"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "column": {
+          "title": "Column",
+          "type": "integer"
+        },
+        "original": {
+          "title": "Original",
+          "type": "string"
+        },
+        "replacement": {
+          "title": "Replacement",
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MutationStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "title": "Evidence",
+          "type": "string"
+        },
+        "killing_tests": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Killing Tests",
+          "type": "array"
+        },
+        "equivalence_justification": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equivalence Justification"
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration S"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "file",
+        "line",
+        "column",
+        "original",
+        "replacement",
+        "status",
+        "evidence"
+      ],
+      "title": "MutantResult",
+      "type": "object"
+    },
+    "MutationStatus": {
+      "enum": [
+        "Killed",
+        "Survived",
+        "Invalid",
+        "Equivalent"
+      ],
+      "title": "MutationStatus",
+      "type": "string"
+    },
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "mutation",
+      "default": "mutation",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "reference_passed": {
+      "title": "Reference Passed",
+      "type": "boolean"
+    },
+    "reference_message": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reference Message"
+    },
+    "mutants": {
+      "items": {
+        "$ref": "#/$defs/MutantResult"
+      },
+      "title": "Mutants",
+      "type": "array"
+    },
+    "killed": {
+      "title": "Killed",
+      "type": "integer"
+    },
+    "survived": {
+      "title": "Survived",
+      "type": "integer"
+    },
+    "invalid": {
+      "title": "Invalid",
+      "type": "integer"
+    },
+    "equivalent": {
+      "title": "Equivalent",
+      "type": "integer"
+    },
+    "unclassified": {
+      "title": "Unclassified",
+      "type": "integer"
+    },
+    "score": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Score"
+    },
+    "score_display": {
+      "title": "Score Display",
+      "type": "string"
+    },
+    "originals_intact": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Originals Intact"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StepError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "reference_passed",
+    "mutants",
+    "killed",
+    "survived",
+    "invalid",
+    "equivalent",
+    "unclassified",
+    "score",
+    "score_display",
+    "originals_intact"
+  ],
+  "title": "MutationReport",
+  "type": "object",
+  "$id": "sdqe/mutation/1.0"
+}

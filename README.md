@@ -1,0 +1,79 @@
+# SDQE
+
+O SDQE detecta problemas na especificação e na qualidade dos testes em projetos desenvolvidos com SDD. A cada ciclo curto ele faz cinco coisas:
+
+1. lê a especificação Markdown e emite alertas Critical, Warning e Info;
+2. gera testes ligados a cada critério de aceite;
+3. executa os testes;
+4. mostra cobertura e impacto das mudanças;
+5. mede, opcionalmente, a força dos testes com mutações.
+
+Versão 0.1.0: primeira versão incremental de um framework evolutivo. O dashboard está fora do escopo.
+
+## Requisitos
+
+- Python 3.11 ou mais novo, Claude Code CLI autenticado (`claude -p` funcionando) e Node.js 22.18 ou mais novo para projetos TypeScript.
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+scripts/verificar.sh        # ruff + mypy + pytest no próprio SDQE
+```
+
+## Conectar uma aplicação
+
+Na raiz da aplicação:
+
+```bash
+sdqe iniciar --integracao python-pytest     # ou node-test
+```
+
+Ajuste o `sdqe.json`:
+
+```json
+{
+  "schema_version": "1.0",
+  "spec": "spec/requisitos.md",
+  "adapter": "python-pytest",
+  "source_paths": ["app"],
+  "generated_tests_dir": "tests/sdqe",
+  "test_paths": ["tests"],
+  "app_context": "spec/contexto.md",
+  "executable": ".venv/bin/python",
+  "mutation": {"timeout_s": 120, "max_mutants": 200}
+}
+```
+
+- `app_context` descreve como chamar o código (módulos, funções, rotas). Os testes usam esse arquivo só para saber *como* chamar a aplicação. *O que* esperar vem sempre dos critérios de aceite.
+- `executable` aponta o Python (ou Node) que tem as dependências da aplicação.
+- `test_paths` define o que roda na execução e nas mutações. Se omitido, vale `generated_tests_dir`.
+
+## Uso no dia a dia
+
+```bash
+sdqe ciclo                 # especificação -> alertas -> impacto -> testes -> resultados -> cobertura
+sdqe ciclo --mutacao       # o mesmo, com mutações e Mutation Score
+sdqe ciclo --sem-ia        # só regras estruturais, execução e cobertura (sem custo de IA)
+sdqe analisar              # só os alertas da especificação
+sdqe impacto spec-antiga.md
+sdqe mutar
+```
+
+Os relatórios ficam em `.sdqe/runs/<id>/` (JSON versionado; schemas em `docs/schemas/`).
+
+Códigos de saída:
+
+- 0: sem problemas;
+- 1: problema de qualidade (Critical, teste falhando ou critério sem teste);
+- 2: execução incompleta.
+
+Para que um teste escrito à mão entre na rastreabilidade, ponha o ID do critério no nome: `test_ca_007_...` ou `test("CA-007 ...")`.
+
+## Demonstração
+
+Em `exemplos/` há duas demos com o Claude CLI real, em um domínio fictício de estoque, uma em Python e outra em TypeScript. As saídas reais estão em `docs/evidencias/`. Elas **não** são as aplicações de cadastro e descontos do hackathon.
+
+## Documentos
+
+- `docs/decisoes-de-implementacao.md`: contratos, fronteiras, diretórios, isolamento e falhas, separados em recuperado, redefinido e escolha de implementação.
+- `docs/validacao-integracao-cli.md`: etapa 2, chamada real Python → Claude CLI → Pydantic.

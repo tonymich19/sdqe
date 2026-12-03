@@ -1,0 +1,208 @@
+{
+  "$defs": {
+    "CriterionPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "automatable": {
+          "title": "Automatable",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "test_names": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Test Names",
+          "type": "array"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "automatable"
+      ],
+      "title": "CriterionPlan",
+      "type": "object"
+    },
+    "GeneratedTestFile": {
+      "additionalProperties": false,
+      "properties": {
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Path"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sha256"
+        },
+        "fingerprint": {
+          "title": "Fingerprint",
+          "type": "string"
+        },
+        "criteria": {
+          "items": {
+            "$ref": "#/$defs/CriterionPlan"
+          },
+          "title": "Criteria",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "gerado",
+            "mantido",
+            "rejeitado"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "rejection_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rejection Reason"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "path",
+        "sha256",
+        "fingerprint",
+        "criteria",
+        "status"
+      ],
+      "title": "GeneratedTestFile",
+      "type": "object"
+    },
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "generation",
+      "default": "generation",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "adapter": {
+      "title": "Adapter",
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/GeneratedTestFile"
+      },
+      "title": "Files",
+      "type": "array"
+    },
+    "skipped_blocked": {
+      "description": "Requisitos bloqueados por Critical.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Skipped Blocked",
+      "type": "array"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StepError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "adapter",
+    "files",
+    "skipped_blocked"
+  ],
+  "title": "GenerationReport",
+  "type": "object",
+  "$id": "sdqe/generation/1.0"
+}

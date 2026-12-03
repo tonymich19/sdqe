@@ -1,0 +1,107 @@
+{
+  "claude_version": "2.1.335 (Claude Code)",
+  "python": "3.13.18",
+  "casos": [
+    {
+      "ok": true,
+      "resposta": {
+        "status": "ok",
+        "numero": 42
+      },
+      "caso": "1_sucesso",
+      "segundos": 2.34,
+      "tentativas": 1
+    },
+    {
+      "ok": false,
+      "erro": "resposta_invalida",
+      "mensagem": "resposta não passou na validação Pydantic (1 erro(s))",
+      "detalhe": "1 validation error for EcoPar\nnumero\n  Value error, numero precisa ser par [type=value_error, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "caso": "2_pydantic_mais_estrito_que_schema",
+      "segundos": 2.11,
+      "tentativas": 1
+    },
+    {
+      "ok": false,
+      "erro": "cli_tempo_esgotado",
+      "mensagem": "sem resposta em 0s",
+      "detalhe": "",
+      "caso": "3_tempo_esgotado",
+      "segundos": 0.51,
+      "tentativas": 1
+    },
+    {
+      "ok": false,
+      "erro": "cli_nao_encontrado",
+      "mensagem": "executável 'claude-inexistente' não está no PATH",
+      "detalhe": "",
+      "caso": "4_executavel_ausente",
+      "segundos": 0.0,
+      "tentativas": 1
+    },
+    {
+      "ok": false,
+      "erro": "cli_erro_reportado",
+      "mensagem": "CLI reportou erro (subtype=success, código 1)",
+      "detalhe": "There's an issue with the selected model (modelo-que-nao-existe). It may not exist or you may not have access to it.",
+      "caso": "5_modelo_inexistente",
+      "segundos": 1.4,
+      "tentativas": 1
+    },
+    {
+      "ok": true,
+      "resposta": {
+        "alertas": [
+          {
+            "severidade": "Critical",
+            "criterio": "CA-001 — Mensurabilidade",
+            "motivo": "\"Prazo razoável\" não é um critério verificável: não define valor numérico nem unidade (horas, dias úteis, dias corridos). Sem um limite objetivo, não dá para definir resultado esperado nem decidir se o teste passou ou falhou. Sugestão: \"a entrega deve ocorrer em até N dias úteis após a confirmação do pedido\"."
+          },
+          {
+            "severidade": "Critical",
+            "criterio": "RF-001 — Descrição / Testabilidade",
+            "motivo": "\"A entrega deve ser rápida\" é subjetivo e não tem métrica. O requisito não pode ser validado de forma objetiva nem rastreado até um critério de aceite mensurável."
+          },
+          {
+            "severidade": "Warning",
+            "criterio": "CA-001 — Marco de início e fim da contagem",
+            "motivo": "Não está claro o que conta como início do prazo (confirmação do pedido, aprovação do pagamento ou despacho) nem como fim (saída para entrega, entrega ao cliente ou confirmação de recebimento). Cada leitura leva a um resultado de teste diferente."
+          },
+          {
+            "severidade": "Warning",
+            "criterio": "CA-001 — Variáveis de contexto",
+            "motivo": "A especificação não diz se o prazo muda conforme região/CEP, modalidade de frete, disponibilidade em estoque, fins de semana ou feriados, nem se conta em dias úteis ou corridos. Sem essas regras, não dá para montar as partições de equivalência dos casos de teste."
+          },
+          {
+            "severidade": "Warning",
+            "criterio": "RF-001 — Escopo e responsabilidade do sistema",
+            "motivo": "Não fica claro se o requisito trata do sistema (calcular, exibir ou informar um prazo prometido) ou do processo logístico físico, que o software não controla. Se for o processo físico, o requisito não pode ser verificado por teste de software."
+          },
+          {
+            "severidade": "Warning",
+            "criterio": "CA-001 — Comportamento em exceções",
+            "motivo": "Não define o que acontece se o prazo for descumprido (notificação ao cliente, status de atraso, compensação) nem em cenários alternativos, como produto sem estoque, endereço inválido ou pedido cancelado. Faltam fluxos negativos para testar."
+          },
+          {
+            "severidade": "Info",
+            "criterio": "CA-001 — Formato do critério",
+            "motivo": "Sugestão: reescrever em Dado/Quando/Então com valores concretos. Exemplo: \"Dado um pedido com pagamento aprovado para CEP da região Sudeste, quando o pedido for confirmado, então o sistema deve exibir uma data prevista de no máximo 3 dias úteis e o status 'Entregue' deve ser registrado até essa data.\""
+          },
+          {
+            "severidade": "Info",
+            "criterio": "RF-001 — Classificação do requisito",
+            "motivo": "Prazo e rapidez parecem mais um requisito não funcional (desempenho/SLA operacional) ou uma regra de negócio do que um requisito funcional. Vale reclassificar ou separar a parte funcional (cálculo e exibição do prazo) da meta de SLA."
+          },
+          {
+            "severidade": "Info",
+            "criterio": "RF-001 — Cobertura de critérios",
+            "motivo": "Há um único critério de aceite. Vale incluir critérios para exibir o prazo ao cliente, atualizar o status de rastreamento e registrar o horário de entrega, que servem de evidência para medir o cumprimento do SLA."
+          }
+        ]
+      },
+      "caso": "6_revisao_de_especificacao",
+      "segundos": 12.67,
+      "tentativas": 1
+    }
+  ]
+}

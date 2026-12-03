@@ -1,0 +1,17 @@
+SDQE 0.1.0 · execução 20261203T202613Z-88435f · completa
+Especificação: 3 requisitos, 6 critérios · alertas Critical 2, Warning 1, Info 1 · revisão semântica executada
+  [Critical] linha 22 RF-003: A descrição usa o termo vago 'rápida', sem prazo máximo mensurável, o que impede definir um oráculo de teste.
+  [Critical] linha 28 RF-003 CA-005: O resultado esperado 'prazo razoável' não é verificável: não há valor-limite nem unidade, então não é possível determinar se o teste passa ou falha.
+  [Warning] linha 12 RF-002: Não está definido o que compõe o 'valor do pedido' usado no limite de frete grátis: se é calculado antes ou depois de descontos, e se considera algum outro acréscimo.
+  [Info] linha 12 RF-002: O valor-limite 100 aparece sem unidade monetária.
+Impacto da mudança na especificação:
+  CA-006 adicionado (lacuna de cobertura); revisar: nenhum teste
+Testes RF-001: mantido tests/sdqe/test_sdqe_rf_001.py
+Testes RF-002: gerado tests/sdqe/test_sdqe_rf_002.py
+Sem testes por alerta Critical: RF-003
+Execução: 5/5 passaram · sucesso global: sim
+Cobertura: 5 de 5 automatizáveis; 0 para avaliação humana; 1 bloqueados por alerta Critical
+Mutation Score: 75.0% · Killed 6, Survived 2, Invalid 0, Equivalent 0, sem classificação 0 · originais intactos: True
+  Survived: app/estoque.py:5 > -> >=
+  Survived: app/estoque.py:5 0 -> 1
+Relatórios: .sdqe/runs/20261203T202613Z-88435f/

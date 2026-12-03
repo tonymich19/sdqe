@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "spec": "spec/requisitos.md",
+  "adapter": "node-test",
+  "source_paths": ["src"],
+  "generated_tests_dir": "test/sdqe",
+  "app_context": "spec/contexto.md",
+  "mutation": {"timeout_s": 60}
+}

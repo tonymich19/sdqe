@@ -5,6 +5,8 @@ seções ``### Descrição`` e ``### Critérios de aceite`` e itens ``- CA-001: 
 
 Tolerâncias (escolha de implementação): travessão, meia-risca ou hífen entre ID e
 título; acentos opcionais nos nomes das seções; ``*`` como marcador de lista.
+Blocos de código cercados (```) dentro da Descrição entram na descrição; nas demais
+seções são ignorados, e cabeçalhos dentro deles nunca abrem requisito.
 Problemas estruturais não interrompem a leitura: viram :class:`ParseIssue` para o
 Agente 1 transformar em alertas.
 """
@@ -77,10 +79,13 @@ def parse_text(text: str, path: str = "<memoria>") -> ParseResult:  # noqa: PLR0
 
     for lineno, raw in enumerate(text.splitlines(), start=1):
         line = raw.rstrip()
-        if _FENCE.match(line):
-            in_fence = not in_fence
-            continue
-        if in_fence:
+        if _FENCE.match(line) or in_fence:
+            if _FENCE.match(line):
+                in_fence = not in_fence
+            # Blocos de código na Descrição (algoritmos, tabelas, listas de arquivos) fazem
+            # parte da regra e seguem para a análise; em outras seções continuam ignorados.
+            if current is not None and section == "desc" and line.strip():
+                current.description.append(line.strip())
             continue
         if m := _REQ.match(line):
             current = _ReqDraft(m["id"], (m["title"] or "").strip(), lineno, [], [])

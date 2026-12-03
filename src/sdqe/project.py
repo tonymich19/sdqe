@@ -16,8 +16,9 @@ import subprocess
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from sdqe.adapters.command import CommandConfig
 from sdqe.contracts import InputVersions
 
 CONFIG_NAME = "sdqe.json"
@@ -67,6 +68,13 @@ class ProjectConfig(BaseModel):
     timeout_s: float = Field(default=300, gt=0)
     mutation: MutationConfig = MutationConfig()
     llm: LLMConfig = LLMConfig()
+    command: CommandConfig | None = None
+
+    @model_validator(mode="after")
+    def _command_block(self) -> ProjectConfig:
+        if self.adapter == "comando" and self.command is None:
+            raise ValueError("'adapter': 'comando' exige o bloco 'command'")
+        return self
 
 
 class Project:

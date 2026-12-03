@@ -80,16 +80,17 @@ def compute_score(killed: int, survived: int, reference_ok: bool) -> tuple[float
     return score, f"{score:.1f}%"
 
 
-def _ignore(directory: str, names: list[str]) -> set[str]:
-    return {n for n in names if n in IGNORED_DIRS}
+def _ignore(directory: str, names: list[str], extra: frozenset[str] = frozenset()) -> set[str]:
+    return {n for n in names if n in IGNORED_DIRS or n in extra}
 
 
 @contextmanager
-def temporary_copy(root: Path) -> Iterator[Path]:
+def temporary_copy(root: Path, extra_ignored: set[str] | None = None) -> Iterator[Path]:
     tmp = Path(tempfile.mkdtemp(prefix="sdqe-mut-"))
+    extra = frozenset(extra_ignored or ())
     try:
         dst = tmp / root.name
-        shutil.copytree(root, dst, ignore=_ignore, symlinks=True)
+        shutil.copytree(root, dst, ignore=lambda d, names: _ignore(d, names, extra), symlinks=True)
         for name in LINKED_DIRS:
             if (root / name).is_dir():
                 (dst / name).symlink_to(root / name, target_is_directory=True)
@@ -122,8 +123,9 @@ def enumerate_mutations(project: Project, adapter: TechAdapter) -> list[Mutation
     return muts
 
 
-def _whole_tree_hash(root: Path) -> str:
-    return tree_hash(root, [p.name for p in sorted(root.iterdir()) if p.name not in IGNORED_DIRS])
+def _whole_tree_hash(root: Path, extra_ignored: set[str] | None = None) -> str:
+    skip = IGNORED_DIRS | (extra_ignored or set())
+    return tree_hash(root, [p.name for p in sorted(root.iterdir()) if p.name not in skip])
 
 
 def _evaluate(
@@ -141,7 +143,7 @@ def _evaluate(
         evidence="",
     )
     start = time.monotonic()
-    with temporary_copy(project.root) as copy:
+    with temporary_copy(project.root, adapter.ignored_dirs()) as copy:
         target = copy / m.file
         target.write_text(m.apply(target.read_text(encoding="utf-8")), encoding="utf-8")
         syntax = adapter.check_syntax(target)
@@ -211,19 +213,39 @@ def _evaluate(
 
 
 def run_mutations(project: Project, adapter: TechAdapter) -> MutationReport:
-    adapter = type(adapter)(
-        executable=adapter.executable, timeout_s=project.config.mutation.timeout_s
-    )
+    adapter = adapter.with_timeout(project.config.mutation.timeout_s)
     errors: list[StepError] = []
     eq, eq_err = load_equivalences(project.inside(project.config.mutation.equivalences))
     if eq_err:
         errors.append(eq_err)
-    before = _whole_tree_hash(project.root)
+    if adapter.language == "nenhuma":
+        errors.append(
+            StepError(
+                step="mutacao",
+                code="mutacao_nao_suportada",
+                message="a integração declara 'mutation': 'nenhuma'; nada foi mutado",
+            )
+        )
+        return MutationReport(
+            reference_passed=False,
+            reference_message="mutação não suportada para esta integração",
+            mutants=[],
+            killed=0,
+            survived=0,
+            invalid=0,
+            equivalent=0,
+            unclassified=0,
+            score=None,
+            score_display="não suportada",
+            originals_intact=True,
+            errors=errors,
+        )
+    before = _whole_tree_hash(project.root, adapter.ignored_dirs())
     mutants: list[MutantResult] = []
     reference_ok = False
     reference_msg: str | None = None
     try:
-        with temporary_copy(project.root) as copy:
+        with temporary_copy(project.root, adapter.ignored_dirs()) as copy:
             ref = adapter.run(copy, project.test_paths)
         reference_ok = ref.global_success
         if not reference_ok:
@@ -249,7 +271,7 @@ def run_mutations(project: Project, adapter: TechAdapter) -> MutationReport:
                         )
                     )
     finally:
-        after = _whole_tree_hash(project.root)
+        after = _whole_tree_hash(project.root, adapter.ignored_dirs())
     intact = before == after
     if not intact:
         errors.append(

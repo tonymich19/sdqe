@@ -1,5 +1,126 @@
 {
   "$defs": {
+    "CommandConfig": {
+      "additionalProperties": false,
+      "description": "Bloco ``command`` do ``sdqe.json`` (usado só com ``\"adapter\": \"comando\"``).",
+      "properties": {
+        "language": {
+          "description": "nome da linguagem, só para orientar a geração",
+          "title": "Language",
+          "type": "string"
+        },
+        "run": {
+          "description": "comando de teste; '{tests}' = caminhos",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Run",
+          "type": "array"
+        },
+        "junit_reports": {
+          "description": "padrões glob dos JUnit XML",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Junit Reports",
+          "type": "array"
+        },
+        "source_suffixes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Suffixes",
+          "type": "array"
+        },
+        "test_file": {
+          "description": "nome do arquivo gerado; '{id}' = rf001, '{Id}' = Rf001, '{ID}' = RF-001",
+          "title": "Test File",
+          "type": "string"
+        },
+        "test_globs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Test Globs",
+          "type": "array"
+        },
+        "example_test": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Example Test"
+        },
+        "guidance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Guidance"
+        },
+        "syntax_check": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "comando opcional de checagem; '{file}' = arquivo",
+          "title": "Syntax Check"
+        },
+        "comment_prefix": {
+          "default": "//",
+          "title": "Comment Prefix",
+          "type": "string"
+        },
+        "mutation": {
+          "default": "familia-c",
+          "enum": [
+            "familia-c",
+            "python",
+            "nenhuma"
+          ],
+          "title": "Mutation",
+          "type": "string"
+        },
+        "ignore_dirs": {
+          "description": "pastas de build que não entram nas cópias usadas na mutação",
+          "items": {
+            "type": "string"
+          },
+          "title": "Ignore Dirs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "language",
+        "run",
+        "junit_reports",
+        "source_suffixes",
+        "test_file"
+      ],
+      "title": "CommandConfig",
+      "type": "object"
+    },
     "LLMConfig": {
       "additionalProperties": false,
       "properties": {
@@ -144,6 +265,17 @@
         "model": null,
         "timeout_s": 300.0
       }
+    },
+    "command": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CommandConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

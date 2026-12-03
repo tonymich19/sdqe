@@ -175,3 +175,18 @@ def test_falha_da_ia_preserva_alertas_estruturais(fake_llm) -> None:  # type: ig
     assert rep.semantic_review == "falhou"
     assert rep.errors[0].code == "cli_tempo_esgotado"
     assert any(a.code == "REQ_SEM_CRITERIOS" for a in rep.alerts)
+
+
+def test_bloco_de_codigo_na_descricao_segue_para_a_analise() -> None:
+    text = (
+        "## RF-001 — Algoritmo\n\n### Descrição\nPrimeira falha vence:\n\n"
+        "```text\nif titulo vazio -> Rejeitado(TituloVazio)\n## RF-999 — não é requisito\n```\n\n"
+        "### Critérios de aceite\n- CA-001: Título vazio é rejeitado.\n"
+        "```\n- CA-002: dentro de bloco nos critérios, ignorado\n```\n"
+    )
+    res = parse_text(text)
+    (req,) = res.document.requirements
+    assert "if titulo vazio -> Rejeitado(TituloVazio)" in req.description
+    assert "RF-999" in req.description
+    assert [c.id for c in req.criteria] == ["CA-001"]
+    assert not res.issues

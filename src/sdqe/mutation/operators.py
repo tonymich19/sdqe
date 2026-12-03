@@ -161,6 +161,16 @@ def typescript_mutations(source: str, file: str) -> list[Mutation]:  # noqa: PLR
                 line_start = source.rfind("\n", i, j) + 1
             i = j
             continue
+        if source.startswith('"""', i):
+            # Texto bruto de várias linhas (Kotlin, Java 15+, Dart, C# 11+).
+            j = source.find('"""', i + 3)
+            j = n if j < 0 else j + 3
+            line += source.count("\n", i, j)
+            if "\n" in source[i:j]:
+                line_start = source.rfind("\n", i, j) + 1
+            i = j
+            prev_ident = ""
+            continue
         if ch in "'\"`":
             j = _skip_string(source, i, ch)
             line += source.count("\n", i, j)
@@ -205,6 +215,10 @@ def typescript_mutations(source: str, file: str) -> list[Mutation]:  # noqa: PLR
 
 
 def mutations_for(language: str, source: str, file: str) -> list[Mutation]:
+    """``python`` usa o tokenizador; ``typescript`` e ``familia-c`` (Kotlin, Java, Dart,
+    Go, C#...) usam o analisador léxico da família C; ``nenhuma`` não gera mutações."""
     if language == "python":
         return python_mutations(source, file)
+    if language == "nenhuma":
+        return []
     return typescript_mutations(source, file)

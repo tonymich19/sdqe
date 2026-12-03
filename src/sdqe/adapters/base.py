@@ -7,6 +7,7 @@ uma nova classe em :data:`REGISTRY`, sem mudar o núcleo (RNF01).
 
 from __future__ import annotations
 
+import copy
 import re
 import subprocess
 import tempfile
@@ -15,7 +16,7 @@ import xml.etree.ElementTree as ET
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
-from typing import ClassVar, Literal
+from typing import ClassVar
 
 from sdqe.contracts import ExecutionReport, StepError, TestOutcome, TestResult
 from sdqe.redaction import redact
@@ -103,12 +104,27 @@ def parse_junit(xml_text: str, file_level_names: set[str] | None = None) -> list
 
 class TechAdapter(ABC):
     name: ClassVar[str]
-    language: ClassVar[Literal["python", "typescript"]]
-    source_suffixes: ClassVar[tuple[str, ...]]
+    #: Analisador léxico da mutação: ``python``, ``typescript``/``familia-c`` ou ``nenhuma``.
+    language: str
+    source_suffixes: tuple[str, ...]
 
     def __init__(self, executable: str | None = None, timeout_s: float = 300.0) -> None:
         self.executable = executable or self.default_executable()
         self.timeout_s = timeout_s
+        self.project_root: Path | None = None
+
+    def with_timeout(self, timeout_s: float) -> TechAdapter:
+        """Cópia da integração com outro tempo limite (usada na mutação)."""
+        clone = copy.copy(self)
+        clone.timeout_s = timeout_s
+        return clone
+
+    def comment_prefix(self) -> str:
+        return "#" if self.language == "python" else "//"
+
+    def ignored_dirs(self) -> set[str]:
+        """Pastas extras que não entram nas cópias temporárias (ex.: saída de build)."""
+        return set()
 
     @staticmethod
     @abstractmethod

@@ -103,7 +103,7 @@ def read_header(path: Path) -> dict[str, object] | None:
 
 
 def _comment(adapter: TechAdapter) -> str:
-    return "#" if adapter.language == "python" else "//"
+    return adapter.comment_prefix()
 
 
 def app_context(project: Project, adapter: TechAdapter) -> str:

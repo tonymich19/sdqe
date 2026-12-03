@@ -152,8 +152,12 @@ def build_context(
 ) -> RunContext:
     project = Project.load(root)
     adapter = get_adapter(
-        project.config.adapter, project.config.executable, project.config.timeout_s
+        project.config.adapter,
+        project.config.executable,
+        project.config.timeout_s,
+        project.config.command,
     )
+    adapter.project_root = project.root
     if use_llm and llm is None:
         llm = ClaudeCLI(model=project.config.llm.model, timeout_s=project.config.llm.timeout_s)
     return RunContext(project, adapter, llm if use_llm else None, command)

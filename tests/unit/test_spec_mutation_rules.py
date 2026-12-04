@@ -169,9 +169,11 @@ def test_teste_que_nao_executou_nao_conta_como_killed() -> None:
     assert v["invalid_reason"] is InvalidReason.NAO_EXECUTOU
 
 
-def test_sem_teste_ligado_ao_criterio_e_invalid() -> None:
+def test_sem_teste_ligado_ao_criterio_e_nao_medido() -> None:
+    """[04/12, decisão humana] Ausência de cobertura não é invalidade do mutante."""
     v = classify(_mut("CA-009"), {"t1": P}, CRIT, _report({"t1": P}), None)
-    assert v["invalid_reason"] is InvalidReason.SEM_TESTE
+    assert v["status"] is MutationStatus.NOT_MEASURED
+    assert "invalid_reason" not in v
 
 
 def test_tempo_esgotado_fica_sem_classificacao() -> None:

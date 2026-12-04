@@ -501,7 +501,8 @@ def _quality_lines(q: test_quality.TestQualityReport) -> list[str]:
 def _spec_mutation_lines(m: SpecMutationReport) -> list[str]:
     lines = [
         f"Mutação da spec ({m.suite}): score {m.score_display} · Killed {m.killed}, Survived "
-        f"{m.survived}, Invalid {m.invalid}, Equivalent {m.equivalent}, sem classificação "
+        f"{m.survived}, Invalid {m.invalid}, Equivalent {m.equivalent}, Indeterminado "
+        f"{m.indeterminate}, Não medido {m.not_measured}, sem classificação "
         f"{m.unclassified} · originais intactos: {m.originals_intact}",
         f"  {m.suite_note}",
     ]

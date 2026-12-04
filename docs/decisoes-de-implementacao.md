@@ -340,6 +340,12 @@ de exceção por projeto):
   autoridade automática para resolver ambiguidades da especificação (decisão humana de
   04/12/2026, 14:37 UTC). Uma ambiguidade que só um documento de projeto resolve continua
   Warning com validação parcial até uma pessoa decidir.
+- Estados da mutação (decisão humana de 04/12/2026, 14:43 UTC): Killed, Survived, Invalid,
+  Equivalent, Indeterminado (a spec original não decide o caso; só por pessoa) e Não medido
+  (sem teste ligado ao critério). Indeterminado e Não medido ficam fora do denominador do
+  score. Ausência de cobertura não torna o mutante Invalid: `sem_teste_ligado_ao_criterio`
+  passou a ser Não medido. Uma falha fora do critério que vem só da preparação de outro teste
+  não conta como Killed.
 - Golden: a aprovação guarda `approved_version`; se o caso muda de versão, ela não vale e o
   caso volta a pendente.
 

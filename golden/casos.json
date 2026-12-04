@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "dataset_version": "2026-12-04.2",
+ "dataset_version": "2026-12-04.3",
  "cases": [
   {
    "id": "GD-001",
@@ -458,8 +458,11 @@
    "justification": "Proibição também é mutável: 'Must not' vira 'Must', o que provoca comportamento contrário ao original; 'Must not not' seria dupla negação.",
    "origin": "tecnico_objetivo",
    "approval": {
-    "state": "pendente",
-    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): política do GD-015 corrigida (proibições são mutáveis, sem dupla negação). A expectativa concreta da versão 2 ainda precisa de confirmação humana."
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v2); antes: pendente — decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): política do GD-015 corrigida (proibições são mutáveis, sem dupla negação). A expectativa concreta da versão 2 ainda precisa de confirmação humana.",
+    "approved_version": 2
    },
    "split": "desenvolvimento"
   },
@@ -626,8 +629,11 @@
    "justification": "Critical conhecido: resultado subjetivo sem definição verificável.",
    "origin": "proposta_ia",
    "approval": {
-    "state": "pendente",
-    "source": "caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v1); antes: pendente — caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana",
+    "approved_version": 1
    },
    "split": "avaliacao"
   },
@@ -651,8 +657,11 @@
    "justification": "Critical conhecido: contradição bloqueia os dois critérios e preserva o terceiro.",
    "origin": "proposta_ia",
    "approval": {
-    "state": "pendente",
-    "source": "caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v1); antes: pendente — caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana",
+    "approved_version": 1
    },
    "split": "avaliacao"
   },
@@ -672,8 +681,11 @@
    "justification": "Termo matemático inequívoco não é bloqueado (falso positivo).",
    "origin": "proposta_ia",
    "approval": {
-    "state": "pendente",
-    "source": "caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v1); antes: pendente — caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana",
+    "approved_version": 1
    },
    "split": "avaliacao"
   },
@@ -693,8 +705,11 @@
    "justification": "Parâmetros de ambiente não especificados são Warning, nunca Critical só por isso.",
    "origin": "proposta_ia",
    "approval": {
-    "state": "pendente",
-    "source": "caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v1); antes: pendente — caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana",
+    "approved_version": 1
    },
    "split": "avaliacao"
   },
@@ -715,8 +730,11 @@
    "justification": "Proibição invertida em obrigação, sem dupla negação.",
    "origin": "proposta_ia",
    "approval": {
-    "state": "pendente",
-    "source": "caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v1); antes: pendente — caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana",
+    "approved_version": 1
    },
    "split": "avaliacao"
   }

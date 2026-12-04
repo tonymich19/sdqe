@@ -457,6 +457,9 @@ class MutationStatus(StrEnum):
     SURVIVED = "Survived"
     INVALID = "Invalid"
     EQUIVALENT = "Equivalent"
+    # Fora do denominador do score (decisão humana de 04/12/2026, 14:43 UTC):
+    INDETERMINATE = "Indeterminado"  # a spec original não decide o caso; só por pessoa
+    NOT_MEASURED = "Não medido"  # sem teste ligado ao critério: nada mediu o mutante
 
 
 class MutantResult(_Strict):

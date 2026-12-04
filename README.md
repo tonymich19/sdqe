@@ -187,11 +187,15 @@ A IA interpreta; o Python aplica a política. Um Critical semântico só vale co
 
 `Mutation Score = Killed / (Killed + Survived) × 100`, ou N/A sem mutantes válidos.
 
-- **Killed**: um teste ligado ao critério mutado falhou com a implementação mutante.
-- **Survived**: todos os testes passaram; os testes não percebem a mudança.
-- **Invalid**: o mutante não serve para medir (não compila, não representa a regra mutada, critério sem teste, falha preexistente). Fica fora do score.
-- **Equivalent**: só com justificativa registrada por uma pessoa, nunca só pela IA.
-- **Sem classificação**: tempo esgotado, ou falha só em testes de outros critérios. Fica fora do score e pede revisão humana, com o diagnóstico de cada teste (associação ausente, ou dependência entre requisitos ou alteração indevida do mutante).
+| Estado | Quando | Entra no score? |
+| --- | --- | --- |
+| **Killed** | um teste ligado ao critério mutado falhou com a implementação mutante | sim |
+| **Survived** | os testes ligados ao critério passaram; eles não percebem a mudança | sim |
+| **Invalid** | o mutante não serve para medir: não compila, não representa a regra mutada, contradiz outro critério ou esbarra em falha preexistente | não |
+| **Equivalent** | o comportamento não muda; só com justificativa registrada por uma pessoa, nunca só pela IA | não |
+| **Indeterminado** | a spec original não decide o caso (por exemplo, um contrato de retorno não definido); só por decisão humana | não |
+| **Não medido** | nenhum teste está ligado ao critério; falta cobertura, o mutante não é inválido | não |
+| **Sem classificação** | tempo esgotado, ou falha só em testes de outros critérios; pede revisão humana, com o diagnóstico de cada teste | não |
 
 Não há meta mínima de score. Um score alto não prova ausência de defeitos, e a cobertura `completa` de um critério também não.
 
@@ -258,6 +262,15 @@ O que o SDQE faz:
 - [ ] `sdqe analisar` lido; Critical respondidos por quem escreve a spec.
 - [ ] Testes gerados revisados por uma pessoa antes de `sdqe aprovar-suite`.
 - [ ] Para confiar nos alertas da sua spec, `sdqe benchmark --execucoes 10` rodado.
+
+## Feedback
+
+Abra uma issue no repositório ou envie para o responsável pelo projeto com:
+
+- `sdqe --version` e o commit (`git rev-parse --short HEAD`);
+- o comando executado e a saída;
+- o `manifest.json` e o JSON da etapa em `.sdqe/runs/<id>/`, depois de conferir que não há dados sensíveis neles;
+- o que você esperava e por quê (por exemplo, um Critical que você considera falso).
 
 ## Documentos
 

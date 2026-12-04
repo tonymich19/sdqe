@@ -103,7 +103,9 @@
         "Killed",
         "Survived",
         "Invalid",
-        "Equivalent"
+        "Equivalent",
+        "Indeterminado",
+        "Não medido"
       ],
       "title": "MutationStatus",
       "type": "string"

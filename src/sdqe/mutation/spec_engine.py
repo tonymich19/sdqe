@@ -327,9 +327,9 @@ def classify(
         return {"status": None, "evidence": "tempo esgotado: sem evidência para classificar"}
     relevant = sorted(t for t, cids in criterion_of.items() if mutant.criterion_id in cids)
     if not relevant:
+        # Ausência de cobertura não torna o mutante inválido: ele só não foi medido.
         return {
-            "status": MutationStatus.INVALID,
-            "invalid_reason": InvalidReason.SEM_TESTE,
+            "status": MutationStatus.NOT_MEASURED,
             "evidence": f"nenhum teste de referência está ligado a {mutant.criterion_id}",
         }
     usable = [t for t in relevant if baseline.get(t) is TestOutcome.PASSED]
@@ -496,7 +496,10 @@ def _evaluate(
 
     # Antes de gastar IA: sem teste do critério que passe na linha de base, não há o que medir.
     early = classify(mutant, _outcomes(baseline), _criterion_map(baseline, links), baseline, None)
-    if early.get("invalid_reason") in (InvalidReason.SEM_TESTE, InvalidReason.FALHA_PREEXISTENTE):
+    if (
+        early.get("status") is MutationStatus.NOT_MEASURED
+        or early.get("invalid_reason") is InvalidReason.FALHA_PREEXISTENTE
+    ):
         return done(implementation_origin="nenhuma", **early)
     claim: str | None = None
     if mutant.id in impls:
@@ -803,6 +806,8 @@ def run_spec_mutations(
         survived=s,
         invalid=_count(results, MutationStatus.INVALID),
         equivalent=_count(results, MutationStatus.EQUIVALENT),
+        indeterminate=_count(results, MutationStatus.INDETERMINATE),
+        not_measured=_count(results, MutationStatus.NOT_MEASURED),
         unclassified=sum(1 for r in results if r.status is None),
         score=score,
         score_display=display,

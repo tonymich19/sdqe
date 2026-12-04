@@ -37,7 +37,7 @@ class InvalidReason(StrEnum):
     NAO_REPRESENTA = "nao_representa_a_regra_mutada"
     NAO_COMPILA = "nao_compila"
     FALHA_PREEXISTENTE = "bloqueada_por_falha_preexistente"
-    SEM_TESTE = "sem_teste_ligado_ao_criterio"
+    SEM_TESTE = "sem_teste_ligado_ao_criterio"  # histórico: hoje vira "Não medido"
     NAO_EXECUTOU = "testes_nao_executaram"
     CONTAMINACAO = "falha_fora_do_criterio"
 
@@ -171,6 +171,8 @@ class SpecMutationReport(Envelope):
     survived: int
     invalid: int
     equivalent: int
+    indeterminate: int = 0
+    not_measured: int = 0
     unclassified: int
     score: float | None
     score_display: str

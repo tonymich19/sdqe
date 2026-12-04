@@ -1,7 +1,8 @@
 # Adaptação visual: AdminLTE 4 para o Dashboard SDQE (M2.2)
 
-Status: **proposta visual para aprovação**. As decisões gerais foram aprovadas pelo Tony em
-04/12/2026 (AdminLTE 4 como referência, cores do SDQE, Quality Gate em destaque, seis atalhos,
+Status: **aprovada pelo Tony em 04/12/2026 23:10 UTC** (Overview SDQE, padrões de estado e catálogo
+Components, com os gráficos dos cards). As decisões gerais foram aprovadas antes, em 04/12/2026
+(AdminLTE 4 como referência, cores do SDQE, Quality Gate em destaque, seis atalhos,
 sete indicadores do M1, filtros no hash, padrões de estado). Esta versão aplica os nove ajustes
 obrigatórios daquela aprovação e mostra o resultado em páginas que abrem no navegador:
 
@@ -275,8 +276,7 @@ e mensagens reais do núcleo.
 | Change Impact Report | `critical_history`, `resolution`, `latest_attempt` |
 | Quality Gate | `quality_gate.gate`, `snapshot` |
 
-## 9. Para aprovar nesta entrega
+## 9. Aprovação
 
-1. Overview SDQE (`assets/sdqe/index.html`) nos temas claro e escuro.
-2. Padrões de estado (`assets/sdqe/estados.html`).
-3. Aba Components do catálogo.
+Aprovados em 04/12/2026: Overview SDQE (`assets/sdqe/index.html`), padrões de estado
+(`assets/sdqe/estados.html`) e a aba Components do catálogo. O M3 começa só com autorização.

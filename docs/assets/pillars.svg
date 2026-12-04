@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="410" viewBox="0 0 1200 410" role="img" aria-labelledby="title desc">
+<title id="title">Os quatro pilares do SDQE</title>
+<desc id="desc">Specification Quality, Test Effectiveness, Quality Governance e Continuous Quality.</desc>
+<style>
+.t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#F8FAFC}
+.s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#94A3B8}
+.m{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;fill:#38BDF8}
+.g{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#16A34A}
+.mg{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;fill:#16A34A}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94A3B8"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#38BDF8"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#16A34A"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="1199" height="409" rx="14" fill="#0D1117" stroke="#30363D"/>
+<text x="40" y="46" class="t" font-size="20" text-anchor="start" font-weight="600" >Os quatro pilares do SDQE</text>
+<text x="40" y="70" class="s" font-size="13" text-anchor="start" font-weight="400" >Cada pilar corresponde a comandos que já existem na versão 0.1.2</text>
+<rect x="40" y="100" width="263" height="280" rx="10" fill="#161B22" stroke="#30363D" stroke-width="1.2"/>
+<path d="M40.6 111 A10.4 10.4 0 0 1 51 100.6 H292 A10.4 10.4 0 0 1 302.4 111" fill="none" stroke="#38BDF8" stroke-width="3.2"/>
+<text x="62" y="138" class="m" font-size="13" text-anchor="start" font-weight="600" >01</text>
+<text x="62" y="170" class="t" font-size="20" text-anchor="start" font-weight="600" >Specification</text>
+<text x="62" y="196" class="t" font-size="20" text-anchor="start" font-weight="600" >Quality</text>
+<circle cx="67" cy="229.5" r="3" fill="#16A34A"/>
+<text x="80" y="234" class="s" font-size="13" text-anchor="start" font-weight="400" >ambiguidades e contradições</text>
+<circle cx="67" cy="255.5" r="3" fill="#16A34A"/>
+<text x="80" y="260" class="s" font-size="13" text-anchor="start" font-weight="400" >resultados ausentes</text>
+<circle cx="67" cy="281.5" r="3" fill="#16A34A"/>
+<text x="80" y="286" class="s" font-size="13" text-anchor="start" font-weight="400" >fronteiras e casos de borda</text>
+<circle cx="67" cy="307.5" r="3" fill="#16A34A"/>
+<text x="80" y="312" class="s" font-size="13" text-anchor="start" font-weight="400" >perguntas de esclarecimento</text>
+<line x1="62" y1="336" x2="281" y2="336" stroke="#30363D" stroke-width="1"/>
+<text x="62" y="360" class="m" font-size="11" text-anchor="start" font-weight="400" >analisar · prd · testabilidade</text>
+<rect x="319" y="100" width="263" height="280" rx="10" fill="#161B22" stroke="#30363D" stroke-width="1.2"/>
+<path d="M319.6 111 A10.4 10.4 0 0 1 330 100.6 H571 A10.4 10.4 0 0 1 581.4 111" fill="none" stroke="#38BDF8" stroke-width="3.2"/>
+<text x="341" y="138" class="m" font-size="13" text-anchor="start" font-weight="600" >02</text>
+<text x="341" y="170" class="t" font-size="20" text-anchor="start" font-weight="600" >Test</text>
+<text x="341" y="196" class="t" font-size="20" text-anchor="start" font-weight="600" >Effectiveness</text>
+<circle cx="346" cy="229.5" r="3" fill="#16A34A"/>
+<text x="359" y="234" class="s" font-size="13" text-anchor="start" font-weight="400" >testes do critério, não do código</text>
+<circle cx="346" cy="255.5" r="3" fill="#16A34A"/>
+<text x="359" y="260" class="s" font-size="13" text-anchor="start" font-weight="400" >cobertura por critério</text>
+<circle cx="346" cy="281.5" r="3" fill="#16A34A"/>
+<text x="359" y="286" class="s" font-size="13" text-anchor="start" font-weight="400" >mutação do código</text>
+<circle cx="346" cy="307.5" r="3" fill="#16A34A"/>
+<text x="359" y="312" class="s" font-size="13" text-anchor="start" font-weight="400" >mutação da especificação</text>
+<line x1="341" y1="336" x2="560" y2="336" stroke="#30363D" stroke-width="1"/>
+<text x="341" y="360" class="m" font-size="11" text-anchor="start" font-weight="400" >ciclo · mutar · mutar-spec</text>
+<rect x="598" y="100" width="263" height="280" rx="10" fill="#161B22" stroke="#30363D" stroke-width="1.2"/>
+<path d="M598.6 111 A10.4 10.4 0 0 1 609 100.6 H850 A10.4 10.4 0 0 1 860.4 111" fill="none" stroke="#38BDF8" stroke-width="3.2"/>
+<text x="620" y="138" class="m" font-size="13" text-anchor="start" font-weight="600" >03</text>
+<text x="620" y="170" class="t" font-size="20" text-anchor="start" font-weight="600" >Quality</text>
+<text x="620" y="196" class="t" font-size="20" text-anchor="start" font-weight="600" >Governance</text>
+<circle cx="625" cy="229.5" r="3" fill="#16A34A"/>
+<text x="638" y="234" class="s" font-size="13" text-anchor="start" font-weight="400" >aprovação humana</text>
+<circle cx="625" cy="255.5" r="3" fill="#16A34A"/>
+<text x="638" y="260" class="s" font-size="13" text-anchor="start" font-weight="400" >aprovações presas ao hash</text>
+<circle cx="625" cy="281.5" r="3" fill="#16A34A"/>
+<text x="638" y="286" class="s" font-size="13" text-anchor="start" font-weight="400" >IA isolada, sem MCP</text>
+<circle cx="625" cy="307.5" r="3" fill="#16A34A"/>
+<text x="638" y="312" class="s" font-size="13" text-anchor="start" font-weight="400" >manifest auditável</text>
+<line x1="620" y1="336" x2="839" y2="336" stroke="#30363D" stroke-width="1"/>
+<text x="620" y="360" class="m" font-size="11" text-anchor="start" font-weight="400" >aprovar-testes · aprovar-suite</text>
+<rect x="877" y="100" width="263" height="280" rx="10" fill="#161B22" stroke="#30363D" stroke-width="1.2"/>
+<path d="M877.6 111 A10.4 10.4 0 0 1 888 100.6 H1129 A10.4 10.4 0 0 1 1139.4 111" fill="none" stroke="#38BDF8" stroke-width="3.2"/>
+<text x="899" y="138" class="m" font-size="13" text-anchor="start" font-weight="600" >04</text>
+<text x="899" y="170" class="t" font-size="20" text-anchor="start" font-weight="600" >Continuous</text>
+<text x="899" y="196" class="t" font-size="20" text-anchor="start" font-weight="600" >Quality</text>
+<circle cx="904" cy="229.5" r="3" fill="#16A34A"/>
+<text x="917" y="234" class="s" font-size="13" text-anchor="start" font-weight="400" >análise de impacto</text>
+<circle cx="904" cy="255.5" r="3" fill="#16A34A"/>
+<text x="917" y="260" class="s" font-size="13" text-anchor="start" font-weight="400" >gate de CI por código de saída</text>
+<circle cx="904" cy="281.5" r="3" fill="#16A34A"/>
+<text x="917" y="286" class="s" font-size="13" text-anchor="start" font-weight="400" >Golden Dataset</text>
+<circle cx="904" cy="307.5" r="3" fill="#16A34A"/>
+<text x="917" y="312" class="s" font-size="13" text-anchor="start" font-weight="400" >benchmark de estabilidade</text>
+<line x1="899" y1="336" x2="1118" y2="336" stroke="#30363D" stroke-width="1"/>
+<text x="899" y="360" class="m" font-size="11" text-anchor="start" font-weight="400" >impacto · golden · benchmark</text>
+</svg>

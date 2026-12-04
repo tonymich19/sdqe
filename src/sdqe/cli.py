@@ -132,6 +132,8 @@ def _init(root: Path, adapter: str) -> int:
         # Aprovação humana da classificação automático/manual (etapa 6). Liste as pessoas
         # designadas em "approvers"; vazio aceita qualquer nome informado em `sdqe aprovar`.
         "approval": {"file": "sdqe-aprovacoes.json", "approvers": []},
+        # Modelo fixo para resultados reproduzíveis; sem o campo vale o padrão da conta.
+        "llm": {"model": "opus"},
     }
     if adapter == "comando":
         # Exemplo para Gradle (Kotlin/Java); troque pelo executor do seu projeto.

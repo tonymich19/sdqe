@@ -57,7 +57,7 @@ Configuração opcional no `sdqe.json`:
 "llm": {"model": "sonnet", "timeout_s": 900, "executable": "claude", "env_extra": ["ANTHROPIC_BASE_URL"]}
 ```
 
-- `model`: sem ele, vale o padrão da conta; o modelo **efetivo** de cada chamada fica registrado no manifest e no histórico.
+- `model`: sem ele, vale o padrão da conta; o modelo **efetivo** de cada chamada fica registrado no manifest e no histórico. `sdqe iniciar` grava `"opus"`. O modelo muda a qualidade: no benchmark de 30 execuções da 0.1.1, a concordância de severidade foi 86,5% com Opus e 68,3% com Sonnet (`docs/evidencias/benchmark-0.1.1.md`). Fixe o modelo para comparar execuções.
 - `env_extra`: só nomes de variáveis de autenticação ou rede aceitos pelo isolamento (por exemplo `ANTHROPIC_BASE_URL`, `CLAUDE_CODE_USE_BEDROCK`); variáveis que religariam MCP, memória ou outro diretório de configuração são recusadas.
 
 Cada chamada tem custo na sua conta do Claude. O console e o manifest mostram chamadas, tokens e o custo **estimado** pelo CLI a preço de tabela (com assinatura OAuth não é cobrança). O benchmark (`sdqe benchmark`) faz uma chamada por execução.

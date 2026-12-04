@@ -20,7 +20,7 @@ que mudou e onde está a evidência. O que depende de validação externa está 
 | P-12 | instalador não via autenticação | `instalar.sh` mostra versão do CLI, `Autenticado: sim/não (método)` e avisa se a versão não é validada; nada sensível é impresso | `scripts/instalar.sh` |
 | P-13 | Quickstart frágil | `mktemp -d`, `cp -r origem/. destino/`, reativação da `.venv` no bloco | `README.md` |
 | P-14 | `git rev-parse` em ZIP | `sdqe --version` com build (arquivo `BUILD` gravado pelo instalador ou commit do checkout); manifest com `sdqe_build` | `build_info.py` |
-| P-15 | severidades oscilam | sem votação nem cache (decisão do responsável); tokens e modelo efetivo registrados para correlacionar; limitação documentada | benchmark de 30 execuções da 0.1.1 |
+| P-15 | severidades oscilam | sem votação nem cache (decisão do responsável); tokens e modelo efetivo registrados para correlacionar; limitação documentada | `docs/evidencias/benchmark-0.1.1.md` (15 de 18 critérios oscilam; 16 de 18 na 0.1.0) |
 
 ## Compatibilidade
 
@@ -29,3 +29,6 @@ que mudou e onde está a evidência. O que depende de validação externa está 
 - A frase de cobertura ganhou a origem dos testes depois de "completamente cobertos".
 - Sem o Claude CLI 2.1.336, as etapas com IA param com `cli_versao_nao_validada`.
 - OAuth da conta continua o mecanismo padrão; nenhuma chave de API é exigida.
+- Como o ambiente do host não passa mais ao CLI, o modelo padrão pode mudar em relação à 0.1.0
+  (numa sessão do Claude Code, a 0.1.0 herdava o modelo da sessão). Fixe `llm.model`; o
+  `sdqe iniciar` já grava `"opus"`. Ver `docs/evidencias/benchmark-0.1.1.md`.

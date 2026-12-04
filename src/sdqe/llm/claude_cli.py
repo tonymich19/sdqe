@@ -570,8 +570,11 @@ def diagnose(cli: ClaudeCLI, debug_copy: Path | None = None) -> tuple[CallRecord
         validated_versions=cli.validated_versions,
         debug_copy=debug_copy,
     )
+    err: LLMError | None = None
     try:
         probe.ask(isolamento.PROBE_PROMPT, _Eco, task="diagnostico")
     except LLMError as exc:
-        return probe.calls[-1], exc
-    return probe.calls[-1], None
+        err = exc
+    cli.last_env_names = probe.last_env_names
+    cli.last_cli_version = probe.last_cli_version
+    return probe.calls[-1], err

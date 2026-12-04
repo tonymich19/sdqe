@@ -390,6 +390,8 @@ def test_comando_diagnosticar(app_python: Path, tmp_path: Path, capsys) -> None:
     assert main(["--projeto", str(app_python), "diagnosticar"]) == 0
     out = capsys.readouterr().out
     assert "Resultado: isolada" in out
+    assert "Variáveis repassadas (só nomes): " in out
+    assert "PATH" in out.split("Variáveis repassadas (só nomes): ")[1].splitlines()[0]
     assert "não é garantia absoluta" in out
     assert set(_sent(log)) == {isolamento.PROBE_PROMPT}
     bad, _ = _fake(tmp_path, "violada_sonda")

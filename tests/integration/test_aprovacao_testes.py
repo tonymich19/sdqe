@@ -80,3 +80,4 @@ def test_iniciar_grava_bloco_de_aprovacao(tmp_path: Path) -> None:
     assert main(["--projeto", str(tmp_path), "iniciar", "--integracao", "python-pytest"]) == 0
     cfg = json.loads((tmp_path / "sdqe.json").read_text("utf-8"))
     assert cfg["approval"] == {"file": "sdqe-aprovacoes.json", "approvers": []}
+    assert cfg["llm"] == {"model": "opus"}

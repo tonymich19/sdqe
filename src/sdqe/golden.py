@@ -51,6 +51,11 @@ class CaseApproval(_Strict):
     by: str | None = None
     on: str | None = None
     source: str = Field(description="Onde a regra está escrita ou quem a decidiu")
+    approved_version: int | None = Field(
+        default=None,
+        description="Versão do caso que a pessoa aprovou; se o caso mudar de versão, a "
+        "aprovação não vale para a nova versão",
+    )
 
     @model_validator(mode="after")
     def _who(self) -> CaseApproval:
@@ -76,6 +81,13 @@ class GoldenCase(_Strict):
         if self.origin == "politica_aprovada" and self.approval.state != "aprovado":
             raise ValueError("caso de política aprovada precisa citar a aprovação")
         return self
+
+    def effective_approval(self) -> Literal["aprovado", "pendente"]:
+        """Aprovação só vale para a versão aprovada (nunca reaproveitada em outra versão)."""
+        a = self.approval
+        if a.state == "aprovado" and a.approved_version not in (None, self.version):
+            return "pendente"
+        return a.state
 
 
 class GoldenFile(_Strict):
@@ -249,7 +261,7 @@ def run_golden(
                 agent=case.agent,
                 split=case.split,
                 origin=case.origin,
-                approval=case.approval.state,
+                approval=case.effective_approval(),
                 outcome=outcome,
                 detail=detail,
             )

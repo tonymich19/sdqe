@@ -93,6 +93,10 @@ _REQUIRED: list[tuple[str, str]] = [
     (r"\bmandatory\b", "optional"),
     (r"\bmust(?!\s+not)\b", "must not"),
     (r"(?<!não )\bdeve\b", "não deve"),
+    # Proibição invertida em obrigação (GD-015, decisão de 04/12/2026): "must not" é
+    # mutável; tirar a negação evita a dupla negação "must not not".
+    (r"\bmust not\b", "must"),
+    (r"\bnão deve\b", "deve"),
 ]
 # A cláusula "Dado/Given" vai até o "quando/when" (pode ter vírgulas: "Draft, Sent, or X,").
 _GIVEN_CLAUSE = re.compile(

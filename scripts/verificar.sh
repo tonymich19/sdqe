@@ -4,4 +4,4 @@ set -euo pipefail
 ruff check src tests
 ruff format --check src tests
 mypy src
-pytest --cov --cov-fail-under=85 "$@"
+pytest --cov --cov-fail-under=90 "$@"

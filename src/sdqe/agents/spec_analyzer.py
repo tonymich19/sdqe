@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
@@ -115,16 +116,6 @@ class UndefinedTerm(BaseModel):
     model_config = ConfigDict(extra="forbid")
     term: str = Field(description="Termo copiado LITERALMENTE do critério")
     why: str = Field(description="O que o teste precisa saber desse termo e a spec não diz")
-    inside_case: str | None = Field(
-        default=None,
-        description="Um caso que certamente está dentro do termo sob qualquer definição "
-        "razoável, ou null se não houver",
-    )
-    outside_case: str | None = Field(
-        default=None,
-        description="Um caso que certamente está fora do termo sob qualquer definição "
-        "razoável, ou null se não houver",
-    )
 
 
 class WrittenTerm(BaseModel):
@@ -200,13 +191,17 @@ b) Termos de conjunto, lista, limite ou formato da condição ou do resultado ("
       ("somente", "apenas", "as demais são rejeitadas", tabela com todos os casos).
    2. open_boundary_terms: a spec não escreve o conteúdo, mas o teste pode usar casos
       inequívocos sem adivinhar a regra: casos que a própria spec dá (ex.: outro critério que
-      proíbe algo) ou que qualquer definição razoável aceita (ex.: "ana@" não é um e-mail
-      válido). Escreva esses casos em clear_cases e a dúvida da fronteira em open_question.
+      proíbe algo) ou que decorrem de um sentido técnico objetivo (ex.: "ana@" não é um
+      e-mail válido). Escreva esses casos em clear_cases e a dúvida da fronteira em
+      open_question. O teste cobre só esses casos (cobertura parcial).
    3. undefined_terms: nem a spec escreve, nem há caso inequívoco; o teste teria de
-      adivinhar. Explique em why. Preencha também inside_case e outside_case quando
-      conseguir um caso certamente dentro e um certamente fora (senão null): com os dois
-      casos, o SDQE trata o termo como fronteira aberta.
-   Nunca invente a regra que a spec não escreve. NÃO inclua:
+      adivinhar. Explique em why. Termos de juízo subjetivo ("rapidamente", "fácil",
+      "intuitivo", "agradável", "adequado") sem definição verificável na spec vão SEMPRE
+      aqui: não escolha valores ou exemplos para eles (ex.: "aparece rapidamente" não ganha
+      "em 1 segundo" inventado).
+   Nunca invente a regra, valores ou exemplos que a spec não escreve. NÃO inclua:
+   - termos técnicos ou matemáticos de sentido inequívoco ("não positivo", "inteiro",
+     "maior que 10", "HTTP 200", "ISO 8601"): o sentido já é verificável;
    - termos que o teste satisfaz sem conhecer o conteúdo (ex.: banco vazio já satisfaz
      "nenhum cliente igual existe");
    - detalhes de um resultado que já é verificável: o sinal de uma rejeição vai em d);
@@ -215,7 +210,8 @@ b) Termos de conjunto, lista, limite ou formato da condição ou do resultado ("
      margens, tamanho de tela, dispositivo): quem executa fixa e registra no roteiro, e o
      resultado continua verificável nessa configuração. Vão para a parte 2 como
      detalhe_em_aberto.
-c) contradicts: IDs de outros critérios que não podem ser verdadeiros junto com este.
+c) contradicts: IDs de outros critérios que não podem ser verdadeiros junto com este, pelo
+   texto escrito. Não escolha qual deles vale.
 d) rejection_signal: se o resultado é uma rejeição ou erro, a spec fixa como ela é
    sinalizada (código HTTP, status, texto ou formato da mensagem)? "fixado", "nao_fixado" ou
    "nao_se_aplica" (o resultado não é rejeição). Não repita isso na parte 2.
@@ -230,6 +226,23 @@ valores de negócio nem nas sugestões; formule dúvidas como perguntas. Respond
 ESPECIFICAÇÃO:
 {spec}
 """
+# Marcadores genéricos de juízo subjetivo (não ligados a nenhum projeto). Um termo com um
+# deles só sai do Critical com definição escrita e conferida na spec: casos escolhidos pela IA
+# não bastam (GD-018, decisão humana de 04/12/2026).
+SUBJECTIVE_MARKERS = re.compile(
+    r"\b(rapid\w*|r[áa]pid\w*|quick\w*|fast\w*|lent[oa]s?|lentamente|slow\w*|f[áa]ci\w*|easy|easily|"
+    r"intuitiv\w*|amig[áa]ve\w*|user[- ]friendly|friendly|agrad[áa]ve\w*|pleasant\w*|"
+    r"adequad\w*|adequate\w*|apropriad\w*|appropriate\w*|leg[íi]ve\w*|readable|"
+    r"bonit\w*|beautiful\w*|eficiente\w*|efficient\w*|suave\w*|smooth\w*|"
+    r"razo[áa]ve\w*|reasonabl\w*|satisfat[óo]ri\w*|satisfactor\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def is_subjective(term: str) -> bool:
+    return SUBJECTIVE_MARKERS.search(term) is not None
+
+
 # Uma "definição" de uma ou duas palavras casa em qualquer lugar da spec e não prova nada.
 MIN_DEFINITION_WORDS = 3
 
@@ -309,6 +322,19 @@ def _checks_to_findings(
         for b in chk.open_boundary_terms:
             if normalize(b.term) in undefined:
                 continue
+            if is_subjective(b.term):
+                out.append(
+                    SemanticFinding(
+                        category="termo_sem_definicao",
+                        message=f'"{b.term}": juízo subjetivo sem definição verificável na '
+                        "spec; casos escolhidos pela revisão não substituem a definição.",
+                        suggestion=f'Qual medida objetiva define "{b.term}"?',
+                        excerpt=b.term,
+                        term=b.term,
+                        **base,
+                    )
+                )
+                continue
             if not b.clear_cases.strip():
                 out.append(
                     SemanticFinding(
@@ -325,7 +351,7 @@ def _checks_to_findings(
                 SemanticFinding(
                     category="fronteira_aberta",
                     message=f'Fronteira de "{b.term}" não escrita na spec: {b.open_question} '
-                    f"Casos inequívocos usados no teste: {b.clear_cases}",
+                    f"Cobertura parcial, só com os casos inequívocos: {b.clear_cases}",
                     suggestion=b.open_question,
                     term=b.term,
                     **base,
@@ -343,21 +369,6 @@ def _checks_to_findings(
                 )
             )
         for t in chk.undefined_terms:
-            if (t.inside_case or "").strip() and (t.outside_case or "").strip():
-                # Regra fixa: com um caso certamente dentro e um certamente fora, o teste não
-                # precisa adivinhar a regra; o termo é fronteira aberta, não termo indefinido.
-                out.append(
-                    SemanticFinding(
-                        category="fronteira_aberta",
-                        message=f'Fronteira de "{t.term}" não escrita na spec: {t.why} '
-                        f"Casos inequívocos usados no teste: dentro: {t.inside_case}; "
-                        f"fora: {t.outside_case}",
-                        suggestion=f'O que exatamente "{t.term}" inclui?',
-                        term=t.term,
-                        **base,
-                    )
-                )
-                continue
             out.append(
                 SemanticFinding(
                     category="termo_sem_definicao",
@@ -527,6 +538,8 @@ def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[
         task="analise_semantica",
     )
     alerts: list[Alert] = []
+    contradictions: set[frozenset[str]] = set()
+    owner = {c.id: (r, c) for r, c in doc.all_criteria()}
     critical, errors = _checks_to_findings(review, doc)
     all_ids = {c.id for _, c in doc.all_criteria()} | {r.id for r in doc.requirements}
     unknown = [c.criterion_id for c in review.criteria if c.criterion_id not in all_ids]
@@ -574,6 +587,11 @@ def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[
                 )
             )
             continue
+        if f.category == "contradicao" and crit is not None and f.conflicts_with:
+            pair = frozenset((crit.id, f.conflicts_with))
+            if pair in contradictions:
+                continue  # o outro lado já registrou a mesma contradição
+            contradictions.add(pair)
         alerts.append(
             Alert(
                 id="",
@@ -590,6 +608,24 @@ def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[
                 term=f.term,
             )
         )
+        if f.category == "contradicao" and crit is not None and f.conflicts_with in owner:
+            # Bloqueio simétrico (GD-020): a contradição conferida bloqueia os dois critérios;
+            # o SDQE não escolhe qual regra prevalece.
+            other_req, other = owner[f.conflicts_with]
+            alerts.append(
+                Alert(
+                    id="",
+                    severity=Severity.CRITICAL,
+                    code="CONTRADICAO",
+                    message=f"{other.id} e {crit.id} não podem ser verdadeiros ao mesmo tempo "
+                    f"(bloqueio simétrico da contradição apontada em {crit.id}).",
+                    location=Location(
+                        line=other.line, requirement_id=other_req.id, criterion_id=other.id
+                    ),
+                    source="semantica",
+                    suggestion=f.suggestion,
+                )
+            )
     return alerts, errors
 
 

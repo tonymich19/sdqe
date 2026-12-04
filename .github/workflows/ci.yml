@@ -12,4 +12,4 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check src tests && ruff format --check src tests
       - run: mypy src
-      - run: pytest --cov --cov-fail-under=85
+      - run: pytest --cov --cov-fail-under=90

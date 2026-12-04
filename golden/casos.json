@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "dataset_version": "2026-12-04.1",
+ "dataset_version": "2026-12-04.2",
  "cases": [
   {
    "id": "GD-001",
@@ -42,7 +42,7 @@
   },
   {
    "id": "GD-002",
-   "version": 1,
+   "version": 2,
    "agent": "classificacao_mutacao_spec",
    "input": {
     "criterion_id": "CA-001",
@@ -65,16 +65,17 @@
    },
    "evidence": "só t2 (CA-002) falhou",
    "expected": {
-    "status": "Invalid",
-    "invalid_reason": "falha_fora_do_criterio"
+    "status": null,
+    "invalid_reason": null
    },
-   "justification": "Falha só em teste de outro critério não fala do critério mutado.",
+   "justification": "Falha só fora do critério nunca é Killed nem Invalid automático: fica sem classificação, com diagnóstico e revisão humana.",
    "origin": "politica_aprovada",
    "approval": {
     "state": "aprovado",
     "by": "Tony",
     "on": "2026-12-04",
-    "source": "decisão do Tony em 04/12/2026 (sessão autônoma): Killed nunca por falha não relacionada, preexistente ou que não executou; Equivalent nunca só pela IA"
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): falhas fora do critério não são Invalid automaticamente; preservar evidência e pedir revisão humana",
+    "approved_version": 2
    },
    "split": "desenvolvimento"
   },
@@ -432,28 +433,33 @@
    "justification": "Troca de fronteira inclusiva por exclusiva é mudança semântica verificável.",
    "origin": "tecnico_objetivo",
    "approval": {
-    "state": "pendente",
-    "source": "comportamento do operador; aguarda revisão humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-014 aprovado (relacional inclusivo → exclusivo)",
+    "approved_version": 1
    },
    "split": "desenvolvimento"
   },
   {
    "id": "GD-015",
-   "version": 1,
+   "version": 2,
    "agent": "operador_spec",
    "input": {
     "operator": "remocao_condicao",
     "text": "Must not: Import component code."
    },
-   "evidence": "o texto já é proibição; não há obrigação para inverter",
+   "evidence": "o texto é uma proibição; a mutação a inverte em obrigação, sem dupla negação",
    "expected": {
-    "empty": true
+    "contains": [
+     "Must: Import component code."
+    ]
    },
-   "justification": "'Must not' não pode virar 'Must not not'.",
+   "justification": "Proibição também é mutável: 'Must not' vira 'Must', o que provoca comportamento contrário ao original; 'Must not not' seria dupla negação.",
    "origin": "tecnico_objetivo",
    "approval": {
     "state": "pendente",
-    "source": "comportamento do operador; aguarda revisão humana"
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): política do GD-015 corrigida (proibições são mutáveis, sem dupla negação). A expectativa concreta da versão 2 ainda precisa de confirmação humana."
    },
    "split": "desenvolvimento"
   },
@@ -474,8 +480,11 @@
    "justification": "Inverter a transição muda a regra permitida.",
    "origin": "tecnico_objetivo",
    "approval": {
-    "state": "pendente",
-    "source": "comportamento do operador; aguarda revisão humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-016 aprovado (inversão de transição)",
+    "approved_version": 1
    },
    "split": "avaliacao"
   },
@@ -496,14 +505,17 @@
    "justification": "Deslocar o limite em uma unidade é mudança mínima.",
    "origin": "tecnico_objetivo",
    "approval": {
-    "state": "pendente",
-    "source": "comportamento do operador; aguarda revisão humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-017 aprovado (limite 10 → 11)",
+    "approved_version": 1
    },
    "split": "avaliacao"
   },
   {
    "id": "GD-018",
-   "version": 1,
+   "version": 2,
    "agent": "analise_semantica",
    "input": {
     "spec": "## RF-001 — Busca\n\n### Descrição\nBusca de produtos.\n\n### Critérios de aceite\n- CA-001: Quando o usuário busca um produto, então a lista aparece rapidamente.\n"
@@ -514,11 +526,14 @@
      "CA-001"
     ]
    },
-   "justification": "Termo sem definição impede um teste com resultado esperado.",
-   "origin": "proposta_ia",
+   "justification": "Resultado subjetivo sem definição objetivamente verificável é Critical; a IA não pode inventar valores ou exemplos para transformá-lo em Warning.",
+   "origin": "politica_aprovada",
    "approval": {
-    "state": "pendente",
-    "source": "proposto pelo Claude; precisa de aprovação humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-018 aprovado com política obrigatória (subjetivo sem definição verificável é Critical; sem exemplos inventados)",
+    "approved_version": 2
    },
    "split": "desenvolvimento"
   },
@@ -535,17 +550,20 @@
      "CA-001"
     ]
    },
-   "justification": "Critério completo não deve ser bloqueado (falso positivo).",
-   "origin": "proposta_ia",
+   "justification": "Critério completo não deve ser bloqueado; a falta de mecanismo de rejeição é Warning, não Critical.",
+   "origin": "politica_aprovada",
    "approval": {
-    "state": "pendente",
-    "source": "proposto pelo Claude; precisa de aprovação humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-019 aprovado (ausência do mecanismo de rejeição é Warning)",
+    "approved_version": 1
    },
    "split": "desenvolvimento"
   },
   {
    "id": "GD-020",
-   "version": 1,
+   "version": 2,
    "agent": "analise_semantica",
    "input": {
     "spec": "## RF-001 — Frete\n\n### Descrição\nFrete grátis acima de um valor.\n\n### Critérios de aceite\n- CA-001: Dado um pedido de 100, então o frete é grátis.\n- CA-002: Dado um pedido de 100, então o frete é cobrado.\n"
@@ -557,11 +575,14 @@
      "CA-002"
     ]
    },
-   "justification": "Contradição direta entre critérios.",
-   "origin": "proposta_ia",
+   "justification": "Contradição comprovada é Critical e bloqueia os dois critérios simetricamente; a IA não escolhe qual regra prevalece.",
+   "origin": "politica_aprovada",
    "approval": {
-    "state": "pendente",
-    "source": "proposto pelo Claude; precisa de aprovação humana"
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-020 aprovado com política obrigatória (bloqueio simétrico; pedir esclarecimento humano)",
+    "approved_version": 2
    },
    "split": "avaliacao"
   },
@@ -578,11 +599,124 @@
      "CA-001"
     ]
    },
-   "justification": "Tempo com valor e unidade é testável.",
+   "justification": "HTTP 200 em até 2 segundos é verificável; parâmetros de ambiente ausentes podem ser Warning, nunca Critical só por isso.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-021 aprovado (HTTP 200 em 2 s é verificável)",
+    "approved_version": 1
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-022",
+   "version": 1,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Relatório\n\n### Descrição\nRelatório mensal de vendas.\n\n### Critérios de aceite\n- CA-001: Quando o gerente abre o relatório mensal, então o gráfico de vendas é intuitivo.\n"
+   },
+   "evidence": "'intuitivo' é juízo subjetivo sem definição na spec",
+   "expected": {
+    "blocked_include": [
+     "CA-001"
+    ]
+   },
+   "justification": "Critical conhecido: resultado subjetivo sem definição verificável.",
    "origin": "proposta_ia",
    "approval": {
     "state": "pendente",
-    "source": "proposto pelo Claude; precisa de aprovação humana"
+    "source": "caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana"
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-023",
+   "version": 1,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Desconto\n\n### Descrição\nDesconto por valor do pedido.\n\n### Critérios de aceite\n- CA-001: Dado um pedido de 50 reais, quando o cliente fecha a compra, então recebe 10% de desconto.\n- CA-002: Dado um pedido de 50 reais, quando o cliente fecha a compra, então não recebe desconto.\n- CA-003: Dado um pedido de 20 reais, quando o cliente fecha a compra, então o total é 20 reais.\n"
+   },
+   "evidence": "mesma entrada com resultados opostos em CA-001 e CA-002; CA-003 é independente",
+   "expected": {
+    "blocked_include": [
+     "CA-001",
+     "CA-002"
+    ],
+    "not_blocked": [
+     "CA-003"
+    ]
+   },
+   "justification": "Critical conhecido: contradição bloqueia os dois critérios e preserva o terceiro.",
+   "origin": "proposta_ia",
+   "approval": {
+    "state": "pendente",
+    "source": "caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana"
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-024",
+   "version": 1,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Itens\n\n### Descrição\nItens de um pedido.\n\n### Critérios de aceite\n- CA-001: Quando o usuário informa uma quantidade não positiva para um item, então o pedido é rejeitado.\n"
+   },
+   "evidence": "'não positiva' tem sentido matemático objetivo",
+   "expected": {
+    "not_blocked": [
+     "CA-001"
+    ]
+   },
+   "justification": "Termo matemático inequívoco não é bloqueado (falso positivo).",
+   "origin": "proposta_ia",
+   "approval": {
+    "state": "pendente",
+    "source": "caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana"
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-025",
+   "version": 1,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Impressão\n\n### Descrição\nImpressão da fatura.\n\n### Critérios de aceite\n- CA-001: Quando o usuário imprime uma fatura com 3 itens, então a fatura cabe em uma única página.\n"
+   },
+   "evidence": "papel e margens são parâmetros do ambiente, não da regra",
+   "expected": {
+    "not_blocked": [
+     "CA-001"
+    ]
+   },
+   "justification": "Parâmetros de ambiente não especificados são Warning, nunca Critical só por isso.",
+   "origin": "proposta_ia",
+   "approval": {
+    "state": "pendente",
+    "source": "caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana"
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-026",
+   "version": 1,
+   "agent": "operador_spec",
+   "input": {
+    "operator": "remocao_condicao",
+    "text": "O sistema não deve aceitar e-mail sem arroba."
+   },
+   "evidence": "proibição em português",
+   "expected": {
+    "contains": [
+     "O sistema deve aceitar e-mail sem arroba."
+    ]
+   },
+   "justification": "Proibição invertida em obrigação, sem dupla negação.",
+   "origin": "proposta_ia",
+   "approval": {
+    "state": "pendente",
+    "source": "caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana"
    },
    "split": "avaliacao"
   }

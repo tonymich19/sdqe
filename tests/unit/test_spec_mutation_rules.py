@@ -139,9 +139,22 @@ def test_killed_so_quando_teste_do_criterio_que_passava_falha() -> None:
 
 
 def test_falha_so_em_outro_criterio_nao_conta_como_killed() -> None:
+    """[04/12, decisão humana] Falha fora do critério nunca é Killed nem Invalid automático:
+    fica sem classificação, com diagnóstico e pedido de revisão humana."""
     v = classify(_mut(), {"t1": P, "t2": P}, CRIT, _report({"t1": P, "t2": F}), None)
-    assert v["status"] is MutationStatus.INVALID
-    assert v["invalid_reason"] is InvalidReason.CONTAMINACAO
+    assert v["status"] is None
+    assert "invalid_reason" not in v
+    assert v["needs_human_review"] is True
+    (d,) = v["out_of_criterion"]  # type: ignore[misc]
+    assert d.test == "t2"
+    assert d.diagnosis == "dependencia_ou_alteracao_indevida"
+
+
+def test_falha_de_teste_sem_associacao_e_diagnosticada_como_associacao_ausente() -> None:
+    v = classify(_mut(), {"t1": P, "t9": P}, CRIT, _report({"t1": P, "t9": F}), None)
+    assert v["status"] is None
+    (d,) = v["out_of_criterion"]  # type: ignore[misc]
+    assert (d.test, d.diagnosis, d.linked_criteria) == ("t9", "associacao_ausente", [])
 
 
 def test_falha_preexistente_bloqueia_em_vez_de_matar() -> None:
@@ -184,7 +197,9 @@ def test_obrigacao_e_invertida_e_nao_so_afrouxada() -> None:
     out = [m for m, _ in ops.condition_removal("Must: Return an empty array")]
     assert "Must not: Return an empty array" in out
     assert not any(m.startswith("May") for m in out)
-    assert [m for m, _ in ops.condition_removal("Must not: Import code")] == []
+    # [04/12, GD-015] Proibição também é invertida, sem dupla negação.
+    assert [m for m, _ in ops.condition_removal("Must not: Import code")] == ["Must: Import code"]
+    assert [m for m, _ in ops.condition_removal("O app não deve salvar.")] == ["O app deve salvar."]
 
 
 def test_diff_da_revisao_marca_todas_as_linhas() -> None:

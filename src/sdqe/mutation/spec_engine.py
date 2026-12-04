@@ -36,6 +36,7 @@ from sdqe.contracts.spec_mutation import (
     ExperimentalTest,
     InvalidReason,
     MutantImplementation,
+    OutOfCriterionFailure,
     RepresentationReview,
     SpecMutant,
     SpecMutantResult,
@@ -347,7 +348,22 @@ def classify(
         and o is not TestOutcome.PASSED
         and baseline.get(t) is TestOutcome.PASSED
     )
-    base: dict[str, object] = {"relevant_tests": usable, "other_failures": others}
+    diagnosis = [
+        OutOfCriterionFailure(
+            test=t,
+            linked_criteria=sorted(criterion_of.get(t, [])),
+            diagnosis="dependencia_ou_alteracao_indevida"
+            if criterion_of.get(t)
+            else "associacao_ausente",
+        )
+        for t in others
+    ]
+    base: dict[str, object] = {
+        "relevant_tests": usable,
+        "other_failures": others,
+        "out_of_criterion": diagnosis,
+        "needs_human_review": bool(others),
+    }
     if killing:
         note = (
             f"; também falharam testes de outros critérios: {', '.join(others)}" if others else ""
@@ -372,11 +388,15 @@ def classify(
             + ", ".join(missing),
         }
     if others:
+        # Nunca Killed e nunca Invalid automático: fica sem classificação, fora do score, com
+        # a evidência guardada para revisão humana (decisão de 04/12/2026).
         return {
             **base,
-            "status": MutationStatus.INVALID,
-            "invalid_reason": InvalidReason.CONTAMINACAO,
-            "evidence": "só falharam testes de outros critérios: " + ", ".join(others),
+            "status": None,
+            "evidence": "só falharam testes fora do critério mutado ("
+            + ", ".join(others)
+            + "); sem classificação até revisão humana: associação ausente, dependência "
+            "entre requisitos, alteração indevida do mutante ou evidência insuficiente",
         }
     if equivalence is not None:
         return {
@@ -724,7 +744,9 @@ def run_spec_mutations(
             errors.append(
                 StepError(
                     step=STEP,
-                    code="mutacao_nao_classificada",
+                    code="revisao_humana_necessaria"
+                    if r.needs_human_review
+                    else "mutacao_nao_classificada",
                     message=f"{r.mutant.id}: {r.evidence}",
                 )
             )

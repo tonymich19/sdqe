@@ -82,6 +82,19 @@ class RepresentationReview(_Strict):
     reason: str = Field(min_length=1)
 
 
+class OutOfCriterionFailure(_Strict):
+    """Teste de fora do critério que passou a falhar com o mutante (nunca vira Killed).
+
+    O diagnóstico é só a hipótese que a rastreabilidade permite; quem decide é uma pessoa:
+    associação ausente, dependência legítima entre requisitos, alteração indevida feita pela
+    implementação mutante ou evidência insuficiente (decisão humana de 04/12/2026).
+    """
+
+    test: str
+    linked_criteria: list[str] = []
+    diagnosis: Literal["associacao_ausente", "dependencia_ou_alteracao_indevida"]
+
+
 class SpecMutantResult(_Strict):
     mutant: SpecMutant
     mutated_spec_sha256: str
@@ -99,6 +112,8 @@ class SpecMutantResult(_Strict):
     relevant_tests: list[str] = []
     killing_tests: list[str] = []
     other_failures: list[str] = []
+    out_of_criterion: list[OutOfCriterionFailure] = []
+    needs_human_review: bool = False
     equivalence_justification: str | None = None
     ai_equivalence_claim: str | None = None
     duration_s: float | None = None

@@ -77,3 +77,30 @@ def test_cli_golden(capsys, tmp_path: Path) -> None:
     assert main(["golden", "--arquivo", str(DATASET), "--saida", str(out)]) == 0
     assert "Casos aprovados:" in capsys.readouterr().out
     assert json.loads(out.read_text(encoding="utf-8"))["kind"] == "golden"
+
+
+def test_aprovacao_nao_vale_para_outra_versao_do_caso() -> None:
+    """[04/12] Aprovação vinculada à versão: caso alterado volta a pendente."""
+    from sdqe.golden import GoldenCase
+
+    raw = {
+        "id": "GD-900",
+        "version": 2,
+        "agent": "operador_spec",
+        "input": {"operator": "limite", "text": "até 10 itens"},
+        "evidence": "e",
+        "expected": {"contains": ["até 11 itens"]},
+        "justification": "justificativa longa",
+        "origin": "tecnico_objetivo",
+        "approval": {
+            "state": "aprovado",
+            "by": "Pessoa",
+            "on": "2026-12-04",
+            "source": "s",
+            "approved_version": 1,
+        },
+        "split": "desenvolvimento",
+    }
+    assert GoldenCase.model_validate(raw).effective_approval() == "pendente"
+    raw["approval"]["approved_version"] = 2  # type: ignore[index]
+    assert GoldenCase.model_validate(raw).effective_approval() == "aprovado"

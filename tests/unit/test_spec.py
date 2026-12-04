@@ -273,6 +273,7 @@ def test_critical_semantico_so_vale_com_evidencia_conferida_no_texto(fake_llm) -
     got = sorted((a.code, a.severity.value, a.location.criterion_id) for a in rep.alerts)
     assert got == [
         ("CONTRADICAO", "Critical", "CA-002"),
+        ("CONTRADICAO", "Critical", "CA-003"),  # bloqueio simétrico (GD-020)
         ("DETALHE_EM_ABERTO", "Warning", "CA-001"),
         ("RESULTADO_AUSENTE", "Critical", "CA-002"),
         ("TERMO_SEM_DEFINICAO", "Critical", "CA-001"),
@@ -284,7 +285,7 @@ def test_critical_semantico_so_vale_com_evidencia_conferida_no_texto(fake_llm) -
         "criterio_sem_avaliacao",
     ]
     assert "CA-003" in next(e.message for e in rep.errors if e.code == "criterio_sem_avaliacao")
-    assert rep.blocked_criteria == ["CA-001", "CA-002"]
+    assert rep.blocked_criteria == ["CA-001", "CA-002", "CA-003"]  # CA-003: lado espelhado
 
     # Mesmas entradas, mesma avaliação: mesmos bloqueios (a regra é determinística).
     again = analyze(parse_text(MODELO), fake_llm({"analise_semantica": review}))
@@ -442,18 +443,23 @@ def test_sinal_da_rejeicao_e_pergunta_fixa_com_termo_estavel(fake_llm) -> None: 
     assert rep.blocked_criteria == []
 
 
-def test_termo_indefinido_com_casos_dentro_e_fora_vira_fronteira_aberta(fake_llm) -> None:  # type: ignore[no-untyped-def]
-    """[04/12, benchmark] A IA alternava o mesmo termo entre termo indefinido (Critical) e
-    fronteira aberta (Warning). Regra fixa: com um caso certamente dentro e um certamente fora,
-    o Python decide fronteira aberta; sem os dois casos, continua termo indefinido."""
+def test_termo_subjetivo_nao_vira_fronteira_com_casos_da_ia(fake_llm) -> None:  # type: ignore[no-untyped-def]
+    """[04/12, decisão GD-018] Juízo subjetivo sem definição verificável é Critical. Casos
+    escolhidos pela IA não transformam o Critical em Warning; fronteira com casos objetivos
+    continua Warning, com cobertura parcial."""
     review = {
         "criteria": [
             {
                 "criterion_id": "CA-001",
                 "result_excerpt": "o resultado deve ser Y",
-                "undefined_terms": [
-                    {"term": "Y", "why": "w", "inside_case": "Y igual a 1", "outside_case": "-1"},
-                    {"term": "deve", "why": "w", "inside_case": "x", "outside_case": None},
+                "undefined_terms": [],
+                "open_boundary_terms": [
+                    {
+                        "term": "rapidamente",
+                        "clear_cases": "1 s dentro; 1 h fora",
+                        "open_question": "q",
+                    },
+                    {"term": "Y", "clear_cases": "Y=1 dentro; Y=-1 fora", "open_question": "q"},
                 ],
                 "contradicts": [],
             }
@@ -463,5 +469,40 @@ def test_termo_indefinido_com_casos_dentro_e_fora_vira_fronteira_aberta(fake_llm
     rep = analyze(parse_text(MODELO), fake_llm({"analise_semantica": review}))
     got = sorted((a.code, a.severity.value, a.term) for a in rep.alerts if a.term)
     assert ("FRONTEIRA_ABERTA", "Warning", "Y") in got
-    assert ("TERMO_SEM_DEFINICAO", "Critical", "deve") in got
-    assert "CA-001" in rep.blocked_criteria
+    assert not any(t == "rapidamente" and sev == "Warning" for _, sev, t in got)
+    fronteira = next(a for a in rep.alerts if a.term == "Y")
+    assert "Cobertura parcial" in fronteira.message
+
+
+def test_indefinido_nao_aceita_casos_inventados_no_contrato() -> None:
+    """[04/12, GD-018] O contrato não tem mais campos para a IA propor casos de um termo
+    indefinido: o termo indefinido continua Critical."""
+    import pytest
+    from pydantic import ValidationError
+
+    from sdqe.agents.spec_analyzer import UndefinedTerm, is_subjective
+
+    with pytest.raises(ValidationError):
+        UndefinedTerm.model_validate({"term": "Y", "why": "w", "inside_case": "1"})
+    assert is_subjective("aparece rapidamente")
+    assert is_subjective("interface intuitiva")
+    assert not is_subjective("quantidades não positivas")
+    assert not is_subjective("clear completed")
+
+
+def test_contradicao_bloqueia_os_dois_criterios_uma_vez(fake_llm) -> None:  # type: ignore[no-untyped-def]
+    """[04/12, GD-020] Bloqueio simétrico, sem duplicar quando os dois lados apontam."""
+
+    def chk(ca: str, contra: list[str]):  # type: ignore[no-untyped-def]
+        return {
+            "criterion_id": ca,
+            "result_excerpt": None,
+            "undefined_terms": [],
+            "contradicts": contra,
+        }
+
+    review = {"criteria": [chk("CA-001", ["CA-002"]), chk("CA-002", ["CA-001"])], "findings": []}
+    rep = analyze(parse_text(MODELO), fake_llm({"analise_semantica": review}))
+    contra = sorted(a.location.criterion_id or "" for a in rep.alerts if a.code == "CONTRADICAO")
+    assert contra == ["CA-001", "CA-002"]
+    assert {"CA-001", "CA-002"} <= set(rep.blocked_criteria)

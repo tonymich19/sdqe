@@ -10,6 +10,7 @@ from typing import Any
 import jsonschema
 import pytest
 from indicadores_base import (
+    TEST_FILES,
     Runs,
     alert,
     analysis,
@@ -17,6 +18,7 @@ from indicadores_base import (
     crit,
     execution,
     failure,
+    files_inputs,
     human_records,
     impact,
     link,
@@ -117,6 +119,7 @@ def test_ca_004_sem_analysis(runs: Runs) -> None:
     assert sq["metric"]["value"] is None
     assert sq["classification"] is None
     assert sq["availability"] == "ausente"
+    assert sq["availability_reason"]["code"] == "sem_execucao"
     assert sq["freshness"] is None
 
 
@@ -221,10 +224,12 @@ def test_ca_011_evidencia_experimental(runs: Runs, origin: str) -> None:
 
 
 def test_ca_012_reviewed_coverage(runs: Runs) -> None:
-    runs.cycle([crit("A", origin="oficial")] + [crit(x) for x in "BCD"])
+    runs.cycle(
+        [crit("A", origin="oficial"), crit("B", origin="aprovado_humano")] + [crit(x) for x in "CD"]
+    )
     rc = ind(calc(runs), "requirement_coverage")
     reviewed = next(m for m in rc["secondary_metrics"] if m["name"] == "reviewed_coverage")
-    assert reviewed["value"] == 25.0
+    assert reviewed["value"] == 50.0
 
 
 def test_ca_013_manuais_nao_mudam_cobertura(runs: Runs, tmp_path: Path) -> None:
@@ -409,10 +414,16 @@ def test_ca_070_sem_revisao_de_assercoes(runs: Runs) -> None:
 
 
 def test_ca_071_revisao_de_assercoes(runs: Runs) -> None:
-    runs.cycle([crit("A", origin="oficial")], records=human_records(links=[link("A::t0", "A")]))
-    item = _state(calc(runs), "A")
+    ref = files_inputs()
+    runs.cycle(
+        [crit("A", origin="oficial")],
+        records=human_records(links=[link("A::t0", "A")]),
+        test_files=TEST_FILES,
+        inputs=ref,
+    )
+    item = _state(calc(runs, reference=ref), "A")
     assert item["state"] == "conforme"
-    assert "rastreabilidade_sem_hash" in item["limitations"]
+    assert item["limitations"] == []
 
 
 @pytest.mark.parametrize(("origin", "cov"), [("inferida", "completa"), ("pessoa", "parcial")])
@@ -476,6 +487,7 @@ def test_ca_026_sem_resultados(runs: Runs, step: str | None, avail: str) -> None
     t = _tpr(calc(runs))
     assert t["metric"]["value"] is None
     assert t["availability"] == avail
+    assert t["availability_reason"]["code"] == "sem_resultados"
 
 
 def _manual(status: str) -> dict[str, Any]:
@@ -509,12 +521,13 @@ def test_ca_064_sem_roteiros_executados(runs: Runs) -> None:
 
 def test_ca_058_ca_072_instavel_complementar(runs: Runs) -> None:
     cs = [crit(f"C{i}") for i in range(5)]
-    primary = runs.cycle(cs)
+    ref = files_inputs()
+    primary = runs.cycle(cs, test_files=TEST_FILES, inputs=ref)
     tq = tq_report(
         [("C0::t0", ["instavel"], "f1")] + [(f"C{i}::t0", [], "f1") for i in range(1, 5)]
     )
-    qual = runs.run("qualificar", {"test_quality": tq})
-    doc = calc(runs)
+    qual = runs.run("qualificar", {"test_quality": tq}, inputs=ref)
+    doc = calc(runs, reference=ref)
     t = _tpr(doc)
     assert t["source"]["run_id"] == primary
     assert t["classification"] == "atencao"
@@ -537,7 +550,8 @@ def test_ca_073_complemento_incompativel(runs: Runs) -> None:
     runs.run("qualificar", {"test_quality": tq}, inputs=ref_inputs(tests_sha256="outro"))
     t = _tpr(calc(runs))
     assert t["source"]["complementary"] == []
-    assert "complemento_incompativel" in codes(t)
+    (r,) = [r for r in t["reasons"] if r["code"] == "complemento_incompativel"]
+    assert r["items"] == []
     assert t["classification"] == "adequado"
 
 
@@ -546,14 +560,16 @@ def test_complemento_sem_file_sha_nao_confere(runs: Runs) -> None:
     runs.run("qualificar", {"test_quality": tq_report([("C0::t0", ["instavel"], None)])})
     t = _tpr(calc(runs))
     assert t["source"]["complementary"] == []
-    assert "complemento_incompativel" in codes(t)
+    assert "complemento_nao_verificavel" in codes(t)
 
 
 def test_ca_087_qualificar_mais_recente(runs: Runs) -> None:
-    runs.cycle([crit("C0")])
-    runs.run("qualificar", {"test_quality": tq_report([("C0::t0", ["instavel"], "f")])})
-    newer = runs.run("qualificar", {"test_quality": tq_report([("C0::t0", [], "f")])})
-    doc = calc(runs)
+    ref = files_inputs()
+    runs.cycle([crit("C0")], test_files=TEST_FILES, inputs=ref)
+    tq_old = tq_report([("C0::t0", ["instavel"], "f1")])
+    runs.run("qualificar", {"test_quality": tq_old}, inputs=ref)
+    newer = runs.run("qualificar", {"test_quality": tq_report([("C0::t0", [], "f1")])}, inputs=ref)
+    doc = calc(runs, reference=ref)
     t = _tpr(doc)
     assert t["source"]["complementary"][0]["run_id"] == newer
     assert t["classification"] == "adequado"
@@ -570,9 +586,12 @@ def test_ca_059_teste_sem_criterio(runs: Runs) -> None:
 def test_ca_028_test_id_repetido(runs: Runs) -> None:
     res = [tresult("C0::t"), tresult("C0::t")]
     runs.cycle([crit("C0")], results=res)
-    t = _tpr(calc(runs))
+    doc = calc(runs)
+    t = _tpr(doc)
     assert t["availability"] == "invalido"
     assert t["availability_reason"]["code"] == "test_id_repetido"
+    for name in ("requirement_coverage", "specification_compliance"):
+        assert ind(doc, name)["availability"] == "disponivel"
 
 
 # ------------------------------------------------------------------ RF-005
@@ -727,6 +746,7 @@ def test_ca_043_manifest_sem_gate(runs: Runs) -> None:
     runs.cycle(gate=None)
     qg = ind(calc(runs), "quality_gate")
     assert (qg["availability"], qg["classification"]) == ("ausente", None)
+    assert qg["availability_reason"]["code"] == "gate_nao_gravado"
     assert "gate" not in qg
 
 

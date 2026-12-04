@@ -72,6 +72,25 @@ def test_ca_082_demo_sem_violacao(demo: Path, capsys: pytest.CaptureFixture[str]
     assert _verify(demo, demo / OUT, capsys)[0] == 0
 
 
+def test_ca_101_complemento_real_conferido_por_arquivo(demo: Path) -> None:
+    """Na demo real, o file_sha256 de cada teste de qualificar confere com inputs.test_files."""
+    tpr = _doc(demo)["indicators"]["test_pass_rate"]
+    (comp,) = tpr["source"]["complementary"]
+    assert "file_sha256" in comp["hashes_checked"]
+    assert "complemento_nao_verificavel" not in [r["code"] for r in tpr["reasons"]]
+
+
+def test_ca_100_artefato_adulterado_na_demo(copy: Path) -> None:
+    runs = sorted((copy / ".sdqe" / "runs").iterdir())
+    cycle = next(d for d in runs if (d / "coverage.json").is_file())
+    path = cycle / "coverage.json"
+    path.write_text(path.read_text().replace('"coberto"', '"sem_teste"', 1), encoding="utf-8")
+    assert main(["--projeto", str(copy), "indicadores"]) == 0
+    rc = _doc(copy)["indicators"]["requirement_coverage"]
+    assert rc["availability"] == "invalido"
+    assert rc["availability_reason"]["code"] == "artefato_adulterado"
+
+
 def test_saida_em_outro_arquivo(copy: Path) -> None:
     dst = copy / "fora.json"
     assert main(["--projeto", str(copy), "indicadores", "--saida", str(dst)]) == 0

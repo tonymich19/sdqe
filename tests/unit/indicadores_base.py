@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -31,6 +32,24 @@ def ref_inputs(**over: str | None) -> dict[str, str | None]:
     base: dict[str, str | None] = {h: (None if h in NULLABLE else f"{h[:-7]}-v1") for h in HASHES}
     base.update(over)
     return base
+
+
+TEST_FILES = {"tests/t.py": "f1", "tests/u.py": "f2"}
+
+
+def files_tree(files: dict[str, str]) -> str:
+    """tests_sha256 de uma lista test_files (mesma regra de ``tree_hash``)."""
+    h = hashlib.sha256()
+    for path, sha in files.items():
+        h.update(path.encode())
+        h.update(b"\0")
+        h.update(bytes.fromhex(sha))
+    return h.hexdigest()
+
+
+def files_inputs(files: dict[str, str] | None = None, **over: str | None) -> dict[str, str | None]:
+    """Hashes de referência com tests_sha256 coerente com ``files`` (RF-009)."""
+    return ref_inputs(tests_sha256=files_tree(files or TEST_FILES), **over)
 
 
 T0 = datetime(2026, 12, 4, 10, 0, 0, tzinfo=UTC)
@@ -204,13 +223,28 @@ def review(cid: str, item: str, origin: str, *, valid: bool = True) -> dict[str,
     }
 
 
-def link(test: str, cid: str, origin: str = "pessoa", cov: str = "completa") -> dict[str, Any]:
+def link(
+    test: str,
+    cid: str,
+    origin: str = "pessoa",
+    cov: str = "completa",
+    *,
+    invalid: list[str] | None = None,
+    test_file: str | None = "tests/t.py",
+    test_sha: str | None = "f1",
+) -> dict[str, Any]:
+    """Entrada de rastreabilidade conferida pelo ciclo (RF-009)."""
     return {
         "test": test,
         "criteria": [cid],
         "origin": origin,
         "author": "Tony",
         "coverage": {cid: cov},
+        "test_file": test_file,
+        "test_sha256": test_sha,
+        "criteria_sha256": {cid: "c"},
+        "valid": not invalid,
+        "invalid_reasons": invalid or [],
     }
 
 
@@ -386,6 +420,8 @@ class Runs:
         version: str = "0.1.3",
         gate: dict[str, Any] | str | None = "auto",
         data_origin: str | None = "simulado",
+        test_files: dict[str, str] | None = None,
+        artifact_hashes: bool = True,
     ) -> str:
         self.n += 1
         run_id = f"20261204T10{self.n:02d}00Z-{self.n:06x}"
@@ -412,6 +448,12 @@ class Runs:
             "artifacts": {n: f".sdqe/runs/{run_id}/{n}.json" for n in artifacts},
             "finished_at": (T0 + timedelta(minutes=self.n)).isoformat().replace("+00:00", "Z"),
         }
+        if test_files is not None:
+            inp["test_files"] = [{"path": p, "sha256": h} for p, h in test_files.items()]
+        if version == "0.1.3" and artifact_hashes:
+            manifest["artifact_sha256"] = {
+                n: hashlib.sha256((d / f"{n}.json").read_bytes()).hexdigest() for n in artifacts
+            }
         if version == "0.1.3":
             manifest["data_origin"] = data_origin or "nao_declarada"
             if gate == "auto":

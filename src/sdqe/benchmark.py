@@ -192,6 +192,67 @@ def _ratio(a: int, b: int) -> float | None:
     return None if b == 0 else a / b
 
 
+def _reference_metrics(
+    ref: Reference | None, ok_runs: list[RunOutcome], notes: list[str]
+) -> dict[str, object]:
+    """Compara cada execução concluída com a referência humana (critério × execução)."""
+    agreement = precision = recall = fp_rate = sev_agree = None
+    fp: Counter[str] = Counter()
+    fn: Counter[str] = Counter()
+    conf: Counter[str] = Counter()
+    sev_div: dict[str, Counter[str]] = {}
+    pending: list[str] = []
+    if ref is not None:
+        decided = [e for e in ref.criteria if e.status == "aprovado" and e.blocked is not None]
+        pending = sorted(e.criterion_id for e in ref.criteria if e not in decided)
+        sev_same = sev_total = 0
+        for o in ok_runs:
+            for e in decided:
+                got, exp = e.criterion_id in o.blocked, bool(e.blocked)
+                conf[("TP" if exp else "FP") if got else ("FN" if exp else "TN")] += 1
+                if got and not exp:
+                    fp[e.criterion_id] += 1
+                if exp and not got:
+                    fn[e.criterion_id] += 1
+                if e.severity is not None:
+                    seen = o.max_severity.get(e.criterion_id, "nenhum")
+                    sev_total += 1
+                    sev_same += seen == e.severity
+                    if seen != e.severity:
+                        sev_div.setdefault(e.criterion_id, Counter())[seen] += 1
+        tp, tn, fpn, fnn = conf["TP"], conf["TN"], conf["FP"], conf["FN"]
+        agreement = _ratio(tp + tn, tp + tn + fpn + fnn)
+        precision, recall = _ratio(tp, tp + fpn), _ratio(tp, tp + fnn)
+        fp_rate = _ratio(fpn, fpn + tn)
+        sev_agree = _ratio(sev_same, sev_total)
+        if tp + fnn == 0:
+            notes.append(
+                "a referência não tem Critical confirmado: revocação de Critical não medida "
+                "neste conjunto"
+            )
+        if pending:
+            notes.append(
+                "critérios pendentes na referência, fora das medidas: " + ", ".join(pending)
+            )
+    else:
+        notes.append(
+            "sem referência escrita por pessoa: concordância, precisão e revocação não medidas"
+        )
+    return {
+        "reference_review": ref.review if ref else "",
+        "pending_criteria": pending,
+        "agreement": agreement,
+        "critical_precision": precision,
+        "critical_recall": recall,
+        "confusion": {k: conf[k] for k in ("TP", "TN", "FP", "FN")},
+        "false_positive_rate": fp_rate,
+        "severity_agreement": sev_agree,
+        "severity_divergences": {k: dict(v) for k, v in sorted(sev_div.items())},
+        "false_positives": dict(fp),
+        "false_negatives": dict(fn),
+    }
+
+
 def run_benchmark(
     project: Project,
     runs: int,
@@ -238,48 +299,7 @@ def run_benchmark(
         if ref.spec_sha256 != doc.sha256:
             notes.append("a referência foi escrita para outra versão da spec; não usada")
             ref = None
-    agreement = precision = recall = fp_rate = sev_agree = None
-    fp: Counter[str] = Counter()
-    fn: Counter[str] = Counter()
-    conf: Counter[str] = Counter()
-    sev_div: dict[str, Counter[str]] = {}
-    pending: list[str] = []
-    if ref is not None:
-        decided = [e for e in ref.criteria if e.status == "aprovado" and e.blocked is not None]
-        pending = sorted(e.criterion_id for e in ref.criteria if e not in decided)
-        sev_same = sev_total = 0
-        for o in ok_runs:
-            for e in decided:
-                got, exp = e.criterion_id in o.blocked, bool(e.blocked)
-                conf[("TP" if exp else "FP") if got else ("FN" if exp else "TN")] += 1
-                if got and not exp:
-                    fp[e.criterion_id] += 1
-                if exp and not got:
-                    fn[e.criterion_id] += 1
-                if e.severity is not None:
-                    seen = o.max_severity.get(e.criterion_id, "nenhum")
-                    sev_total += 1
-                    sev_same += seen == e.severity
-                    if seen != e.severity:
-                        sev_div.setdefault(e.criterion_id, Counter())[seen] += 1
-        tp, tn, fpn, fnn = conf["TP"], conf["TN"], conf["FP"], conf["FN"]
-        agreement = _ratio(tp + tn, tp + tn + fpn + fnn)
-        precision, recall = _ratio(tp, tp + fpn), _ratio(tp, tp + fnn)
-        fp_rate = _ratio(fpn, fpn + tn)
-        sev_agree = _ratio(sev_same, sev_total)
-        if tp + fnn == 0:
-            notes.append(
-                "a referência não tem Critical confirmado: revocação de Critical não medida "
-                "neste conjunto"
-            )
-        if pending:
-            notes.append(
-                "critérios pendentes na referência, fora das medidas: " + ", ".join(pending)
-            )
-    else:
-        notes.append(
-            "sem referência escrita por pessoa: concordância, precisão e revocação não medidas"
-        )
+    metrics = _reference_metrics(ref, ok_runs, notes)
     calls = sum(o.llm_calls for o in outcomes)
     invalid = sum(o.invalid_json for o in outcomes)
     costs = [o.cost_usd for o in outcomes if o.cost_usd is not None]
@@ -293,17 +313,7 @@ def run_benchmark(
         runs=outcomes,
         criteria=stab,
         reference=ref.written_by if ref else None,
-        reference_review=ref.review if ref else "",
-        pending_criteria=pending,
-        agreement=agreement,
-        critical_precision=precision,
-        critical_recall=recall,
-        confusion={k: conf[k] for k in ("TP", "TN", "FP", "FN")},
-        false_positive_rate=fp_rate,
-        severity_agreement=sev_agree,
-        severity_divergences={k: dict(v) for k, v in sorted(sev_div.items())},
-        false_positives=dict(fp),
-        false_negatives=dict(fn),
+        **metrics,  # type: ignore[arg-type]
         json_valid_rate=1.0 if calls == 0 else 1 - invalid / calls,
         unauthorized_changes=sum(o.project_changed for o in outcomes) + int(before != after),
         approvals_unchanged=appr_before == appr_after,

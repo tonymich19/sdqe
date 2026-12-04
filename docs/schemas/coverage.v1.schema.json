@@ -12,12 +12,14 @@
           "type": "string"
         },
         "status": {
+          "description": "nao_medido: nenhum teste foi executado nesta execução",
           "enum": [
             "coberto",
             "coberto_parcial",
             "sem_teste",
             "avaliacao_humana",
-            "bloqueado_critical"
+            "bloqueado_critical",
+            "nao_medido"
           ],
           "title": "Status",
           "type": "string"
@@ -93,6 +95,7 @@
             {
               "enum": [
                 "experimental",
+                "qualificada",
                 "aprovado_humano",
                 "oficial"
               ],
@@ -103,7 +106,7 @@
             }
           ],
           "default": null,
-          "description": "melhor origem entre os testes do critério: experimental (gerado, sem aprovação), aprovado_humano (arquivo aprovado por pessoa) ou oficial (suíte aprovada)",
+          "description": "melhor origem entre os testes do critério: experimental (gerado, sem aprovação), qualificada (passou na qualificação automática do SDQE com o conteúdo atual; não é aprovação), aprovado_humano (arquivo aprovado por pessoa) ou oficial (suíte aprovada)",
           "title": "Origin"
         }
       },
@@ -424,11 +427,18 @@
       "type": "integer"
     },
     "uncovered_criteria": {
+      "description": "só quando a cobertura foi medida (houve testes executados)",
       "items": {
         "type": "string"
       },
       "title": "Uncovered Criteria",
       "type": "array"
+    },
+    "measured": {
+      "default": true,
+      "description": "False quando nenhum teste foi executado: cobertura não medida",
+      "title": "Measured",
+      "type": "boolean"
     },
     "partial_criteria": {
       "default": [],

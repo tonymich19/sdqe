@@ -8,7 +8,7 @@ O SDQE detecta problemas na especificação e na qualidade dos testes em projeto
 4. mostra cobertura e impacto das mudanças;
 5. mede, opcionalmente, a força dos testes com mutações do código e da especificação.
 
-Versão 0.1.1, correções da avaliação externa controlada da 0.1.0 (isolamento do Claude CLI, origem da cobertura, modelo e custo registrados). Não é uma certificação para produção. Leia "Limitações" e "Segurança" antes de usar. **O uso em projetos corporativos reais depende da validação de segurança pendente (ver "Segurança") e da autorização da sua organização.**
+Versão 0.1.2, estabilização para distribuição: estados das etapas coerentes, métricas de IA separadas, diagnóstico sem duplicação, cobertura "não medida" quando nada rodou, build identificado no ZIP e investigação dos embutidos do Claude CLI (`docs/mudancas-0.1.2.md`). Não é uma certificação para produção. Leia "Limitações" e "Segurança" antes de usar. **O uso em projetos corporativos reais depende da validação de segurança pendente (ver "Segurança") e da autorização da sua organização.**
 
 ## Pré-requisitos
 
@@ -19,18 +19,22 @@ Versão 0.1.1, correções da avaliação externa controlada da 0.1.0 (isolament
 
 ## Instalação
 
-Um comando, na raiz deste repositório:
+A partir do pacote ZIP (`sdqe-0.1.2.zip`), confira o SHA-256 e extraia numa pasta nova:
 
 ```bash
-bash scripts/instalar.sh          # cria .venv e instala o sdqe nela
-. .venv/bin/activate
-sdqe --version                    # sdqe 0.1.1 (build git <commit>)
-sdqe diagnosticar                 # isolamento da IA, só com dado sintético
+sha256sum -c sdqe-0.1.2.zip.sha256    # deve dizer OK
+unzip sdqe-0.1.2.zip && cd sdqe-0.1.2
+bash scripts/instalar.sh              # cria .venv e instala o sdqe nela
+. .venv/bin/activate                  # em todo terminal novo, nesta pasta
+sdqe --version                        # sdqe 0.1.2 (build v0.1.2 <commit> <data>)
+sdqe diagnosticar                     # isolamento da IA, só com dado sintético
 ```
 
-O script só cria `.venv` dentro do repositório; nada é instalado fora dele. Ele grava o commit em `sdqe --version` e mostra a versão do Claude CLI e se ele está autenticado (só `loggedIn` e o método; nunca tokens, e-mail ou organização).
+De um checkout git, os mesmos comandos a partir de `bash scripts/instalar.sh`; o build mostra `git <commit>`.
 
-### Atualizar da 0.1.0
+O script só cria `.venv` dentro da pasta; nada é instalado fora dele, e rodá-lo de novo refaz a instalação no mesmo lugar. O ZIP traz o arquivo `src/sdqe/BUILD` (versão, commit e data), então `sdqe --version` identifica o build sem `.git`. O script mostra também a versão do Claude CLI e se ele está autenticado (só `loggedIn` e o método; nunca tokens, e-mail ou organização). Para gerar o ZIP a partir de um commit: `bash scripts/empacotar.sh [pasta]` (grava o `.zip` e o `.zip.sha256`).
+
+### Atualizar da 0.1.0 ou da 0.1.1
 
 ```bash
 cd <repositório do sdqe> && git pull           # ou extraia o ZIP novo por cima de uma pasta limpa
@@ -39,7 +43,7 @@ bash scripts/instalar.sh                        # recria a instalação na .venv
 sdqe --version && sdqe diagnosticar
 ```
 
-Mudanças que afetam quem já usa: a linha de cobertura diz a origem dos testes ("por testes experimentais", "aprovados por pessoa" ou "oficiais"); `sdqe analisar` não mostra mais cobertura sem execução; o manifest ganhou `llm`, `ai_isolation`, `test_isolation` e `sdqe_build`, e a etapa `analysis` pode ficar `parcial`; as etapas com IA param se o isolamento não for confirmado ou se o Claude CLI não for uma versão validada. Os demais comandos, formatos e códigos de saída continuam os mesmos. Para desenvolver o próprio SDQE, use `bash scripts/instalar.sh --dev` e depois `bash scripts/verificar.sh` (ruff, mypy strict, pytest e cobertura mínima de 90%).
+Mudanças da 0.1.2 que afetam quem já usa: as etapas no manifest podem ficar `bloqueado` (impedida antes de executar, por exemplo pela versão do CLI) ou `nao_aplicavel` (impacto no primeiro ciclo); geração toda rejeitada fica `falhou` ou `bloqueado` e a execução sem nenhum teste fica `falhou` (código 2); sem testes executados a cobertura é "não medida" (`measured: false`, critérios `nao_medido`); o bloco `llm` do manifest troca `calls` por `requests`, `preventive_blocks`, `attempts`, `sessions_opened`, `probes`, `calls_made` e `failures`; `sdqe diagnosticar` sai com 1 (não 2) para versão do CLI não validada; a cobertura ganha a origem `qualificada`; `--exigir-oficial` sai com 1 quando a cobertura não foi medida. Mudanças da 0.1.1: a linha de cobertura diz a origem dos testes ("por testes experimentais", "aprovados por pessoa" ou "oficiais"); `sdqe analisar` não mostra mais cobertura sem execução; o manifest ganhou `llm`, `ai_isolation`, `test_isolation` e `sdqe_build`, e a etapa `analysis` pode ficar `parcial`; as etapas com IA param se o isolamento não for confirmado ou se o Claude CLI não for uma versão validada. Os demais comandos, formatos e códigos de saída continuam os mesmos. Para desenvolver o próprio SDQE, use `bash scripts/instalar.sh --dev` e depois `bash scripts/verificar.sh` (ruff, mypy strict, pytest e cobertura mínima de 90%).
 
 ### Claude CLI
 
@@ -60,14 +64,26 @@ Configuração opcional no `sdqe.json`:
 - `model`: sem ele, vale o padrão da conta; o modelo **efetivo** de cada chamada fica registrado no manifest e no histórico. `sdqe iniciar` grava `"opus"`. O modelo muda a qualidade: no benchmark de 30 execuções da 0.1.1, a concordância de severidade foi 86,5% com Opus e 68,3% com Sonnet (`docs/evidencias/benchmark-0.1.1.md`). Fixe o modelo para comparar execuções.
 - `env_extra`: só nomes de variáveis de autenticação ou rede aceitos pelo isolamento (por exemplo `ANTHROPIC_BASE_URL`, `CLAUDE_CODE_USE_BEDROCK`); variáveis que religariam MCP, memória ou outro diretório de configuração são recusadas.
 
-Cada chamada tem custo na sua conta do Claude. O console e o manifest mostram chamadas, tokens e o custo **estimado** pelo CLI a preço de tabela (com assinatura OAuth não é cobrança). O benchmark (`sdqe benchmark`) faz uma chamada por execução.
+Cada chamada tem custo na sua conta do Claude. O console e o manifest mostram tokens e o custo **estimado** pelo CLI a preço de tabela (com assinatura OAuth não é cobrança). O benchmark (`sdqe benchmark`) faz uma chamada por execução. A linha `IA:` separa:
+
+| Métrica | O que conta |
+| --- | --- |
+| solicitações | pedidos de IA feitos pelas etapas (um por análise, requisito gerado etc.) |
+| bloqueios preventivos | pedidos parados antes de abrir sessão do CLI (versão não validada, política, configuração, bloqueio anterior) |
+| tentativas | execuções reais do CLI, contando novas tentativas |
+| sessões abertas | sessões do CLI iniciadas |
+| sondas | sondas sintéticas enviadas |
+| chamadas com dados do projeto | prompts do projeto enviados ao modelo |
+| falhas | tentativas reais que não terminaram com resposta válida |
+
+Bloqueio preventivo não conta como sessão, chamada nem falha.
 
 ## Quickstart (5 minutos)
 
 Use a demonstração em Python, num domínio fictício de estoque. Copie a pasta para um diretório novo, para não alterar o repositório:
 
 ```bash
-. .venv/bin/activate              # em todo terminal novo, a partir da raiz do repositório do sdqe
+. .venv/bin/activate              # em todo terminal novo, na pasta do sdqe (ZIP extraído ou repositório)
 DEMO="$(mktemp -d "$HOME/sdqe-demo.XXXX")"
 cp -r exemplos/demo-estoque-python/. "$DEMO"/
 cd "$DEMO"
@@ -77,13 +93,15 @@ sdqe ciclo --sem-ia               # sem IA: estrutura, execução dos testes e c
 sdqe analisar                     # com IA: alertas semânticos da spec
 ```
 
-Saída esperada do `sdqe analisar` (com IA): o critério CA-005 ("prazo razoável") fica bloqueado por um Critical, com o pedido de esclarecimento, e os outros critérios seguem; no fim, as linhas `IA:` (modelo efetivo, tokens, custo estimado) e `Isolamento da IA`. O `sdqe ciclo --sem-ia` mostra 5 de 5 testes passando, "cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial)" e o CA-005 sem teste. Os dois comandos terminam com código 1, porque há um problema de qualidade (critério sem teste, bloqueado ou com classificação aguardando aprovação); isso é o esperado na demo.
+Saída esperada do `sdqe ciclo --sem-ia`: "Execução: 5/5 passaram", "5 de 6 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial)" e o CA-005 sem teste. Saída esperada do `sdqe analisar` (com IA): o critério CA-005 ("prazo razoável") fica bloqueado por um Critical, com o pedido de esclarecimento, e os outros critérios seguem; "Cobertura: não medida", porque `analisar` não roda testes; no fim, as linhas `IA:` e `Isolamento da IA`. Os dois comandos terminam com código 1, porque há um problema de qualidade (critério sem teste, bloqueado ou com classificação aguardando aprovação); isso é o esperado na demo. A demo fixa `"llm": {"model": "opus"}` no `sdqe.json`; troque ou remova para usar outro modelo.
 
 Para ver a geração de testes (o recurso central), apague os testes já gerados e rode o ciclo com IA:
 
 ```bash
 rm -rf tests/sdqe && sdqe ciclo   # gera, executa e propõe a classificação de cada critério
 ```
+
+Saída esperada: "Testes RF-001: gerado tests/sdqe/test_sdqe_rf_001.py", o mesmo para RF-002, "Sem testes por alerta Critical: RF-003", uma proposta de classificação com motivo para cada critério, "Execução: 5/5 passaram" e a linha `IA:` com 3 chamadas com dados do projeto. Os testes gerados são **experimentais** até uma pessoa revisar. Para medir a qualidade deles: `sdqe qualificar` (estabilidade e defeitos estáticos; a cobertura passa a dizer "qualificados pelo SDQE", que **não** é aprovação), `sdqe mutar` e `sdqe mutar-spec`.
 
 Para levar a cobertura de experimental a oficial, uma pessoa revisa os testes e registra a decisão (o SDQE nunca aprova sozinho):
 
@@ -200,7 +218,11 @@ Todos aceitam `--projeto <pasta>` antes do comando (padrão: pasta atual). Lista
 | `sdqe normalizar-alertas arquivos...` | agrupa termos equivalentes entre execuções |
 | `sdqe divergencias` | histórico de divergências do motor de decisão |
 
-Códigos de saída: 0 sem problemas; 1 problema de qualidade (Critical, teste falhando, critério sem teste, classificação sem aprovação, resultado manual sem evidência e, com `--exigir-oficial`, critério sem teste oficial); 2 execução incompleta (inclui IA interrompida por isolamento). `sdqe diagnosticar`: 0 isolada, 1 violada, inconclusiva ou bloqueada, 2 CLI ausente ou sem login; com `--avisar` sempre 0 (só informa; os outros comandos continuam sem enviar dados enquanto o isolamento falhar).
+Códigos de saída: 0 sem problemas; 1 problema de qualidade (Critical, teste falhando, critério sem teste, classificação sem aprovação, resultado manual sem evidência e, com `--exigir-oficial`, critério sem teste oficial ou cobertura não medida); 2 execução incompleta (alguma etapa `falhou`, `parcial` ou `bloqueado`, inclusive IA interrompida por isolamento ou versão do CLI, geração toda rejeitada e execução sem nenhum teste). `sdqe diagnosticar`: 0 isolada, 1 violada, inconclusiva ou bloqueada (inclui versão do CLI não validada), 2 CLI ausente ou sem login;
+
+Estados das etapas no `manifest.json`: `ok` (concluída), `falhou` (tentou e não conseguiu), `parcial` (concluída com parte falha), `bloqueado` (impedida antes de executar: isolamento, versão do CLI ou etapa anterior), `pulado` (desligada pelo comando, por exemplo `--sem-ia`) e `nao_aplicavel` (não se aplica, por exemplo o impacto no primeiro ciclo). A execução fica `incompleta` se alguma etapa estiver `falhou`, `parcial` ou `bloqueado`.
+
+Origem da cobertura: **não medida** (nenhum teste executado), **experimental** (gerado, sem revisão), **qualificada** (passou em `sdqe qualificar` com o conteúdo atual; decisão automática, não é aprovação), **aprovado por pessoa** (`sdqe aprovar-testes`) e **oficial** (`sdqe aprovar-suite`). Só **oficial** passa no gate `--exigir-oficial`. com `--avisar` sempre 0 (só informa; os outros comandos continuam sem enviar dados enquanto o isolamento falhar).
 
 ## Artefatos
 
@@ -294,7 +316,9 @@ O que o SDQE faz:
 | Sintoma | Causa provável | O que fazer |
 | --- | --- | --- |
 | `revisão semântica nao_executada` | CLI ausente, sem login ou `--sem-ia` | rode `sdqe diagnosticar`; confira o `PATH` |
-| `cli_autenticacao` | sessão OAuth expirada ou sem login | `claude auth login` |
+| `cli_autenticacao` | sessão OAuth expirada, sem login ou chave inválida em `llm.env_extra` | `claude auth login`, ou confira a chave repassada |
+| `contexto_de_projeto_nao_confirmado` | o plugin embutido agents-md rodou sem o log confirmar a memória de projeto desligada (versão nova do CLI?) | `sdqe diagnosticar`; use a versão validada |
+| `nenhum_teste_executado` | a pasta de testes existe, mas não tem testes | gere (`sdqe ciclo` com IA) ou confira `test_paths` |
 | `cli_versao_nao_validada` | Claude CLI diferente de 2.1.336 | instale a versão validada (`claude install 2.1.336`) ou valide a nova com `scripts/laboratorio-isolamento/` |
 | `isolamento_violado` ou `isolamento_inconclusivo` | a sessão do CLI carregou MCP, hook, skill, conector ou não confirmou o isolamento | `sdqe diagnosticar` mostra o achado; remova a origem ou fale com o administrador; o SDQE não contorna |
 | `isolamento_politica_organizacao` | a organização impõe servidores MCP | fale com o administrador do Claude Code; as etapas com IA ficam paradas |
@@ -326,6 +350,9 @@ Abra uma issue no repositório ou envie para o responsável pelo projeto com:
 
 ## Documentos
 
+- `CHANGELOG.md`: mudanças por versão.
+- `docs/mudancas-0.1.2.md`: defeitos corrigidos na 0.1.2, com o teste de regressão de cada um.
+- `docs/evidencias/validacao-0.1.2.md`: validações reais da 0.1.2 (CLI real, demos, ZIP).
 - `docs/fluxo.md`: o fluxo com PRD opcional, etapa por etapa.
 - `docs/requisitos.md`: requisitos do SDQE.
 - `docs/decisoes-de-implementacao.md`: contratos, políticas aprovadas, isolamento e falhas.

@@ -279,6 +279,31 @@
           ],
           "default": null,
           "title": "Cli Version"
+        },
+        "request": {
+          "default": 0,
+          "title": "Request",
+          "type": "integer"
+        },
+        "preventive": {
+          "default": false,
+          "title": "Preventive",
+          "type": "boolean"
+        },
+        "session_opened": {
+          "default": false,
+          "title": "Session Opened",
+          "type": "boolean"
+        },
+        "probe_sent": {
+          "default": false,
+          "title": "Probe Sent",
+          "type": "boolean"
+        },
+        "prompt_sent": {
+          "default": false,
+          "title": "Prompt Sent",
+          "type": "boolean"
         }
       },
       "required": [
@@ -292,19 +317,40 @@
     },
     "LLMUsageSummary": {
       "additionalProperties": false,
-      "description": "Modelo efetivo, tokens e custo estimado da execução (P-05, P-09).",
+      "description": "Modelo efetivo, tokens e custo estimado da execução (P-05, P-09).\n\nContagens separadas (0.1.2): uma solicitação pode virar um bloqueio preventivo (nenhuma\nsessão aberta) ou tentativas reais; cada tentativa pode abrir uma sessão, enviar a sonda\nsintética e, se o isolamento for confirmado, enviar o texto do projeto (chamada).",
       "properties": {
-        "calls": {
-          "description": "chamadas pedidas pelas etapas",
-          "title": "Calls",
+        "requests": {
+          "description": "operações de IA pedidas pelas etapas",
+          "title": "Requests",
+          "type": "integer"
+        },
+        "preventive_blocks": {
+          "description": "solicitações barradas antes de abrir sessão",
+          "title": "Preventive Blocks",
           "type": "integer"
         },
         "attempts": {
-          "description": "sessões do CLI abertas, incluindo novas tentativas",
+          "description": "tentativas reais (inclui novas tentativas)",
           "title": "Attempts",
           "type": "integer"
         },
+        "sessions_opened": {
+          "description": "sessões do CLI efetivamente abertas",
+          "title": "Sessions Opened",
+          "type": "integer"
+        },
+        "probes": {
+          "description": "sondas sintéticas enviadas",
+          "title": "Probes",
+          "type": "integer"
+        },
+        "calls_made": {
+          "description": "chamadas com texto do projeto enviadas ao modelo",
+          "title": "Calls Made",
+          "type": "integer"
+        },
         "failures": {
+          "description": "tentativas reais que terminaram em erro",
           "title": "Failures",
           "type": "integer"
         },
@@ -382,8 +428,12 @@
         }
       },
       "required": [
-        "calls",
+        "requests",
+        "preventive_blocks",
         "attempts",
+        "sessions_opened",
+        "probes",
+        "calls_made",
         "failures",
         "duration_s",
         "model_requested",
@@ -563,11 +613,14 @@
         "enum": [
           "ok",
           "falhou",
+          "parcial",
+          "bloqueado",
           "pulado",
-          "parcial"
+          "nao_aplicavel"
         ],
         "type": "string"
       },
+      "description": "ok: concluída; falhou: tentou e não conseguiu; parcial: concluída com parte falha; bloqueado: impedida antes de executar (isolamento, versão do CLI, etapa anterior); pulado: desligada pelo comando ou configuração; nao_aplicavel: não se aplica nesta execução (ex.: impacto no primeiro ciclo)",
       "title": "Steps",
       "type": "object"
     },

@@ -10,3 +10,4 @@ htmlcov/
 .ruff_cache/
 src/sdqe/BUILD
 scripts/laboratorio-isolamento/runs/
+dist/

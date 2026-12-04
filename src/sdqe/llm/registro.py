@@ -40,20 +40,24 @@ def usage_summary(cli: Any, steps_of: dict[int, str]) -> LLMUsageSummary | None:
     by_step: dict[str, dict[str, float | int | None]] = {}
     for c in detail:
         key = c.step or "sem_etapa"
-        s = by_step.setdefault(
-            key, {"chamadas": 0, "tentativas": 0, "falhas": 0, "duracao_s": 0.0, "custo_usd": None}
-        )
-        s["tentativas"] = int(s["tentativas"] or 0) + (1 if c.attempt > 0 else 0)
-        s["chamadas"] = int(s["chamadas"] or 0) + (1 if c.attempt <= 1 else 0)
-        s["falhas"] = int(s["falhas"] or 0) + (0 if c.ok else 1)
+        s = by_step.setdefault(key, dict.fromkeys(STEP_KEYS, 0) | {"custo_usd": None})
+        for name, value in _counts([c]).items():
+            s[name] = int(s[name] or 0) + value
         s["duracao_s"] = round(float(s["duracao_s"] or 0.0) + c.duration_s, 3)
         if c.cost_usd is not None:
             s["custo_usd"] = float(s["custo_usd"] or 0.0) + c.cost_usd
+    for key, s in by_step.items():
+        s["solicitacoes"] = len({c.request for c in detail if (c.step or "sem_etapa") == key})
     requested = getattr(cli, "model", None)
+    n = _counts(detail)
     return LLMUsageSummary(
-        calls=sum(1 for c in detail if c.attempt <= 1),
-        attempts=sum(1 for c in detail if c.attempt > 0),
-        failures=sum(1 for c in detail if not c.ok),
+        requests=int(getattr(cli, "requests", 0) or len({c.request for c in detail})),
+        preventive_blocks=n["bloqueios"],
+        attempts=n["tentativas"],
+        sessions_opened=n["sessoes"],
+        probes=n["sondas"],
+        calls_made=n["chamadas"],
+        failures=n["falhas"],
         duration_s=round(sum(c.duration_s for c in detail), 3),
         model_requested=str(requested) if requested else "padrao_da_conta",
         models_effective=sorted(tokens) or sorted({c.model_init for c in detail if c.model_init}),
@@ -64,17 +68,33 @@ def usage_summary(cli: Any, steps_of: dict[int, str]) -> LLMUsageSummary | None:
     )
 
 
+STEP_KEYS = ("bloqueios", "tentativas", "sessoes", "sondas", "chamadas", "falhas", "duracao_s")
+
+
+def _counts(detail: list[LLMCall]) -> dict[str, int]:
+    """Bloqueio preventivo não é tentativa nem falha; falha é tentativa real com erro."""
+    real = [c for c in detail if not c.preventive]
+    return {
+        "bloqueios": sum(1 for c in detail if c.preventive),
+        "tentativas": len(real),
+        "sessoes": sum(1 for c in real if c.session_opened),
+        "sondas": sum(1 for c in real if c.probe_sent),
+        "chamadas": sum(1 for c in real if c.prompt_sent),
+        "falhas": sum(1 for c in real if not c.ok),
+    }
+
+
 def isolation_summary(cli: Any) -> AIIsolation:
     if not isinstance(cli, ClaudeCLI):
         return AIIsolation(verdict="nao_usada")
-    sessions = [c for c in cli.calls if c.attempt > 0]
+    sessions = [c for c in cli.calls if not c.preventive]
     blocked = cli.blocked
-    findings = [f for c in sessions for f in c.isolation_findings]
+    findings = _unique([f for c in sessions for f in c.isolation_findings])
     if blocked is not None:
         verdict = "violada" if blocked.code == "isolamento_violado" else "bloqueada"
         if blocked.code == "isolamento_inconclusivo":
             verdict = "inconclusiva"
-        findings = findings or [{"code": blocked.code, "detail": blocked.message[:300]}]
+        findings = findings or [{"code": blocked.code, "detail": blocked.message}]
     elif not sessions:
         verdict = "nao_usada"
     elif any(c.isolation not in (None, "isolada") for c in sessions):
@@ -95,6 +115,14 @@ def isolation_summary(cli: Any) -> AIIsolation:
     )
 
 
+def _unique(findings: list[dict[str, str]]) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    for f in findings:
+        if f not in out:
+            out.append(f)
+    return out
+
+
 def isolation_summary_from(rec: CallRecord, err: LLMError | None) -> AIIsolation:
     """Resumo de uma única sessão (diagnóstico)."""
     findings = list(rec.isolation_findings)
@@ -103,7 +131,7 @@ def isolation_summary_from(rec: CallRecord, err: LLMError | None) -> AIIsolation
             err.code, "bloqueada"
         )
         if not findings:
-            findings = [{"code": err.code, "detail": (err.detail or err.message)[:300]}]
+            findings = [{"code": err.code, "detail": err.message}]
     elif rec.isolation in ("isolada", "violada", "inconclusiva"):
         verdict = rec.isolation
     else:
@@ -132,21 +160,23 @@ def console_lines(summary: LLMUsageSummary | None, iso: AIIsolation | None) -> l
         tok_out = sum(t.output_tokens for t in summary.tokens.values())
         models = ", ".join(summary.models_effective) or "não informado"
         lines.append(
-            f"IA: {summary.calls} chamada(s), {summary.attempts} sessão(ões), "
+            f"IA: {summary.requests} solicitação(ões), {summary.preventive_blocks} bloqueio(s) "
+            f"preventivo(s), {summary.attempts} tentativa(s), {summary.sessions_opened} "
+            f"sessão(ões) aberta(s), {summary.calls_made} chamada(s) com dados do projeto, "
             f"{summary.failures} falha(s) · modelo pedido {summary.model_requested}, "
             f"efetivo {models} · tokens entrada {tok_in}, saída {tok_out} · {cost}"
         )
     if iso is not None and iso.verdict != "nao_usada":
         txt = {
             "isolada": "isolada em todas as sessões verificadas (não é garantia absoluta)",
-            "violada": "VIOLADA: chamadas à IA interrompidas; nenhuma chamada foi feita depois "
-            "da detecção (veja em qual etapa ela ocorreu)",
+            "violada": "VIOLADA: chamadas à IA interrompidas na detecção; nenhum dado do "
+            "projeto foi enviado depois dela",
             "inconclusiva": "INCONCLUSIVA: chamadas à IA interrompidas antes do envio de dados",
             "bloqueada": "BLOQUEADA: chamadas à IA não feitas",
         }[iso.verdict]
         lines.append(f"Isolamento da IA (Claude CLI {iso.cli_version or '?'}): {txt}")
-        for f in iso.findings[:6]:
-            lines.append(f"  {f.get('code')}: {f.get('detail', '')[:200]}")
+        for f in iso.findings:
+            lines.append(f"  {f.get('code')}: {f.get('detail', '')}")
         if iso.verdict != "isolada":
             lines.append("  Diagnóstico: `sdqe diagnosticar` (só dados sintéticos)")
     return lines

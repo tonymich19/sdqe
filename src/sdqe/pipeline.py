@@ -64,7 +64,7 @@ from sdqe.contracts import (
 )
 from sdqe.contracts.spec_mutation import SpecMutationReport
 from sdqe.llm import registro
-from sdqe.llm.claude_cli import StructuredLLM, from_config
+from sdqe.llm.claude_cli import ISOLATION_CODES, StructuredLLM, from_config
 from sdqe.mutation.engine import run_mutations
 from sdqe.mutation.spec_engine import run_spec_mutations
 from sdqe.prd.parser import PrdDocument, parse_decisions, parse_prd
@@ -73,7 +73,9 @@ from sdqe.redaction import redact, redact_obj
 from sdqe.spec.parser import parse_file, parse_text
 
 T = TypeVar("T")
-StepState = Literal["ok", "falhou", "pulado", "parcial"]
+StepState = Literal["ok", "falhou", "parcial", "bloqueado", "pulado", "nao_aplicavel"]
+# Estados que tornam a execução incompleta (código de saída 2).
+NOT_DONE: frozenset[str] = frozenset({"falhou", "parcial", "bloqueado"})
 NON_BLOCKING_ERRORS = {
     "alerta_semantico_descartado",
     "avaliacao_nao_conferida",
@@ -136,7 +138,7 @@ class RunContext:
             )
             return None
         self._mark_llm(name, before)
-        self.steps[name] = "ok"
+        self.steps[name] = "bloqueado" if self.llm_blocked(name) else "ok"
         if isinstance(value, BaseModel):
             self.save(name, value)
         return value
@@ -144,6 +146,23 @@ class RunContext:
     def _mark_llm(self, name: str, before: int) -> None:
         for i in range(before, self._llm_calls()):
             self.llm_steps.setdefault(i, name)
+
+    def llm_blocked(self, name: str) -> bool:
+        """A etapa pediu IA e todas as solicitações pararam antes de enviar dados do projeto.
+
+        Bloqueio preventivo (versão do CLI, política, configuração) ou isolamento não
+        confirmado na sonda; nenhuma chamada da etapa teve sucesso.
+        """
+        calls = [
+            c
+            for i, c in enumerate(getattr(self.llm, "calls", None) or [])
+            if self.llm_steps.get(i) == name
+        ]
+        return (
+            bool(calls)
+            and not any(c.ok or c.prompt_sent for c in calls)
+            and all(c.preventive or c.error_code in ISOLATION_CODES for c in calls)
+        )
 
     def skip(self, *names: str) -> None:
         for n in names:
@@ -153,7 +172,7 @@ class RunContext:
         blocking = [e for e in self.errors if e.code not in NON_BLOCKING_ERRORS]
         status = (
             RunStatus.INCOMPLETE
-            if blocking or "falhou" in self.steps.values()
+            if blocking or NOT_DONE & set(self.steps.values())
             else RunStatus.COMPLETE
         )
         manifest = RunManifest(
@@ -327,7 +346,7 @@ def run_cycle(  # noqa: PLR0915
             }
             changed |= {c.requirement_id for c in impact_report.criteria if c.change != "removido"}
     else:
-        ctx.skip("impact")
+        ctx.steps["impact"] = "nao_aplicavel"  # primeiro ciclo: nada para comparar
 
     approved = _approved_kinds(project, doc)
     generation: GenerationReport | None = None
@@ -341,19 +360,23 @@ def run_cycle(  # noqa: PLR0915
         )
         if generation is not None:
             approvals.save_proposals(project, generation.proposals)
+            _mark_generation(ctx, generation)
     else:
         ctx.skip("generation")
 
     execution: ExecutionReport | None = None
-    nothing_to_run = (
-        generation is not None
-        and not generation.files
-        and not any(project.inside(t).exists() for t in project.test_paths)
-    )
-    if execute and not nothing_to_run:
-        execution = ctx.step("execution", lambda: test_executor.execute(project, adapter))
-    else:
+    no_tests_dir = not any(project.inside(t).exists() for t in project.test_paths)
+    gen_state = ctx.steps.get("generation")
+    if not execute:
         ctx.skip("execution")
+    elif generation is not None and no_tests_dir and gen_state in NOT_DONE:
+        # Nada foi gerado porque a geração não concluiu: a execução não pôde acontecer.
+        ctx.steps["execution"] = "bloqueado"
+    elif generation is not None and no_tests_dir and not generation.files:
+        ctx.steps["execution"] = "nao_aplicavel"  # todos os requisitos bloqueados por Critical
+    else:
+        execution = ctx.step("execution", lambda: test_executor.execute(project, adapter))
+        _mark_execution(ctx, execution)
 
     manual: ManualExecutionReport | None = None
     if project.manual_dir.is_dir():
@@ -454,9 +477,43 @@ def _mark_semantic(ctx: RunContext, analysis: AnalysisReport | None) -> None:
     semantic: StepState = {"executada": "ok", "falhou": "falhou"}.get(  # type: ignore[assignment]
         analysis.semantic_review, "pulado"
     )
+    if semantic == "falhou" and ctx.llm_blocked("analysis"):
+        semantic = "bloqueado"
     ctx.steps["analysis_semantic"] = semantic
-    if semantic == "falhou":
+    if semantic in NOT_DONE:
         ctx.steps["analysis"] = "parcial"
+
+
+def _semantic_label(ctx: RunContext, analysis: AnalysisReport) -> str:
+    if ctx.steps.get("analysis_semantic") == "bloqueado":
+        return "bloqueada (nenhum dado do projeto enviado)"
+    return analysis.semantic_review
+
+
+def _mark_generation(ctx: RunContext, generation: GenerationReport) -> None:
+    """Geração toda rejeitada não é sucesso; parte rejeitada é parcial."""
+    rejected = [f for f in generation.files if f.status == "rejeitado"]
+    if not rejected:
+        return
+    if len(rejected) < len(generation.files):
+        ctx.steps["generation"] = "parcial"
+    else:
+        ctx.steps["generation"] = "bloqueado" if ctx.llm_blocked("generation") else "falhou"
+
+
+def _mark_execution(ctx: RunContext, execution: ExecutionReport | None) -> None:
+    """Execução sem nenhum teste não valida nada: é falha, não sucesso."""
+    if execution is None or execution.results:
+        return
+    ctx.steps["execution"] = "falhou"
+    if not any(e.code not in NON_BLOCKING_ERRORS for e in execution.errors):
+        ctx.errors.append(
+            StepError(
+                step="execution",
+                code="nenhum_teste_executado",
+                message="nenhum teste foi encontrado ou executado; nada foi validado",
+            )
+        )
 
 
 def _effective_model(ctx: RunContext) -> str:
@@ -552,13 +609,12 @@ def _spec_mutation_lines(m: SpecMutationReport) -> list[str]:
     ]
     for pr in m.survivor_proposals:
         where = f" ({pr.file})" if pr.file else ""
-        lines.append(f"  Sobrevivente {pr.mutant_id}: {pr.status}{where}: {pr.evidence[:160]}")
+        lines.append(f"  Sobrevivente {pr.mutant_id}: {pr.status}{where}: {pr.evidence}")
     for r in m.mutants:
         st = r.status.value if r.status else "sem classificação"
         why = f" ({r.invalid_reason.value})" if r.invalid_reason else ""
         lines.append(
-            f"  {r.mutant.id} [{r.mutant.operator.value}] {st}{why}: "
-            f'"{r.mutant.mutated_text[:120]}"'
+            f'  {r.mutant.id} [{r.mutant.operator.value}] {st}{why}: "{r.mutant.mutated_text}"'
         )
     return lines
 
@@ -591,7 +647,7 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
             f"Especificação: {len(a.requirements_found)} requisitos, {len(a.criteria_found)} "
             f"critérios · alertas Critical {n[Severity.CRITICAL]}, Warning "
             f"{n[Severity.WARNING]}, Info {n[Severity.INFO]} · revisão semântica "
-            f"{a.semantic_review}"
+            f"{_semantic_label(ctx, a)}"
         )
         for al in a.alerts:
             loc = " ".join(
@@ -644,8 +700,9 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
         for f in g.files:
             manual = [p.criterion_id for p in f.criteria if not p.automatable]
             extra = f" · avaliação humana: {', '.join(manual)}" if manual else ""
-            why = f" ({f.rejection_reason})" if f.status == "rejeitado" else ""
-            lines.append(f"Testes {f.requirement_id}: {f.status} {f.path or ''}{extra}{why}")
+            why = f"({f.rejection_reason})" if f.status == "rejeitado" else ""
+            head = " ".join(x for x in (f.status, f.path or "", why) if x)
+            lines.append(f"Testes {f.requirement_id}: {head}{extra}")
         if g.skipped_blocked:
             lines.append(f"Sem testes por alerta Critical: {', '.join(g.skipped_blocked)}")
         for prop in g.proposals:
@@ -658,20 +715,23 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
     if isinstance(e, ExecutionReport):
         tot = len(e.results)
         ok = sum(1 for r in e.results if r.outcome.value == "passou")
-        lines.append(
-            f"Execução: {ok}/{tot} passaram · sucesso global: "
-            f"{'sim' if e.global_success else 'não'}"
-        )
+        if tot:
+            lines.append(
+                f"Execução: {ok}/{tot} passaram · sucesso global: "
+                f"{'sim' if e.global_success else 'não'}"
+            )
+        else:
+            lines.append("Execução: nenhum teste executado · nada foi validado")
         for r in e.results:
             if r.outcome.value != "passou":
                 lines.append(
                     f"  [{r.outcome.value}] {r.name}: {(r.message or '').splitlines()[0][:160]}"
                 )
     c = ctx.reports.get("coverage")
-    measured = isinstance(e, ExecutionReport)
+    measured = isinstance(c, CoverageReport) and c.measured and isinstance(e, ExecutionReport)
     if isinstance(c, CoverageReport) and not measured:
         # P-11: sem execução não há cobertura; o relatório só guarda a classificação.
-        lines.append("Cobertura: não medida (testes não executados nesta execução)")
+        lines.append("Cobertura: não medida (nenhum teste executado nesta execução)")
         if c.pending_approval:
             lines.append("Classificação aguardando aprovação: " + ", ".join(c.pending_approval))
     elif isinstance(c, CoverageReport):
@@ -703,7 +763,7 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
                 f"{fail.origin} — {fail.basis}. Verificar de novo: {'; '.join(fail.recheck)}"
             )
     elif not measured and ctx.command in ("ciclo", "analisar"):
-        lines.append("Cobertura: não medida (testes não executados nesta execução)")
+        lines.append("Cobertura: não medida (nenhum teste executado nesta execução)")
     if ctx.project.config.approval is None and isinstance(c, CoverageReport):
         lines.append(
             "Aviso: sem bloco 'approval' no sdqe.json, a classificação automático/manual não "
@@ -730,11 +790,11 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
     if isinstance(sm, SpecMutationReport):
         lines += _spec_mutation_lines(sm)
     lines += registro.console_lines(manifest.llm, manifest.ai_isolation)
-    partial = [k for k, v in manifest.steps.items() if v == "parcial"]
-    if partial:
-        lines.append(f"Etapas parciais: {', '.join(partial)}")
+    not_done = [f"{k} ({v})" for k, v in manifest.steps.items() if v in NOT_DONE]
+    if not_done:
+        lines.append(f"Etapas não concluídas: {', '.join(not_done)}")
     for err in manifest.errors:
-        lines.append(f"! {err.step}/{err.code}: {err.message[:300]}")
+        lines.append(f"! {err.step}/{err.code}: {err.message}")
         first = next((ln.strip() for ln in (err.detail or "").splitlines() if ln.strip()), "")
         if first and not first.startswith("Traceback") and first not in err.message:
             lines.append(f"    detalhe: {first[:300]}")
@@ -751,6 +811,8 @@ def exit_code(ctx: RunContext, manifest: RunManifest, *, require_official: bool 
     if manifest.status is RunStatus.INCOMPLETE:
         return 2
     cov = ctx.reports.get("coverage")
+    if require_official and not (isinstance(cov, CoverageReport) and cov.measured):
+        return 1  # gate de CI: cobertura não medida nunca passa como oficial
     if require_official and isinstance(cov, CoverageReport):
         not_official = [
             cc.criterion_id
@@ -771,7 +833,8 @@ def exit_code(ctx: RunContext, manifest: RunManifest, *, require_official: bool 
     if isinstance(e, ExecutionReport) and not e.global_success:
         return 1
     if isinstance(c, CoverageReport) and (
-        (isinstance(e, ExecutionReport) and c.uncovered_criteria) or c.pending_approval
+        (isinstance(e, ExecutionReport) and c.measured and c.uncovered_criteria)
+        or c.pending_approval
     ):
         # Sem execução a cobertura não foi medida (P-11): só a aprovação pendente conta.
         return 1

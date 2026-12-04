@@ -66,7 +66,9 @@ def test_aprovar_testes_recusa_arquivo_fora_dos_testes(app_python: Path) -> None
 
 def test_analisar_sem_execucao_diz_cobertura_nao_medida(app_python: Path, capsys) -> None:  # type: ignore[no-untyped-def]
     main(["--projeto", str(app_python), "analisar", "--sem-ia"])
-    assert "Cobertura: não medida (testes não executados nesta execução)" in capsys.readouterr().out
+    assert (
+        "Cobertura: não medida (nenhum teste executado nesta execução)" in capsys.readouterr().out
+    )
 
 
 def test_versao_mostra_build(capsys) -> None:  # type: ignore[no-untyped-def]

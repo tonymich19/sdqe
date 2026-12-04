@@ -207,6 +207,9 @@ for line in sys.stdin:
     if MODE == "auth":
         res = {{"type": "result", "subtype": "success", "is_error": True,
                 "result": "Not logged in. Please run /login"}}
+    elif MODE == "auth_vaza":
+        res = {{"type": "result", "subtype": "success", "is_error": True,
+                "result": "Failed to authenticate. OAuth token sk-ant-segredo0123456789abcdef expired"}}
     else:
         res = {{"type": "result", "subtype": "success", "is_error": False,
                 "structured_output": {{"status": "ok"}}, "total_cost_usd": 0.002,
@@ -417,7 +420,7 @@ def test_ciclo_com_isolamento_violado_para_a_ia_e_segue_sem_ela(  # type: ignore
     assert main(["--projeto", str(app_python), "analisar"]) == 2
     out = capsys.readouterr().out
     assert "Isolamento da IA (Claude CLI 2.1.336): VIOLADA" in out
-    assert "Etapas parciais: analysis" in out
+    assert "Etapas não concluídas: analysis (parcial), analysis_semantic (bloqueado)" in out
     assert "isolamento_violado" in out
     assert "Cobertura: não medida" in out
     assert _sent(log) == [isolamento.PROBE_PROMPT]  # nenhum texto da spec saiu
@@ -426,7 +429,7 @@ def test_ciclo_com_isolamento_violado_para_a_ia_e_segue_sem_ela(  # type: ignore
         (app_python / run["dir"] / "manifest.json").read_text("utf-8")
     )
     assert manifest.steps["analysis"] == "parcial"
-    assert manifest.steps["analysis_semantic"] == "falhou"
+    assert manifest.steps["analysis_semantic"] == "bloqueado"  # parou na sonda, antes dos dados
     assert manifest.ai_isolation is not None
     assert manifest.ai_isolation.verdict == "violada"
     assert manifest.llm is not None

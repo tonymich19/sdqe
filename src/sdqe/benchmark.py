@@ -152,12 +152,13 @@ def _one(project: Project, index: int, llm: StructuredLLM | None) -> RunOutcome:
             errors.append(f"{type(exc).__name__}: {exc}"[:300])
             report = None
         changed = _snapshot(cp) != before
-    calls = getattr(runner, "calls", [])
+    # Só tentativas reais: bloqueio preventivo não é chamada (métricas da 0.1.2).
+    calls = [c for c in getattr(runner, "calls", []) if not getattr(c, "preventive", False)]
     invalid = sum(1 for c in calls if not c.ok and c.error_code in INVALID_JSON)
     costs = [c.cost_usd for c in calls if c.cost_usd is not None]
     tokens = _tokens(calls)
     models = sorted({m for c in calls for m in (getattr(c, "models", None) or {})})
-    isos = [getattr(c, "isolation", None) for c in calls if getattr(c, "attempt", 1) > 0]
+    isos = [getattr(c, "isolation", None) for c in calls]
     isolation = (
         None
         if not isos or all(i is None for i in isos)

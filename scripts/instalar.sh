@@ -10,13 +10,15 @@ if [ "${1:-}" = "--dev" ]; then
 else
   .venv/bin/pip install -q .
 fi
-# Grava o build (commit) ao lado do pacote instalado: `sdqe --version` mostra o que roda.
-BUILD="$(git describe --always --dirty --abbrev=12 2>/dev/null || echo desconhecido)"
+# Build (P-14): o ZIP distribuível já traz src/sdqe/BUILD, copiado para o pacote na
+# instalação. Num checkout git sem esse arquivo, grava o commit ao lado do pacote instalado.
 PKG="$(.venv/bin/python -c 'import sdqe, pathlib; print(pathlib.Path(sdqe.__file__).parent)')"
-case "$PKG" in
-  "$PWD/src/"*) ;;                       # modo --dev (editável): o commit vem do git
-  *) echo "git $BUILD" > "$PKG/BUILD" ;;
-esac
+if [ ! -s src/sdqe/BUILD ] && git rev-parse --git-dir >/dev/null 2>&1; then
+  case "$PKG" in
+    "$PWD/src/"*) ;;                     # modo --dev (editável): o commit vem do git
+    *) echo "git $(git describe --always --dirty --abbrev=12)" > "$PKG/BUILD" ;;
+  esac
+fi
 .venv/bin/sdqe --version
 if ! command -v claude >/dev/null 2>&1; then
   echo "Aviso: Claude CLI não encontrado no PATH; use --sem-ia ou instale e autentique o CLI."

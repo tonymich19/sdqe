@@ -52,7 +52,7 @@ sdqe ciclo --sem-ia               # sem IA: estrutura, execução dos testes e c
 sdqe analisar                     # com IA: alertas semânticos da spec
 ```
 
-Saída esperada do `sdqe analisar` (com IA): o critério CA-005 ("prazo razoável") fica bloqueado por um Critical, com o pedido de esclarecimento, e os outros critérios seguem. O `sdqe ciclo --sem-ia` mostra 5 de 5 testes passando e o CA-005 sem teste.
+Saída esperada do `sdqe analisar` (com IA): o critério CA-005 ("prazo razoável") fica bloqueado por um Critical, com o pedido de esclarecimento, e os outros critérios seguem. O `sdqe ciclo --sem-ia` mostra 5 de 5 testes passando e o CA-005 sem teste. Os dois comandos terminam com código 1, porque há um problema de qualidade (critério sem teste ou bloqueado); isso é o esperado na demo.
 
 Para começar um projeto seu, na raiz da aplicação:
 

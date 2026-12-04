@@ -40,6 +40,7 @@ from sdqe.agents import (
     test_executor,
     test_generator,
     test_quality,
+    testability,
 )
 from sdqe.agents.spec_analyzer import PrdContext
 from sdqe.contracts import (
@@ -444,6 +445,16 @@ def _log_decisions(ctx: RunContext, analysis: AnalysisReport, doc: SpecDocument)
     decision_log.append(project.state_dir / decision_log.LOG_NAME, decisions)
 
 
+def run_testability_only(ctx: RunContext) -> RunManifest:
+    doc = parse_file(ctx.project.spec_path).document
+    llm = ctx.llm
+    if llm is None:
+        ctx.skip("testability")
+    else:
+        ctx.step("testability", lambda: testability.classify(doc, ctx.project, ctx.adapter, llm))
+    return ctx.finish(input_versions(ctx.project, doc.sha256))
+
+
 def run_quality_only(ctx: RunContext, repetitions: int) -> RunManifest:
     doc = parse_file(ctx.project.spec_path).document
     partial: set[str] = set()
@@ -643,6 +654,9 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
         for mu in m.mutants:
             if mu.status and mu.status.value == "Survived":
                 lines.append(f"  Survived: {mu.file}:{mu.line} {mu.original} -> {mu.replacement}")
+    tb = ctx.reports.get("testability")
+    if isinstance(tb, testability.TestabilityReport):
+        lines += testability.summarize(tb)
     tq = ctx.reports.get("test_quality")
     if isinstance(tq, test_quality.TestQualityReport):
         lines += _quality_lines(tq)

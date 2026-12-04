@@ -231,6 +231,22 @@ mutação de código, que pergunta o mesmo sobre o código.
     de outro requisito pode ser citada como definição; e uma paráfrase correta falha. Os
     dois casos aparecem como `avaliacao_nao_conferida`, para revisão.
 
+### 6.5 Testabilidade por perguntas fixas (`sdqe testabilidade`) [Implementação 04/12]
+
+- A IA só responde a 8 perguntas fixas por critério (resultado identificável com trecho
+  literal; observável por programa; interface; julgamento humano; dependências externas;
+  partes; limites técnicos). Se a integração alcança a interface (pergunta 4) é decidido
+  pelo Python, pela lista de interfaces que as integrações de teste alcançam.
+- O Python decide duas classificações separadas: testabilidade conceitual (o critério em
+  tese) e capacidade atual (com a integração configurada). Classes: `automatico`, `manual`,
+  `hibrido`, `indeterminado`.
+- Híbrido: cada parte (trecho literal do critério) tem sua classe e motivo. Parte citada que
+  não está no critério é ignorada e registrada.
+- Aprovações vigentes não mudam. Quando a análise nova difere, o relatório mostra o impacto
+  e diz que a aprovação continua valendo até uma pessoa revisar.
+- Ainda não ligado à geração de testes: hoje é um relatório; a geração continua usando a
+  classificação aprovada.
+
 ## 7. Segurança, integridade e falhas
 
 - [Redefinida 03/12] RNF02: alterações e comandos ficam limitados ao projeto indicado, e segredos são mascarados nos resultados.

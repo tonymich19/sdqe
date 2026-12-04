@@ -29,6 +29,7 @@ from sdqe.pipeline import (
     run_prd,
     run_quality_only,
     run_spec_mutation_only,
+    run_testability_only,
     summarize,
 )
 from sdqe.project import CONFIG_NAME, ConfigError, Project
@@ -65,6 +66,7 @@ def _parser() -> argparse.ArgumentParser:
     sp.add_argument("--por", required=True, help="pessoa que aprova")
     qa = sub.add_parser("qualificar", help="qualifica os testes gerados (escada de níveis)")
     qa.add_argument("--repeticoes", type=int, default=3, help="execuções para medir estabilidade")
+    sub.add_parser("testabilidade", help="perguntas fixas de testabilidade por critério")
     sub.add_parser("divergencias", help="decisões por critério ao longo das execuções")
     g = sub.add_parser("golden", help="avalia os agentes do SDQE com o Golden Dataset")
     g.add_argument("--arquivo", type=Path, default=Path("golden/casos.json"))
@@ -178,6 +180,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "impacto":
             ctx = build_context(root, "impacto", use_llm=False)
             manifest = run_impact(ctx, args.anterior)
+        elif args.cmd == "testabilidade":
+            ctx = build_context(root, "testabilidade", use_llm=True)
+            manifest = run_testability_only(ctx)
         elif args.cmd == "qualificar":
             ctx = build_context(root, "qualificar", use_llm=False)
             manifest = run_quality_only(ctx, max(1, args.repeticoes))

@@ -12,7 +12,9 @@ Escolhas de implementação:
 * Cópia nova da aplicação (sem ``.git``, ``.sdqe`` e caches) para a referência e para cada
   mutação; ``node_modules`` e ``.venv`` entram como links somente para leitura de uso.
 * Alvos: arquivos em ``source_paths`` com extensão da integração, excluindo arquivos de
-  teste. Ordem determinística; ``max_mutants`` limita pelos primeiros da lista.
+  teste. Ordem determinística; ``max_mutants`` reparte a amostra entre os arquivos
+  (rodízio: 1ª mutação de cada arquivo, depois a 2ª...), para não gastar o limite todo
+  nos primeiros arquivos em ordem alfabética.
 * Classificação: erro de sintaxe, ou testes que não conseguiram rodar sem nenhuma
   asserção falhando -> ``Invalid`` (o código mutado não iniciou); algum teste falhou por
   asserção ou exceção durante o teste -> ``Killed``; todos passaram -> ``Survived``
@@ -59,6 +61,20 @@ class EquivalenceFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: str = "1.0"
     equivalences: list[Equivalence] = []
+
+
+def spread_sample(muts: list[Mutation], limit: int) -> list[Mutation]:
+    """Escolhe até ``limit`` mutações em rodízio entre arquivos, mantendo a ordem de cada um."""
+    by_file: dict[str, list[Mutation]] = {}
+    for m in muts:
+        by_file.setdefault(m.file, []).append(m)
+    out: list[Mutation] = []
+    queues = list(by_file.values())
+    i = 0
+    while len(out) < limit and any(i < len(q) for q in queues):
+        out += [q[i] for q in queues if i < len(q)][: limit - len(out)]
+        i += 1
+    return out
 
 
 def load_equivalences(path: Path) -> tuple[dict[str, Equivalence], StepError | None]:
@@ -258,7 +274,7 @@ def run_mutations(project: Project, adapter: TechAdapter) -> MutationReport:
         if reference_ok:
             muts = enumerate_mutations(project, adapter)
             if project.config.mutation.max_mutants:
-                muts = muts[: project.config.mutation.max_mutants]
+                muts = spread_sample(muts, project.config.mutation.max_mutants)
             for m in muts:
                 try:
                     mutants.append(_evaluate(m, project, adapter, eq))

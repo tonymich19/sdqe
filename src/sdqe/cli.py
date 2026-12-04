@@ -2,7 +2,8 @@
 
 Comandos: ``prd`` (perguntas antes da spec), ``ciclo`` (fluxo principal), ``analisar``,
 ``aprovar`` (classificação automático/manual), ``impacto``, ``mutar``, ``mutar-spec``,
-``aprovar-suite`` (ato humano), ``golden``, ``iniciar``.
+``aprovar-testes`` e ``aprovar-suite`` (atos humanos), ``golden``, ``iniciar``,
+``diagnosticar`` (isolamento da IA, só com dados sintéticos).
 Códigos de saída: 0 sem problemas; 1 problemas de qualidade; 2 execução incompleta ou erro
 de configuração.
 """
@@ -10,15 +11,19 @@ de configuração.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sdqe import __version__, alert_normalization, approvals, benchmark, decision_log, golden
+from sdqe import alert_normalization, approvals, benchmark, decision_log, golden
 from sdqe.adapters import REGISTRY
+from sdqe.agents import test_quality
+from sdqe.build_info import version_text
 from sdqe.contracts.spec_mutation import SuiteApproval
-from sdqe.llm.claude_cli import ClaudeCLI
+from sdqe.llm import isolamento, registro
+from sdqe.llm.claude_cli import ClaudeCLI, diagnose, from_config
 from sdqe.mutation.spec_engine import suite_fingerprint
 from sdqe.pipeline import (
     build_context,
@@ -32,13 +37,13 @@ from sdqe.pipeline import (
     run_testability_only,
     summarize,
 )
-from sdqe.project import CONFIG_NAME, ConfigError, Project
+from sdqe.project import CONFIG_NAME, ConfigError, LLMConfig, Project
 from sdqe.spec.parser import parse_file
 
 
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="sdqe", description=__doc__.splitlines()[0])
-    p.add_argument("--version", action="version", version=f"sdqe {__version__}")
+    p.add_argument("--version", action="version", version=version_text())
     p.add_argument("--projeto", type=Path, default=Path("."), help="raiz da aplicação avaliada")
     sub = p.add_subparsers(dest="cmd", required=True)
     q = sub.add_parser("prd", help="analisa o PRD e lista as perguntas antes da spec")
@@ -52,6 +57,11 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("--sem-ia", action="store_true", help="só análise estrutural e execução")
     c.add_argument("--sem-execucao", action="store_true")
     c.add_argument("--mutacao", action="store_true", help="inclui testes de mutação")
+    c.add_argument(
+        "--exigir-oficial",
+        action="store_true",
+        help="sai com 1 se algum critério estiver coberto só por testes não oficiais",
+    )
     a = sub.add_parser("analisar", help="somente análise da especificação")
     a.add_argument("--sem-ia", action="store_true")
     i = sub.add_parser("impacto", help="compara a especificação atual com uma anterior")
@@ -60,6 +70,11 @@ def _parser() -> argparse.ArgumentParser:
     ms = sub.add_parser("mutar-spec", help="mutação da especificação (testes de referência)")
     ms.add_argument("--sem-ia", action="store_true", help="só operadores determinísticos")
     ms.add_argument("--criterios", nargs="+", help="limita a mutação a estes critérios")
+    at = sub.add_parser(
+        "aprovar-testes", help="registra que uma pessoa revisou estes arquivos de teste"
+    )
+    at.add_argument("arquivos", nargs="+", help="caminhos relativos à raiz do projeto")
+    at.add_argument("--por", required=True, help="pessoa que revisou")
     sp = sub.add_parser(
         "aprovar-suite", help="registra que uma pessoa aprovou a suíte atual como oficial"
     )
@@ -82,6 +97,20 @@ def _parser() -> argparse.ArgumentParser:
         "--incluir-reservada", action="store_true", help="roda a divisão reservada (avaliação)"
     )
     g.add_argument("--saida", type=Path, help="grava o relatório JSON neste arquivo")
+    dg = sub.add_parser(
+        "diagnosticar",
+        help="verifica o isolamento do Claude CLI com uma sonda sintética (sem dados do projeto)",
+    )
+    dg.add_argument(
+        "--avisar",
+        action="store_true",
+        help="só informa: sai com 0 mesmo se o isolamento falhar (não libera o envio de dados)",
+    )
+    dg.add_argument(
+        "--guardar-log",
+        type=Path,
+        help="copia o log de depuração da sessão sintética (pode conter dados do ambiente)",
+    )
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
@@ -100,6 +129,11 @@ def _init(root: Path, adapter: str) -> int:
         "source_paths": ["app" if py else "src"],
         "generated_tests_dir": "tests/sdqe" if py else "test/sdqe",
         "app_context": "spec/contexto.md",
+        # Aprovação humana da classificação automático/manual (etapa 6). Liste as pessoas
+        # designadas em "approvers"; vazio aceita qualquer nome informado em `sdqe aprovar`.
+        "approval": {"file": "sdqe-aprovacoes.json", "approvers": []},
+        # Modelo fixo para resultados reproduzíveis; sem o campo vale o padrão da conta.
+        "llm": {"model": "opus"},
     }
     if adapter == "comando":
         # Exemplo para Gradle (Kotlin/Java); troque pelo executor do seu projeto.
@@ -126,6 +160,20 @@ def _approve(root: Path, args: argparse.Namespace) -> int:
     for r in records:
         what = f"corrigida de {r.proposed} para {r.decided}" if r.corrected else r.decided
         print(f"{r.criterion_id}: classificação {what}, registrada por {r.approved_by}")
+    return 0
+
+
+def _approve_tests(root: Path, files: list[str], by: str) -> int:
+    """Comando humano: aprova arquivos de teste com o conteúdo atual (nível aprovado_humano)."""
+    project = Project.load(root)
+    when = datetime.now(UTC).isoformat(timespec="seconds")
+    try:
+        recs = test_quality.approve_test_files(project, files, by, when)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
+    for r in recs:
+        print(f"{r.file}: aprovado por {r.approved_by} ({r.sha256[:12]}); mudou, perde o selo.")
     return 0
 
 
@@ -156,6 +204,47 @@ def _golden(args: argparse.Namespace) -> int:
     return 0 if report.scored_passed == report.scored_total else 1
 
 
+def _diagnose(root: Path, args: argparse.Namespace) -> int:
+    """Sonda isolada com dado sintético. Nunca lê nem envia arquivos do projeto."""
+    cfg = LLMConfig()  # sem projeto: perfil padrão
+    with contextlib.suppress(ConfigError, FileNotFoundError, OSError):
+        cfg = Project.load(root).config.llm
+    model = cfg.model
+    cli = from_config(cfg)
+    rec, err = diagnose(cli, args.guardar_log)
+    iso = registro.isolation_summary_from(rec, err)
+    print(f"{version_text()} · diagnóstico do isolamento da IA (dado sintético)")
+    print(
+        f"Claude CLI: {rec.cli_version or 'não lido'} · validadas: "
+        f"{', '.join(sorted(isolamento.VALIDATED_CLI_VERSIONS))}"
+    )
+    print(
+        f"Modelo pedido: {model or 'padrao_da_conta'} · efetivo: "
+        f"{', '.join(sorted(rec.models)) or rec.model_init or 'não informado'}"
+    )
+    print(f"Variáveis repassadas (só nomes): {', '.join(cli.last_env_names) or 'nenhuma'}")
+    print(f"Resultado: {iso.verdict}")
+    for f in iso.findings:
+        print(f"  {f.get('code')}: {f.get('detail', '')[:300]}")
+    if err is not None:
+        print(f"  {err.code}: {err.message}")
+    if args.guardar_log:
+        print(
+            f"Log de depuração em {args.guardar_log} (trate como sensível; não anexe a "
+            "chamados sem revisar)"
+        )
+    print("Nota: a sonda reduz riscos; não é garantia absoluta de isolamento.")
+    if iso.verdict == "isolada":
+        return 0
+    if args.avisar:
+        print(
+            "Modo --avisar: só informativo. Os comandos do SDQE continuam sem enviar dados "
+            "do projeto enquanto o isolamento falhar."
+        )
+        return 0
+    return 2 if err is not None and err.code.startswith("cli_") else 1
+
+
 def _benchmark(root: Path, runs: int, parallel: int) -> int:
     if runs < 1 or parallel < 1:
         print("execuções e paralelo devem ser pelo menos 1", file=sys.stderr)
@@ -182,6 +271,8 @@ def main(argv: list[str] | None = None) -> int:
         runs = [r for f in args.arquivos for r in alert_normalization.keys_from_file(f)]
         print(alert_normalization.summarize(alert_normalization.normalize_runs(runs)))
         return 0
+    if args.cmd == "diagnosticar":
+        return _diagnose(root, args)
     if args.cmd == "benchmark":
         return _benchmark(root, args.execucoes, args.paralelo)
     if args.cmd == "divergencias":
@@ -192,6 +283,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "aprovar":
             return _approve(root, args)
+        if args.cmd == "aprovar-testes":
+            return _approve_tests(root, args.arquivos, args.por)
         if args.cmd == "aprovar-suite":
             return _approve_suite(root, args.por)
         if args.cmd == "prd":
@@ -224,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Erro de configuração: {exc}", file=sys.stderr)
         return 2
     print(summarize(ctx, manifest))
-    return exit_code(ctx, manifest)
+    return exit_code(ctx, manifest, require_official=bool(getattr(args, "exigir_oficial", False)))
 
 
 if __name__ == "__main__":

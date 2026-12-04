@@ -87,6 +87,24 @@
             }
           ],
           "default": null
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "enum": [
+                "experimental",
+                "aprovado_humano",
+                "oficial"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "melhor origem entre os testes do critério: experimental (gerado, sem aprovação), aprovado_humano (arquivo aprovado por pessoa) ou oficial (suíte aprovada)",
+          "title": "Origin"
         }
       },
       "required": [
@@ -460,6 +478,34 @@
         "$ref": "#/$defs/FailureTriage"
       },
       "title": "Failures",
+      "type": "array"
+    },
+    "suite": {
+      "default": "experimental",
+      "description": "estado da suíte (aprovar-suite); P-04",
+      "enum": [
+        "oficial",
+        "experimental"
+      ],
+      "title": "Suite",
+      "type": "string"
+    },
+    "origin_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "default": {},
+      "description": "critérios completamente cobertos por origem do melhor teste",
+      "title": "Origin Counts",
+      "type": "object"
+    },
+    "experimental_only": {
+      "default": [],
+      "description": "critérios cobertos só por testes ainda não aprovados por pessoa",
+      "items": {
+        "type": "string"
+      },
+      "title": "Experimental Only",
       "type": "array"
     }
   },

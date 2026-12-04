@@ -2,8 +2,16 @@
   "schema_version": "1.0",
   "spec": "spec/requisitos.md",
   "adapter": "python-pytest",
-  "source_paths": ["app"],
+  "source_paths": [
+    "app"
+  ],
   "generated_tests_dir": "tests/sdqe",
   "app_context": "spec/contexto.md",
-  "mutation": {"timeout_s": 60}
+  "mutation": {
+    "timeout_s": 60
+  },
+  "approval": {
+    "file": "sdqe-aprovacoes.json",
+    "approvers": []
+  }
 }

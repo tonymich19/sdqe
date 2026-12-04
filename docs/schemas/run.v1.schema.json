@@ -1,5 +1,81 @@
 {
   "$defs": {
+    "AIIsolation": {
+      "additionalProperties": false,
+      "description": "Isolamento do agente de IA; não é garantia absoluta (docs/validacao-isolamento-cli.md).",
+      "properties": {
+        "verdict": {
+          "enum": [
+            "isolada",
+            "violada",
+            "inconclusiva",
+            "bloqueada",
+            "nao_usada"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "cli_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cli Version"
+        },
+        "validated_versions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Validated Versions",
+          "type": "array"
+        },
+        "profile": {
+          "default": [],
+          "description": "flags fixas do perfil, sem o schema",
+          "items": {
+            "type": "string"
+          },
+          "title": "Profile",
+          "type": "array"
+        },
+        "env_names": {
+          "default": [],
+          "description": "nomes (não valores) repassados ao CLI",
+          "items": {
+            "type": "string"
+          },
+          "title": "Env Names",
+          "type": "array"
+        },
+        "findings": {
+          "default": [],
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "note": {
+          "default": "sonda sintética na mesma sessão de cada chamada; detecção de MCP, conectores, hooks, skills, memória e advisor. Reduz riscos; não é garantia absoluta",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "verdict"
+      ],
+      "title": "AIIsolation",
+      "type": "object"
+    },
     "InputVersions": {
       "additionalProperties": false,
       "description": "Identificação das entradas usadas (RNF04).",
@@ -80,6 +156,295 @@
       "title": "InputVersions",
       "type": "object"
     },
+    "LLMCall": {
+      "additionalProperties": false,
+      "description": "Uma tentativa de chamada ao agente de IA (uma sessão isolada do CLI).",
+      "properties": {
+        "step": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "attempt": {
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Code"
+        },
+        "duration_s": {
+          "title": "Duration S",
+          "type": "number"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "model_requested": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Requested"
+        },
+        "model_init": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Init"
+        },
+        "models": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ModelUsageRecord"
+          },
+          "default": {},
+          "title": "Models",
+          "type": "object"
+        },
+        "isolation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "isolada, violada, inconclusiva ou bloqueada_politica",
+          "title": "Isolation"
+        },
+        "isolation_findings": {
+          "default": [],
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "title": "Isolation Findings",
+          "type": "array"
+        },
+        "cli_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cli Version"
+        }
+      },
+      "required": [
+        "task",
+        "attempt",
+        "ok",
+        "duration_s"
+      ],
+      "title": "LLMCall",
+      "type": "object"
+    },
+    "LLMUsageSummary": {
+      "additionalProperties": false,
+      "description": "Modelo efetivo, tokens e custo estimado da execução (P-05, P-09).",
+      "properties": {
+        "calls": {
+          "description": "chamadas pedidas pelas etapas",
+          "title": "Calls",
+          "type": "integer"
+        },
+        "attempts": {
+          "description": "sessões do CLI abertas, incluindo novas tentativas",
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "failures": {
+          "title": "Failures",
+          "type": "integer"
+        },
+        "duration_s": {
+          "title": "Duration S",
+          "type": "number"
+        },
+        "model_requested": {
+          "description": "valor de llm.model, ou 'padrao_da_conta' quando ausente",
+          "title": "Model Requested",
+          "type": "string"
+        },
+        "models_effective": {
+          "description": "modelos que responderam, lidos da resposta",
+          "items": {
+            "type": "string"
+          },
+          "title": "Models Effective",
+          "type": "array"
+        },
+        "tokens": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ModelUsageRecord"
+          },
+          "default": {},
+          "title": "Tokens",
+          "type": "object"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "soma do custo estimado; None quando o CLI não informou",
+          "title": "Cost Usd"
+        },
+        "cost_note": {
+          "default": "custo estimado pelo Claude CLI a preço de tabela (costBasis); com assinatura OAuth não corresponde a cobrança",
+          "title": "Cost Note",
+          "type": "string"
+        },
+        "by_step": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "default": {},
+          "title": "By Step",
+          "type": "object"
+        },
+        "calls_detail": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LLMCall"
+          },
+          "title": "Calls Detail",
+          "type": "array"
+        }
+      },
+      "required": [
+        "calls",
+        "attempts",
+        "failures",
+        "duration_s",
+        "model_requested",
+        "models_effective"
+      ],
+      "title": "LLMUsageSummary",
+      "type": "object"
+    },
+    "ModelUsageRecord": {
+      "additionalProperties": false,
+      "description": "Uso por modelo informado pelo Claude CLI (``modelUsage``).",
+      "properties": {
+        "input_tokens": {
+          "default": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "cache_read_tokens": {
+          "default": 0,
+          "title": "Cache Read Tokens",
+          "type": "integer"
+        },
+        "cache_creation_tokens": {
+          "default": 0,
+          "title": "Cache Creation Tokens",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "estimativa do CLI; com OAuth não é cobrança",
+          "title": "Cost Usd"
+        },
+        "cost_basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Basis"
+        }
+      },
+      "title": "ModelUsageRecord",
+      "type": "object"
+    },
     "RunStatus": {
       "enum": [
         "completa",
@@ -124,6 +489,24 @@
       ],
       "title": "StepError",
       "type": "object"
+    },
+    "TestRunIsolation": {
+      "additionalProperties": false,
+      "description": "Proteção da execução dos testes gerados (não é sandbox).",
+      "properties": {
+        "mechanism": {
+          "default": "restricted_env",
+          "title": "Mechanism",
+          "type": "string"
+        },
+        "note": {
+          "default": "os testes rodam como processo comum do usuário, com ambiente de variáveis reduzido; têm acesso ao sistema de arquivos e à rede. restricted_env não é sandbox",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "title": "TestRunIsolation",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -153,6 +536,18 @@
       "title": "Sdqe Version",
       "type": "string"
     },
+    "sdqe_build": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sdqe Build"
+    },
     "command": {
       "title": "Command",
       "type": "string"
@@ -168,7 +563,8 @@
         "enum": [
           "ok",
           "falhou",
-          "pulado"
+          "pulado",
+          "parcial"
         ],
         "type": "string"
       },
@@ -189,6 +585,35 @@
       },
       "title": "Errors",
       "type": "array"
+    },
+    "llm": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LLMUsageSummary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "ai_isolation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AIIsolation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "test_isolation": {
+      "$ref": "#/$defs/TestRunIsolation",
+      "default": {
+        "mechanism": "restricted_env",
+        "note": "os testes rodam como processo comum do usuário, com ambiente de variáveis reduzido; têm acesso ao sistema de arquivos e à rede. restricted_env não é sandbox"
+      }
     },
     "finished_at": {
       "anyOf": [

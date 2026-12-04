@@ -1,0 +1,10 @@
+2026-12-04T16:02:49.801Z [DEBUG] [claudeai-mcp] Disabled via env var
+2026-12-04T16:02:49.843Z [DEBUG] Loaded 1 unique skills (1 unconditional, 0 conditional, managed: 0, user: 1, project: 0, additional: 0, legacy commands: 0)
+2026-12-04T16:02:49.881Z [DEBUG] hooks module cc-plugin-agents-md@builtin loaded (native, environment 1, tier builtin); events: session.start
+2026-12-04T16:02:49.891Z [DEBUG] Registered 0 hooks from 5 plugins
+2026-12-04T16:02:50.051Z [DEBUG] MCP server "canario_usuario": Starting connection with timeout of 30000ms
+2026-12-04T16:02:50.176Z [DEBUG] MCP server "canario_usuario": Successfully connected (transport: stdio) in 205ms
+2026-12-04T16:02:50.177Z [DEBUG] [MCP] Server "canario_usuario" connected with subscribe=false
+2026-12-04T16:02:50.201Z [DEBUG] [MCP] Server "canario_projeto" connected with subscribe=false
+2026-12-04T16:02:50.209Z [DEBUG] Hooks: SessionStart:startup [/SANITIZADO/hook.py usuario] finished with status 0 (165ms)
+2026-12-04T16:02:50.220Z [DEBUG] Hooks: UserPromptSubmit [/SANITIZADO/hook.py projeto] finished with status 0 (175ms)

@@ -121,6 +121,8 @@ def coverage(  # noqa: PLR0915
     approvals: dict[str, ApprovalRecord] | None = None,
     proposed: dict[str, TestKind] | None = None,
     stale: set[str] | None = None,
+    test_origins: dict[str, str] | None = None,
+    suite: Literal["oficial", "experimental"] = "experimental",
 ) -> CoverageReport:
     by_crit: dict[str, list[TestResult]] = {}
     orphan: list[str] = []
@@ -160,6 +162,10 @@ def coverage(  # noqa: PLR0915
             if a.term not in parts:
                 parts.append(a.term)
     stale = stale or set()
+    origins = test_origins or {}
+    rank = {"experimental": 0, "aprovado_humano": 1, "oficial": 2}
+    origin_counts = dict.fromkeys(rank, 0)
+    experimental_only: list[str] = []
 
     reqs: list[RequirementCoverage] = []
     auto_total = auto_ok = human = n_blocked = 0
@@ -215,6 +221,10 @@ def coverage(  # noqa: PLR0915
                 status, note = "coberto", None
                 auto_total += 1
                 auto_ok += 1
+                best = max(rank[origins.get(t.test_id, "experimental")] for t in tests)
+                origin_counts[list(rank)[best]] += 1
+                if best == 0:
+                    experimental_only.append(c.id)
             else:
                 status, note = "sem_teste", None
                 auto_total += 1
@@ -245,10 +255,12 @@ def coverage(  # noqa: PLR0915
                     approval=approval,
                     manual_result=mres,
                     open_parts=open_parts.get(c.id, []),
+                    origin=_best_origin(tests, origins, rank) if tests else None,
                 )
             )
         reqs.append(RequirementCoverage(requirement_id=req.id, title=req.title, criteria=items))
     summary = f"{auto_ok} de {auto_total} automatizáveis completamente cobertos"
+    summary += _origin_clause(auto_ok, origin_counts, suite)
     if partial:
         summary += f"; {len(partial)} com teste parcial"
     summary += f"; {human} para avaliação humana"
@@ -278,6 +290,35 @@ def coverage(  # noqa: PLR0915
         manual_summary=manual_summary,
         pending_approval=pending_approval,
         failures=failures,
+        suite=suite,
+        origin_counts=origin_counts,
+        experimental_only=experimental_only,
+    )
+
+
+def _best_origin(
+    tests: list[TestResult], origins: dict[str, str], rank: dict[str, int]
+) -> Literal["experimental", "aprovado_humano", "oficial"]:
+    best = max(rank[origins.get(t.test_id, "experimental")] for t in tests)
+    return ("experimental", "aprovado_humano", "oficial")[best]
+
+
+def _origin_clause(covered: int, counts: dict[str, int], suite: str) -> str:
+    """P-04: deixa claro se a cobertura vem de testes experimentais ou oficiais."""
+    if not covered:
+        return ""
+    if counts["oficial"] == covered:
+        return " por testes oficiais"
+    if suite != "oficial" and counts["aprovado_humano"] == covered:
+        return " por testes aprovados por pessoa (suíte não oficial)"
+    if suite != "oficial":
+        return (
+            f" por testes experimentais ({counts['aprovado_humano']} com teste aprovado por "
+            "pessoa; suíte não oficial)"
+        )
+    return (
+        f" ({counts['oficial']} por testes oficiais, "
+        f"{covered - counts['oficial']} ainda sem aprovação oficial)"
     )
 
 

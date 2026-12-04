@@ -415,7 +415,7 @@ def test_comparacao_spec_prd_aponta_divergencias_com_trecho(  # type: ignore[no-
     assert isinstance(cov, CoverageReport)
     assert (
         cov.summary
-        == "2 de 2 automatizáveis completamente cobertos; 0 para avaliação humana; 2 bloqueados por alerta Critical"
+        == "2 de 2 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial); 0 para avaliação humana; 2 bloqueados por alerta Critical"
     )
     assert exit_code(ctx, manifest) == 1
     assert 'PRD RN-001, linha 7: "Reservar exatamente' in summarize(ctx, manifest)
@@ -513,7 +513,10 @@ def test_aprovacao_da_classificacao_e_resultados_manuais_separados(  # type: ign
     assert isinstance(ex, ExecutionReport)
     assert isinstance(man, ManualExecutionReport)
     assert cov.pending_approval == []
-    assert cov.summary == "3 de 3 automatizáveis completamente cobertos; 1 para avaliação humana"
+    assert (
+        cov.summary
+        == "3 de 3 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial); 1 para avaliação humana"
+    )
     assert cov.manual_summary == (
         "1 cenários manuais: 0 passaram, 0 falharam, 1 aguardando execução humana"
     )
@@ -547,7 +550,10 @@ def test_aprovacao_da_classificacao_e_resultados_manuais_separados(  # type: ign
         cov.manual_summary
         == "1 cenários manuais: 1 passaram, 0 falharam, 0 aguardando execução humana"
     )
-    assert cov.summary == "3 de 3 automatizáveis completamente cobertos; 1 para avaliação humana"
+    assert (
+        cov.summary
+        == "3 de 3 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial); 1 para avaliação humana"
+    )
     assert exit_code(ctx, manifest) == 0
 
     # Correção da classificação: CA-004 passa a automático, com motivo registrado.
@@ -574,7 +580,10 @@ def test_aprovacao_da_classificacao_e_resultados_manuais_separados(  # type: ign
     assert "CA-004=automatico" in prompt  # a decisão humana manda na geração
     cov = ctx.reports["coverage"]
     assert isinstance(cov, CoverageReport)
-    assert cov.summary == "4 de 4 automatizáveis completamente cobertos; 0 para avaliação humana"
+    assert (
+        cov.summary
+        == "4 de 4 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial); 0 para avaliação humana"
+    )
     assert cov.manual_summary is None
 
     # Mudar o critério expira a aprovação.
@@ -834,7 +843,7 @@ def test_parte_testada_nao_faz_o_criterio_inteiro_aparecer_como_validado(  # typ
     assert cov.partial_criteria == ["CA-003"]
     assert cov.automatable_with_test == 2  # CA-003 não entra na contagem de completos
     assert cov.summary.startswith(
-        "2 de 3 automatizáveis completamente cobertos; 1 com teste parcial"
+        "2 de 3 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial); 1 com teste parcial"
     )
     assert "CA-003" not in cov.uncovered_criteria
     assert "teste parcial" in summarize(ctx, manifest)

@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from sdqe.adapters.command import CommandConfig
 from sdqe.contracts import InputVersions
 from sdqe.contracts.spec_mutation import SpecMutationConfig
+from sdqe.llm.isolamento import IsolationConfigError, build_env
 
 CONFIG_NAME = "sdqe.json"
 IGNORED_DIRS = {
@@ -52,8 +53,26 @@ class MutationConfig(BaseModel):
 
 class LLMConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    model: str | None = None
+    model: str | None = Field(
+        default=None, description="ausente: modelo padrão da conta; o efetivo é registrado"
+    )
     timeout_s: float = Field(default=300, gt=0)
+    executable: str = Field(
+        default="claude", description="Claude CLI a usar (nome no PATH ou caminho absoluto)"
+    )
+    env_extra: list[str] = Field(
+        default_factory=list,
+        description="variáveis de autenticação ou rede repassadas ao Claude CLI (só nomes "
+        "aceitos pelo isolamento, ex.: ANTHROPIC_BASE_URL)",
+    )
+
+    @model_validator(mode="after")
+    def _env_extra_permitidas(self) -> LLMConfig:
+        try:
+            build_env({}, self.env_extra)
+        except IsolationConfigError as exc:
+            raise ValueError(str(exc)) from exc
+        return self
 
 
 class PrdConfig(BaseModel):

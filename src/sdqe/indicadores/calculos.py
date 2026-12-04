@@ -344,12 +344,16 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
     reviews: list[Any] = []
     links: list[Any] = []
     hid: str | None = None
+    trace_ok = False
+    verifiable = run.hashed("coverage", "registros_humanos") and hr.status == "ok"
+    files = run.test_files
     if hr.status == "ok":
         rec: HumanRecordsReport = hr.model
         hid = reg.artifact(run, "registros_humanos")
         m.artifacts.append(hid)
         reviews = list(enumerate(rec.failure_reviews))
         links = list(enumerate(rec.traceability))
+        trace_ok = rec.traceability_sha256 == run.inputs.get("traceability_sha256")
     else:
         m.limitations.append("registros_humanos_ausentes")
     probable: dict[str, tuple[str, str]] = {}
@@ -400,19 +404,25 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
             state, reasons = "indicio_conformidade", ["evidencia_experimental"]
         else:
             match = [
-                k
+                (k, ln)
                 for k, ln in links
                 if ln.origin == "pessoa"
                 and cid in ln.criteria
                 and ln.coverage.get(cid) == "completa"
                 and any(ln.test in t.test_id for t in cc.tests)
             ]
-            if match and hid is not None:
-                state = "conforme"
-                limitations = ["rastreabilidade_sem_hash"]
-                ev.append(reg.evidence(hid, f"/traceability/{match[0]}"))
-            else:
+            if not verifiable:
+                state, reasons = "indicio_conformidade", ["evidencia_nao_verificavel"]
+            elif not match:
                 state, reasons = "indicio_conformidade", ["assercoes_nao_revisadas"]
+            else:
+                checks = [(k, _link_problem(ln, files, trace_ok)) for k, ln in match]
+                good = [k for k, problem in checks if problem is None]
+                if good and hid is not None:
+                    state = "conforme"
+                    ev.append(reg.evidence(hid, f"/traceability/{good[0]}"))
+                else:
+                    state, reasons = "indicio_conformidade", [str(checks[0][1])]
         prob = probable.get(cid) if failing else None
         if prob:
             ev.append(prob[1])
@@ -468,8 +478,6 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
             reason("conformidade_nao_comprovada", "critério sem conformidade comprovada", pending)
         )
     m.critical_items = confirmed_ids
-    if "rastreabilidade_sem_hash" in {lim for i in m.items for lim in i.limitations}:
-        m.limitations.append("rastreabilidade_sem_hash")
     if confirmed_ids:
         m.classification = "critico"
     elif any(i.state != "conforme" for i in m.items):
@@ -488,7 +496,36 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
     return m
 
 
+def _link_problem(ln: Any, files: dict[str, str] | None, trace_ok: bool) -> str | None:
+    """Motivo pelo qual a revisão das asserções não sustenta "conforme" (RF-009), ou None."""
+    if "sem_hash" in ln.invalid_reasons:
+        return "rastreabilidade_nao_verificavel"
+    if not ln.valid:
+        return "rastreabilidade_desatualizada"
+    executed = files.get(ln.test_file) if files is not None and ln.test_file else None
+    if executed is None or executed != ln.test_sha256 or not trace_ok:
+        return "rastreabilidade_incompativel"
+    return None
+
+
 # ------------------------------------------------------------------ Test Pass Rate
+
+
+def _complement_check(
+    q: Run, run: Run, ids: list[str], files: dict[str, str] | None
+) -> tuple[str, list[str]]:
+    """("ok" | "incompativel" | "nao_verificavel", testes com file_sha256 divergente)."""
+    keys = ("app_sha256", "tests_sha256", "config_sha256")
+    if any(q.inputs[k] != run.inputs[k] for k in keys):
+        return "incompativel", []
+    rep: TestQualityReport = q.load("test_quality").model
+    used = [t for t in rep.tests if t.test_id in ids]
+    if files is None or any(
+        t.file is None or t.file_sha256 is None or t.file not in files for t in used
+    ):
+        return "nao_verificavel", []
+    diverge = [t.test_id for t in used if files[t.file or ""] != t.file_sha256]
+    return ("incompativel", diverge) if diverge else ("ok", [])
 
 
 def _complement(
@@ -496,27 +533,35 @@ def _complement(
 ) -> TestQualityReport | None:
     keys = ("app_sha256", "tests_sha256", "config_sha256")
     valid = [q for q in qual_runs if q.load("test_quality").status == "ok"]
+    files = run.test_files
     match = None
+    outcomes: list[tuple[str, list[str]]] = []
     for q in reversed(valid):
-        rep: TestQualityReport = q.load("test_quality").model
-        if any(q.inputs[k] != run.inputs[k] for k in keys):
-            continue
-        used = [t for t in rep.tests if t.test_id in ids]
-        if any(t.file_sha256 is None for t in used):
-            continue
-        match = q
-        break
+        outcome = _complement_check(q, run, ids, files)
+        if outcome[0] == "ok":
+            match = q
+            break
+        outcomes.append(outcome)
     if match is None:
-        if valid:
+        if any(kind == "nao_verificavel" for kind, _ in outcomes):
+            m.reasons.append(
+                reason(
+                    "complemento_nao_verificavel",
+                    "o file_sha256 da execução de qualificar não pode ser conferido com a "
+                    "fonte primária",
+                )
+            )
+        elif outcomes:
             m.reasons.append(
                 reason(
                     "complemento_incompativel",
                     "nenhuma execução de qualificar confere com a fonte primária",
+                    [t for _, tests in outcomes for t in tests],
                 )
             )
         return None
     qid = reg.artifact(match, "test_quality")
-    rep = match.load("test_quality").model
+    rep: TestQualityReport = match.load("test_quality").model
     unstable = [
         (k, t.test_id)
         for k, t in enumerate(rep.tests)

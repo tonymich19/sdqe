@@ -303,9 +303,11 @@ def _state(doc: dict[str, Any], cid: str) -> dict[str, Any]:
 
 
 def test_ca_015_falha_em_investigacao(runs: Runs) -> None:
+    ref = files_inputs()
     runs.cycle([crit("A", outcomes=["falhou"]), crit("B", origin="oficial")],
-               records=human_records(links=[link("B::t0", "B")]))  # fmt: skip
-    doc = calc(runs)
+               records=human_records(links=[link("B::t0", "B")]),
+               test_files=TEST_FILES, inputs=ref)  # fmt: skip
+    doc = calc(runs, reference=ref)
     assert _state(doc, "A")["state"] == "falha_em_investigacao"
     assert _state(doc, "B")["state"] == "conforme"
     assert _sc(doc)["classification"] == "atencao"
@@ -487,7 +489,8 @@ def test_ca_026_sem_resultados(runs: Runs, step: str | None, avail: str) -> None
     t = _tpr(calc(runs))
     assert t["metric"]["value"] is None
     assert t["availability"] == avail
-    assert t["availability_reason"]["code"] == "sem_resultados"
+    code = "sem_execucao" if step == "pulado" else "sem_resultados"
+    assert t["availability_reason"]["code"] == code
 
 
 def _manual(status: str) -> dict[str, Any]:

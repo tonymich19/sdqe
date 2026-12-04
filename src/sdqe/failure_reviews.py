@@ -11,18 +11,16 @@ Escolhas de implementação:
 * As falhas revisáveis são as do ``coverage.json`` do ciclo mais recente que mediu a
   cobertura. Sem ciclo, o comando recusa.
 * O ciclo grava ``registros_humanos.json`` com as revisões e a rastreabilidade como estavam
-  na execução, e a validade de cada revisão.
+  na execução, e a validade de cada revisão e de cada entrada (``sdqe.rastreabilidade``).
 """
 
 from __future__ import annotations
 
 import hashlib
-import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pydantic import ValidationError
-
+from sdqe import rastreabilidade
 from sdqe.agents import test_quality
 from sdqe.approvals import criterion_sha
 from sdqe.contracts import CoverageReport, FailureTriage, SpecDocument
@@ -34,7 +32,6 @@ from sdqe.contracts.reviews import (
     HumanRecordsReport,
     InvalidReason,
 )
-from sdqe.contracts.spec_mutation import TraceabilityFile
 from sdqe.project import FAILURE_REVIEWS, ConfigError, Project, tree_hash
 
 
@@ -158,18 +155,10 @@ def human_records(
         checked.append(
             CheckedFailureReview(**r.model_dump(), valid=not bad, invalid_reasons=sorted(bad))
         )
-    trace_path = project.inside(project.config.spec_mutation.traceability)
-    links = []
-    if trace_path.is_file():
-        try:
-            links = TraceabilityFile.model_validate(
-                json.loads(trace_path.read_text(encoding="utf-8"))
-            ).links
-        except (ValueError, ValidationError) as exc:
-            raise ConfigError(f"rastreabilidade inválida: {exc}") from exc
+    links = rastreabilidade.check(project, doc, rastreabilidade.load(project).links)
     return HumanRecordsReport(
         failure_reviews=checked,
         failure_reviews_sha256=_sha_file(project.inside(FAILURE_REVIEWS)),
         traceability=links,
-        traceability_sha256=_sha_file(trace_path),
+        traceability_sha256=_sha_file(rastreabilidade.path(project)),
     )

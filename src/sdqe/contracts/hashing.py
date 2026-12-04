@@ -46,14 +46,34 @@ def iter_files(base: Path, root: Path) -> list[Path]:
     return out
 
 
-def tree_hash(root: Path, rels: list[str]) -> str:
-    h = hashlib.sha256()
+def file_hashes(root: Path, rels: list[str]) -> list[tuple[str, str]]:
+    """(caminho relativo, sha256) de cada arquivo, na ordem usada por ``tree_hash`` (RF-009)."""
+    out = []
     for rel in rels:
         base = (root / rel).resolve()
         if not base.exists():
             continue
         for f in iter_files(base, root):
-            h.update(f.relative_to(root).as_posix().encode())
-            h.update(b"\0")
-            h.update(hashlib.sha256(f.read_bytes()).digest())
+            out.append((f.relative_to(root).as_posix(), hashlib.sha256(f.read_bytes()).hexdigest()))
+    return out
+
+
+def _tree(items: list[tuple[str, bytes]]) -> str:
+    h = hashlib.sha256()
+    for path, digest in items:
+        h.update(path.encode())
+        h.update(b"\0")
+        h.update(digest)
     return h.hexdigest()
+
+
+def tree_hash_pairs(pairs: list[tuple[str, str]]) -> str | None:
+    """``tree_hash`` a partir de ``file_hashes``; None se um sha256 não é hexadecimal."""
+    try:
+        return _tree([(path, bytes.fromhex(sha)) for path, sha in pairs])
+    except ValueError:
+        return None
+
+
+def tree_hash(root: Path, rels: list[str]) -> str:
+    return _tree([(path, bytes.fromhex(sha)) for path, sha in file_hashes(root, rels)])

@@ -69,6 +69,25 @@
       "title": "CriterionChange",
       "type": "object"
     },
+    "FileHash": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "FileHash",
+      "type": "object"
+    },
     "InputVersions": {
       "additionalProperties": false,
       "description": "Identificação das entradas usadas (RNF04).",
@@ -278,6 +297,22 @@
           ],
           "default": null,
           "title": "Prd Decisions Sha256"
+        },
+        "test_files": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FileHash"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "RF-009: sha256 de cada arquivo de teste, na ordem do tests_sha256 (que se recalcula a partir desta lista). None = execução anterior ao hardening do M1",
+          "title": "Test Files"
         }
       },
       "required": [

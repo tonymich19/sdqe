@@ -98,46 +98,9 @@
       "title": "CheckedFailureReview",
       "type": "object"
     },
-    "StepError": {
+    "CheckedTraceEntry": {
       "additionalProperties": false,
-      "description": "Falha registrada de uma etapa (RNF07).",
-      "properties": {
-        "step": {
-          "title": "Step",
-          "type": "string"
-        },
-        "code": {
-          "title": "Code",
-          "type": "string"
-        },
-        "message": {
-          "title": "Message",
-          "type": "string"
-        },
-        "detail": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Detail"
-        }
-      },
-      "required": [
-        "step",
-        "code",
-        "message"
-      ],
-      "title": "StepError",
-      "type": "object"
-    },
-    "TraceEntry": {
-      "additionalProperties": false,
-      "description": "Liga testes que não têm o ID do critério no nome (ex.: suíte própria do projeto).",
+      "description": "Entrada de rastreabilidade conferida pelo ciclo contra os arquivos atuais (RF-009).",
       "properties": {
         "test": {
           "description": "trecho do ID do teste (test_id contém este texto)",
@@ -187,15 +150,104 @@
           "description": "Por critério: a parte que o teste não verifica",
           "title": "Gaps",
           "type": "object"
+        },
+        "test_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "arquivo do teste, relativo à raiz",
+          "title": "Test File"
+        },
+        "test_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "sha256 do arquivo revisado",
+          "title": "Test Sha256"
+        },
+        "criteria_sha256": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "hash de cada critério revisado (o de revisar-falha)",
+          "title": "Criteria Sha256",
+          "type": "object"
+        },
+        "valid": {
+          "title": "Valid",
+          "type": "boolean"
+        },
+        "invalid_reasons": {
+          "items": {
+            "enum": [
+              "criterio_alterado",
+              "sem_hash",
+              "teste_alterado",
+              "teste_inexistente"
+            ],
+            "type": "string"
+          },
+          "title": "Invalid Reasons",
+          "type": "array"
         }
       },
       "required": [
         "test",
         "criteria",
         "origin",
-        "author"
+        "author",
+        "valid"
       ],
-      "title": "TraceEntry",
+      "title": "CheckedTraceEntry",
+      "type": "object"
+    },
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
       "type": "object"
     }
   },
@@ -242,7 +294,7 @@
     },
     "traceability": {
       "items": {
-        "$ref": "#/$defs/TraceEntry"
+        "$ref": "#/$defs/CheckedTraceEntry"
       },
       "title": "Traceability",
       "type": "array"

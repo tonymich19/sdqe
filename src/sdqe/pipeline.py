@@ -19,6 +19,7 @@ Escolhas de implementação:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import secrets
 import shutil
@@ -172,6 +173,15 @@ class RunContext:
         for n in names:
             self.steps.setdefault(n, "pulado")
 
+    def _artifact_hashes(self) -> dict[str, str]:
+        """RF-009: sha256 dos bytes de cada artefato gravado, conferido por quem lê depois."""
+        out = {}
+        for kind, rel in self.artifacts.items():
+            path = self.project.root / rel
+            if path.is_file():
+                out[kind] = hashlib.sha256(path.read_bytes()).hexdigest()
+        return out
+
     def finish(self, inputs: InputVersions) -> RunManifest:
         blocking = [e for e in self.errors if e.code not in NON_BLOCKING_ERRORS]
         status = (
@@ -192,6 +202,7 @@ class RunContext:
             inputs=inputs,
             steps=self.steps,
             artifacts=dict(self.artifacts),
+            artifact_sha256=self._artifact_hashes(),
             errors=self.errors,
             llm=registro.usage_summary(self.llm, self.llm_steps),
             ai_isolation=registro.isolation_summary(self.llm),

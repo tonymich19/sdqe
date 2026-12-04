@@ -52,6 +52,40 @@
           "description": "Por critério: a parte que o teste não verifica",
           "title": "Gaps",
           "type": "object"
+        },
+        "test_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "arquivo do teste, relativo à raiz",
+          "title": "Test File"
+        },
+        "test_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "sha256 do arquivo revisado",
+          "title": "Test Sha256"
+        },
+        "criteria_sha256": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "hash de cada critério revisado (o de revisar-falha)",
+          "title": "Criteria Sha256",
+          "type": "object"
         }
       },
       "required": [
@@ -67,8 +101,12 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.0",
       "default": "1.0",
+      "description": "1.1: entradas com test_file, test_sha256 e criteria_sha256",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
       "title": "Schema Version",
       "type": "string"
     },

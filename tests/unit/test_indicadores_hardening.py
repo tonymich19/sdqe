@@ -17,6 +17,7 @@ from indicadores_base import (
     Runs,
     coverage,
     crit,
+    execution,
     files_inputs,
     human_records,
     link,
@@ -24,6 +25,7 @@ from indicadores_base import (
     ref_inputs,
     statuses,
     tq_report,
+    tresult,
 )
 
 from sdqe.contracts.indicators import rule_violations
@@ -303,9 +305,14 @@ def test_referencia_execucao_base_ignora_execucao_posterior_que_nao_e_ciclo(
 def test_coverage_da_0_1_2_sem_measured_e_invalido(runs: Runs) -> None:
     """Mutantes leitura.py:48 ((0, 1, 2) -> (1, 1, 2), (0, 2, 2), (0, 1, 3)): o limite vale."""
     cov = coverage([crit("A")], measured=None)
-    runs.run("ciclo", {"coverage": cov}, version="0.1.2")
+    arts = {"execution": execution([tresult("A::t0")]), "coverage": cov}
+    runs.run("ciclo", arts, version="0.1.2")
     rc = ind(calc(runs, ref_inputs()), "requirement_coverage")
     assert rc["availability"] == "invalido"
+    assert rc["availability_reason"]["code"] == "artefato_invalido"
+    runs.run("ciclo", arts, version="0.1.1")
+    rc = ind(calc(runs, ref_inputs()), "requirement_coverage")
+    assert rc["availability"] == "disponivel"
 
 
 def test_mutar_nao_e_tentativa_de_cobertura(runs: Runs) -> None:

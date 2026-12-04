@@ -20,7 +20,14 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from sdqe.adapters.command import CommandConfig
 from sdqe.contracts import InputVersions
-from sdqe.contracts.hashing import IGNORED_DIRS, iter_files, tree_hash
+from sdqe.contracts.hashing import (
+    IGNORED_DIRS,
+    file_hashes,
+    iter_files,
+    tree_hash,
+    tree_hash_pairs,
+)
+from sdqe.contracts.models import FileHash
 from sdqe.contracts.spec_mutation import SpecMutationConfig
 from sdqe.llm.isolamento import IsolationConfigError, build_env
 
@@ -213,12 +220,14 @@ def _file_sha(project: Project, rel: str) -> str | None:
 
 
 def input_versions(project: Project, spec_sha256: str, label: str | None = None) -> InputVersions:
-    tests_rel = [project.config.generated_tests_dir, *(project.config.test_paths or [])]
+    tests_rel = sorted({project.config.generated_tests_dir, *(project.config.test_paths or [])})
+    test_files = file_hashes(project.root, tests_rel)
     return InputVersions(
         spec_path=project.config.spec,
         spec_sha256=spec_sha256,
         app_sha256=tree_hash(project.root, project.config.source_paths),
-        tests_sha256=tree_hash(project.root, sorted(set(tests_rel))),
+        tests_sha256=tree_hash_pairs(test_files),
+        test_files=[FileHash(path=p, sha256=h) for p, h in test_files],
         git_commit=git_commit(project.root),
         prd_sha256=_file_sha(project, project.config.prd.path) if project.config.prd else None,
         label=label,

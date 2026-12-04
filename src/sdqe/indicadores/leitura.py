@@ -26,6 +26,7 @@ from sdqe.contracts import (
     PrdAnalysisReport,
     RunManifest,
 )
+from sdqe.contracts.hashing import tree_hash_pairs
 from sdqe.contracts.reviews import HumanRecordsReport
 from sdqe.contracts.spec_mutation import SpecMutationReport
 from sdqe.contracts.test_quality import TestQualityReport
@@ -85,6 +86,7 @@ class Loaded:
     raw: Any = None
     path: Path | None = None
     error: str | None = None
+    code: str | None = None
 
 
 @dataclass
@@ -123,6 +125,22 @@ class Run:
         return {k: data.get(k) for k in HASH_KEYS}
 
     @property
+    def test_files(self) -> dict[str, str] | None:
+        """inputs.test_files se ele recalcula o tests_sha256 gravado; None sem lista ou
+        inconsistente (RF-009)."""
+        files = self.manifest.inputs.test_files
+        if files is None:
+            return None
+        pairs = [(f.path, f.sha256) for f in files]
+        if tree_hash_pairs(pairs) != self.manifest.inputs.tests_sha256:
+            return None
+        return dict(pairs)
+
+    def hashed(self, *kinds: str) -> bool:
+        """Todos os artefatos têm sha256 gravado no manifest (RF-009)."""
+        return all(k in self.manifest.artifact_sha256 for k in kinds)
+
+    @property
     def steps(self) -> dict[str, str]:
         return dict(self.manifest.steps)
 
@@ -144,6 +162,15 @@ class Run:
         path = self.file(kind)
         if not path.is_file():
             return Loaded(kind, "ausente", path=path)
+        recorded = self.manifest.artifact_sha256.get(kind)
+        if recorded is not None and sha256_file(path) != recorded:
+            return Loaded(
+                kind,
+                "invalido",
+                path=path,
+                error="sha256 diferente do gravado no manifest",
+                code="artefato_adulterado",
+            )
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:

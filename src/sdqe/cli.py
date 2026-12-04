@@ -28,6 +28,7 @@ from sdqe import (
     failure_reviews,
     golden,
     indicadores,
+    rastreabilidade,
 )
 from sdqe.adapters import REGISTRY
 from sdqe.agents import test_quality
@@ -130,6 +131,14 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     rf.add_argument("--origem", required=True, choices=["codigo", "teste", "spec"])
     rf.add_argument("--por", required=True, help="pessoa que revisou")
     rf.add_argument("--motivo", required=True, help="o que a pessoa verificou")
+    rt = sub.add_parser(
+        "rastrear",
+        help="registra a revisão humana das asserções de um teste, com os hashes revisados",
+    )
+    rt.add_argument("teste", help="ID do teste, ex.: tests/x.py::test_ca_001")
+    rt.add_argument("--criterio", required=True, action="append", help="ID do critério")
+    rt.add_argument("--cobertura", required=True, choices=["completa", "parcial", "sem_cobertura"])
+    rt.add_argument("--por", required=True, help="pessoa que revisou as asserções")
     ind = sub.add_parser(
         "indicadores", help="gera o documento indicators.v1 a partir das execuções gravadas"
     )
@@ -261,6 +270,18 @@ def _review_failure(root: Path, args: argparse.Namespace) -> int:
             f"{r.criterion_id}: falha de {r.item} revisada por {r.reviewed_by}, origem "
             f"{r.confirmed_origin}; vale enquanto critério, teste e código não mudarem."
         )
+    return 0
+
+
+def _trace(root: Path, args: argparse.Namespace) -> int:
+    """Comando humano: registra o que as asserções de um teste verificam (RF-009)."""
+    project = Project.load(root)
+    doc = parse_file(project.spec_path).document
+    e = rastreabilidade.rastrear(project, doc, args.teste, args.criterio, args.cobertura, args.por)
+    print(
+        f"{e.test}: asserções revisadas por {e.author} ({', '.join(e.criteria)}, "
+        f"{args.cobertura}); vale enquanto o teste e os critérios não mudarem."
+    )
     return 0
 
 
@@ -398,6 +419,8 @@ def main(argv: list[str] | None = None) -> int:
             return _approve_suite(root, args.por)
         if args.cmd == "revisar-falha":
             return _review_failure(root, args)
+        if args.cmd == "rastrear":
+            return _trace(root, args)
         if args.cmd == "prd":
             ctx = build_context(root, "prd", use_llm=not args.sem_ia)
             manifest = run_prd(ctx)

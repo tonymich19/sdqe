@@ -34,7 +34,7 @@ from sdqe.indicadores import calculos as calc
 from sdqe.indicadores.documento import Registry, canonical_json, collect_refs
 from sdqe.indicadores.integridade import Violation, verificar
 from sdqe.indicadores.leitura import HASH_KEYS, Run, read_runs
-from sdqe.indicadores.selecao import history, required_inputs, select
+from sdqe.indicadores.selecao import ARTIFACT, history, required_inputs, select
 
 __all__ = ["Violation", "calcular", "canonical_json", "verificar"]
 
@@ -124,16 +124,22 @@ def _indicator(
     }
     if sel.selected is None:
         invalid = sel.any_invalid
+        tampered = any(r.load(ARTIFACT[name]).code == "artefato_adulterado" for r in sel.producers)
+        if tampered:
+            why = calc.reason(
+                "artefato_adulterado", "artefato com sha256 diferente do gravado no manifest"
+            )
+        elif invalid:
+            why = calc.reason(
+                "artefato_invalido", "artefato inválido: não passa no contrato do formato detectado"
+            )
+        else:
+            why = calc.reason("sem_execucao", "nenhuma execução produziu este indicador")
         return Indicator(
             **common,
             classification=None,
             availability="invalido" if invalid else "ausente",
-            availability_reason=calc.reason(
-                "artefato_invalido" if invalid else "sem_execucao",
-                "artefato inválido: não passa no contrato do formato detectado"
-                if invalid
-                else "nenhuma execução produziu este indicador",
-            ),
+            availability_reason=why,
             freshness=None,
             metric=calc.empty_metric(mname, mlabel),
         )

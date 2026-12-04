@@ -76,6 +76,25 @@
       "title": "AIIsolation",
       "type": "object"
     },
+    "FileHash": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "FileHash",
+      "type": "object"
+    },
     "GateReason": {
       "additionalProperties": false,
       "description": "Um motivo do Quality Gate: o que fez a execução não ser aprovada.",
@@ -322,6 +341,22 @@
           ],
           "default": null,
           "title": "Prd Decisions Sha256"
+        },
+        "test_files": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FileHash"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "RF-009: sha256 de cada arquivo de teste, na ordem do tests_sha256 (que se recalcula a partir desta lista). None = execução anterior ao hardening do M1",
+          "title": "Test Files"
         }
       },
       "required": [
@@ -928,6 +963,14 @@
       ],
       "title": "Data Origin",
       "type": "string"
+    },
+    "artifact_sha256": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "RF-009: sha256 dos bytes de cada artefato em artifacts, gravado no fim da execução; vazio em manifests anteriores ao hardening do M1",
+      "title": "Artifact Sha256",
+      "type": "object"
     }
   },
   "required": [

@@ -538,6 +538,11 @@ class RunStatus(StrEnum):
     INCOMPLETE = "incompleta"
 
 
+class FileHash(_Strict):
+    path: str
+    sha256: str
+
+
 class InputVersions(_Strict):
     """Identificação das entradas usadas (RNF04)."""
 
@@ -563,6 +568,11 @@ class InputVersions(_Strict):
         default=None, description="spec_mutation.implementations"
     )
     prd_decisions_sha256: str | None = None
+    test_files: list[FileHash] | None = Field(
+        default=None,
+        description="RF-009: sha256 de cada arquivo de teste, na ordem do tests_sha256 (que se "
+        "recalcula a partir desta lista). None = execução anterior ao hardening do M1",
+    )
 
 
 class ModelUsageRecord(_Strict):
@@ -705,6 +715,11 @@ class RunManifest(Envelope):
     )
     data_origin: DataOrigin = Field(
         default="nao_declarada", description="declarada em sdqe.json (data_origin)"
+    )
+    artifact_sha256: dict[str, str] = Field(
+        default_factory=dict,
+        description="RF-009: sha256 dos bytes de cada artefato em artifacts, gravado no fim da "
+        "execução; vazio em manifests anteriores ao hardening do M1",
     )
 
 

@@ -4,7 +4,8 @@
   confirmada e os hashes do critério, do teste (ou roteiro) e do código no momento da revisão.
   Se um deles muda, a revisão deixa de valer (CA-018).
 * ``HumanRecordsReport``: cópia, feita pelo ciclo, das revisões e da rastreabilidade como
-  estavam na execução, com a validade de cada revisão. Os indicadores leem só este artefato,
+  estavam na execução, com a validade de cada revisão e de cada entrada de rastreabilidade
+  (RF-009). Os indicadores leem só este artefato,
   nunca os arquivos do projeto, para não juntar dados de momentos diferentes.
 """
 
@@ -19,6 +20,7 @@ from sdqe.contracts.spec_mutation import TraceEntry
 
 ConfirmedOrigin = Literal["codigo", "teste", "spec"]
 InvalidReason = Literal["criterio_alterado", "teste_alterado", "codigo_alterado"]
+TraceInvalidReason = Literal["criterio_alterado", "sem_hash", "teste_alterado", "teste_inexistente"]
 
 
 class _Strict(BaseModel):
@@ -48,10 +50,17 @@ class CheckedFailureReview(FailureReview):
     invalid_reasons: list[InvalidReason] = []
 
 
+class CheckedTraceEntry(TraceEntry):
+    """Entrada de rastreabilidade conferida pelo ciclo contra os arquivos atuais (RF-009)."""
+
+    valid: bool
+    invalid_reasons: list[TraceInvalidReason] = Field(default_factory=list)
+
+
 class HumanRecordsReport(Envelope):
     kind: Literal["human_records"] = "human_records"
     failure_reviews: list[CheckedFailureReview] = Field(default_factory=list)
     failure_reviews_sha256: str | None = None
-    traceability: list[TraceEntry] = Field(default_factory=list)
+    traceability: list[CheckedTraceEntry] = Field(default_factory=list)
     traceability_sha256: str | None = None
     errors: list[StepError] = Field(default_factory=list)

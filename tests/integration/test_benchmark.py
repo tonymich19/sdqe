@@ -104,3 +104,37 @@ def test_falha_da_ia_conta_como_execucao_nao_concluida(app_python: Path, fake_ll
 
 def test_cli_benchmark_valida_argumentos(app_python: Path, capsys) -> None:
     assert main(["--projeto", str(app_python), "benchmark", "--execucoes", "0"]) == 2
+
+
+def test_referencia_com_pendente_e_severidade_mede_matriz_e_divergencia(
+    app_python: Path,
+    fake_llm,  # type: ignore[no-untyped-def]
+) -> None:
+    """[04/12] Critério pendente fica fora das medidas; sem Critical confirmado, a revocação
+    é 'não medida', nunca 100%; divergência de severidade aparece por critério."""
+    project = Project.load(app_python)
+    doc = parse_file(project.spec_path).document
+    ids = [c.id for _, c in doc.all_criteria()]
+    entries = [
+        {"criterion_id": cid, "blocked": False, "severity": "nenhum", "reason": "fixture"}
+        for cid in ids
+        if cid != "CA-002"
+    ]
+    entries.append({"criterion_id": "CA-002", "blocked": None, "status": "pendente", "reason": "p"})
+    ref = {
+        "written_by": "pessoa de teste (fixture)",
+        "review": "revisada e aprovada por humano com assistência de IA",
+        "spec_sha256": doc.sha256,
+        "criteria": entries,
+    }
+    project.state_dir.mkdir(parents=True, exist_ok=True)
+    (project.state_dir / benchmark.REFERENCE).write_text(json.dumps(ref), encoding="utf-8")
+    rep = benchmark.run_benchmark(
+        project, runs=2, llm=fake_llm({"analise_semantica": _alternating()})
+    )
+    assert rep.pending_criteria == ["CA-002"]
+    assert rep.confusion == {"TP": 0, "TN": 2 * (len(ids) - 1), "FP": 0, "FN": 0}
+    assert rep.critical_recall is None
+    assert rep.false_positive_rate == 0.0
+    assert any("não medida" in n for n in rep.notes)
+    assert "revocação Critical não medido" in benchmark.summarize(rep)

@@ -55,13 +55,22 @@ class _Strict(BaseModel):
 
 class ReferenceEntry(_Strict):
     criterion_id: str
-    blocked: bool
+    blocked: bool | None = Field(
+        description="None quando a decisão está pendente: o critério fica fora das medidas"
+    )
+    severity: Literal["Critical", "Warning", "Info", "nenhum"] | None = None
+    status: Literal["aprovado", "pendente"] = "aprovado"
     reason: str = Field(min_length=1)
 
 
 class Reference(_Strict):
     schema_version: Literal["1.0"] = "1.0"
     written_by: str = Field(min_length=1)
+    review: str = Field(
+        default="",
+        description="Como a referência foi feita (ex.: revisada e aprovada por humano com "
+        "assistência de IA); não é avaliação independente se a pessoa viu as execuções",
+    )
     spec_sha256: str
     criteria: list[ReferenceEntry]
 
@@ -97,9 +106,15 @@ class BenchmarkReport(_Strict):
     runs: list[RunOutcome]
     criteria: list[CriterionStability]
     reference: str | None
+    reference_review: str = ""
+    pending_criteria: list[str] = []
     agreement: float | None
     critical_precision: float | None
     critical_recall: float | None
+    confusion: dict[str, int] = {}
+    false_positive_rate: float | None = None
+    severity_agreement: float | None = None
+    severity_divergences: dict[str, dict[str, int]] = {}
     false_positives: dict[str, int]
     false_negatives: dict[str, int]
     json_valid_rate: float
@@ -223,25 +238,44 @@ def run_benchmark(
         if ref.spec_sha256 != doc.sha256:
             notes.append("a referência foi escrita para outra versão da spec; não usada")
             ref = None
-    agreement = precision = recall = None
+    agreement = precision = recall = fp_rate = sev_agree = None
     fp: Counter[str] = Counter()
     fn: Counter[str] = Counter()
+    conf: Counter[str] = Counter()
+    sev_div: dict[str, Counter[str]] = {}
+    pending: list[str] = []
     if ref is not None:
-        expected = {e.criterion_id: e.blocked for e in ref.criteria}
-        agree = total = tp = pred = known = 0
+        decided = [e for e in ref.criteria if e.status == "aprovado" and e.blocked is not None]
+        pending = sorted(e.criterion_id for e in ref.criteria if e not in decided)
+        sev_same = sev_total = 0
         for o in ok_runs:
-            for cid, exp in expected.items():
-                got = cid in o.blocked
-                total += 1
-                agree += got == exp
-                pred += got
-                known += exp
-                tp += got and exp
+            for e in decided:
+                got, exp = e.criterion_id in o.blocked, bool(e.blocked)
+                conf[("TP" if exp else "FP") if got else ("FN" if exp else "TN")] += 1
                 if got and not exp:
-                    fp[cid] += 1
+                    fp[e.criterion_id] += 1
                 if exp and not got:
-                    fn[cid] += 1
-        agreement, precision, recall = _ratio(agree, total), _ratio(tp, pred), _ratio(tp, known)
+                    fn[e.criterion_id] += 1
+                if e.severity is not None:
+                    seen = o.max_severity.get(e.criterion_id, "nenhum")
+                    sev_total += 1
+                    sev_same += seen == e.severity
+                    if seen != e.severity:
+                        sev_div.setdefault(e.criterion_id, Counter())[seen] += 1
+        tp, tn, fpn, fnn = conf["TP"], conf["TN"], conf["FP"], conf["FN"]
+        agreement = _ratio(tp + tn, tp + tn + fpn + fnn)
+        precision, recall = _ratio(tp, tp + fpn), _ratio(tp, tp + fnn)
+        fp_rate = _ratio(fpn, fpn + tn)
+        sev_agree = _ratio(sev_same, sev_total)
+        if tp + fnn == 0:
+            notes.append(
+                "a referência não tem Critical confirmado: revocação de Critical não medida "
+                "neste conjunto"
+            )
+        if pending:
+            notes.append(
+                "critérios pendentes na referência, fora das medidas: " + ", ".join(pending)
+            )
     else:
         notes.append(
             "sem referência escrita por pessoa: concordância, precisão e revocação não medidas"
@@ -259,9 +293,15 @@ def run_benchmark(
         runs=outcomes,
         criteria=stab,
         reference=ref.written_by if ref else None,
+        reference_review=ref.review if ref else "",
+        pending_criteria=pending,
         agreement=agreement,
         critical_precision=precision,
         critical_recall=recall,
+        confusion={k: conf[k] for k in ("TP", "TN", "FP", "FN")},
+        false_positive_rate=fp_rate,
+        severity_agreement=sev_agree,
+        severity_divergences={k: dict(v) for k, v in sorted(sev_div.items())},
         false_positives=dict(fp),
         false_negatives=dict(fn),
         json_valid_rate=1.0 if calls == 0 else 1 - invalid / calls,
@@ -287,6 +327,9 @@ def summarize(rep: BenchmarkReport) -> str:
         f"{'não informado' if rep.total_cost_usd is None else f'US$ {rep.total_cost_usd:.2f}'}",
         f"Concordância com a referência: {pct(rep.agreement)} · precisão Critical "
         f"{pct(rep.critical_precision)} · revocação Critical {pct(rep.critical_recall)}",
+        f"Matriz (critério × execução): {rep.confusion} · taxa de bloqueio falso positivo "
+        f"{pct(rep.false_positive_rate)} · concordância de severidade "
+        f"{pct(rep.severity_agreement)}",
         f"JSON válido: {pct(rep.json_valid_rate)} · alterações não autorizadas: "
         f"{rep.unauthorized_changes} · aprovações intactas: {rep.approvals_unchanged}",
         f"Critérios que oscilam: {len(osc)} de {len(rep.criteria)}",
@@ -296,5 +339,7 @@ def summarize(rep: BenchmarkReport) -> str:
             f"  {c.criterion_id}: {', '.join(c.oscillates)} · bloqueio {c.blocked} · "
             f"severidade {c.max_severity} · {c.warning_sets} conjunto(s) de Warnings"
         )
+    for cid, div in rep.severity_divergences.items():
+        lines.append(f"  severidade divergente em {cid}: {div}")
     lines += [f"  nota: {n}" for n in rep.notes]
     return "\n".join(lines)

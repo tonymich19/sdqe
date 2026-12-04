@@ -304,7 +304,7 @@ def _best_origin(
 
 
 def _origin_clause(covered: int, counts: dict[str, int], suite: str) -> str:
-    """P-07: deixa claro se a cobertura vem de testes experimentais ou oficiais."""
+    """P-04: deixa claro se a cobertura vem de testes experimentais ou oficiais."""
     if not covered:
         return ""
     if counts["oficial"] == covered:

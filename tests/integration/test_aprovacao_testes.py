@@ -1,4 +1,4 @@
-"""P-07/P-11/P-14: origem da cobertura, aprovação humana dos testes e --exigir-oficial."""
+"""P-04/P-11/P-14: origem da cobertura, aprovação humana dos testes e --exigir-oficial."""
 
 from __future__ import annotations
 

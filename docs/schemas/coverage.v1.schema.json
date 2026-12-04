@@ -482,7 +482,7 @@
     },
     "suite": {
       "default": "experimental",
-      "description": "estado da suíte (aprovar-suite); P-07",
+      "description": "estado da suíte (aprovar-suite); P-04",
       "enum": [
         "oficial",
         "experimental"

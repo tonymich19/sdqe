@@ -365,7 +365,7 @@ def approve_test_files(
 def test_origins(
     project: Project, test_ids: list[str]
 ) -> tuple[dict[str, str], Literal["oficial", "experimental"]]:
-    """Origem de cada teste para a cobertura (P-07), com a mesma regra da escada de níveis.
+    """Origem de cada teste para a cobertura (P-04), com a mesma regra da escada de níveis.
 
     experimental: gerado e sem aprovação; aprovado_humano: arquivo aprovado por pessoa com o
     conteúdo atual; oficial: além disso, a suíte inteira aprovada (``aprovar-suite``).

@@ -66,7 +66,8 @@ class LLMCriterionPlan(BaseModel):
     criterion_id: str
     automatable: bool
     reason: str | None = Field(
-        default=None, description="Motivo da classificação; obrigatório se não automatizável"
+        default=None,
+        description="Motivo da classificação, sempre (automático ou manual), em uma frase",
     )
     dependencies: list[str] = Field(
         default_factory=list,
@@ -90,7 +91,8 @@ PROMPT = """Você é o Agente 2 do SDQE. Gere testes automatizados para UM requi
 O resultado esperado de cada teste deve vir do critério de aceite, nunca do comportamento
 atual do código: o objetivo é revelar divergências entre especificação e implementação.
 Para cada critério, proponha a classificação: automatable=true (teste automático) ou
-automatable=false (roteiro manual), com motivo e dependências. Critério manual precisa de
+automatable=false (roteiro manual), sempre com motivo (também quando automático) e
+dependências. Critério manual precisa de
 manual_script com condições iniciais, passos e resultado esperado tirado do critério.
 Não invente valores de negócio ausentes.
 {approved}

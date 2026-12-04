@@ -415,7 +415,7 @@ class CoverageReport(Envelope):
     pending_approval: list[str] = []
     failures: list[FailureTriage] = []
     suite: Literal["oficial", "experimental"] = Field(
-        default="experimental", description="estado da suíte (aprovar-suite); P-07"
+        default="experimental", description="estado da suíte (aprovar-suite); P-04"
     )
     origin_counts: dict[str, int] = Field(
         default={}, description="critérios completamente cobertos por origem do melhor teste"

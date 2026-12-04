@@ -20,7 +20,7 @@ explícita do Tony.
 | G-09 | Nenhum resultado esperado inventado na referência | AC-061, AC-163; auditoria do Golden v2 | aberto |
 | G-10 | Evolução mensurável no benchmark | `BENCHMARK_PROTOCOL.md` executado; metas do §26 conforme HD-05 | aberto |
 | G-11 | Riscos restantes documentados | `RISKS.md` atualizado; todo `remaining_risk` da matriz revisto | parcial |
-| G-12 | Aprovações humanas registradas | HD-01..HD-06 convertidas em HUM-xxx; Golden v2 adjudicado | aberto |
+| G-12 | Aprovações humanas registradas | HD-01..HD-06 aprovadas (HUM-010..015, 04/12 22:52 UTC); falta o Golden v2 adjudicado | parcial |
 | G-13 | Documentação coerente com a implementação | README, guia, compatibilidade, CHANGELOG revisados; DIV-01..06 resolvidas | aberto |
 | G-14 | Pacote de distribuição validado | ZIP + BUILD, instalação limpa e reinstalação (AC-190) | aberto |
 | G-15 | CI aprovado | último commit da branch com CI verde | aberto |
@@ -31,10 +31,10 @@ Lista mantida em sincronia com a matriz; o verificador reprova se um P0 aberto f
 
 | Achado | Por que impede | Destino |
 | --- | --- | --- |
-| SEM-001 | bloqueio do critério inteiro por um Critical parcial | M3, depende de HD-01 |
+| SEM-001 | bloqueio do critério inteiro por um Critical parcial | M3 (HUM-010) |
 | SEM-002 | sem testabilidade parcial por comportamento | M3/M5 |
-| SEM-009 | instabilidade das decisões | M4, depende de HD-02 e HD-04 |
-| SEM-015 | precisão e recall não medidos com referência humana | M1/M7, depende de HD-05 |
+| SEM-009 | instabilidade das decisões | M4 (HUM-011, HUM-013) |
+| SEM-015 | precisão e recall não medidos com referência humana | M7; adjudicação do Golden pendente (HUM-014) |
 | OBS-R4-01 | revalidação instável (mesma causa de SEM-009) | M4 |
 | OBS-R6-05 | aprovações e decisões simuladas no histórico não podem virar referência | M1 (Golden v2) |
 | HIST-008 | resíduos em `~/.claude/projects` sem teste automatizado | M6 (AC-002) |

@@ -1,6 +1,6 @@
 # SDQE 0.2.0 — Especificação funcional e técnica
 
-Estado: **proposta (M1)**, aguardando as decisões HD-01..HD-08 de `DECISIONS.md`. Os itens que
+Estado: **proposta (M1)**, com as decisões HD-01..HD-06 aprovadas pelo Tony em 04/12/2026 22:52 UTC (HUM-010..015). Os itens que
 dependem de decisão estão marcados com a decisão. Critérios verificáveis em
 `ACCEPTANCE_CRITERIA.md`; origem de cada requisito em `TRACEABILITY.csv`.
 
@@ -61,7 +61,7 @@ estado não final reprovam.
    elemento correspondente) geram o achado `conversao_suspeita`, contado separado dos
    problemas da spec, e pedem revisão. O SDQE não reconstrói o que foi perdido.
 
-## REQ-05 — Registro de fontes e análise cruzada (SEM-007, SEM-012) — depende de HD-03
+## REQ-05 — Registro de fontes e análise cruzada (SEM-007, SEM-012) — aprovado em HUM-012
 
 1. `sdqe.json` ganha `sources[]`: `id`, `path`, `type` (REQ-03 ou `glossary`, `app_context`,
    `api_contract`, `business_decisions`, `implementation`), `purpose` e `authority`:
@@ -100,7 +100,7 @@ estado não final reprovam.
 6. Critério sem decomposição válida continua tratado como na 0.1.3 (uma obrigação implícita =
    o critério inteiro). Nenhuma análise fica pior por falta de decomposição.
 
-## REQ-07 — Dimensões independentes (SEM-001, SEM-013, SEM-018) — depende de HD-01
+## REQ-07 — Dimensões independentes (SEM-001, SEM-013, SEM-018) — aprovado em HUM-010
 
 Cada obrigação e cada critério recebem quatro campos separados:
 
@@ -154,7 +154,7 @@ O Python valida a avaliação da IA e nunca finge provar a interpretação:
 5. Testes aprovados não autorizam release; o gate não tem estado "release autorizado".
 6. Na dúvida (validação insuficiente, divergência), vale a decisão mais conservadora.
 
-## REQ-10 — Revisão independente de decisões sensíveis (SEM-009, SEM-015) — depende de HD-04
+## REQ-10 — Revisão independente de decisões sensíveis (SEM-009, SEM-015) — aprovado em HUM-013
 
 1. Seleção determinística: bloqueio total, liberação parcial, contradição, dependência
    obrigatória, resultado esperado mal fundamentado e critérios marcados instáveis no
@@ -166,7 +166,7 @@ O Python valida a avaliação da IA e nunca finge provar a interpretação:
    relatório com o motivo; obrigações que as duas consideram independentes e liberadas seguem;
    o resto fica `pendente_revisao` para pessoa. Nada é oficializado por concordância.
 4. No máximo uma revisão por decisão sensível e um teto por execução
-   (`llm.revisao.max_chamadas`, padrão proposto em HD-04); sem laço entre agentes. Custo,
+   (`llm.revisao.max_chamadas`, padrão 20, HUM-013); sem laço entre agentes. Custo,
    tokens, latência e resultado de cada revisão no manifest.
 
 ## REQ-11 — Deduplicação por causa raiz (SEM-003)
@@ -219,10 +219,10 @@ a spec escreve gatilho, estado intermediário relevante, condição de conclusã
 estratégia de observação. O que faltar vira pergunta específica (REQ-12). O SDQE não inventa
 prazo, tolerância nem intervalo de espera; o teste gerado não usa espera fixa sem valor na spec.
 
-## REQ-16 — Reaproveitamento seguro de decisões (SEM-009, §19) — depende de HD-02
+## REQ-16 — Reaproveitamento seguro de decisões (SEM-009, §19) — aprovado em HUM-011
 
-1. Só decisões **revisadas por pessoa** (ou confirmadas pelo revisor sem divergência, se HD-02
-   permitir) podem ser reaproveitadas.
+1. Só decisões **revisadas por pessoa** podem ser reaproveitadas (HUM-011); concordância entre
+   IA e revisor não basta.
 2. Chave: hash do critério e das obrigações, hashes das fontes, hash da configuração relevante,
    versões dos contratos, dos prompts e das regras determinísticas, modelo efetivo e IDs das
    dependências obrigatórias. Qualquer diferença invalida só as decisões afetadas.
@@ -274,7 +274,7 @@ ZIP reprodutível com `BUILD`, instalação limpa e reinstalação validadas; CI
 
 ---
 
-## Fora do escopo da 0.2.0 (proposta de backlog, HD-06)
+## Fora do escopo da 0.2.0 (aprovado em HUM-015)
 
 Paralelizar a geração por RF (OBS-R4-03), histórico de decisões do PRD por hash ao reverter
 regra (OBS-R4-02), classificação humana de mutantes N-05 (OBS-M1-04), filtro de mutantes de

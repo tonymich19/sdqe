@@ -47,9 +47,28 @@ com a limitação "artifact_sha256 não é assinatura".
 ### HUM-009 — Escopo e regras da iniciativa 0.2.0 (04/12/2026 21:58 UTC)
 Registro: mensagem do Tony na thread "Implementar SDQE 0.2.0" (cópia em `PROMPT.md`).
 
+### HUM-010 — HD-01 aprovada: bloqueio por obrigação
+Registro: Tony escolheu "Aprovar todas" no cartão "Aprovar em bloco as recomendações HD-01 a HD-06 da 0.2.0?" em 04/12/2026 22:52 UTC (thread "Implementar SDQE 0.2.0").
+Vale a recomendação de HD-01 como escrita abaixo.
+
+### HUM-011 — HD-02 aprovada: reaproveitar só decisões revisadas por pessoa
+Registro: mesmo cartão, 04/12/2026 22:52 UTC. Ajusta HUM-006 só para decisões humanas presas a hashes; benchmark e Golden continuam sem cache.
+
+### HUM-012 — HD-03 aprovada: autoridade das fontes declarada pela pessoa
+Registro: mesmo cartão, 04/12/2026 22:52 UTC. Sem declaração, HUM-003 continua valendo.
+
+### HUM-013 — HD-04 aprovada: revisor independente
+Registro: mesmo cartão, 04/12/2026 22:52 UTC. Mesmo modelo, outra sessão isolada, sem ver a decisão inicial, 1 revisão por decisão sensível, teto padrão de 20 por execução.
+
+### HUM-014 — HD-05 aprovada: referência e adjudicação humana
+Registro: mesmo cartão, 04/12/2026 22:52 UTC. O Tony adjudica o Golden v2; corpus só sintético e público já usado; metas de tolerância zero impeditivas, percentuais só após adjudicação. A adjudicação caso a caso **ainda não aconteceu**: nenhum caso do Golden v2 está aprovado.
+
+### HUM-015 — HD-06 aprovada: backlog fora da 0.2.0
+Registro: mesmo cartão, 04/12/2026 22:52 UTC. OBS-R4-02, OBS-R4-03, OBS-R4-07, OBS-M1-03/04 fora da 0.2.0; V1, V2, V8, V11 continuam pendências externas.
+
 ---
 
-## Decisões humanas pendentes (pedido único ao Tony em 04/12/2026)
+## Decisões humanas pedidas ao Tony em 04/12/2026 (todas aprovadas em 22:52 UTC: HUM-010..015)
 
 ### HD-01 — Bloquear por obrigação, não pelo critério inteiro (SEM-001, SEM-002)
 Conflito: HUM-002 diz que resultado subjetivo/termo sem definição é Critical e bloqueia; o

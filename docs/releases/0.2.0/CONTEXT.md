@@ -49,13 +49,13 @@ e na memória do projeto. Cada uma está ligada a linhas de `TRACEABILITY.csv`.
 7. **Contradição comprovada bloqueia os dois critérios**; o SDQE não escolhe qual vale.
 8. **Documentos de projeto são contexto técnico sem autoridade automática** para resolver
    ambiguidades da spec (04/12 14:37 UTC). *A 0.2.0 propõe um registro de fontes com autoridade
-   declarada; a mudança depende da decisão HD-03 em `DECISIONS.md`.*
+   declarada; a mudança foi aprovada em HUM-012 (`DECISIONS.md`).*
 9. **Resultado subjetivo sem definição verificável é Critical** e a IA não inventa exemplos para
    rebaixá-lo (04/12 14:03 UTC). *A 0.2.0 propõe separar severidade, testabilidade e decisão e
-   bloquear por obrigação, não por critério; depende da decisão HD-01.*
+   bloquear por obrigação, não por critério; aprovado em HUM-010.*
 10. **Sem votação nem cache na análise** (P-15, decisão do responsável). *A 0.2.0 propõe
     reaproveitar só decisões revisadas e presas a hashes, e manter benchmarks sem cache;
-    depende da decisão HD-02.*
+    aprovado em HUM-011.*
 11. **Estados das etapas** `ok`, `falhou`, `parcial`, `bloqueado`, `pulado`, `nao_aplicavel`;
     `incompleta` (código 2) se alguma estiver `falhou`, `parcial` ou `bloqueado`. Bloqueio
     preventivo não conta como sessão nem chamada.
@@ -89,4 +89,4 @@ necessárias como evidência vão para `evidence/`.
 - Container de nuvem Linux, Python 3.13 (CI usa 3.12), Node 22.
 - Claude Code CLI instalado: **2.1.337**, que **não** está na lista validada. Testes com IA real
   na 0.2.0 precisam de 2.1.336 instalado num prefixo temporário (`llm.executable`) ou de uma
-  validação formal da 2.1.337 (decisão HD-07). Nunca alterar a instalação do usuário.
+  validação formal da 2.1.337 (DEC-05; nova versão exige o laboratório de isolamento e aprovação). Nunca alterar a instalação do usuário.

@@ -73,6 +73,6 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 
 ## Pendências
 
-- Decisões HD-01..HD-06 (Tony).
+- Decisões HD-01..HD-06: **aprovadas** pelo Tony em 04/12 22:52 UTC (HUM-010..015).
 - Golden v2: adjudicação humana (HD-05).
 - Verificador em modo `--estrito` falha por desenho até o fim (testes planejados e P0 abertos).

@@ -21,8 +21,8 @@
 2. M2 em andamento: classificação, fontes e normalização prontos (unidade). Próximo: `sources[]`
    e `document_type` no `sdqe.json` (project.py), registro das fontes e da classificação no
    manifest/analysis 1.2, perfis aplicados na análise (AC-012..014), e análise cruzada (M3).
-3. Quando o Tony responder: registrar cada resposta como HUM-0xx em `DECISIONS.md`, atualizar
-   `human_review_status` na matriz e o `RELEASE_GATE.md`.
+3. HD-01..HD-06 aprovadas (HUM-010..015, 04/12 22:52 UTC) e registradas na matriz. M3 pode
+   aplicar o bloqueio por obrigação; M4 o revisor e o reuso só de decisões humanas.
 
 ## Cuidados
 

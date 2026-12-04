@@ -149,6 +149,12 @@ sdqe.json                     configuração (spec, integração, código, teste
 
 ## 9. Pendências
 
+- **Débito técnico: critérios com termos amplos.** A análise de specs deverá evoluir para identificar critérios que usam termos amplos sem definir os campos, as ações ou os limites envolvidos, nem apontar para uma fonte precisa. Nesses casos, o SDQE deverá:
+  - pedir esclarecimento da parte indefinida;
+  - distinguir o que já é verificável;
+  - indicar cobertura parcial, sem apresentar o critério inteiro como validado.
+
+  Sem prazo nem prioridade definidos.
 - Aprovação do Tony para as verificações novas de `docs/requisitos.md` e para a mudança da D08 (Critical por critério).
 - O fluxo de 04/12 foi testado só com IA simulada (`FakeLLM`) e pytest real. Não foi rodado com o Claude CLI real nem com pessoas, então a qualidade das perguntas e da comparação ainda não foi medida.
 - Critérios de verificação detalhados dos RNF: este arquivo propõe verificações, mas elas não foram aprovadas.

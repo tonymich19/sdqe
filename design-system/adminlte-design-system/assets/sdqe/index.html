@@ -404,6 +404,7 @@
                       <span class="sdqe-marcador" data-estado-de="/indicators/requirement_coverage/availability" data-estado="disponivel"><i class="bi bi-check2-circle" aria-hidden="true"></i>Disponível</span>
                       <span class="sdqe-marcador" data-estado-de="/indicators/requirement_coverage/freshness" data-estado="atual"><i class="bi bi-clock" aria-hidden="true"></i>Atual</span>
                     </div>
+                    <div class="mb-2 position-relative sdqe-grafico"><canvas id="grafico-cobertura" role="img" aria-label="Situação dos critérios: cobertos, parciais, sem teste, bloqueados, manuais e não medidos (contagens do documento)"></canvas></div>
                     <ul class="small mb-0 ps-3">
                       <li><span data-campo="/indicators/requirement_coverage/reasons/0/message">critério automatizável sem teste</span></li>
                       <li><span data-campo="/indicators/requirement_coverage/reasons/1/message">coberto só com evidência experimental</span>
@@ -432,6 +433,7 @@
                       <span class="sdqe-marcador" data-estado-de="/indicators/specification_compliance/availability" data-estado="disponivel"><i class="bi bi-check2-circle" aria-hidden="true"></i>Disponível</span>
                       <span class="sdqe-marcador" data-estado-de="/indicators/specification_compliance/freshness" data-estado="atual"><i class="bi bi-clock" aria-hidden="true"></i>Atual</span>
                     </div>
+                    <div class="mb-2 position-relative sdqe-grafico"><canvas id="grafico-conformidade" role="img" aria-label="Situação de conformidade dos critérios (contagens do documento)"></canvas></div>
                     <ul class="small mb-0 ps-3">
                       <li><i class="bi bi-x-octagon-fill text-danger-emphasis" aria-hidden="true"></i>
                         <span data-campo="/indicators/specification_compliance/reasons/2/message">não conformidade confirmada por pessoa</span>
@@ -465,6 +467,7 @@
                       <span class="sdqe-marcador" data-estado-de="/indicators/test_pass_rate/availability" data-estado="disponivel"><i class="bi bi-check2-circle" aria-hidden="true"></i>Disponível</span>
                       <span class="sdqe-marcador" data-estado-de="/indicators/test_pass_rate/freshness" data-estado="atual"><i class="bi bi-clock" aria-hidden="true"></i>Atual</span>
                     </div>
+                    <div class="mb-2 position-relative sdqe-grafico sdqe-grafico-rosca"><canvas id="grafico-testes" role="img" aria-label="Resultado dos testes automáticos: passou, falhou, não executou (contagens do documento)"></canvas></div>
                     <ul class="small mb-0 ps-3">
                       <li data-campo="/indicators/test_pass_rate/reasons/1/message">teste automático falhou</li>
                     </ul>

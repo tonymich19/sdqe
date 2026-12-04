@@ -124,6 +124,23 @@ do corpo, borda superior de 3px na cor da classificação. Anatomia:
 6. Lista dos motivos (`reasons[].message`), com o tipo de problema (3.5).
 7. Rodapé: "Abrir relatório" (M4).
 
+**Gráficos (Chart.js, tema do AdminLTE).** Cada card mostra um gráfico só com chaves de
+`counts` que se excluem entre si, com o número de cada parte na legenda (texto, não só cor).
+Chaves que se sobrepõem (`reviewed`, `eligible`, `total`) ficam fora do gráfico. Indicador sem
+medida (`counts = {}`) não tem gráfico; o card mostra N/A e o motivo.
+
+| Card | Tipo | Partes (`counts`) |
+|---|---|---|
+| Requirement Coverage | barra empilhada | `covered`, `partial`, `without_test`, `blocked`, `manual`, `not_measured` |
+| Specification Compliance | barra empilhada | `conforme`, `conforme_parcial`, `indicio_conformidade`, `falha_em_investigacao`, `nao_conforme_confirmado`, `nao_verificado` |
+| Test Pass Rate | rosca | `passou`, `falhou`, `nao_executou` (testes automáticos) |
+| Code e Specification Mutation Score | barra empilhada | estados dos mutantes (abaixo) |
+| Specification Quality | sem gráfico | `criteria`, `blocked` e `alerts` não são partes de um todo |
+
+Gráfico de tendência entre execuções não entra no Overview: o documento `indicators.v1` é uma
+fotografia de uma execução. A tendência pede vários documentos (relatórios do M4) ou um
+histórico no contrato, que dependeria de aprovação.
+
 **Família de mutação.** Code Mutation Score e Specification Mutation Score ficam juntos dentro
 de um quadro "Mutação" (**novo**), com a mesma anatomia, o subtítulo "Código" ou
 "Especificação", um gráfico de barra empilhada com os estados dos mutantes (de `counts`, na

@@ -2,7 +2,7 @@
 
 Comandos: ``prd`` (perguntas antes da spec), ``ciclo`` (fluxo principal), ``analisar``,
 ``aprovar`` (classificação automático/manual), ``impacto``, ``mutar``, ``mutar-spec``,
-``aprovar-suite`` (ato humano), ``iniciar``.
+``aprovar-suite`` (ato humano), ``golden``, ``iniciar``.
 Códigos de saída: 0 sem problemas; 1 problemas de qualidade; 2 execução incompleta ou erro
 de configuração.
 """
@@ -15,9 +15,10 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sdqe import __version__, approvals
+from sdqe import __version__, approvals, golden
 from sdqe.adapters import REGISTRY
 from sdqe.contracts.spec_mutation import SuiteApproval
+from sdqe.llm.claude_cli import ClaudeCLI
 from sdqe.mutation.spec_engine import suite_fingerprint
 from sdqe.pipeline import (
     build_context,
@@ -60,6 +61,13 @@ def _parser() -> argparse.ArgumentParser:
         "aprovar-suite", help="registra que uma pessoa aprovou a suíte atual como oficial"
     )
     sp.add_argument("--por", required=True, help="pessoa que aprova")
+    g = sub.add_parser("golden", help="avalia os agentes do SDQE com o Golden Dataset")
+    g.add_argument("--arquivo", type=Path, default=Path("golden/casos.json"))
+    g.add_argument("--com-ia", action="store_true", help="roda também os casos que usam IA")
+    g.add_argument(
+        "--incluir-reservada", action="store_true", help="roda a divisão reservada (avaliação)"
+    )
+    g.add_argument("--saida", type=Path, help="grava o relatório JSON neste arquivo")
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
@@ -123,11 +131,24 @@ def _approve_suite(root: Path, by: str) -> int:
     return 0
 
 
+def _golden(args: argparse.Namespace) -> int:
+    llm = ClaudeCLI() if args.com_ia else None
+    report = golden.run_golden(
+        golden.load(args.arquivo), llm, include_held_out=args.incluir_reservada
+    )
+    if args.saida:
+        args.saida.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    print(golden.summarize_golden(report))
+    return 0 if report.scored_passed == report.scored_total else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     root: Path = args.projeto
     if args.cmd == "iniciar":
         return _init(root, args.integracao)
+    if args.cmd == "golden":
+        return _golden(args)
     try:
         if args.cmd == "aprovar":
             return _approve(root, args)

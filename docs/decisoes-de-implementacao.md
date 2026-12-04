@@ -174,6 +174,22 @@ mutação de código, que pergunta o mesmo sobre o código.
 - Antes de pedir implementação à IA, o mutante sem teste do critério que passe na linha de
   base já sai como Invalid, sem gastar chamada.
 
+### 6.2 Golden Dataset (`sdqe golden`) [Implementação 04/12]
+
+- Arquivo versionado `golden/casos.json`, só com casos sintéticos escritos para o SDQE.
+- Cada caso: ID, versão, agente avaliado, entrada, evidência, resultado esperado,
+  justificativa, origem, aprovação (estado, quem, quando, fonte) e divisão.
+- Origens: `politica_aprovada` (o resultado esperado sai de uma decisão já registrada, que o
+  caso cita), `tecnico_objetivo` (fato verificável, mas ainda sem revisão humana do caso) e
+  `proposta_ia` (sugerido pela IA). Só casos aprovados entram no placar; os outros rodam e
+  aparecem à parte.
+- Divisões: `desenvolvimento` (padrão) e `avaliacao` (reservada; só com
+  `--incluir-reservada`, e o relatório registra que ela foi usada).
+- O Python compara campos objetivos (bloqueado ou não, códigos de alerta, estado de mutação,
+  texto mutado, score). A saída de uma IA nunca vira resultado esperado, e nenhum esperado é
+  ajustado para fazer um caso passar.
+- Casos de análise semântica só rodam com `--com-ia`; sem IA ficam `nao_executado`.
+
 ## 7. Segurança, integridade e falhas
 
 - [Redefinida 03/12] RNF02: alterações e comandos ficam limitados ao projeto indicado, e segredos são mascarados nos resultados.

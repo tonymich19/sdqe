@@ -336,6 +336,10 @@ de exceção por projeto):
   teste nem do código executado. Classes: `completa`, `parcial`, `sem_cobertura` (roda mas não
   verifica; não conta como teste do critério) e `indeterminada` (não declarada). Completa não
   prova ausência de defeitos. Testes que vão além da spec não viram requisito oficial.
+- Documentos de projeto (modelo de dados, pesquisa, plano) são fontes de contexto técnico, sem
+  autoridade automática para resolver ambiguidades da especificação (decisão humana de
+  04/12/2026, 14:37 UTC). Uma ambiguidade que só um documento de projeto resolve continua
+  Warning com validação parcial até uma pessoa decidir.
 - Golden: a aprovação guarda `approved_version`; se o caso muda de versão, ela não vale e o
   caso volta a pendente.
 

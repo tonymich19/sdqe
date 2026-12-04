@@ -1,0 +1,22 @@
+{
+  "name": "sdqe-design-system-ferramentas",
+  "private": true,
+  "description": "Build do tema SDQE sobre o AdminLTE 4 e validações do Design System (M2). Não faz parte do pacote Python.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validar:dados": "node scripts/validar-dados.mjs",
+    "validar:navegador": "node scripts/validar-navegador.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/source-sans-3": "5.3.1",
+    "admin-lte": "4.10.4",
+    "ajv": "8.20.0",
+    "axe-core": "4.14.1",
+    "bootstrap": "5.3.9",
+    "bootstrap-icons": "1.13.2",
+    "chart.js": "4.6.2",
+    "sass": "1.108.2"
+  }
+}

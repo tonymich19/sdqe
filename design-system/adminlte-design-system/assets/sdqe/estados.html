@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>SDQE · Estados visuais (proposta M2, exemplos simulados)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script src="./js/tema.js"></script>
+    <link rel="stylesheet" href="./vendor/@fontsource-variable/source-sans-3/index.css" />
+    <link rel="stylesheet" href="./vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="./css/sdqe.min.css" />
+  </head>
+  <!--
+    Catálogo dos padrões de estado do SDQE (adaptados do AdminLTE). Os valores são exemplos
+    ilustrativos, marcados como simulados. Cada bloco cita a condição do contrato indicators.v1
+    que leva ao estado e, quando existe, o código e a mensagem que o núcleo grava.
+  -->
+  <body class="bg-body-tertiary">
+    <main class="container-fluid py-4 px-4">
+      <h1 class="fs-3 mb-1">Estados visuais do SDQE</h1>
+      <p class="text-body-secondary mb-3">Cada eixo tem um canal próprio: cor e ícone para a classificação, forma da borda para a disponibilidade, marcador com relógio para a atualidade, faixa para a origem.</p>
+      <div class="sdqe-faixa-simulado d-flex gap-3 align-items-start p-3 mb-4" role="note">
+        <i class="bi bi-cone-striped fs-3" aria-hidden="true"></i>
+        <div><strong>Exemplos ilustrativos, dados simulados.</strong> Os números desta página não vêm de nenhuma execução. Códigos e mensagens de motivo são os que o núcleo do SDQE 0.1.3 grava.</div>
+      </div>
+
+      <!-- 1. Classificação -->
+      <section class="mb-5" aria-labelledby="s-class">
+        <h2 id="s-class" class="fs-5">Classificação <code class="fs-6">indicators.*.classification</code></h2>
+        <div class="d-flex flex-wrap gap-4 align-items-center">
+          <span class="sdqe-selo text-success-emphasis"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Adequado</span>
+          <span class="sdqe-selo text-warning-emphasis"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Atenção</span>
+          <span class="sdqe-selo text-danger-emphasis"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i>Crítico</span>
+          <span class="sdqe-selo text-body-secondary"><i class="bi bi-dash-circle" aria-hidden="true"></i>Sem classificação</span>
+        </div>
+        <p class="small text-body-secondary mt-2 mb-0"><code>.sdqe-selo</code> · valores <code>adequado</code>, <code>atencao</code>, <code>critico</code>, <code>null</code></p>
+      </section>
+
+      <!-- 2. Atalhos (small-box sólido) -->
+      <section class="mb-5" aria-labelledby="s-atalhos">
+        <h2 id="s-atalhos" class="fs-5">Atalhos de investigação <code class="fs-6">.small-box.text-bg-*</code></h2>
+        <p class="small text-body-secondary">A cor do atalho é a classificação do indicador ligado a ele. O número vem de <code>counts</code>; quando a métrica do indicador é N/A, o atalho mostra N/A e o motivo, nunca zero.</p>
+        <div class="row">
+          <div class="col-xl-3 col-md-6">
+            <div class="small-box text-bg-success">
+              <div class="inner">
+                <p class="mb-1 fw-semibold">Falhas na execução de testes</p>
+                <h3>0 <small class="fs-6 fw-normal">falharam</small></h3>
+                <p class="mb-0 small"><span class="sdqe-selo"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Adequado</span> · zero medido</p>
+              </div>
+              <i class="small-box-icon bi bi-play-circle" aria-hidden="true"></i>
+              <a href="#" class="small-box-footer link-light link-underline-opacity-0">Ver testes <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <div class="col-xl-3 col-md-6">
+            <div class="small-box text-bg-warning">
+              <div class="inner">
+                <p class="mb-1 fw-semibold">Mutantes de código sobreviventes</p>
+                <h3>2 <small class="fs-6 fw-normal">sobreviveram</small></h3>
+                <p class="mb-0 small"><span class="sdqe-selo"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Atenção</span> · lacuna de teste, não defeito</p>
+              </div>
+              <i class="small-box-icon bi bi-bug" aria-hidden="true"></i>
+              <a href="#" class="small-box-footer link-dark link-underline-opacity-0">Ver sobreviventes <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <div class="col-xl-3 col-md-6">
+            <div class="small-box text-bg-danger">
+              <div class="inner">
+                <p class="mb-1 fw-semibold">Problemas de conformidade</p>
+                <h3>1 <small class="fs-6 fw-normal"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i> confirmada</small></h3>
+                <p class="mb-0 small"><i class="bi bi-search" aria-hidden="true"></i> Em investigação: 1 · <span class="sdqe-selo"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i>Crítico</span></p>
+              </div>
+              <i class="small-box-icon bi bi-patch-exclamation" aria-hidden="true"></i>
+              <a href="#" class="small-box-footer link-light link-underline-opacity-0">Investigar <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <div class="col-xl-3 col-md-6">
+            <div class="small-box text-bg-secondary">
+              <div class="inner">
+                <p class="mb-1 fw-semibold">Critérios sem cobertura</p>
+                <h3>N/A</h3>
+                <p class="mb-0 small"><i class="bi bi-info-circle" aria-hidden="true"></i> nenhum teste foi executado</p>
+              </div>
+              <i class="small-box-icon bi bi-diagram-3" aria-hidden="true"></i>
+              <a href="#" class="small-box-footer link-light link-underline-opacity-0">Abrir a matriz <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        </div>
+        <p class="small text-body-secondary mb-0">N/A do último exemplo: <code>availability = ausente</code>, <code>availability_reason.code = cobertura_nao_medida</code>.</p>
+      </section>
+
+      <!-- 3. Disponibilidade -->
+      <section class="mb-5" aria-labelledby="s-disp">
+        <h2 id="s-disp" class="fs-5">Disponibilidade <code class="fs-6">indicators.*.availability</code></h2>
+        <div class="row g-3">
+          <div class="col-xl col-md-4">
+            <div class="card card-outline card-success sdqe-indicador h-100">
+              <div class="card-header"><h3 class="card-title">Disponível</h3></div>
+              <div class="card-body">
+                <span class="sdqe-selo text-success-emphasis"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Adequado</span>
+                <div class="sdqe-valor mt-2">100,0%</div>
+                <div class="sdqe-marcadores mt-2"><span class="sdqe-marcador"><i class="bi bi-check2-circle" aria-hidden="true"></i>Disponível</span></div>
+                <p class="small text-body-secondary mt-2 mb-0"><code>disponivel</code>: borda sólida</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-xl col-md-4">
+            <div class="card card-outline card-warning sdqe-indicador sdqe-disp-incompleto h-100">
+              <div class="card-header"><h3 class="card-title">Incompleto</h3></div>
+              <div class="card-body">
+                <span class="sdqe-selo text-warning-emphasis"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Atenção</span>
+                <div class="sdqe-valor mt-2">75,0%</div>
+                <div class="small text-body-secondary">entre 66,7% e 77,8% (<code>metric.bounds</code>)</div>
+                <div class="sdqe-marcadores mt-2"><span class="sdqe-marcador"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Incompleto</span></div>
+                <p class="small mt-2 mb-0">1 mutante(s) sem classificação <code>mutantes_sem_classificacao</code></p>
+                <p class="small text-body-secondary mb-0">borda tracejada; nunca Adequado</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-xl col-md-4">
+            <div class="card sdqe-indicador sdqe-disp-invalido h-100">
+              <div class="card-header"><h3 class="card-title">Inválido</h3></div>
+              <div class="card-body">
+                <span class="sdqe-selo text-body-secondary"><i class="bi bi-shield-x" aria-hidden="true"></i>Inválido</span>
+                <div class="sdqe-valor sdqe-valor-na mt-2">N/A</div>
+                <p class="small mt-2 mb-0">artefato inválido: não passa no contrato do formato detectado <code>artefato_invalido</code></p>
+                <p class="small text-body-secondary mb-0">hachura cinza, nunca vermelho</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-xl col-md-6">
+            <div class="card sdqe-indicador sdqe-disp-ausente h-100">
+              <div class="card-header"><h3 class="card-title">Sem dados</h3></div>
+              <div class="card-body">
+                <span class="sdqe-selo text-body-secondary"><i class="bi bi-cloud-slash" aria-hidden="true"></i>Sem dados</span>
+                <div class="sdqe-valor sdqe-valor-na mt-2">N/A</div>
+                <p class="small mt-2 mb-0">nenhuma execução produziu este indicador <code>sem_execucao</code></p>
+                <p class="small text-body-secondary mb-0"><code>ausente</code>: borda pontilhada</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-xl col-md-6">
+            <div class="card sdqe-indicador h-100 shadow-none">
+              <div class="card-header"><h3 class="card-title">Não se aplica</h3></div>
+              <div class="card-body">
+                <span class="sdqe-selo text-body-secondary"><i class="bi bi-dash-circle" aria-hidden="true"></i>Não se aplica</span>
+                <div class="sdqe-valor sdqe-valor-na mt-2">N/A</div>
+                <p class="small mt-2 mb-0">Motivo: o de <code>availability_reason</code>.</p>
+                <p class="small text-body-secondary mb-0"><code>nao_aplicavel</code> existe no contrato, mas o núcleo 0.1.3 ainda não produz este estado</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Atualidade, origem e inferência -->
+      <section class="mb-5" aria-labelledby="s-eixos">
+        <h2 id="s-eixos" class="fs-5">Atualidade, origem e inferência</h2>
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card h-100"><div class="card-body">
+              <h3 class="fs-6">Atualidade <code>freshness</code></h3>
+              <div class="sdqe-marcadores mb-2">
+                <span class="sdqe-marcador"><i class="bi bi-clock" aria-hidden="true"></i>Atual</span>
+                <span class="sdqe-marcador border-info text-info-emphasis bg-info-subtle"><i class="bi bi-clock-history" aria-hidden="true"></i>Desatualizado</span>
+              </div>
+              <p class="small mb-0">Desatualizado mostra também <code>mismatched_inputs</code>, por exemplo <code>tests_sha256</code>.</p>
+            </div></div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card h-100"><div class="card-body">
+              <h3 class="fs-6">Origem <code>data_origin</code></h3>
+              <div class="sdqe-marcadores mb-2">
+                <span class="sdqe-marcador"><i class="bi bi-database-check" aria-hidden="true"></i>Real</span>
+                <span class="sdqe-marcador border-warning text-warning-emphasis bg-warning-subtle"><i class="bi bi-cone-striped" aria-hidden="true"></i>Simulado</span>
+                <span class="sdqe-marcador"><i class="bi bi-question-diamond" aria-hidden="true"></i>Origem não declarada</span>
+              </div>
+              <p class="small mb-0">Simulado também ganha a faixa no canto do card e, se <code>project.data_origin = simulado</code>, a faixa listrada no topo.</p>
+            </div></div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card card-outline card-danger h-100">
+              <div class="ribbon-wrapper ribbon-lg"><div class="ribbon text-bg-warning">Simulado</div></div>
+              <div class="card-body">
+                <h3 class="fs-6">Inferência <code>metric.inferred</code></h3>
+                <div class="sdqe-valor"><span class="sdqe-inferido">83,3%</span></div>
+                <div class="sdqe-marcadores mt-2"><span class="sdqe-marcador border-info text-info-emphasis"><i class="bi bi-lightbulb" aria-hidden="true"></i>Inferido</span></div>
+                <p class="small mt-2 mb-0">"≈" e sublinhado tracejado no valor; o mesmo sublinhado em campos de <code>items[].inferred_fields</code> (por exemplo <code>probable_origin</code>).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Evidência e tipos de falha -->
+      <section class="mb-5" aria-labelledby="s-falhas">
+        <h2 id="s-falhas" class="fs-5">Evidência e tipos de problema</h2>
+        <div class="card"><div class="card-body p-0">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th scope="col">Selo</th><th scope="col">Quando</th><th scope="col">Leitura</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge text-bg-success-subtle text-success-emphasis border border-success-subtle"><i class="bi bi-person-check" aria-hidden="true"></i> Revisada</span></td><td><code>items[].evidence_level = revisada</code></td><td>teste aprovado por pessoa</td></tr>
+              <tr><td><span class="badge bg-body-tertiary text-body border"><i class="bi bi-flask" aria-hidden="true"></i> Experimental</span></td><td><code>items[].evidence_level = experimental</code></td><td>teste ainda sem aprovação humana</td></tr>
+              <tr><td><span class="sdqe-selo text-danger-emphasis"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i>Não conformidade confirmada</span></td><td><code>state = nao_conforme_confirmado</code></td><td>defeito confirmado por pessoa (<code>sdqe revisar-falha</code>)</td></tr>
+              <tr><td><span class="sdqe-selo text-warning-emphasis"><i class="bi bi-search" aria-hidden="true"></i>Falha em investigação</span></td><td><code>state = falha_em_investigacao</code></td><td>teste falhou e ninguém revisou; origem provável é inferida</td></tr>
+              <tr><td><span class="sdqe-selo"><i class="bi bi-play-circle" aria-hidden="true"></i>Teste falhou</span></td><td><code>test_pass_rate items[].state = falhou</code></td><td>falha de execução; ainda não é defeito confirmado</td></tr>
+              <tr><td><span class="sdqe-selo"><i class="bi bi-bug" aria-hidden="true"></i>Mutante sobrevivente</span></td><td><code>state = Survived</code></td><td>lacuna na suíte de testes, não defeito no produto</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </section>
+
+      <!-- 6. Quality Gate -->
+      <section class="mb-5" aria-labelledby="s-gate">
+        <h2 id="s-gate" class="fs-5">Quality Gate <code class="fs-6">quality_gate.gate.status</code></h2>
+        <div class="callout callout-success sdqe-gate mb-3">
+          <i class="bi bi-shield-check sdqe-gate-icone text-success-emphasis" aria-hidden="true"></i>
+          <div><div class="sdqe-gate-status text-success-emphasis">Aprovado</div><div class="small text-body-secondary">código 0 · nenhum motivo</div></div>
+        </div>
+        <div class="callout callout-danger sdqe-gate mb-3">
+          <i class="bi bi-shield-x sdqe-gate-icone text-danger-emphasis" aria-hidden="true"></i>
+          <div><div class="sdqe-gate-status text-danger-emphasis">Reprovado</div><div class="small text-body-secondary">código 1 · motivos de qualidade, por exemplo <code>testes_falharam</code></div></div>
+        </div>
+        <div class="callout callout-warning sdqe-gate sdqe-gate-incompleto mb-0">
+          <i class="bi bi-shield-exclamation sdqe-gate-icone text-warning-emphasis" aria-hidden="true"></i>
+          <div><div class="sdqe-gate-status text-warning-emphasis">Incompleto</div><div class="small text-body-secondary">código 2 · etapa que falhou ou ficou parcial, por exemplo <code>etapa_incompleta</code>; borda tracejada</div></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

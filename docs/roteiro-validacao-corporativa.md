@@ -53,7 +53,7 @@ valida parte do P-01). Para seguir, instale a versão validada num perfil descar
 | P-10 etapa parcial | repetir o cenário do P-06, ou um cenário com isolamento bloqueado | `steps.analysis = "parcial"`, `steps.analysis_semantic = "falhou"`, linha `Etapas parciais: analysis` |
 | P-11 cobertura no analisar | `sdqe analisar --sem-ia` | `Cobertura: não medida (testes não executados nesta execução)`; nenhuma linha "0 de N" |
 | P-12 autenticação no instalador | ver a saída de `bash scripts/instalar.sh` | linhas `Versão do Claude CLI`, `Autenticado: sim/não (método: …)` e aviso se a versão não for validada; nenhum token, e-mail ou organização |
-| P-13 Quickstart | seguir o Quickstart do README num terminal novo | o bloco reativa a `.venv`, usa `mktemp -d` e `cp -r origem/. destino/`; repetir não cria pasta aninhada |
+| P-13 Quickstart | seguir o Quickstart do guia (`docs/guia.md`) num terminal novo | o bloco reativa a `.venv`, usa `mktemp -d` e `cp -r origem/. destino/`; repetir não cria pasta aninhada |
 | P-14 build | `sdqe --version` na instalação a partir do ZIP | `sdqe 0.1.1 (build git <commit>)`, sem precisar de `.git` |
 | P-15 oscilação | `for i in 1 2 3 4; do sdqe analisar > a$i.txt; done`; `sdqe normalizar-alertas .sdqe/runs/*/analysis.json` | anote presença por alerta; é limitação conhecida (sem votação nem cache). O Critical de CA-005 deve aparecer nas 4 |
 

@@ -358,7 +358,7 @@ de exceção por projeto):
 - [Implementação] RNF05/RNF06: `scripts/verificar.sh` e `.github/workflows/ci.yml` rodam ruff (lint e formato), mypy em modo strict e pytest com cobertura mínima de 90% no próprio SDQE.
 - [Implementação 04/12] Links simbólicos não são lidos, enviados à IA nem alterados; a
   implementação mutante só escreve dentro da cópia isolada. Revisão de segurança completa e
-  riscos residuais no README, seção "Segurança".
+  riscos residuais no guia de uso (`docs/guia.md`), seção "Segurança".
 
 ## 8. Integrações por tecnologia
 

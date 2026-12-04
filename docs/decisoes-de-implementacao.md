@@ -84,7 +84,7 @@ sdqe.json                     configuração (spec, integração, código, teste
 | `REQ_SEM_DESCRICAO`, `REQ_SEM_TITULO`, `CA_SEM_IDENTIFICADOR`, `CA_ID_FORA_DO_PADRAO`, `REQ_ID_FORA_DO_PADRAO` | Warning | Os testes ainda podem ser derivados dos critérios identificados |
 | `SECAO_DESCONHECIDA` | Info | A seção é ignorada |
 
-- [Implementação] Categorias semânticas e severidade: `INFORMACAO_ESSENCIAL_AUSENTE`, `CONTRADICAO` e `CRITERIO_SEM_CONDICAO_OU_RESULTADO` são Critical; `AMBIGUIDADE` é Warning; `SUGESTAO_CLAREZA` é Info. O prompt proíbe inventar valores de negócio.
+- [Implementação, refeita em 04/12 a pedido do Tony] Categorias semânticas e severidade por regra fixa e verificável. A IA escolhe a categoria seguindo uma ordem: `contradicao`, `resultado_ausente`, `termo_sem_definicao` (Critical), `detalhe_em_aberto`, `caso_nao_coberto` (Warning), `redacao` (Info). Cada Critical precisa de evidência que o SDQE confere no texto: trecho literal do critério, termo literal (termo_sem_definicao) ou critério em conflito existente (contradicao). Sem evidência conferida, o alerta é descartado com aviso visível (`alerta_semantico_descartado`), nunca rebaixado. Não há votação entre rodadas nem cache escondendo instabilidade. Motivo: no ensaio de 04/12, o mesmo problema ("rejeita" sem código HTTP) saiu ora Critical, ora Warning; pela regra, um resultado verificável com detalhe em aberto é sempre Warning. O prompt continua proibindo inventar valores de negócio.
 - [Implementação] Tolerâncias de leitura: aceita travessão, meia-risca ou hífen; acentos opcionais nos nomes das seções; critério em mais de uma linha (a continuação vem indentada); blocos de código são ignorados.
 
 ## 5. Ciclo curto e feedback contínuo (D17)

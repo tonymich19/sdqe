@@ -18,6 +18,7 @@ from typing import Any
 import pytest
 
 from sdqe.agents import test_generator
+from sdqe.agents.prd_analysis import question_version
 from sdqe.cli import main
 from sdqe.contracts import (
     AnalysisReport,
@@ -31,6 +32,7 @@ from sdqe.contracts import (
     Severity,
 )
 from sdqe.pipeline import build_context, exit_code, run_cycle, run_prd, summarize
+from sdqe.prd.parser import parse_prd
 from sdqe.project import Project
 from sdqe.spec.parser import parse_file
 
@@ -165,10 +167,22 @@ def _cycle(app: Path, llm: Any):  # type: ignore[no-untyped-def]
     return ctx, manifest
 
 
-def _answer(app: Path, owner: str = "Maria (Produto)") -> None:
+def _version(question: dict[str, Any] = QUESTION_RN002) -> str:
+    rule = parse_prd(PRD, "docs/prd.md").rule(str(question["rule_id"]))
+    assert rule is not None
+    return question_version(
+        rule.id, rule.sha256, str(question["question"]), str(question["excerpt"])
+    )
+
+
+def _answer(
+    app: Path, owner: str = "Maria (Produto)", rule: str = "RN-002", version: str | None = None
+) -> None:
     (app / "docs" / "decisoes-prd.md").write_text(
         "# Decisões do PRD\n\n## DEC-001 — Moeda do mínimo\n"
         "- Pergunta: PQ-RN-002-01\n"
+        f"- Regra: {rule}\n"
+        f"- Versão: {version or _version()}\n"
         f"- Responsável: {owner}\n"
         "- Data: 2026-12-04\n"
         "- Resposta: o mínimo é 100 reais; pedidos em outra moeda são convertidos.\n",
@@ -203,7 +217,7 @@ def test_duvida_do_prd_e_registrada_antes_da_spec_e_partes_claras_seguem(  # typ
     assert prd.premature_spec == ["RF-002"]  # spec escrita antes da resposta
     assert exit_code(ctx, manifest) == 1
     text = summarize(ctx, manifest)
-    assert "PQ-RN-002-01 (RN-002, linha 11)" in text
+    assert f"PQ-RN-002-01 (RN-002, linha 11, versão {_version()})" in text
     assert 'trecho: "O valor mínimo vale para pedidos em qualquer moeda."' in text
     saved = json.loads((app_python / "docs" / "prd-perguntas.json").read_text("utf-8"))
     assert saved["kind"] == "prd_questions"
@@ -269,6 +283,63 @@ def test_decisao_antiga_nao_responde_pergunta_nova(app_python: Path, fake_llm) -
     assert prd.pending_rules == ["RN-002"]
     assert any(e.code == "decisao_sem_pergunta" for e in prd.errors)
     assert "DEC-001" in json.dumps([p for t, p in llm2.prompts if t == "analise_prd"])
+
+
+def test_decisao_so_responde_com_pergunta_regra_e_versao_que_conferem(  # type: ignore[no-untyped-def]
+    app_python: Path, fake_llm
+) -> None:
+    """Regressão do ensaio de 04/12 (invoice-application): o arquivo de perguntas se perdeu,
+    a numeração recomeçou e a DEC-001, escrita para a pergunta antiga sobre phone e address,
+    fechou em silêncio uma pergunta nova sobre name só porque o ID PQ-RN-001-01 coincidia."""
+    _setup(app_python)
+    _answer(app_python)
+    ctx = build_context(app_python, "prd", llm=_llm(fake_llm))
+    run_prd(ctx)
+    prd = ctx.reports["prd_analysis"]
+    assert isinstance(prd, PrdAnalysisReport)
+    assert prd.questions[0].status == "respondida"  # vínculo completo confere
+
+    # O arquivo de perguntas se perde e a IA faz outra pergunta, que recebe o mesmo ID.
+    (app_python / "docs" / "prd-perguntas.json").unlink()
+    other = {**QUESTION_RN002, "question": "O frete grátis vale para retirada na loja?"}
+    ctx = build_context(app_python, "prd", llm=_llm(fake_llm, analise_prd={"questions": [other]}))
+    run_prd(ctx)
+    prd = ctx.reports["prd_analysis"]
+    assert isinstance(prd, PrdAnalysisReport)
+    assert [q.id for q in prd.questions] == ["PQ-RN-002-01"]  # mesmo ID reutilizado
+    assert prd.questions[0].status == "aberta"  # mas a DEC-001 não responde a pergunta nova
+    assert prd.pending_rules == ["RN-002"]
+    assert [e.code for e in prd.errors] == ["vinculo_nao_confere"]
+    assert "versão citada" in prd.errors[0].message
+
+    # Versão certa, regra errada: também não confere.
+    _answer(app_python, rule="RN-001", version=_version(other))
+    ctx = build_context(app_python, "prd", llm=_llm(fake_llm))
+    run_prd(ctx)
+    prd = ctx.reports["prd_analysis"]
+    assert isinstance(prd, PrdAnalysisReport)
+    assert prd.questions[0].status == "aberta"
+    assert "regra citada RN-001" in prd.errors[0].message
+
+    # Sem regra ou sem versão, a decisão também não fecha a pergunta.
+    (app_python / "docs" / "decisoes-prd.md").write_text(
+        "## DEC-001 — Frete\n- Pergunta: PQ-RN-002-01\n- Responsável: Maria\n- Resposta: vale.\n",
+        encoding="utf-8",
+    )
+    ctx = build_context(app_python, "prd", llm=_llm(fake_llm))
+    run_prd(ctx)
+    prd = ctx.reports["prd_analysis"]
+    assert isinstance(prd, PrdAnalysisReport)
+    assert prd.questions[0].status == "aberta"
+
+    # Com pergunta, regra e versão atuais, a pergunta nova é respondida.
+    _answer(app_python, version=_version(other))
+    ctx = build_context(app_python, "prd", llm=_llm(fake_llm))
+    run_prd(ctx)
+    prd = ctx.reports["prd_analysis"]
+    assert isinstance(prd, PrdAnalysisReport)
+    assert prd.questions[0].status == "respondida"
+    assert prd.pending_rules == []
 
 
 def test_sem_ia_regra_nova_fica_nao_analisada(app_python: Path) -> None:
@@ -570,7 +641,7 @@ def test_origem_da_falha_e_revalidacao_apos_mudanca_no_prd(  # type: ignore[no-u
     ambiguous = {
         "findings": [
             {
-                "category": "AMBIGUIDADE",
+                "category": "detalhe_em_aberto",
                 "requirement_id": "RF-001",
                 "criterion_id": "CA-002",
                 "message": "Não diz se a reserva consome o estoque inteiro.",
@@ -628,9 +699,11 @@ def test_sem_prd_valida_so_a_spec_e_encaminha_so_o_criterio_com_lacuna(  # type:
     gap = {
         "findings": [
             {
-                "category": "INFORMACAO_ESSENCIAL_AUSENTE",
+                "category": "termo_sem_definicao",
                 "requirement_id": "RF-002",
                 "criterion_id": "CA-003",
+                "term": "100",
+                "excerpt": "quando o pedido vale 100",
                 "message": "Não diz a moeda do valor 100.",
                 "suggestion": "Em que moeda é o valor de 100?",
             }

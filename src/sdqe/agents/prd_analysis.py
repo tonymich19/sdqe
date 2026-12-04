@@ -22,6 +22,7 @@ Escolhas de implementação:
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Sequence
 from pathlib import Path
@@ -81,6 +82,24 @@ regra a revisar contradiz alguma delas, pergunte na regra a revisar (category
 DECISÕES JÁ REGISTRADAS (respostas confirmadas com a pessoa responsável):
 {decisions}
 """
+
+
+def question_version(rule_id: str, rule_sha: str, question: str, excerpt: str) -> str:
+    """Versão de uma pergunta: muda se a regra, o texto da regra, a pergunta ou o trecho mudar."""
+    raw = "\n".join((rule_id, rule_sha, question, excerpt)).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:12]
+
+
+def _binding_problem(d: PrdDecision, q: PrdQuestion) -> str | None:
+    """Por que a decisão ``d``, que cita o ID de ``q``, não a responde (None se confere)."""
+    if d.rule_id is None or d.rule_id != q.rule_id:
+        return f"regra citada {d.rule_id or '(nenhuma)'}, pergunta é da {q.rule_id}"
+    if d.question_version != q.version:
+        return (
+            f"versão citada {d.question_version or '(nenhuma)'}, versão atual da pergunta "
+            f"{q.version}"
+        )
+    return None
 
 
 def _load(path: Path) -> dict[str, dict[str, object]]:
@@ -206,7 +225,10 @@ def analyze_prd(  # noqa: PLR0915
             )
         )
 
-    answered = {d.question_id: d.id for d in decisions if d.question_id}
+    by_question: dict[str, list[PrdDecision]] = {}
+    for d in decisions:
+        if d.question_id:
+            by_question.setdefault(d.question_id, []).append(d)
     all_q: list[PrdQuestion] = []
     rules: list[PrdRuleStatus] = []
     known_q: set[str] = set()
@@ -219,19 +241,36 @@ def analyze_prd(  # noqa: PLR0915
             qid = str(q["id"])
             known_q.add(qid)
             line = rule.locate(str(q["excerpt"])) or rule.line
-            qs.append(
-                PrdQuestion(
-                    id=qid,
-                    rule_id=rule.id,
-                    severity=Severity(str(q["severity"])),
-                    category=q["category"],
-                    question=str(q["question"]),
-                    excerpt=str(q["excerpt"]),
-                    line=line,
-                    status="respondida" if qid in answered else "aberta",
-                    decision_id=answered.get(qid),
-                )
+            pq = PrdQuestion(
+                id=qid,
+                rule_id=rule.id,
+                severity=Severity(str(q["severity"])),
+                category=q["category"],
+                question=str(q["question"]),
+                excerpt=str(q["excerpt"]),
+                version=question_version(
+                    rule.id, rule.sha256, str(q["question"]), str(q["excerpt"])
+                ),
+                line=line,
+                status="aberta",
             )
+            answer: str | None = None
+            for d in by_question.get(qid, []):
+                problem = _binding_problem(d, pq)
+                if problem is None:
+                    answer = answer or d.id
+                    continue
+                errors.append(
+                    StepError(
+                        step="prd",
+                        code="vinculo_nao_confere",
+                        message=f"{d.id} cita {qid}, mas o vínculo não confere ({problem}); "
+                        "a pergunta continua aberta.",
+                    )
+                )
+            if answer:
+                pq = pq.model_copy(update={"status": "respondida", "decision_id": answer})
+            qs.append(pq)
         open_critical = [
             q.id for q in qs if q.status == "aberta" and q.severity is Severity.CRITICAL
         ]

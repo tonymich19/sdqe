@@ -54,11 +54,13 @@ PRD (`prd.path`):
 Clientes cadastrados com pedido de pelo menos 100 têm frete grátis.
 ```
 
-Decisão vinculada (`prd.decisions`), escrita pelo time depois de falar com a pessoa responsável:
+Decisão vinculada (`prd.decisions`), escrita pelo time depois de falar com a pessoa responsável. **[04/12, pedido do Tony]** A decisão só responde a pergunta se citar o ID, a regra e a versão que o `sdqe prd` mostra ao lado da pergunta. Se qualquer um dos três não conferir, a pergunta continua aberta e o SDQE avisa `vinculo_nao_confere`. A versão muda quando a regra, o texto da regra, a pergunta ou o trecho mudam; assim, uma decisão antiga nunca responde a uma pergunta nova que reutilizou o mesmo ID. Uma decisão só com `Regra` (sem `Pergunta`) serve apenas de contexto.
 
 ```markdown
 ## DEC-001 — Moeda do mínimo
 - Pergunta: PQ-RN-002-01
+- Regra: RN-002
+- Versão: 3f2a9c1d0b7e
 - Responsável: Maria (Produto)
 - Data: 2026-12-04
 - Resposta: o mínimo é 100 reais; pedidos em outra moeda são convertidos.

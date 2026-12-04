@@ -129,25 +129,27 @@ def test_revisao_semantica_deriva_severidade_e_descarta_ids_inexistentes(fake_ll
             "analise_semantica": {
                 "findings": [
                     {
-                        "category": "INFORMACAO_ESSENCIAL_AUSENTE",
+                        "category": "termo_sem_definicao",
                         "requirement_id": "RF-001",
                         "criterion_id": "CA-001",
+                        "term": "Y",
+                        "excerpt": "o resultado deve ser Y",
                         "message": "Valor de Y não definido.",
                     },
                     {
-                        "category": "AMBIGUIDADE",
+                        "category": "detalhe_em_aberto",
                         "requirement_id": "RNF-001",
                         "criterion_id": None,
                         "message": "'sensíveis' é vago.",
                     },
                     {
-                        "category": "SUGESTAO_CLAREZA",
+                        "category": "redacao",
                         "requirement_id": "RF-001",
                         "criterion_id": "CA-002",
                         "message": "Use Dado/Quando/Então.",
                     },
                     {
-                        "category": "CONTRADICAO",
+                        "category": "contradicao",
                         "requirement_id": "RF-999",
                         "criterion_id": None,
                         "message": "inventado",
@@ -158,9 +160,9 @@ def test_revisao_semantica_deriva_severidade_e_descarta_ids_inexistentes(fake_ll
     )
     rep = analyze(parse_text(MODELO), llm)
     sev = {(a.code, a.severity.value, a.location.criterion_id) for a in rep.alerts}
-    assert ("INFORMACAO_ESSENCIAL_AUSENTE", "Critical", "CA-001") in sev
-    assert ("AMBIGUIDADE", "Warning", None) in sev
-    assert ("SUGESTAO_CLAREZA", "Info", "CA-002") in sev
+    assert ("TERMO_SEM_DEFINICAO", "Critical", "CA-001") in sev
+    assert ("DETALHE_EM_ABERTO", "Warning", None) in sev
+    assert ("REDACAO", "Info", "CA-002") in sev
     assert len(rep.alerts) == 3
     assert rep.errors[0].code == "alerta_semantico_descartado"
     # D08 redefinida em 04/12/2026: o Critical bloqueia só o critério afetado (CA-001);
@@ -225,3 +227,44 @@ def test_prd_ignora_marcador_de_citacao() -> None:
     prd = parse_prd("## RN-001 — X\n> **Nota.** O preço\n> não muda.\n", "p.md")
     assert prd.rules[0].text == "**Nota.** O preço\nnão muda."
     assert prd.rules[0].locate("O preço não muda.") == 2
+
+
+def test_critical_semantico_so_vale_com_evidencia_conferida_no_texto(fake_llm) -> None:  # type: ignore[no-untyped-def]
+    """[04/12, pedido do Tony] Regras verificáveis de gravidade. A categoria decide a
+    gravidade; um Critical sem trecho, termo ou critério em conflito que o SDQE confira no
+    texto é descartado com aviso visível, nunca rebaixado para Warning em silêncio."""
+
+    def f(category: str, ca: str, **extra: str) -> dict[str, str]:
+        return {
+            "category": category,
+            "requirement_id": "RF-001",
+            "criterion_id": ca,
+            "message": "m",
+            **extra,
+        }
+
+    findings = [
+        # Critical com evidência conferida: vale.
+        f("termo_sem_definicao", "CA-001", term="Y", excerpt="o resultado deve ser Y"),
+        # Termo que não está no critério: descartado.
+        f("termo_sem_definicao", "CA-002", term="legível", excerpt="o resultado deve ser W"),
+        # Trecho inventado: descartado.
+        f("resultado_ausente", "CA-002", excerpt="nada disso está escrito"),
+        # Contradição com critério de outro requisito: vale.
+        f("contradicao", "CA-002", excerpt="Ao fazer Z", conflicts_with="CA-003"),
+        # Contradição consigo mesmo: descartada.
+        f("contradicao", "CA-001", excerpt="Ao fazer X", conflicts_with="CA-001"),
+        # Detalhe em aberto não precisa de trecho e é sempre Warning.
+        f("detalhe_em_aberto", "CA-002"),
+        f("caso_nao_coberto", "CA-001"),
+    ]
+    rep = analyze(parse_text(MODELO), fake_llm({"analise_semantica": {"findings": findings}}))
+    got = sorted((a.code, a.severity.value, a.location.criterion_id) for a in rep.alerts)
+    assert got == [
+        ("CASO_NAO_COBERTO", "Warning", "CA-001"),
+        ("CONTRADICAO", "Critical", "CA-002"),
+        ("DETALHE_EM_ABERTO", "Warning", "CA-002"),
+        ("TERMO_SEM_DEFINICAO", "Critical", "CA-001"),
+    ]
+    assert [e.code for e in rep.errors] == ["alerta_semantico_descartado"] * 3
+    assert rep.blocked_criteria == ["CA-001", "CA-002"]

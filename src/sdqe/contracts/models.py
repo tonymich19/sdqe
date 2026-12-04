@@ -131,6 +131,10 @@ class PrdQuestion(_Strict):
     category: Literal["ausente", "ambigua", "contraditoria"]
     question: str
     excerpt: str
+    version: str = Field(
+        description="Hash curto de regra, versão da regra, pergunta e trecho. Uma decisão só "
+        "responde a pergunta se citar este ID, esta regra e esta versão."
+    )
     line: int = Field(ge=1)
     status: Literal["aberta", "respondida"]
     decision_id: str | None = None
@@ -142,6 +146,7 @@ class PrdDecision(_Strict):
     id: str
     question_id: str | None
     rule_id: str | None
+    question_version: str | None = None
     owner: str
     answer: str
     date: str | None = None

@@ -100,6 +100,8 @@ def parse_prd(text: str, path: str) -> PrdDocument:
 _KEYS = {
     "pergunta": "question",
     "regra": "rule",
+    "versao": "version",
+    "versao da pergunta": "version",
     "responsavel": "owner",
     "data": "date",
     "resposta": "answer",
@@ -153,6 +155,7 @@ def parse_decisions(text: str) -> tuple[list[PrdDecision], list[StepError]]:
                 id=dec_id,
                 question_id=q.group(0) if q else None,
                 rule_id=r.group(0) if r else None,
+                question_version=(f.get("version") or "").strip().lower() or None,
                 owner=f["owner"],
                 answer=f["answer"],
                 date=f.get("date") or None,

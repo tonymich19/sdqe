@@ -66,6 +66,7 @@ NON_BLOCKING_ERRORS = {
     "alerta_semantico_descartado",
     "pergunta_descartada",
     "decisao_sem_pergunta",
+    "vinculo_nao_confere",
     "decisao_incompleta",
 }
 
@@ -407,7 +408,8 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
         for q in pr.questions:
             if q.status == "aberta":
                 lines.append(
-                    f"  [{q.severity.value}] {q.id} ({q.rule_id}, linha {q.line}): {q.question}"
+                    f"  [{q.severity.value}] {q.id} ({q.rule_id}, linha {q.line}, "
+                    f"versão {q.version}): {q.question}"
                 )
                 lines.append(f'    trecho: "{q.excerpt}"')
         if pr.premature_spec:

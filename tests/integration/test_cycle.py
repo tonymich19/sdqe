@@ -66,7 +66,7 @@ def gen_handler(prompt: str) -> dict[str, object]:
 SEMANTIC = {
     "findings": [
         {
-            "category": "AMBIGUIDADE",
+            "category": "detalhe_em_aberto",
             "requirement_id": "RF-002",
             "criterion_id": "CA-003",
             "message": "'pelo menos 100' e 'vale 100' usam moedas não informadas.",
@@ -97,7 +97,7 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert analysis["blocked_requirements"] == ["RF-003"]
     sev = {(a["code"], a["severity"]) for a in analysis["alerts"]}  # type: ignore[union-attr]
     assert ("REQ_SEM_CRITERIOS", "Critical") in sev
-    assert ("AMBIGUIDADE", "Warning") in sev
+    assert ("DETALHE_EM_ABERTO", "Warning") in sev
     gen = ctx.reports["generation"]
     assert isinstance(gen, GenerationReport)
     assert {f.requirement_id: f.status for f in gen.files} == {

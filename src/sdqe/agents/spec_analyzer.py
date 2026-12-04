@@ -31,11 +31,13 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from sdqe.contracts import (
+    AcceptanceCriterion,
     Alert,
     AnalysisReport,
     Location,
     PrdAnalysisReport,
     PrdReference,
+    Requirement,
     Severity,
     SpecClarification,
     SpecDocument,
@@ -54,19 +56,25 @@ _ISSUE_SEVERITY: dict[str, Severity] = {
 }
 
 SemanticCategory = Literal[
-    "INFORMACAO_ESSENCIAL_AUSENTE",
-    "CONTRADICAO",
-    "CRITERIO_SEM_CONDICAO_OU_RESULTADO",
-    "AMBIGUIDADE",
-    "SUGESTAO_CLAREZA",
+    "contradicao",
+    "resultado_ausente",
+    "termo_sem_definicao",
+    "detalhe_em_aberto",
+    "caso_nao_coberto",
+    "redacao",
 ]
 
+# [04/12, pedido do Tony] A gravidade sai da categoria por regra fixa, e cada Critical precisa
+# de evidência que o próprio SDQE confere no texto (trecho literal do critério; termo literal;
+# critério em conflito existente). Sem evidência conferida, o alerta é descartado com aviso
+# visível; nunca é rebaixado nem liberado por votação entre rodadas.
 CATEGORY_SEVERITY: dict[str, Severity] = {
-    "INFORMACAO_ESSENCIAL_AUSENTE": Severity.CRITICAL,
-    "CONTRADICAO": Severity.CRITICAL,
-    "CRITERIO_SEM_CONDICAO_OU_RESULTADO": Severity.CRITICAL,
-    "AMBIGUIDADE": Severity.WARNING,
-    "SUGESTAO_CLAREZA": Severity.INFO,
+    "contradicao": Severity.CRITICAL,
+    "resultado_ausente": Severity.CRITICAL,
+    "termo_sem_definicao": Severity.CRITICAL,
+    "detalhe_em_aberto": Severity.WARNING,
+    "caso_nao_coberto": Severity.WARNING,
+    "redacao": Severity.INFO,
 }
 
 
@@ -76,6 +84,20 @@ class SemanticFinding(BaseModel):
     requirement_id: str = Field(description="ID exato do requisito, ex.: RF-001")
     criterion_id: str | None = Field(
         default=None, description="ID exato do critério, ex.: CA-002, ou null"
+    )
+    excerpt: str | None = Field(
+        default=None,
+        description="Trecho copiado LITERALMENTE do texto do critério (ou da descrição, se "
+        "criterion_id for null). Obrigatório para contradicao, resultado_ausente e "
+        "termo_sem_definicao.",
+    )
+    term: str | None = Field(
+        default=None,
+        description="Só em termo_sem_definicao: o termo, copiado literalmente do critério, "
+        "cujo conteúdo o teste precisa conhecer e a spec não define.",
+    )
+    conflicts_with: str | None = Field(
+        default=None, description="Só em contradicao: ID do outro critério em conflito."
     )
     message: str = Field(description="Problema em uma ou duas frases, em português")
     suggestion: str | None = Field(
@@ -91,15 +113,24 @@ class SemanticReview(BaseModel):
 
 PROMPT = """Você é o Agente 1 do SDQE, revisor de especificações escritas para SDD.
 Analise SOMENTE os requisitos do JSON abaixo e aponte problemas que afetem a criação de
-testes automatizados confiáveis. Categorias:
-- INFORMACAO_ESSENCIAL_AUSENTE: falta dado sem o qual não há teste confiável
-  (ex.: valor limite não informado, termo vago como "rápido" ou "razoável").
-- CONTRADICAO: regras ou critérios incompatíveis entre si.
-- CRITERIO_SEM_CONDICAO_OU_RESULTADO: critério sem condição ou sem resultado esperado.
-- AMBIGUIDADE: mais de uma leitura possível, mas ainda dá para testar a leitura provável.
-- SUGESTAO_CLAREZA: melhoria de redação que não impede entender a regra.
+testes automatizados confiáveis. Para cada problema, escolha a categoria seguindo ESTA ORDEM
+e pare na primeira que se aplica:
+1. contradicao: dois critérios não podem ser verdadeiros ao mesmo tempo. Informe
+   conflicts_with (o outro critério) e excerpt (trecho do critério analisado).
+2. resultado_ausente: o critério não diz NENHUM resultado que um teste possa verificar.
+   Informe excerpt.
+3. termo_sem_definicao: a condição ou o resultado usa um termo cujo CONTEÚDO o teste precisa
+   conhecer para verificar (uma lista, um conjunto, um valor, um limite, um adjetivo como
+   "legível", "todos os campos obrigatórios", "permitidos") e esse conteúdo não está escrito
+   na própria spec (descrição ou outros critérios). Informe term (copiado do critério) e excerpt.
+4. detalhe_em_aberto: o critério diz um resultado verificável (ex.: "rejeita", "fica
+   inalterada", "mostra o nome"), mas um detalhe dele não está fixado (código HTTP, texto ou
+   formato da mensagem, tipo de retorno, ordem). O teste verifica o que está escrito sem
+   inventar o detalhe; por isso NÃO é termo_sem_definicao.
+5. caso_nao_coberto: uma situação fora do que o critério descreve (borda, erro, concorrência).
+6. redacao: melhoria de texto que não muda o que se testa.
 Indique sempre o critério afetado (criterion_id); use null só quando o problema atinge
-todos os critérios do requisito.
+todos os critérios do requisito. O excerpt deve ser cópia literal, sem reescrever.
 Regras: use exatamente os IDs existentes; não invente valores de negócio (limites,
 idades, percentuais) nem nas sugestões; formule a dúvida como pergunta. Se não houver
 problema, devolva lista vazia. Responda em português.
@@ -107,6 +138,28 @@ problema, devolva lista vazia. Responda em português.
 ESPECIFICAÇÃO:
 {spec}
 """
+
+
+def _semantic_evidence_problem(
+    f: SemanticFinding, req: Requirement, crit: AcceptanceCriterion | None, all_ids: set[str]
+) -> str | None:
+    """Confere no texto a evidência que a categoria exige (None quando confere)."""
+    if CATEGORY_SEVERITY[f.category] is not Severity.CRITICAL:
+        return None
+    source = crit.text if crit else req.description or ""
+    if not f.excerpt or normalize(f.excerpt) not in normalize(source):
+        return "trecho ausente ou não encontrado literalmente no texto citado"
+    if f.category == "termo_sem_definicao" and (
+        not f.term or normalize(f.term) not in normalize(source)
+    ):
+        return "termo ausente ou não encontrado literalmente no critério"
+    if f.category == "contradicao" and (
+        not f.conflicts_with
+        or f.conflicts_with == f.criterion_id
+        or f.conflicts_with not in all_ids
+    ):
+        return "critério em conflito ausente ou inexistente"
+    return None
 
 
 def _structural(doc: SpecDocument, issues: tuple[ParseIssue, ...]) -> list[Alert]:
@@ -222,6 +275,7 @@ def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[
     )
     alerts: list[Alert] = []
     errors: list[StepError] = []
+    all_ids = {c.id for _, c in doc.all_criteria()} | {r.id for r in doc.requirements}
     for f in review.findings:
         req = doc.requirement(f.requirement_id)
         crit = next((c for c in req.criteria if c.id == f.criterion_id), None) if req else None
@@ -236,11 +290,23 @@ def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[
                 )
             )
             continue
+        problem = _semantic_evidence_problem(f, req, crit, all_ids)
+        if problem is not None:
+            errors.append(
+                StepError(
+                    step="analise",
+                    code="alerta_semantico_descartado",
+                    message=f"{f.category} em {f.criterion_id or f.requirement_id} sem evidência "
+                    f"conferida ({problem}); alerta descartado.",
+                    detail=f"{f.message} | trecho: {f.excerpt} | termo: {f.term}",
+                )
+            )
+            continue
         alerts.append(
             Alert(
                 id="",
                 severity=CATEGORY_SEVERITY[f.category],
-                code=f.category,
+                code=f.category.upper(),
                 message=f.message,
                 location=Location(
                     line=crit.line if crit else req.line,

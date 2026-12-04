@@ -30,6 +30,18 @@
           ],
           "title": "Rule Id"
         },
+        "question_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Version"
+        },
         "owner": {
           "title": "Owner",
           "type": "string"
@@ -100,6 +112,11 @@
           "title": "Excerpt",
           "type": "string"
         },
+        "version": {
+          "description": "Hash curto de regra, versão da regra, pergunta e trecho. Uma decisão só responde a pergunta se citar este ID, esta regra e esta versão.",
+          "title": "Version",
+          "type": "string"
+        },
         "line": {
           "minimum": 1,
           "title": "Line",
@@ -133,6 +150,7 @@
         "category",
         "question",
         "excerpt",
+        "version",
         "line",
         "status"
       ],

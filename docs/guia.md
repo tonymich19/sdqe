@@ -360,6 +360,7 @@ Abra uma issue no repositório ou envie para o responsável pelo projeto com:
 - `CHANGELOG.md`: mudanças por versão.
 - `docs/indicadores.md`: camada de indicadores (`sdqe indicadores`, contrato `indicators.v1`, regras e limitações).
 - `docs/compatibilidade.md`: o que a 0.1.3 lê e o que leitores 1.0 rejeitam.
+- `docs/evidencias/encerramento-m1.md`: resultados finais e pendências conhecidas do M1.
 - `docs/mudancas-0.1.2.md`: defeitos corrigidos na 0.1.2, com o teste de regressão de cada um.
 - `docs/evidencias/validacao-0.1.2.md`: validações reais da 0.1.2 (CLI real, demos, ZIP).
 - `docs/fluxo.md`: o fluxo com PRD opcional, etapa por etapa.

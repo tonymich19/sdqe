@@ -2,7 +2,7 @@
 
 `sdqe indicadores` lê as execuções gravadas em `.sdqe/runs/` e grava
 `.sdqe/indicadores/indicators.v1.json`. O documento segue o contrato `indicators.v1`
-(`docs/schemas/indicators.v1.schema.json`). A spec, com os critérios CA-001 a CA-098, está em
+(`docs/schemas/indicators.v1.schema.json`). A spec, com os critérios CA-001 a CA-109, está em
 `docs/requisitos-indicadores.md`. Esta camada não tem frontend; o dashboard (M2 em diante)
 só lê este documento.
 
@@ -65,19 +65,42 @@ entrada da rastreabilidade com origem `pessoa` e cobertura `completa` para o cri
 teste. Essa entrada é a revisão humana de que as asserções verificam o critério. Sem ela, o
 critério fica `indicio_conformidade` com o motivo `assercoes_nao_revisadas`.
 
-Limitação: o arquivo de rastreabilidade não grava hash do teste nem do critério. Por isso todo
-`conforme` por essa regra traz `rastreabilidade_sem_hash` em `limitations`.
+A entrada é gravada por `sdqe rastrear TESTE --criterio ID --cobertura completa --por NOME`,
+com o arquivo do teste, o sha256 dele e o hash de cada critério. Com ela, o critério só fica
+`conforme` se tudo pode ser conferido (RF-009). A primeira condição que falha dá o motivo:
+
+| Condição | Motivo |
+|---|---|
+| manifest com `artifact_sha256` de `coverage` e `registros_humanos`, e `registros_humanos.json` legível | `evidencia_nao_verificavel` |
+| entrada com `test_sha256` e hash de cada critério | `rastreabilidade_nao_verificavel` |
+| teste e critérios iguais aos revisados (o ciclo confere em `registros_humanos.json`) | `rastreabilidade_desatualizada` |
+| `test_sha256` igual ao do arquivo em `inputs.test_files` da execução, e `traceability_sha256` de `registros_humanos.json` igual ao do manifest | `rastreabilidade_incompativel` |
 
 Uma falha só vira `nao_conforme_confirmado` com revisão humana válida de origem `codigo`
 (`sdqe revisar-falha`). Sem revisão válida, a falha fica `falha_em_investigacao`, que
 continua impedindo `adequado`.
+
+## Hashes verificáveis (RF-009)
+
+Todo manifest grava `inputs.test_files` (path e sha256 de cada arquivo de teste, na ordem do
+`tests_sha256`, que se recalcula a partir da lista) e `artifact_sha256` (sha256 de cada
+artefato gravado). A camada confere os dois:
+
+- um artefato com sha256 diferente do gravado é inválido (`artefato_adulterado`); o indicador
+  usa uma execução anterior íntegra, se houver, e lista a adulterada em
+  `newer_failed_attempts`;
+- um `test_files` que não recalcula o `tests_sha256` gravado é tratado como ausente.
 
 ## Fontes e evidências
 
 Cada indicador tem uma fonte primária (`source.run_id`), e todos os artefatos do cálculo vêm
 dela. A única fonte complementar permitida é o `test_quality.json` de `sdqe qualificar` no
 Test Pass Rate, usado só quando app, testes e configuração conferem com a fonte primária e
-cada teste usado tem `file_sha256`. Os hashes conferidos ficam em `hashes_checked`.
+o `file_sha256` de cada teste usado é igual ao sha256 do mesmo arquivo em `inputs.test_files`
+da fonte primária. Um `file_sha256` diferente dá `complemento_incompativel`, com os testes em
+`items`; um que não pode ser conferido (sem `test_files`, `test_files` inconsistente, teste sem
+arquivo ou sem `file_sha256`) dá `complemento_nao_verificavel`. Os hashes conferidos ficam em
+`hashes_checked`.
 
 As evidências citam um artefato (`<run_id>/<kind>`, com `sha256`) e um JSON Pointer.
 `sdqe indicadores` verifica a integridade antes de gravar e não grava se houver violação.
@@ -87,8 +110,13 @@ As evidências citam um artefato (`<run_id>/<kind>`, com `sha256`) e um JSON Poi
 
 ## Limitações conhecidas
 
-- O `file_sha256` do complemento é conferido por presença. A igualdade do conteúdo vem do
-  `tests_sha256` igual ao da fonte primária, porque o ciclo não grava o hash de cada arquivo.
+- `artifact_sha256` detecta alteração de um artefato depois da execução, não de um manifest
+  reescrito por inteiro: quem altera o manifest pode gravar hashes novos. O hash não é uma
+  assinatura.
+- Entradas de rastreabilidade escritas à mão, sem hashes, nunca sustentam `conforme`; é
+  preciso registrá-las de novo com `sdqe rastrear`.
+- Execuções anteriores ao hardening não têm `test_files` nem `artifact_sha256`: nenhuma
+  evidência delas sustenta `conforme` ou fonte complementar.
 - Execuções da 0.1.2 não têm os hashes novos nem `quality_gate`. Seus indicadores ficam
   desatualizados (`config_sha256` e outros) e o Quality Gate fica ausente.
 - Validation Readiness desconta só os critérios de `blocked_criteria`. O `analysis.json` não
@@ -96,3 +124,5 @@ As evidências citam um artefato (`<run_id>/<kind>`, com `sha256`) e um JSON Poi
   descontado.
 - Classificação humana de mutantes (N-05) ficou fora do M1. O estado Indeterminado só aparece
   se vier do relatório.
+- A Specification Mutation da própria camada de indicadores não foi executada: é validação
+  pendente do M6.

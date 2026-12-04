@@ -2,7 +2,7 @@
 
 ## 0.1.3 (04/12/2026): camada de indicadores (M1 do dashboard)
 
-Funcionalidade nova, sem frontend. Spec com os critérios CA-001 a CA-098:
+Funcionalidade nova, sem frontend. Spec com os critérios CA-001 a CA-109:
 `docs/requisitos-indicadores.md`. Explicação: `docs/indicadores.md`.
 
 - `sdqe indicadores [--saida ARQ]`: documento `indicators.v1` com Specification Quality
@@ -22,6 +22,11 @@ Funcionalidade nova, sem frontend. Spec com os critérios CA-001 a CA-098:
   frente: veja `docs/compatibilidade.md`.
 - Schemas publicados para `test_quality`, `spec_mutation`, `testability`, registros humanos,
   rastreabilidade, aprovações e `indicators`.
+- Hardening (RF-009): manifest com `inputs.test_files` e `artifact_sha256`; artefato alterado
+  depois da execução fica inválido (`artefato_adulterado`); o `file_sha256` de `qualificar` é
+  conferido com o arquivo da fonte primária; `sdqe rastrear` grava a revisão das asserções com
+  os hashes do teste e dos critérios, e `conforme` só vale com evidência verificável.
+  Análise dos mutantes sobreviventes: `docs/evidencias/hardening-m1.md`.
 
 ## 0.1.2 (04/12/2026): estabilização e distribuição
 

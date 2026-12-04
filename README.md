@@ -219,6 +219,7 @@ Todos aceitam `--projeto <pasta>` antes do comando (padrão: pasta atual). Lista
 | `sdqe normalizar-alertas arquivos...` | agrupa termos equivalentes entre execuções |
 | `sdqe divergencias` | histórico de divergências do motor de decisão |
 | `sdqe revisar-falha CA-001 --origem codigo\|teste\|spec --por "Nome" --motivo "..."` | registra a origem de uma falha confirmada por pessoa; vale enquanto critério, teste e código não mudarem |
+| `sdqe rastrear TESTE --criterio CA-001 --cobertura completa\|parcial\|sem_cobertura --por "Nome"` | registra o que as asserções do teste verificam, com os hashes do teste e dos critérios; vale enquanto eles não mudarem |
 | `sdqe indicadores [--saida ARQ]` | gera o documento `indicators.v1` (`.sdqe/indicadores/indicators.v1.json`) a partir das execuções gravadas |
 | `sdqe indicadores --verificar ARQ` | confere schema, regras do contrato e integridade das evidências de um documento já gravado (0 ok, 1 violação, 2 documento inválido) |
 

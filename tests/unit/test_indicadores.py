@@ -103,7 +103,8 @@ def test_ca_002_warning_e_atencao(runs: Runs) -> None:
     )
     sq = ind(calc(runs), "specification_quality")
     assert sq["classification"] == "atencao"
-    assert "warning" in codes(sq)
+    (w,) = [r for r in sq["reasons"] if r["code"] == "warning"]
+    assert w["items"] == ["AL-Warning-None", "AL-Warning-X-1"]
 
 
 def test_ca_003_somente_estrutural(runs: Runs) -> None:
@@ -201,6 +202,7 @@ def test_ca_009_cobertura_nao_medida(runs: Runs) -> None:
     )
     rc = ind(calc(runs), "requirement_coverage")
     assert rc["metric"]["value"] is None
+    assert rc["classification"] is None
     assert rc["availability"] == "ausente"
     assert rc["availability_reason"]["code"] == "cobertura_nao_medida"
 
@@ -346,7 +348,9 @@ def test_ca_018_revisao_invalida_ignorada(runs: Runs) -> None:
 
 def test_ca_019_sem_teste_nunca_confirmado(runs: Runs) -> None:
     runs.cycle([crit("A", "sem_teste")])
-    assert _state(calc(runs), "A")["state"] == "nao_verificado"
+    item = _state(calc(runs), "A")
+    assert item["state"] == "nao_verificado"
+    assert item["reasons"] == ["sem_teste"]
 
 
 def test_ca_020_conformidade_comprovada_zero(runs: Runs) -> None:
@@ -378,7 +382,9 @@ def test_ca_022_roteiro_sem_evidencia(runs: Runs, missing: str) -> None:
     }
     manual[missing] = ""
     runs.cycle([crit("M", "avaliacao_humana", kind="manual", manual=manual)])
-    assert _state(calc(runs), "M")["state"] == "nao_verificado"
+    item = _state(calc(runs), "M")
+    assert item["state"] == "nao_verificado"
+    assert item["reasons"] == ["roteiro_sem_evidencia"]
 
 
 def test_roteiro_com_evidencia_e_conforme(runs: Runs) -> None:
@@ -512,6 +518,7 @@ def test_ca_027_manual_pass_rate(runs: Runs) -> None:
     manual = next(m for m in t["secondary_metrics"] if m["name"] == "manual_pass_rate")
     assert manual["value"] == 66.7
     assert t["metric"]["value"] == 100.0
+    assert t["classification"] == "adequado"
 
 
 def test_ca_064_sem_roteiros_executados(runs: Runs) -> None:
@@ -630,6 +637,7 @@ def test_ca_030_sem_pontuaveis(runs: Runs) -> None:
 def test_ca_092_sem_pontuaveis_com_sem_classificacao(runs: Runs) -> None:
     runs.run("mutar", {"mutation": mutation(statuses(invalid=3, unclassified=2))})
     m = _cms(calc(runs))
+    assert m["metric"]["bounds"] is None
     assert (m["metric"]["value"], m["classification"], m["availability"]) == (
         None,
         None,

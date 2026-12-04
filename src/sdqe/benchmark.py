@@ -31,6 +31,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from sdqe.agents import spec_analyzer
+from sdqe.alert_normalization import AlertKey
 from sdqe.contracts import AnalysisReport, Severity
 from sdqe.llm.claude_cli import ClaudeCLI, StructuredLLM
 from sdqe.mutation.engine import temporary_copy
@@ -76,6 +77,7 @@ class RunOutcome(_Strict):
     blocked: list[str]
     max_severity: dict[str, str]
     warnings: dict[str, list[str]]
+    alerts: list[AlertKey] = []
     project_changed: bool
 
 
@@ -138,6 +140,7 @@ def _one(project: Project, index: int, llm: StructuredLLM | None) -> RunOutcome:
     blocked: list[str] = []
     sev: dict[str, str] = {}
     warns: dict[str, set[str]] = {}
+    keys: list[AlertKey] = []
     if report is not None:
         blocked = sorted(report.blocked_criteria)
         errors += [f"{e.code}: {e.message[:120]}" for e in report.errors]
@@ -146,6 +149,8 @@ def _one(project: Project, index: int, llm: StructuredLLM | None) -> RunOutcome:
             cid = a.location.criterion_id
             if not cid:
                 continue
+            if a.severity is not Severity.INFO:
+                keys.append(AlertKey(criterion_id=cid, source=a.source, code=a.code, term=a.term))
             if cid not in sev or order[a.severity] > order[Severity(sev[cid])]:
                 sev[cid] = a.severity.value
             if a.severity is Severity.WARNING:
@@ -163,6 +168,7 @@ def _one(project: Project, index: int, llm: StructuredLLM | None) -> RunOutcome:
         blocked=blocked,
         max_severity=sev,
         warnings={k: sorted(v) for k, v in warns.items()},
+        alerts=keys,
         project_changed=changed,
     )
 

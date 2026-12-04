@@ -268,6 +268,21 @@ mutação de código, que pergunta o mesmo sobre o código.
   zero alterações) são sugestões de leitura, não critérios aprovados.
 - O relatório é salvo em `.sdqe/benchmarks/<data>.json`.
 
+### 6.7 Normalização semântica dos alertas (`sdqe normalizar-alertas`) [Implementação 04/12]
+
+- Entrada: `analysis.json` de várias execuções ou um relatório de benchmark. Nada é apagado:
+  cada termo original fica no seu grupo.
+- Agrupamento determinístico, só dentro do mesmo critério, fonte e código, com justificativa
+  por fusão: `redacao` (mesmas palavras de conteúdo; muda artigo, caixa, acento, pontuação)
+  e `duplicata_semantica` (as palavras de um termo estão todas no outro). Um grupo só reúne
+  termos comparáveis dois a dois; termos disjuntos não se juntam por meio de um terceiro.
+- Mesmo termo com códigos diferentes não é agrupado; aparece como variação de classificação.
+- Depois do agrupamento, grupo presente na maioria das execuções e ausente em algumas é lido
+  como `deteccao_perdida`; presente na minoria, como `variacao_de_interpretacao`. É convenção
+  de contagem, não julgamento de qual execução acertou.
+- Limite: alertas sem termo (caso não coberto, detalhe em aberto, omissão) só se comparam pela
+  mensagem livre, e isso exigiria comparação semântica por IA, não feita aqui.
+
 ## 7. Segurança, integridade e falhas
 
 - [Redefinida 03/12] RNF02: alterações e comandos ficam limitados ao projeto indicado, e segredos são mascarados nos resultados.

@@ -15,7 +15,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sdqe import __version__, approvals, benchmark, decision_log, golden
+from sdqe import __version__, alert_normalization, approvals, benchmark, decision_log, golden
 from sdqe.adapters import REGISTRY
 from sdqe.contracts.spec_mutation import SuiteApproval
 from sdqe.llm.claude_cli import ClaudeCLI
@@ -68,6 +68,10 @@ def _parser() -> argparse.ArgumentParser:
     qa.add_argument("--repeticoes", type=int, default=3, help="execuções para medir estabilidade")
     sub.add_parser("testabilidade", help="perguntas fixas de testabilidade por critério")
     sub.add_parser("divergencias", help="decisões por critério ao longo das execuções")
+    na = sub.add_parser(
+        "normalizar-alertas", help="agrupa alertas equivalentes entre execuções e mede"
+    )
+    na.add_argument("arquivos", nargs="+", type=Path, help="analysis.json ou benchmark")
     bm = sub.add_parser("benchmark", help="benchmark de estabilidade da análise da spec")
     bm.add_argument("--execucoes", type=int, default=30)
     bm.add_argument("--paralelo", type=int, default=1)
@@ -174,6 +178,10 @@ def main(argv: list[str] | None = None) -> int:
         return _init(root, args.integracao)
     if args.cmd == "golden":
         return _golden(args)
+    if args.cmd == "normalizar-alertas":
+        runs = [r for f in args.arquivos for r in alert_normalization.keys_from_file(f)]
+        print(alert_normalization.summarize(alert_normalization.normalize_runs(runs)))
+        return 0
     if args.cmd == "benchmark":
         return _benchmark(root, args.execucoes, args.paralelo)
     if args.cmd == "divergencias":

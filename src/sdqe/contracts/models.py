@@ -134,6 +134,91 @@ class IntakeInfo(_Strict):
     limitations: list[str] = []
 
 
+# ---------------------------------------------------------------- 0.2.0: obrigações (REQ-06..09)
+
+Testability = Literal["total", "parcial", "impossivel", "indeterminada", "nao_aplicavel"]
+ObligationDecision = Literal["liberado", "bloqueado", "pendente_revisao", "nao_aplicavel"]
+CriterionDecisionValue = Literal[
+    "liberado", "liberado_parcialmente", "bloqueado", "pendente_revisao", "nao_aplicavel"
+]
+Feasibility = Literal[
+    "viavel",
+    "manual",
+    "automatizavel",
+    "dependente_de_infraestrutura",
+    "dependente_de_dados",
+    "inviavel",
+    "nao_determinada",
+]
+
+
+class ObligationDependency(_Strict):
+    criterion_id: str
+    kind: Literal["obrigatoria", "informativa"]
+
+
+class ObligationEvidence(_Strict):
+    source_id: str
+    excerpt: str
+    line: int | None = Field(default=None, ge=1)
+
+
+class Obligation(_Strict):
+    """Comportamento verificável de um critério (REQ-06). A decisão é sempre do Python."""
+
+    id: str = Field(description="OB-<critério>-<hash8 do trecho normalizado>; estável")
+    criterion_id: str
+    requirement_id: str
+    excerpt: str = Field(description="Trecho literal do critério, conferido pelo SDQE")
+    condition_excerpt: str | None = Field(
+        default=None,
+        description="Condição comum do critério (antes do resultado), nunca partida entre "
+        "obrigações",
+    )
+    line: int | None = Field(default=None, ge=1)
+    implicit: bool = Field(
+        default=False, description="Sem decomposição válida: o critério inteiro (como na 0.1.3)"
+    )
+    precondition: str | None = None
+    action: str | None = None
+    expected_result: str | None = None
+    observation: list[str] = []
+    constraints: list[str] = []
+    missing_info: list[str] = []
+    depends_on: list[ObligationDependency] = []
+    evidence: list[ObligationEvidence] = []
+    severity: Severity | None = None
+    testability: Testability
+    decision: ObligationDecision
+    feasibility: Feasibility = "nao_determinada"
+    reasons: list[str] = Field(default=[], description="Códigos que explicam a decisão")
+    alert_ids: list[str] = []
+
+
+class SemanticProblem(_Strict):
+    """Validação determinística que não passou (REQ-08): sempre visível, nunca libera."""
+
+    code: str
+    criterion_id: str
+    obligation_id: str | None = None
+    message: str
+
+
+class CriterionDecision(_Strict):
+    criterion_id: str
+    requirement_id: str
+    decision: CriterionDecisionValue
+    testability: Testability
+    severity: Severity | None = None
+    feasibility: Feasibility = "nao_determinada"
+    obligations: list[str] = []
+    unresolved: list[str] = Field(
+        default=[], description="Partes materiais que nenhuma obrigação resolveu"
+    )
+    not_applicable_reason: str | None = None
+    reasons: list[str] = []
+
+
 class AnalysisReport(Envelope):
     schema_version: AnalysisSchemaVersion = "1.0"  # type: ignore[assignment]
     kind: Literal["analysis"] = "analysis"
@@ -164,6 +249,19 @@ class AnalysisReport(Envelope):
     intake: IntakeInfo | None = Field(
         default=None, description="0.2.0: tipo do documento, fontes e perdas de conversão"
     )
+    obligations: list[Obligation] = Field(
+        default=[], description="0.2.0: obrigações por critério com as quatro dimensões"
+    )
+    criterion_decisions: list[CriterionDecision] = []
+    partially_released_criteria: list[str] = Field(
+        default=[],
+        description="0.2.0: critérios com obrigação liberada e outra não (ou testabilidade "
+        "parcial). Até a geração por obrigação (M5) não recebem testes.",
+    )
+    pending_review_criteria: list[str] = []
+    not_applicable_criteria: list[str] = []
+    semantic_problems: list[SemanticProblem] = []
+    decision_rules_version: str | None = None
 
 
 # ---------------------------------------------------------------- Agente 1: PRD

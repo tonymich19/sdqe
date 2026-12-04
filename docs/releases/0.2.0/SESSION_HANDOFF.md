@@ -5,22 +5,23 @@
 1. Ler `PROMPT.md`, `CONTEXT.md`, `PROGRESS.md` e este arquivo.
 2. Consultar `TRACEABILITY.csv` e rodar `python scripts/verificar_rastreabilidade.py`.
 3. `git fetch origin claude/project-thread-hogd83 && git status && git log --oneline -5`.
-4. Rodar os testes da etapa atual (hoje: `pytest tests/unit/test_intake.py tests/unit/test_fontes.py tests/unit/test_normalizacao.py tests/integration/test_intake_ciclo.py`).
+4. Rodar os testes da etapa atual (hoje: `pytest tests/unit/test_obrigacoes.py tests/unit/test_dimensoes.py tests/unit/test_motor_testabilidade.py tests/unit/test_gate_obrigacoes.py tests/integration/test_ciclo_obrigacoes.py`).
 5. Retomar a primeira atividade não concluída abaixo.
 
-## Onde parou (04/12/2026, ~23:15 UTC)
+## Onde parou (04/12/2026, ~23:45 UTC)
 
 - Branch `claude/project-thread-hogd83`, PR #7 em rascunho para `main` (sem merge).
-- M0, M1 (salvo adjudicação do Golden v2) e M2 concluídas. HD-01..06 aprovadas (HUM-010..015).
+- M0–M3 concluídas (M1 salvo a adjudicação do Golden v2). Motor em `src/sdqe/semantica/`.
 
 ## Próxima ação concreta
 
-1. M3, motor semântico: contrato `Obligation` (ARCHITECTURE.md), decomposição do critério em
-   obrigações com trecho conferido (AC-040..044), dimensões independentes (AC-050..055),
-   bloqueio por obrigação (HUM-010), conflito/esclarecimento por fonte (AC-031, AC-032, usando
-   `SourceRegistry.can_clarify` e `find_excerpt`), gate determinístico e dependências
-   (AC-070..072, inclusive o "os demais seguem" do DIV-01), runner do Golden v2 (AC-161).
-2. Golden v2 aguarda adjudicação do Tony (HD-05); metas percentuais só depois dela.
+1. M4: revisor independente (REQ-10, HUM-013: mesmo modelo, outra sessão isolada, sem ver a
+   decisão inicial, teto `llm.revisao.max_chamadas` = 20), deduplicação por causa (REQ-11),
+   perguntas específicas a partir de `semantic_problems` e alertas (REQ-12), reaproveitamento
+   só de decisões humanas (REQ-16, HUM-011). AC-080..084, 090..092, 100..105, 140..143.
+2. M5: geração por obrigação (tirar o interino DEC-08.5), cobertura por obrigação,
+   denominador sem não aplicáveis, `--exigir-oficial` (AC-073).
+3. M7: runner do Golden v2 com `--incluir-reservada` (AC-161), depois da adjudicação (HD-05).
 
 ## Cuidados
 

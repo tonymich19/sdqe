@@ -1,0 +1,4 @@
+=========================== short test summary info ============================
+FAILED tests/unit/test_fontes.py::test_esclarecimento_exige_trecho_e_autoridade
+FAILED tests/unit/test_fontes.py::test_fonte_auxiliar_nao_sobrescreve_spec - ...
+2 failed, 12 passed in 0.11s

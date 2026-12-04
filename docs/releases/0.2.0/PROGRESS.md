@@ -2,14 +2,15 @@
 
 Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque concluído com evidência.
 
-## Estado geral (04/12/2026, ~23:15 UTC)
+## Estado geral (04/12/2026, ~23:45 UTC)
 
 | Etapa | Estado | Evidência |
 | --- | --- | --- |
 | M0 Contexto e baseline | **concluída** | `BASELINE.md`, `evidence/m0/`, matriz com 99 achados, verificador com testes |
 | M1 Especificação e referência | **concluída**, salvo a adjudicação humana do Golden v2 (HD-05, com o Tony); HD-01..06 aprovadas (HUM-010..015) | `SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`, `DECISIONS.md` |
 | M2 Ingestão e fontes | **concluída**: classificação, fontes e normalização ligadas ao ciclo (`document_type`, `sources[]`, bloco `intake` no `analysis.json` 1.2). Análise cruzada entre fontes fica no M3 | `src/sdqe/intake/`, `evidence/m2/` |
-| M3..M8 | não iniciadas | — |
+| M3 Motor semântico | **concluída** (com o interino DEC-08.5 até a M5); runner do Golden v2 (AC-161) passa para a M7 | `src/sdqe/semantica/`, `evidence/m3/` |
+| M4..M8 | não iniciadas | — |
 
 ## M0 — feito
 
@@ -68,6 +69,28 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 - Fim do M2: `scripts/verificar.sh` verde, 1009 aprovados, 1 pulado, 93,71%
   (`evidence/m2/verificar-fim-m2.txt`).
 
+## M3 — feito
+
+- `src/sdqe/semantica/` (novo): `proposta.py` (o que a IA pode propor: obrigações, evidências,
+  dependências, assíncrono, conflitos; sem campo de não aplicável nem de decisão),
+  `texto.py` (condição comum, verbos de obrigação, marcadores lógicos, literais, marcação de
+  não aplicável, janela de tempo) e `motor.py` (`decide`, `gate_message`). Regras em DEC-08.
+- Contratos: `Obligation`, `CriterionDecision`, `SemanticProblem`; `AnalysisReport` ganha
+  `obligations`, `criterion_decisions`, `partially_released_criteria`,
+  `pending_review_criteria`, `not_applicable_criteria`, `semantic_problems`,
+  `decision_rules_version` (analysis 1.2).
+- `spec_analyzer`: o prompt pede a decomposição (parte e) e recebe as fontes `esclarece` e
+  `contexto` (nunca a implementação; texto mascarado; corte em 20 mil caracteres com aviso).
+  Definição de termo vinda de fonte só vale com autoridade `esclarece` e trecho conferido.
+  Sem decomposição, a decisão é a da 0.1.3 (todas as 1.012 regressões anteriores passam).
+- Console: "os demais seguem" só quando algum critério segue (SEM-005, DIV-01).
+- TDD: `evidence/m3/tdd-vermelho-motor.txt` (pacote inexistente) e
+  `tdd-vermelho-fontes.txt`. Os testes de integração `test_ciclo_obrigacoes.py` foram
+  escritos depois da ligação ao ciclo (não houve vermelho registrado para eles).
+- Regressões achadas pela suíte e corrigidas: Warning `FRONTEIRA_ABERTA` deixava o critério
+  sem testes (agora parcial por testabilidade continua recebendo testes, como na 0.1.3).
+- Fim do M3: 1.046 aprovados, 1 pulado, 93,85% (`evidence/m3/verificar-fim-m3.txt`).
+
 ## Arquivos modificados nesta iniciativa
 
 - novos: `docs/releases/0.2.0/*`, `scripts/verificar_rastreabilidade.py`,
@@ -85,6 +108,7 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | M0 baseline | `scripts/verificar.sh` em `864b61b` | 925 passaram, 1 pulado, 93,53% |
 | M0 TDD | `pytest tests/unit/test_rastreabilidade_020.py` antes da mudança do `verificar.sh` | 25 passaram, 1 falhou (esperado) |
 | M0 fim | `scripts/verificar.sh` na branch | 951 passaram (925 + 26 novos), 1 pulado, 93,53%; verificador sem problemas (`evidence/m0/verificar-fim-m0.txt`) |
+| M3 fim | `scripts/verificar.sh` + `pytest` | 1046 passaram, 1 pulado, 93,85% (`evidence/m3/verificar-fim-m3.txt`) |
 | M2 fim | `scripts/verificar.sh` + `pytest` | 1009 passaram, 1 pulado, 93,71%; verificador sem problemas (`evidence/m2/verificar-fim-m2.txt`) |
 
 ## Pendências

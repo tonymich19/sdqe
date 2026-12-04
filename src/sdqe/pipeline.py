@@ -75,6 +75,7 @@ from sdqe.mutation.spec_engine import run_spec_mutations
 from sdqe.prd.parser import PrdDocument, parse_decisions, parse_prd
 from sdqe.project import CONFIG_NAME, ConfigError, Project, input_versions
 from sdqe.redaction import redact, redact_obj
+from sdqe.semantica import gate_message
 from sdqe.spec.parser import parse_file, parse_text
 
 T = TypeVar("T")
@@ -340,12 +341,14 @@ def run_cycle(  # noqa: PLR0915
 
     prd_doc, prd_report = _prd_step(ctx, doc)
     prd_ctx = PrdContext(prd_doc, prd_report) if prd_doc and prd_report else None
-    intake_info, prof = build_intake(project, spec_text)
+    intake_info, prof, registry = build_intake(project, spec_text)
     llm_a = ctx.llm if prof.functional_checks else None
     prd_a = prd_ctx if prof.functional_checks else None
     analysis = ctx.step(
         "analysis",
-        lambda: apply_profile(spec_analyzer.analyze(parsed, llm_a, prd_a), intake_info, prof, doc),
+        lambda: apply_profile(
+            spec_analyzer.analyze(parsed, llm_a, prd_a, registry), intake_info, prof, doc
+        ),
     )
     _mark_semantic(ctx, analysis)
     if analysis is not None and analysis.semantic_review == "executada":
@@ -713,11 +716,21 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
                 ref = al.prd_reference
                 where = f", linha {ref.line}" if ref.line else ""
                 lines.append(f'    PRD {ref.rule_id}{where}: "{ref.excerpt}"')
-        if a.blocked_criteria:
-            lines.append(
-                f"Critérios bloqueados por Critical: {', '.join(a.blocked_criteria)} "
-                "(os demais seguem)"
-            )
+        if a.criterion_decisions:
+            # 0.2.0 (SEM-005): a mensagem diz a situação real; "os demais seguem" só quando
+            # algum critério segue.
+            if msg := gate_message(a.criterion_decisions):
+                lines.append(msg)
+        elif a.blocked_criteria:
+            if set(a.criteria_found) <= set(a.blocked_criteria):
+                lines.append(
+                    f"Nenhum critério liberado. Bloqueados: {', '.join(a.blocked_criteria)}."
+                )
+            else:
+                lines.append(
+                    f"Critérios bloqueados por Critical: {', '.join(a.blocked_criteria)} "
+                    "(os demais seguem)"
+                )
         for cl in a.clarifications:
             where = cl.criterion_id or cl.requirement_id
             lines.append(f"  Esclarecer {where} (linha {cl.line}): {cl.question}")

@@ -78,6 +78,111 @@
       "title": "Alert",
       "type": "object"
     },
+    "CriterionDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "liberado",
+            "liberado_parcialmente",
+            "bloqueado",
+            "pendente_revisao",
+            "nao_aplicavel"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "testability": {
+          "enum": [
+            "total",
+            "parcial",
+            "impossivel",
+            "indeterminada",
+            "nao_aplicavel"
+          ],
+          "title": "Testability",
+          "type": "string"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "feasibility": {
+          "default": "nao_determinada",
+          "enum": [
+            "viavel",
+            "manual",
+            "automatizavel",
+            "dependente_de_infraestrutura",
+            "dependente_de_dados",
+            "inviavel",
+            "nao_determinada"
+          ],
+          "title": "Feasibility",
+          "type": "string"
+        },
+        "obligations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Obligations",
+          "type": "array"
+        },
+        "unresolved": {
+          "default": [],
+          "description": "Partes materiais que nenhuma obrigação resolveu",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unresolved",
+          "type": "array"
+        },
+        "not_applicable_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Not Applicable Reason"
+        },
+        "reasons": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "requirement_id",
+        "decision",
+        "testability"
+      ],
+      "title": "CriterionDecision",
+      "type": "object"
+    },
     "IntakeInfo": {
       "additionalProperties": false,
       "description": "Classificação do documento, fontes e perdas de conversão (0.2.0, ``schema_version`` 1.2).",
@@ -276,6 +381,266 @@
       "title": "Location",
       "type": "object"
     },
+    "Obligation": {
+      "additionalProperties": false,
+      "description": "Comportamento verificável de um critério (REQ-06). A decisão é sempre do Python.",
+      "properties": {
+        "id": {
+          "description": "OB-<critério>-<hash8 do trecho normalizado>; estável",
+          "title": "Id",
+          "type": "string"
+        },
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "excerpt": {
+          "description": "Trecho literal do critério, conferido pelo SDQE",
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "condition_excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Condição comum do critério (antes do resultado), nunca partida entre obrigações",
+          "title": "Condition Excerpt"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "implicit": {
+          "default": false,
+          "description": "Sem decomposição válida: o critério inteiro (como na 0.1.3)",
+          "title": "Implicit",
+          "type": "boolean"
+        },
+        "precondition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precondition"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action"
+        },
+        "expected_result": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Result"
+        },
+        "observation": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Observation",
+          "type": "array"
+        },
+        "constraints": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "missing_info": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Info",
+          "type": "array"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ObligationDependency"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ObligationEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "testability": {
+          "enum": [
+            "total",
+            "parcial",
+            "impossivel",
+            "indeterminada",
+            "nao_aplicavel"
+          ],
+          "title": "Testability",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "liberado",
+            "bloqueado",
+            "pendente_revisao",
+            "nao_aplicavel"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "feasibility": {
+          "default": "nao_determinada",
+          "enum": [
+            "viavel",
+            "manual",
+            "automatizavel",
+            "dependente_de_infraestrutura",
+            "dependente_de_dados",
+            "inviavel",
+            "nao_determinada"
+          ],
+          "title": "Feasibility",
+          "type": "string"
+        },
+        "reasons": {
+          "default": [],
+          "description": "Códigos que explicam a decisão",
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "alert_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Alert Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "criterion_id",
+        "requirement_id",
+        "excerpt",
+        "testability",
+        "decision"
+      ],
+      "title": "Obligation",
+      "type": "object"
+    },
+    "ObligationDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "obrigatoria",
+            "informativa"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "kind"
+      ],
+      "title": "ObligationDependency",
+      "type": "object"
+    },
+    "ObligationEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        }
+      },
+      "required": [
+        "source_id",
+        "excerpt"
+      ],
+      "title": "ObligationEvidence",
+      "type": "object"
+    },
     "PrdReference": {
       "additionalProperties": false,
       "description": "Trecho do PRD (ou decisão vinculada) que motivou uma pergunta ou um alerta.",
@@ -315,6 +680,43 @@
         "rule_id"
       ],
       "title": "PrdReference",
+      "type": "object"
+    },
+    "SemanticProblem": {
+      "additionalProperties": false,
+      "description": "Validação determinística que não passou (REQ-08): sempre visível, nunca libera.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "obligation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Obligation Id"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "criterion_id",
+        "message"
+      ],
+      "title": "SemanticProblem",
       "type": "object"
     },
     "Severity": {
@@ -550,6 +952,68 @@
       ],
       "default": null,
       "description": "0.2.0: tipo do documento, fontes e perdas de conversão"
+    },
+    "obligations": {
+      "default": [],
+      "description": "0.2.0: obrigações por critério com as quatro dimensões",
+      "items": {
+        "$ref": "#/$defs/Obligation"
+      },
+      "title": "Obligations",
+      "type": "array"
+    },
+    "criterion_decisions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CriterionDecision"
+      },
+      "title": "Criterion Decisions",
+      "type": "array"
+    },
+    "partially_released_criteria": {
+      "default": [],
+      "description": "0.2.0: critérios com obrigação liberada e outra não (ou testabilidade parcial). Até a geração por obrigação (M5) não recebem testes.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Partially Released Criteria",
+      "type": "array"
+    },
+    "pending_review_criteria": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Pending Review Criteria",
+      "type": "array"
+    },
+    "not_applicable_criteria": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Not Applicable Criteria",
+      "type": "array"
+    },
+    "semantic_problems": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SemanticProblem"
+      },
+      "title": "Semantic Problems",
+      "type": "array"
+    },
+    "decision_rules_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decision Rules Version"
     }
   },
   "required": [

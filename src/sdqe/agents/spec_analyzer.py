@@ -45,8 +45,18 @@ from sdqe.contracts import (
     SpecDocument,
     StepError,
 )
+from sdqe.intake.fontes import SourceRegistry
 from sdqe.llm.claude_cli import LLMError, StructuredLLM
 from sdqe.prd.parser import PrdDocument, normalize
+from sdqe.redaction import redact
+from sdqe.semantica import (
+    Decisions,
+    Decomposition,
+    ObligationProposal,
+    SourceConflictProposal,
+    decide,
+)
+from sdqe.semantica.motor import not_applicable_alerts
 from sdqe.spec.parser import ParseIssue, ParseResult
 
 _ISSUE_SEVERITY: dict[str, Severity] = {
@@ -125,6 +135,10 @@ class WrittenTerm(BaseModel):
         description="Trecho copiado LITERALMENTE da spec (descrição ou outro critério) que "
         "escreve o conteúdo do termo"
     )
+    source_id: str | None = Field(
+        default=None,
+        description="0.2.0: ID da fonte declarada de onde veio o trecho; null = a própria spec",
+    )
 
 
 class OpenBoundaryTerm(BaseModel):
@@ -163,6 +177,22 @@ class CriterionCheck(BaseModel):
     open_boundary_terms: list[OpenBoundaryTerm] = Field(
         default_factory=list,
         description="Termos cujo conteúdo a spec não escreve, mas que têm casos inequívocos",
+    )
+    # 0.2.0 (REQ-06): decomposição opcional; sem ela o critério inteiro é uma obrigação.
+    obligations: list[ObligationProposal] = Field(
+        default_factory=list,
+        description="Comportamentos verificáveis do critério, cada um com trecho literal",
+    )
+    unresolved_parts: list[str] = Field(
+        default_factory=list,
+        description="Trechos literais do critério que você não soube transformar em obrigação",
+    )
+    inseparable: bool = Field(
+        default=False, description="true se o critério é um comportamento só, inseparável"
+    )
+    source_conflicts: list[SourceConflictProposal] = Field(
+        default_factory=list,
+        description="Trechos de fontes declaradas que contradizem este critério",
     )
 
 
@@ -219,16 +249,42 @@ d) rejection_signal: se o resultado é uma rejeição ou erro, a spec fixa como 
    sinalizada (código HTTP, status, texto ou formato da mensagem)? "fixado", "nao_fixado" ou
    "nao_se_aplica" (o resultado não é rejeição). Não repita isso na parte 2.
 
+e) obligations: quando o critério tem mais de um resultado verificável independente, liste
+   cada um como obrigação, com excerpt copiado LITERALMENTE do critério. A condição comum
+   ("Ao cancelar a reserva", "Quando ...") NÃO vira obrigação; condições conjuntas (E),
+   alternativas (OU), exceções ("exceto", "a menos que"), negações, quantificadores e limites
+   ficam DENTRO do excerpt do resultado a que se referem. Se o critério é um comportamento só,
+   use inseparable=true e obligations vazia. O que não souber decompor vai em
+   unresolved_parts (trecho literal). Em cada obrigação: testability ("total", "parcial",
+   "impossivel" ou "indeterminada"), missing_info (o que falta, sem inventar), feasibility
+   (precondição difícil, ambiente ou dados indisponíveis NÃO são ambiguidade), depends_on
+   (IDs de critérios; "obrigatoria" ou "informativa"), evidence (trecho literal de uma fonte;
+   "spec" é a própria spec) e expected_result só com valores escritos na spec. Para processo
+   agendado, fila ou integração assíncrona, preencha asynchronous com trechos literais do
+   gatilho, da conclusão e da janela de tempo, ou null se a spec não os escreve. Você não
+   decide liberação nem marca critério como não aplicável: isso é do SDQE.
+
 PARTE 2 (opcional): em "findings", só problemas que NÃO impedem o teste:
 - detalhe_em_aberto: resultado verificável com um detalhe não fixado.
 - caso_nao_coberto: situação fora do que o critério descreve.
 - redacao: melhoria de texto.
 Regras: use exatamente os IDs existentes; copie termos e trechos sem reescrever; não invente
 valores de negócio nem nas sugestões; formule dúvidas como perguntas. Responda em português.
-
+{sources}
 ESPECIFICAÇÃO:
 {spec}
 """
+SOURCES_BLOCK = """
+FONTES DECLARADAS PELA PESSOA (só leitura; a spec continua sendo a regra):
+- Só uma fonte com autoridade "esclarece" pode escrever o conteúdo de um termo: em
+  written_terms, copie o trecho literal em definition_excerpt e o ID em source_id.
+- Fonte com autoridade "contexto" não define nada: use-a só para apontar conflito.
+- Se uma fonte contradiz um critério, registre em source_conflicts (trecho literal); nunca
+  escolha qual vale.
+{items}
+"""
+SPEC_SOURCE_ID = "spec"
+MAX_SOURCE_CHARS = 20_000
 # Marcadores genéricos de juízo subjetivo (não ligados a nenhum projeto). Um termo com um
 # deles só sai do Critical com definição escrita e conferida na spec: casos escolhidos pela IA
 # não bastam (GD-018, decisão humana de 04/12/2026).
@@ -253,8 +309,26 @@ MIN_DEFINITION_WORDS = 3
 PROMPT_VERSION = hashlib.sha256(PROMPT.encode("utf-8")).hexdigest()[:12]
 
 
+def _definition_ok(
+    w: WrittenTerm, spec_text: str, registry: SourceRegistry | None
+) -> tuple[bool, str]:
+    """A definição conta só com trecho literal na spec ou numa fonte que esclarece (HUM-012)."""
+    excerpt = normalize(w.definition_excerpt)
+    if len(excerpt.split()) < MIN_DEFINITION_WORDS:
+        return False, "a definição citada é curta demais para provar algo"
+    if w.source_id in (None, SPEC_SOURCE_ID):
+        return excerpt in spec_text, "a definição citada não foi encontrada na spec"
+    if registry is None or registry.get(w.source_id) is None:
+        return False, f"a fonte {w.source_id} não está registrada"
+    if not registry.can_clarify(w.source_id):
+        return False, f"a fonte {w.source_id} não tem autoridade para esclarecer a spec"
+    if registry.find_excerpt(w.source_id, w.definition_excerpt) is None:
+        return False, f"a definição citada não foi encontrada na fonte {w.source_id}"
+    return True, ""
+
+
 def _checks_to_findings(
-    review: SemanticReview, doc: SpecDocument
+    review: SemanticReview, doc: SpecDocument, registry: SourceRegistry | None = None
 ) -> tuple[list[SemanticFinding], list[StepError]]:
     """Converte a avaliação obrigatória de cada critério em achados Critical por regra fixa."""
     owner = {c.id: (r, c) for r, c in doc.all_criteria()}
@@ -300,22 +374,22 @@ def _checks_to_findings(
         for w in chk.written_terms:
             if normalize(w.term) in undefined:
                 continue  # a classificação mais restritiva vale
-            excerpt = normalize(w.definition_excerpt)
-            if excerpt not in spec_text or len(excerpt.split()) < MIN_DEFINITION_WORDS:
+            ok, why = _definition_ok(w, spec_text, registry)
+            if not ok:
                 # Sem a definição conferida na spec, o termo não está escrito nela.
                 errors.append(
                     StepError(
                         step="analise",
                         code="avaliacao_nao_conferida",
-                        message=f'{crit.id}: a definição citada para "{w.term}" não está '
-                        "literalmente na spec; o termo conta como sem definição.",
+                        message=f'{crit.id}: para "{w.term}", {why}; o termo conta como sem '
+                        "definição.",
                         detail=w.definition_excerpt,
                     )
                 )
                 out.append(
                     SemanticFinding(
                         category="termo_sem_definicao",
-                        message=f'"{w.term}": a definição citada não foi encontrada na spec.',
+                        message=f'"{w.term}": {why}.',
                         suggestion=f'O que exatamente "{w.term}" inclui, para o teste conferir?',
                         excerpt=w.term,
                         term=w.term,
@@ -525,7 +599,42 @@ def _structural(doc: SpecDocument, issues: tuple[ParseIssue, ...]) -> list[Alert
     return alerts
 
 
-def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[StepError]]:
+def _sources_block(registry: SourceRegistry | None) -> tuple[str, list[StepError]]:
+    """Fontes que podem ir para a IA: esclarece e contexto. Implementação nunca vai."""
+    if registry is None:
+        return "", []
+    items: list[dict[str, str]] = []
+    errors: list[StepError] = []
+    for src in registry.sources:
+        if src.id == SPEC_SOURCE_ID or src.authority not in {"esclarece", "contexto"}:
+            continue
+        text = registry.read(src.id)
+        if len(text) > MAX_SOURCE_CHARS:
+            errors.append(
+                StepError(
+                    step="analise",
+                    code="fonte_truncada",
+                    message=f"A fonte {src.id} passou de {MAX_SOURCE_CHARS} caracteres; só o "
+                    "início foi enviado à análise. Divida a fonte ou cite só o trecho útil.",
+                )
+            )
+            text = text[:MAX_SOURCE_CHARS]
+        items.append(
+            {
+                "id": src.id,
+                "finalidade": src.purpose,
+                "autoridade": src.authority,
+                "texto": redact(text),
+            }
+        )
+    if not items:
+        return "", errors
+    return SOURCES_BLOCK.format(items=json.dumps(items, ensure_ascii=False, indent=1)), errors
+
+
+def _semantic(
+    doc: SpecDocument, llm: StructuredLLM, registry: SourceRegistry | None = None
+) -> tuple[list[Alert], list[StepError], SemanticReview]:
     payload = [
         {
             "id": r.id,
@@ -535,15 +644,17 @@ def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[
         }
         for r in doc.requirements
     ]
+    sources, source_errors = _sources_block(registry)
     review = llm.ask(
-        PROMPT.format(spec=json.dumps(payload, ensure_ascii=False, indent=1)),
+        PROMPT.format(spec=json.dumps(payload, ensure_ascii=False, indent=1), sources=sources),
         SemanticReview,
         task="analise_semantica",
     )
     alerts: list[Alert] = []
     contradictions: set[frozenset[str]] = set()
     owner = {c.id: (r, c) for r, c in doc.all_criteria()}
-    critical, errors = _checks_to_findings(review, doc)
+    critical, errors = _checks_to_findings(review, doc, registry)
+    errors = source_errors + errors
     all_ids = {c.id for _, c in doc.all_criteria()} | {r.id for r in doc.requirements}
     unknown = [c.criterion_id for c in review.criteria if c.criterion_id not in all_ids]
     for cid in unknown:
@@ -629,7 +740,7 @@ def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[
                     suggestion=f.suggestion,
                 )
             )
-    return alerts, errors
+    return alerts, errors, review
 
 
 # ---------------------------------------------------------------- comparação com o PRD
@@ -916,11 +1027,59 @@ def clarifications(doc: SpecDocument, alerts: list[Alert]) -> list[SpecClarifica
     return out
 
 
+def _decompositions(doc: SpecDocument, review: SemanticReview | None) -> dict[str, Decomposition]:
+    if review is None:
+        return {}
+    known = {c.id for _, c in doc.all_criteria()}
+    return {
+        c.criterion_id: Decomposition(
+            obligations=tuple(c.obligations),
+            unresolved=tuple(c.unresolved_parts),
+            inseparable=c.inseparable,
+            conflicts=tuple(c.source_conflicts),
+        )
+        for c in review.criteria
+        if c.criterion_id in known
+    }
+
+
+def _apply_decisions(
+    doc: SpecDocument, alerts: list[Alert], decisions: Decisions
+) -> tuple[list[str], list[str]]:
+    """Critérios sem testes e requisitos sem nenhum critério liberado (sentido da 0.1.3).
+
+    Até a geração por obrigação (M5), recebem testes o critério ``liberado`` e o
+    ``liberado_parcialmente`` em que todas as obrigações estão liberadas (testabilidade
+    parcial: os testes cobrem os casos inequívocos, como na 0.1.3). Bloqueado, pendente de
+    revisão, não aplicável e o parcial com obrigação retida ficam em ``blocked_criteria``.
+    """
+    legacy_reqs, legacy_crits = blocked_sets(doc, alerts)
+    held: set[str] = set()
+    for c in decisions.criteria:
+        if c.decision == "liberado":
+            continue
+        obs = decisions.obligations_of(c.criterion_id)
+        if c.decision == "liberado_parcialmente" and all(o.decision == "liberado" for o in obs):
+            continue
+        held.add(c.criterion_id)
+    blocked_criteria = sorted(held | set(legacy_crits))
+    reqs = set(legacy_reqs)
+    for r in doc.requirements:
+        ids = {c.id for c in r.criteria}
+        if ids and ids <= set(blocked_criteria):
+            reqs.add(r.id)
+    return sorted(reqs), blocked_criteria
+
+
 def analyze(
-    parsed: ParseResult, llm: StructuredLLM | None, prd: PrdContext | None = None
+    parsed: ParseResult,
+    llm: StructuredLLM | None,
+    prd: PrdContext | None = None,
+    registry: SourceRegistry | None = None,
 ) -> AnalysisReport:
     doc = parsed.document
-    alerts = _structural(doc, parsed.issues)
+    alerts = _structural(doc, parsed.issues) + not_applicable_alerts(doc)
+    review: SemanticReview | None = None
     errors: list[StepError] = []
     semantic: Literal["executada", "nao_executada", "falhou"] = "nao_executada"
     # Sem PRD, a spec é validada sozinha (clareza, consistência, testabilidade) e a
@@ -930,7 +1089,7 @@ def analyze(
     )
     if llm is not None and doc.requirements:
         try:
-            extra, errs = _semantic(doc, llm)
+            extra, errs, review = _semantic(doc, llm, registry)
             alerts += extra
             errors += errs
             semantic = "executada"
@@ -956,8 +1115,23 @@ def analyze(
                     comparison = "executada"
     alerts.sort(key=lambda a: (_ORDER[a.severity], a.location.line or 0, a.code))
     numbered = [a.model_copy(update={"id": f"AL-{i:03d}"}) for i, a in enumerate(alerts, 1)]
-    blocked, blocked_criteria = blocked_sets(doc, numbered)
+    decisions = decide(
+        doc,
+        _decompositions(doc, review),
+        numbered,
+        registry=registry,
+        semantic_ran=semantic == "executada",
+    )
+    blocked, blocked_criteria = _apply_decisions(doc, numbered, decisions)
     return AnalysisReport(
+        schema_version="1.2",
+        obligations=decisions.obligations,
+        criterion_decisions=decisions.criteria,
+        partially_released_criteria=decisions.partially_released,
+        pending_review_criteria=decisions.pending,
+        not_applicable_criteria=decisions.not_applicable,
+        semantic_problems=decisions.problems,
+        decision_rules_version=decisions.rules_version,
         clarifications=clarifications(doc, numbered),
         spec_path=doc.path,
         spec_sha256=doc.sha256,

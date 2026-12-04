@@ -109,6 +109,9 @@ class SourceRegistry:
         src = self.get(source_id)
         return src is not None and src.authority in {"define_comportamento", "esclarece"}
 
+    def read(self, source_id: str) -> str:
+        return (self.root / self.require(source_id).path).read_text("utf-8")
+
     def find_excerpt(self, source_id: str, excerpt: str) -> int | None:
         """Linha (1-based) onde o trecho aparece literalmente, com espaços normalizados."""
         src = self.get(source_id)

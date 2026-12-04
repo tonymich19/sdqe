@@ -158,3 +158,26 @@ da 0.1.3 (`test_n09_envelope_aceita_1_0_e_1_1`), que não foi alterado.
 Os casos novos ficam em `golden/semantica-v2.json`, sem alterar `golden/casos.json`, cujas
 aprovações estão presas à versão de cada caso (HUM-004). O split reservado usa o nome já
 existente no Golden (`avaliacao`). Casos que dependem de HD-01/HD-03 trazem `depends_on_decision`.
+
+### DEC-08 — Regras do motor da M3 (`decision_rules_version` 0.2.0-m3.1)
+Escolhas de implementação (não são decisões de negócio; revisáveis pelo Tony):
+1. A condição comum do critério é calculada pelo Python (início com "Ao", "Quando", "Dado",
+   "Com", "Após"… até "então" ou até a última vírgula antes do primeiro verbo de obrigação) e
+   copiada em todas as obrigações. Obrigação cujo trecho fica inteiro na condição é recusada
+   (`condicao_partida`); trecho sem verbo de obrigação é recusado (`obrigacao_sem_resultado`).
+2. Alerta com termo atinge as obrigações cujo trecho contém o termo; termo na condição comum,
+   alerta sem termo, termo não localizado e `CONTRADICAO` atingem todas (conservador).
+3. Critério: tudo liberado com testabilidade total ou indeterminada → `liberado`; obrigação
+   liberada + bloqueada, ou testabilidade parcial → `liberado_parcialmente`; liberada +
+   pendente → `pendente_revisao` (não `liberado_parcialmente`); nenhuma liberada → pendente
+   se houver pendente, senão `bloqueado`.
+4. Testabilidade `impossivel`/`indeterminada` proposta pela IA sem achado conferido →
+   `pendente_revisao` (`classificacao_incoerente`). O Python nunca sobe a testabilidade.
+5. Interino até a geração por obrigação (M5): recebem testes o critério `liberado` e o
+   `liberado_parcialmente` sem obrigação retida (testabilidade parcial, como a 0.1.3 fazia com
+   `FRONTEIRA_ABERTA`). Os demais entram em `blocked_criteria` (sentido da 0.1.3: "não recebem
+   testes"); os campos novos dizem o porquê. Não aplicável também fica fora da geração e entra
+   em `blocked_criteria` até a cobertura tratar o denominador (M5).
+6. Assíncrono detectado sem IA por lista curta de marcadores ("processo agendado", "em segundo
+   plano", "assincronamente"…); sem janela escrita ("em até N minutos"), a obrigação fica
+   `bloqueado` com pergunta e nenhum prazo é sugerido.

@@ -21,14 +21,16 @@ from sdqe.contracts import (
     SpecDocument,
 )
 from sdqe.intake.classificacao import AnalysisProfile, classify, profile
-from sdqe.intake.fontes import SourceDecl, register_sources
+from sdqe.intake.fontes import SourceDecl, SourceRegistry, register_sources
 from sdqe.intake.normalizacao import normalize
 from sdqe.project import Project
 
 SCHEMA_VERSION = "1.2"
 
 
-def build_intake(project: Project, spec_text: str) -> tuple[IntakeInfo, AnalysisProfile]:
+def build_intake(
+    project: Project, spec_text: str
+) -> tuple[IntakeInfo, AnalysisProfile, SourceRegistry]:
     cfg = project.config
     cls = classify(spec_text, cfg.document_type)
     prof = profile(cls.effective)
@@ -55,7 +57,7 @@ def build_intake(project: Project, spec_text: str) -> tuple[IntakeInfo, Analysis
         ],
         limitations=norm.limitations,
     )
-    return info, prof
+    return info, prof, registry
 
 
 def apply_profile(
@@ -74,7 +76,17 @@ def apply_profile(
             source="estrutural",
         )
         alerts = report.alerts if prof.functional_checks else []
+        reason = "tipo_fora_do_escopo"
         update |= {
+            "criterion_decisions": [
+                c.model_copy(update={"decision": "bloqueado", "reasons": [*c.reasons, reason]})
+                for c in report.criterion_decisions
+            ],
+            "obligations": [
+                o.model_copy(update={"decision": "bloqueado", "reasons": [*o.reasons, reason]})
+                for o in report.obligations
+            ],
+            "partially_released_criteria": [],
             "alerts": [out_of_scope, *alerts],
             "blocked_requirements": [r.id for r in doc.requirements],
             "blocked_criteria": [c.id for _, c in doc.all_criteria()],

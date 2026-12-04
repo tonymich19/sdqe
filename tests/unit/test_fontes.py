@@ -107,3 +107,89 @@ def test_trecho_conferido_na_fonte(root: Path) -> None:
     assert reg.find_excerpt("g", "cliente com 5 pedidos  pagos") == 1  # espaços normalizados
     assert reg.find_excerpt("g", "cliente com 10 pedidos") is None
     assert reg.find_excerpt("inexistente", "x") is None
+
+
+# ---------------------------------------------------------------- M3: fontes na análise
+
+
+SPEC_PREMIUM = (
+    "# Spec\n\n## RF-001 — Desconto\n\n### Descrição\nDesconto para clientes.\n\n"
+    "### Critérios de aceite\n- CA-001: Quando o cliente premium compra, o desconto deve ser "
+    "aplicado.\n"
+)
+
+
+def _premium_review(source_id: str | None, excerpt: str) -> dict[str, object]:
+    written: dict[str, object] = {"term": "cliente premium", "definition_excerpt": excerpt}
+    if source_id is not None:
+        written["source_id"] = source_id
+    return {
+        "criteria": [
+            {
+                "criterion_id": "CA-001",
+                "result_excerpt": "o desconto deve ser aplicado",
+                "undefined_terms": [],
+                "written_terms": [written],
+                "contradicts": [],
+            }
+        ],
+        "findings": [],
+    }
+
+
+def _analyze(root: Path, fake_llm, authority: str, review: dict[str, object]):  # type: ignore[no-untyped-def]
+    from sdqe.agents.spec_analyzer import analyze
+    from sdqe.spec.parser import parse_text
+
+    reg = register_sources(
+        root,
+        [_decl(id="glossario", path="docs/glossario.md", type="glossary", authority=authority)],
+    )
+    llm = fake_llm({"analise_semantica": review})
+    return analyze(parse_text(SPEC_PREMIUM, "spec.md"), llm, None, reg), llm
+
+
+def test_esclarecimento_exige_trecho_e_autoridade(root: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
+    trecho = "Cliente premium: cliente com 5 pedidos pagos."
+    ok, llm = _analyze(root, fake_llm, "esclarece", _premium_review("glossario", trecho))
+    assert [a.code for a in ok.alerts] == []
+    assert ok.blocked_criteria == []
+    # A fonte declarada vai para a IA com a autoridade; a implementação nunca vai.
+    prompt = llm.prompts[0][1]
+    assert "glossario" in prompt
+    assert "esclarece" in prompt
+    sem_autoridade, _ = _analyze(root, fake_llm, "contexto", _premium_review("glossario", trecho))
+    assert [a.code for a in sem_autoridade.alerts] == ["TERMO_SEM_DEFINICAO"]
+    assert sem_autoridade.blocked_criteria == ["CA-001"]
+    inventado, _ = _analyze(
+        root, fake_llm, "esclarece", _premium_review("glossario", "premium é quem gasta 1000")
+    )
+    assert [a.code for a in inventado.alerts] == ["TERMO_SEM_DEFINICAO"]
+    fora_da_spec, _ = _analyze(root, fake_llm, "esclarece", _premium_review(None, trecho))
+    assert [a.code for a in fora_da_spec.alerts] == ["TERMO_SEM_DEFINICAO"]
+
+
+def test_fonte_auxiliar_nao_sobrescreve_spec(root: Path) -> None:
+    from sdqe.semantica import Decomposition, SourceConflictProposal, decide
+    from sdqe.spec.parser import parse_text
+
+    reg = register_sources(
+        root,
+        [_decl(id="glossario", path="docs/glossario.md", type="glossary", authority="esclarece")],
+    )
+    doc = parse_text(SPEC_PREMIUM, "spec.md").document
+    conflito = SourceConflictProposal(
+        source_id="glossario",
+        excerpt="cliente com 5 pedidos pagos",
+        explanation="a spec trata premium de outro jeito",
+    )
+    d = decide(doc, {"CA-001": Decomposition(conflicts=(conflito,))}, [], registry=reg)
+    crit = d.criterion("CA-001")
+    assert crit.decision == "pendente_revisao"
+    assert "conflito_entre_fontes" in [p.code for p in d.problems]
+    (ob,) = d.obligations_of("CA-001")
+    assert ob.excerpt == doc.requirements[0].criteria[0].text  # a spec não muda
+    falso = SourceConflictProposal(source_id="glossario", excerpt="não existe", explanation="x")
+    d = decide(doc, {"CA-001": Decomposition(conflicts=(falso,))}, [], registry=reg)
+    assert d.criterion("CA-001").decision == "pendente_revisao"
+    assert "referencia_fabricada" in [p.code for p in d.problems]

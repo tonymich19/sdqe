@@ -1,0 +1,672 @@
+"""Motor determinístico: obrigações, dimensões e decisão (REQ-06..09, REQ-14, REQ-15).
+
+A IA propõe a decomposição; o Python confere cada trecho, cada referência e cada valor do
+resultado esperado, aplica os alertas conferidos às obrigações que eles atingem (HUM-010) e
+decide. Na dúvida, vale a decisão mais conservadora (REQ-08.8, REQ-09.6). Sem decomposição, o
+critério inteiro é uma obrigação implícita e a decisão é a mesma da 0.1.3 (REQ-06.6).
+"""
+
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+
+from sdqe.contracts import (
+    AcceptanceCriterion,
+    Alert,
+    CriterionDecision,
+    Location,
+    Obligation,
+    ObligationDependency,
+    ObligationEvidence,
+    Requirement,
+    SemanticProblem,
+    Severity,
+    SpecDocument,
+)
+from sdqe.contracts.models import CriterionDecisionValue, Feasibility, Testability
+from sdqe.intake.fontes import SourceRegistry
+from sdqe.semantica import texto
+from sdqe.semantica.proposta import Decomposition, ObligationProposal
+
+DECISION_RULES_VERSION = "0.2.0-m3.1"
+
+_SEVERITY_ORDER = {Severity.CRITICAL: 0, Severity.WARNING: 1, Severity.INFO: 2}
+# Problemas do critério inteiro: a decomposição não pode ser usada como está.
+_CRITERION_PROBLEMS = {
+    "trecho_nao_conferido",
+    "condicao_partida",
+    "obrigacao_sem_resultado",
+    "parte_material_sem_obrigacao",
+    "marcador_logico_perdido",
+}
+_BOUNDARY_CODES = {"FRONTEIRA_ABERTA"}
+_SEMANTIC_SPEC_ID = "spec"
+
+
+def obligation_id(criterion_id: str, excerpt: str) -> str:
+    key = texto.norm(excerpt).rstrip(".;:,").casefold()
+    return f"OB-{criterion_id}-{hashlib.sha256(key.encode('utf-8')).hexdigest()[:8]}"
+
+
+def not_applicable_marks(doc: SpecDocument) -> dict[str, str | None]:
+    """Critérios que a própria spec marca como não aplicáveis (motivo ou None)."""
+    out: dict[str, str | None] = {}
+    for _, c in doc.all_criteria():
+        marked, reason = texto.not_applicable_mark(c.text)
+        if marked:
+            out[c.id] = reason
+    return out
+
+
+def not_applicable_alerts(doc: SpecDocument) -> list[Alert]:
+    """Marcação de não aplicável sem motivo: Warning, e o critério segue no denominador."""
+    out: list[Alert] = []
+    marks = not_applicable_marks(doc)
+    for req, crit in doc.all_criteria():
+        if crit.id in marks and marks[crit.id] is None:
+            out.append(
+                Alert(
+                    id="",
+                    severity=Severity.WARNING,
+                    code="NAO_APLICAVEL_SEM_MOTIVO",
+                    message=f"{crit.id} está marcado como não aplicável sem motivo; continua "
+                    "no denominador. Escreva o motivo: [não aplicável: motivo].",
+                    location=Location(line=crit.line, requirement_id=req.id, criterion_id=crit.id),
+                    source="estrutural",
+                )
+            )
+    return out
+
+
+@dataclass
+class Decisions:
+    obligations: list[Obligation]
+    criteria: list[CriterionDecision]
+    problems: list[SemanticProblem]
+    alerts: list[Alert] = field(default_factory=list)
+    rules_version: str = DECISION_RULES_VERSION
+
+    def criterion(self, criterion_id: str) -> CriterionDecision:
+        return next(c for c in self.criteria if c.criterion_id == criterion_id)
+
+    def obligations_of(self, criterion_id: str) -> list[Obligation]:
+        return [o for o in self.obligations if o.criterion_id == criterion_id]
+
+    def released_obligations(self, criterion_id: str) -> list[str]:
+        if self.criterion(criterion_id).decision not in {"liberado", "liberado_parcialmente"}:
+            return []
+        return [o.id for o in self.obligations_of(criterion_id) if o.decision == "liberado"]
+
+    def _with(self, decision: str) -> list[str]:
+        return sorted(c.criterion_id for c in self.criteria if c.decision == decision)
+
+    @property
+    def blocked(self) -> list[str]:
+        return self._with("bloqueado")
+
+    @property
+    def pending(self) -> list[str]:
+        return self._with("pendente_revisao")
+
+    @property
+    def partially_released(self) -> list[str]:
+        return self._with("liberado_parcialmente")
+
+    @property
+    def not_applicable(self) -> list[str]:
+        return self._with("nao_aplicavel")
+
+
+@dataclass
+class _Draft:
+    """Obrigação em construção (mutável até a decisão final)."""
+
+    ob: Obligation
+    proposal: ObligationProposal | None
+    span: texto.Span
+
+
+@dataclass
+class _Ctx:
+    doc: SpecDocument
+    registry: SourceRegistry | None
+    semantic_ran: bool
+    corpus: str
+    problems: list[SemanticProblem] = field(default_factory=list)
+
+    def problem(self, code: str, cid: str, message: str, oid: str | None = None) -> None:
+        self.problems.append(
+            SemanticProblem(code=code, criterion_id=cid, obligation_id=oid, message=message)
+        )
+
+
+def _spec_corpus(doc: SpecDocument) -> str:
+    parts: list[str] = []
+    for r in doc.requirements:
+        parts += [r.title, r.description, *(c.text for c in r.criteria)]
+    return "\n".join(parts)
+
+
+def _clarifying_corpus(ctx: _Ctx) -> str:
+    """Spec + fontes com autoridade para esclarecer (HUM-012): onde um valor pode estar."""
+    parts = [ctx.corpus]
+    if ctx.registry is not None:
+        for src in ctx.registry.sources:
+            if src.id != _SEMANTIC_SPEC_ID and ctx.registry.can_clarify(src.id):
+                parts.append(ctx.registry.read(src.id))
+    return "\n".join(parts)
+
+
+# ---------------------------------------------------------------- decomposição (REQ-06)
+
+
+def _new_obligation(
+    req: Requirement,
+    crit: AcceptanceCriterion,
+    ct: texto.CriterionText,
+    excerpt: str,
+    *,
+    implicit: bool,
+    proposal: ObligationProposal | None,
+) -> Obligation:
+    p = proposal
+    return Obligation(
+        id=obligation_id(crit.id, excerpt),
+        criterion_id=crit.id,
+        requirement_id=req.id,
+        excerpt=excerpt,
+        condition_excerpt=None if implicit else ct.condition_text,
+        line=crit.line,
+        implicit=implicit,
+        precondition=p.precondition if p else None,
+        action=p.action if p else None,
+        expected_result=p.expected_result if p else None,
+        observation=list(p.observation) if p else [],
+        constraints=list(p.constraints) if p else [],
+        missing_info=list(p.missing_info) if p else [],
+        depends_on=[
+            ObligationDependency(criterion_id=d.criterion_id, kind=d.kind)
+            for d in (p.depends_on if p else [])
+        ],
+        testability=p.testability if p else "indeterminada",
+        decision="liberado",
+        feasibility=p.feasibility if p else "nao_determinada",
+    )
+
+
+def _decompose(
+    ctx: _Ctx, req: Requirement, crit: AcceptanceCriterion, dec: Decomposition | None
+) -> tuple[list[_Draft], list[str]]:
+    text = crit.text
+    ct = texto.read_criterion(text)
+    whole = (0, len(text))
+    if dec is None or (not dec.obligations and not dec.unresolved):
+        implicit = dec is None or not dec.inseparable
+        ob = _new_obligation(req, crit, ct, text, implicit=implicit, proposal=None)
+        return [_Draft(ob, None, whole)], []
+    drafts: list[_Draft] = []
+    covered: list[texto.Span] = []
+    for p in dec.obligations:
+        span = texto.locate(text, p.excerpt)
+        if span is None:
+            ctx.problem(
+                "trecho_nao_conferido",
+                crit.id,
+                f"Obrigação descartada: o trecho {p.excerpt!r} não está no critério.",
+            )
+            continue
+        excerpt = text[span[0] : span[1]]
+        oid = obligation_id(crit.id, excerpt)
+        if ct.condition and ct.condition[0] <= span[0] and span[1] <= ct.condition[1]:
+            ctx.problem(
+                "condicao_partida",
+                crit.id,
+                f"O trecho {excerpt!r} é parte da condição comum do critério; condições "
+                "conjuntas não viram obrigações separadas.",
+                oid,
+            )
+            continue
+        if not any(span[0] <= a < span[1] for a in ct.anchors):
+            ctx.problem(
+                "obrigacao_sem_resultado",
+                crit.id,
+                f"O trecho {excerpt!r} não tem resultado verificável próprio; exceções e "
+                "alternativas ficam junto do resultado a que se referem.",
+                oid,
+            )
+            continue
+        ob = _new_obligation(req, crit, ct, excerpt, implicit=False, proposal=p)
+        drafts.append(_Draft(ob, p, span))
+        covered.append(span)
+    unresolved: list[str] = []
+    for u in dec.unresolved:
+        span = texto.locate(text, u)
+        if span is None:
+            ctx.problem(
+                "trecho_nao_conferido", crit.id, f"Parte não resolvida {u!r} não está no critério."
+            )
+            continue
+        unresolved.append(text[span[0] : span[1]])
+        covered.append(span)
+
+    def inside(pos: int) -> bool:
+        return any(a <= pos < b for a, b in covered)
+
+    # A decomposição proposta precisa cobrir o critério, mesmo quando tudo foi descartado.
+    orphan = [a for a in ct.anchors if not inside(a)]
+    if orphan:
+        ctx.problem(
+            "parte_material_sem_obrigacao",
+            crit.id,
+            "Parte do critério sem obrigação: "
+            + "; ".join(repr(text[a : a + 40].strip()) for a in orphan),
+        )
+    lost = sorted({m for pos, m in ct.markers if not inside(pos)})
+    if lost:
+        ctx.problem(
+            "marcador_logico_perdido",
+            crit.id,
+            "Marcadores lógicos do critério fora das obrigações: " + ", ".join(lost),
+        )
+    if not drafts:
+        # Nada sobrou: o critério inteiro fica como obrigação implícita (já pendente).
+        ob = _new_obligation(req, crit, ct, text, implicit=True, proposal=None)
+        drafts.append(_Draft(ob, None, whole))
+    return drafts, unresolved
+
+
+# ---------------------------------------------------------------- validação (REQ-08)
+
+
+def _check_proposal(ctx: _Ctx, d: _Draft, clarifying: str) -> None:
+    p, ob = d.proposal, d.ob
+    if p is None:
+        return
+    evidence: list[ObligationEvidence] = []
+    for e in p.evidence:
+        line = _evidence_line(ctx, e.source_id, e.excerpt)
+        if line is False:
+            _pending(ctx, d, "referencia_fabricada", f"Evidência não conferida em {e.source_id}.")
+        else:
+            evidence.append(
+                ObligationEvidence(
+                    source_id=e.source_id,
+                    excerpt=e.excerpt,
+                    line=None if isinstance(line, bool) else line,
+                )
+            )
+    ob.evidence = evidence
+    known = {c.id for _, c in ctx.doc.all_criteria()}
+    for dep in p.depends_on:
+        if dep.criterion_id not in known:
+            _pending(
+                ctx,
+                d,
+                "referencia_fabricada",
+                f"Dependência de critério inexistente: {dep.criterion_id}.",
+            )
+    if p.expected_result:
+        missing = [
+            lit
+            for lit in texto.literals(p.expected_result)
+            if not texto.literal_in(lit, clarifying)
+        ]
+        if missing:
+            _pending(
+                ctx,
+                d,
+                "resultado_inventado",
+                "Resultado esperado com valores que nenhuma fonte autorizada escreve: "
+                + ", ".join(missing),
+            )
+    if ob.missing_info and ob.testability == "total":
+        ob.testability = "parcial"
+        _reason(ob, "classificacao_incoerente")
+        ctx.problem(
+            "classificacao_incoerente",
+            ob.criterion_id,
+            "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'.",
+            ob.id,
+        )
+
+
+def _evidence_line(ctx: _Ctx, source_id: str, excerpt: str) -> int | bool:
+    """Linha da evidência, True se conferida sem linha, False se não conferida."""
+    if ctx.registry is not None and ctx.registry.get(source_id) is not None:
+        line = ctx.registry.find_excerpt(source_id, excerpt)
+        return line if line is not None else False
+    if source_id == _SEMANTIC_SPEC_ID:
+        return texto.locate(ctx.corpus, excerpt) is not None
+    return False
+
+
+def _reason(ob: Obligation, code: str) -> None:
+    if code not in ob.reasons:
+        ob.reasons.append(code)
+
+
+def _pending(ctx: _Ctx, d: _Draft, code: str, message: str) -> None:
+    if d.ob.decision != "bloqueado":
+        d.ob.decision = "pendente_revisao"
+    _reason(d.ob, code)
+    ctx.problem(code, d.ob.criterion_id, message, d.ob.id)
+
+
+# ---------------------------------------------------------------- alertas (HUM-010)
+
+
+def _hits(alert: Alert, drafts: list[_Draft], ct: texto.CriterionText) -> list[_Draft]:
+    """Obrigações atingidas: o termo localiza; sem termo, na condição ou fora, todas."""
+    if alert.code == "CONTRADICAO" or not alert.term:
+        return drafts
+    term = alert.term.casefold()
+    cond = ct.condition_text
+    if cond is not None and term in cond.casefold():
+        return drafts
+    hit = [d for d in drafts if term in d.ob.excerpt.casefold()]
+    return hit or drafts
+
+
+def _apply_alerts(drafts: list[_Draft], alerts: Sequence[Alert], ct: texto.CriterionText) -> None:
+    for a in alerts:
+        for d in _hits(a, drafts, ct):
+            ob = d.ob
+            if ob.severity is None or _SEVERITY_ORDER[a.severity] < _SEVERITY_ORDER[ob.severity]:
+                ob.severity = a.severity
+            if a.id and a.id not in ob.alert_ids:
+                ob.alert_ids.append(a.id)
+            if a.severity is Severity.CRITICAL:
+                ob.decision = "bloqueado"
+                _reason(ob, "critical_atinge_obrigacao")
+                if ob.testability in {"total", "parcial"}:
+                    if d.proposal is not None:
+                        _reason(ob, "classificacao_incoerente")
+                    ob.testability = "indeterminada"
+            elif a.code in _BOUNDARY_CODES and ob.implicit and ob.testability != "indeterminada":
+                ob.testability = "parcial"
+
+
+def _implicit_testability(d: _Draft, semantic_ran: bool) -> None:
+    if d.proposal is None:
+        d.ob.testability = "total" if semantic_ran else "indeterminada"
+
+
+def _proposal_without_finding(ctx: _Ctx, d: _Draft) -> None:
+    ob = d.ob
+    if d.proposal is None or ob.decision != "liberado":
+        return
+    if ob.testability in {"impossivel", "indeterminada"}:
+        _pending(
+            ctx,
+            d,
+            "classificacao_incoerente",
+            f"Testabilidade '{ob.testability}' sem achado conferido que a explique.",
+        )
+
+
+# ---------------------------------------------------------------- assíncrono (REQ-15)
+
+
+def _check_async(ctx: _Ctx, d: _Draft, crit: AcceptanceCriterion, req: Requirement) -> None:
+    ob, p = d.ob, d.proposal
+    spec_text = f"{req.description}\n{crit.text}"
+    declared = p.asynchronous if p else None
+    if declared is not None:
+        parts = {
+            "o gatilho": declared.trigger,
+            "a condição de conclusão": declared.completion,
+            "a janela de tempo": declared.window,
+        }
+        missing = [
+            name
+            for name, value in parts.items()
+            if not value or texto.locate(spec_text, value) is None
+        ]
+    elif texto.is_asynchronous(ob.excerpt):
+        missing = (
+            [] if texto.has_window(ob.excerpt) else ["a janela de tempo", "a condição de conclusão"]
+        )
+    else:
+        return
+    if missing:
+        if ob.decision == "liberado":
+            ob.decision = "bloqueado"
+        _reason(ob, "assincrono_incompleto")
+        ctx.problem(
+            "assincrono_incompleto",
+            ob.criterion_id,
+            "Processo assíncrono: a spec não escreve "
+            + " nem ".join(missing)
+            + ". O SDQE não inventa prazo, tolerância nem espera.",
+            ob.id,
+        )
+
+
+# ---------------------------------------------------------------- fontes em conflito (REQ-05)
+
+
+def _check_conflicts(ctx: _Ctx, drafts: list[_Draft], dec: Decomposition | None) -> None:
+    """Conflito conferido com fonte declarada: pendente para pessoa; a spec não muda."""
+    for c in dec.conflicts if dec else ():
+        verified = (
+            ctx.registry is not None
+            and ctx.registry.get(c.source_id) is not None
+            and ctx.registry.find_excerpt(c.source_id, c.excerpt) is not None
+        )
+        for d in drafts:
+            if verified:
+                _pending(
+                    ctx,
+                    d,
+                    "conflito_entre_fontes",
+                    f"A fonte {c.source_id} diz {c.excerpt!r}, em conflito com o critério: "
+                    f"{c.explanation} A spec continua valendo até uma pessoa decidir.",
+                )
+            else:
+                _pending(
+                    ctx,
+                    d,
+                    "referencia_fabricada",
+                    f"Conflito citado em {c.source_id} não conferido na fonte: {c.excerpt!r}.",
+                )
+
+
+# ---------------------------------------------------------------- critério e dependências
+
+
+def _aggregate(
+    crit: AcceptanceCriterion,
+    req: Requirement,
+    obs: list[Obligation],
+    unresolved: list[str],
+    crit_problem: bool,
+) -> CriterionDecision:
+    decisions = {o.decision for o in obs}
+    tests = [o.testability for o in obs]
+    decision: CriterionDecisionValue
+    if crit_problem or unresolved:
+        decision = "pendente_revisao"
+    elif decisions == {"liberado"}:
+        partial = any(t in {"parcial", "impossivel"} for t in tests)
+        decision = "liberado_parcialmente" if partial else "liberado"
+    elif "liberado" in decisions:
+        decision = (
+            "pendente_revisao" if "pendente_revisao" in decisions else "liberado_parcialmente"
+        )
+    elif "pendente_revisao" in decisions:
+        decision = "pendente_revisao"
+    else:
+        decision = "bloqueado"
+    testability: Testability
+    if len(set(tests)) == 1:
+        testability = tests[0]
+    elif "total" in tests or "parcial" in tests:
+        testability = "parcial"
+    else:
+        testability = "indeterminada"
+    sev = [o.severity for o in obs if o.severity is not None]
+    feas = {o.feasibility for o in obs}
+    feasibility: Feasibility = feas.pop() if len(feas) == 1 else "nao_determinada"
+    reasons = sorted({r for o in obs for r in o.reasons})
+    if unresolved:
+        reasons.append("parte_nao_resolvida")
+    return CriterionDecision(
+        criterion_id=crit.id,
+        requirement_id=req.id,
+        decision=decision,
+        testability=testability,
+        severity=min(sev, key=_SEVERITY_ORDER.__getitem__) if sev else None,
+        feasibility=feasibility,
+        obligations=[o.id for o in obs],
+        unresolved=unresolved,
+        reasons=reasons,
+    )
+
+
+def _cycles(edges: Mapping[str, set[str]]) -> set[str]:
+    """Critérios que participam de um ciclo de dependências obrigatórias."""
+    out: set[str] = set()
+
+    def reach(start: str) -> set[str]:
+        seen: set[str] = set()
+        stack = list(edges.get(start, ()))
+        while stack:
+            n = stack.pop()
+            if n not in seen:
+                seen.add(n)
+                stack += edges.get(n, ())
+        return seen
+
+    for node in edges:
+        if node in reach(node):
+            out.add(node)
+    return out
+
+
+# ---------------------------------------------------------------- entrada
+
+
+def decide(
+    doc: SpecDocument,
+    decompositions: Mapping[str, Decomposition],
+    alerts: Sequence[Alert],
+    *,
+    registry: SourceRegistry | None = None,
+    semantic_ran: bool = True,
+) -> Decisions:
+    ctx = _Ctx(doc=doc, registry=registry, semantic_ran=semantic_ran, corpus=_spec_corpus(doc))
+    clarifying = _clarifying_corpus(ctx)
+    marks = not_applicable_marks(doc)
+    per_crit: dict[str, tuple[Requirement, AcceptanceCriterion, list[_Draft], list[str], bool]] = {}
+    req_alerts = [
+        a
+        for a in alerts
+        if a.severity is Severity.CRITICAL
+        and a.location.criterion_id is None
+        and a.location.requirement_id
+        and a.source != "semantica"
+    ]
+    new_alerts = not_applicable_alerts(doc)
+    for req, crit in doc.all_criteria():
+        before = len(ctx.problems)
+        drafts, unresolved = _decompose(ctx, req, crit, decompositions.get(crit.id))
+        crit_problem = any(p.code in _CRITERION_PROBLEMS for p in ctx.problems[before:])
+        ct = texto.read_criterion(crit.text)
+        for d in drafts:
+            _implicit_testability(d, semantic_ran)
+            _check_proposal(ctx, d, clarifying)
+        mine = [a for a in alerts if a.location.criterion_id == crit.id]
+        mine += [a for a in req_alerts if a.location.requirement_id == req.id]
+        _apply_alerts(drafts, mine, ct)
+        for d in drafts:
+            _proposal_without_finding(ctx, d)
+            _check_async(ctx, d, crit, req)
+        _check_conflicts(ctx, drafts, decompositions.get(crit.id))
+        per_crit[crit.id] = (req, crit, drafts, unresolved, crit_problem)
+
+    # Dependências obrigatórias: ciclo vira pendente; bloqueio propaga até estabilizar.
+    edges: dict[str, set[str]] = {}
+    for cid, (_, _, drafts, _, _) in per_crit.items():
+        for d in drafts:
+            edges.setdefault(cid, set()).update(
+                dep.criterion_id
+                for dep in d.ob.depends_on
+                if dep.kind == "obrigatoria" and dep.criterion_id in per_crit
+            )
+    cyclic = _cycles(edges)
+    for cid in sorted(cyclic):
+        for d in per_crit[cid][2]:
+            if any(dep.criterion_id in cyclic for dep in d.ob.depends_on):
+                _pending(ctx, d, "ciclo_de_dependencias", f"{cid} está num ciclo de dependências.")
+
+    def criterion_decision(cid: str) -> CriterionDecision:
+        req, crit, drafts, unresolved, crit_problem = per_crit[cid]
+        return _aggregate(crit, req, [d.ob for d in drafts], unresolved, crit_problem)
+
+    for _ in range(len(per_crit) + 1):
+        changed = False
+        current = {cid: criterion_decision(cid).decision for cid in per_crit}
+        for cid, (_, _, drafts, _, _) in per_crit.items():
+            for d in drafts:
+                for dep in d.ob.depends_on:
+                    target = current.get(dep.criterion_id)
+                    if (
+                        dep.kind == "obrigatoria"
+                        and target is not None
+                        and target != "liberado"
+                        and cid not in cyclic
+                        and d.ob.decision == "liberado"
+                    ):
+                        d.ob.decision = "bloqueado"
+                        _reason(d.ob, f"bloqueado_por_dependencia:{dep.criterion_id}")
+                        changed = True
+        if not changed:
+            break
+
+    obligations: list[Obligation] = []
+    criteria: list[CriterionDecision] = []
+    for cid, (req, crit, drafts, _, _) in per_crit.items():
+        if cid in marks and marks[cid] is not None:
+            for d in drafts:
+                d.ob.decision = "nao_aplicavel"
+                d.ob.testability = "nao_aplicavel"
+            criteria.append(
+                CriterionDecision(
+                    criterion_id=crit.id,
+                    requirement_id=req.id,
+                    decision="nao_aplicavel",
+                    testability="nao_aplicavel",
+                    obligations=[d.ob.id for d in drafts],
+                    not_applicable_reason=marks[cid],
+                    reasons=["marcado_na_spec"],
+                )
+            )
+        else:
+            criteria.append(criterion_decision(cid))
+        obligations += [d.ob for d in drafts]
+    return Decisions(
+        obligations=obligations, criteria=criteria, problems=ctx.problems, alerts=new_alerts
+    )
+
+
+def gate_message(decisions: Decisions | Sequence[CriterionDecision]) -> str:
+    """Resumo do gate com a situação real (REQ-09.3, SEM-005)."""
+    criteria = decisions.criteria if isinstance(decisions, Decisions) else list(decisions)
+
+    def ids(decision: str) -> list[str]:
+        return sorted(c.criterion_id for c in criteria if c.decision == decision)
+
+    held = {
+        "bloqueados": ids("bloqueado"),
+        "pendentes de revisão": ids("pendente_revisao"),
+        "liberados só em parte": ids("liberado_parcialmente"),
+    }
+    if not any(held.values()):
+        return ""
+    parts = [f"{name}: {', '.join(v)}" for name, v in held.items() if v]
+    if not ids("liberado") and not ids("liberado_parcialmente"):
+        return "Nenhum critério liberado. Critérios " + "; ".join(parts) + "."
+    tail = " (os demais seguem)" if ids("liberado") else ""
+    return "Critérios " + "; ".join(parts) + tail + "."

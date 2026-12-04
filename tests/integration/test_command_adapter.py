@@ -196,3 +196,10 @@ def test_cli_iniciar_comando_gera_config_valida(tmp_path: Path) -> None:
     project = Project.load(tmp_path)
     assert project.config.command is not None
     assert project.config.command.junit_reports == ["build/test-results/test/*.xml"]
+
+
+def test_mutar_sai_com_1_quando_a_referencia_falha(app_ts: Path) -> None:
+    from sdqe.cli import main
+
+    _as_command_project(app_ts, run=[sys.executable, "-c", "raise SystemExit(1)"])
+    assert main(["--projeto", str(app_ts), "mutar"]) == 1

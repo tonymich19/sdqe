@@ -362,4 +362,8 @@ def exit_code(ctx: RunContext, manifest: RunManifest) -> int:
         return 1
     if isinstance(c, CoverageReport) and c.uncovered_criteria:
         return 1
+    m = ctx.reports.get("mutation")
+    if isinstance(m, MutationReport) and not m.reference_passed:
+        # Sem testes de referência verdes não há Mutation Score: é problema de qualidade.
+        return 1
     return 0

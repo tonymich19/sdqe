@@ -1,0 +1,156 @@
+"""Contratos da mutação da especificação (Specification Mutation Testing).
+
+Pergunta respondida: se a regra escrita fosse outra, os testes de referência perceberiam?
+Cada mutante é uma mudança semântica controlada em um critério de aceite, acompanhada de
+uma implementação experimental que obedece à regra mutada. Os testes de referência rodam
+sem mudar nenhum resultado esperado. Estados e fórmula do score são os mesmos da mutação
+de código (Killed/Survived/Invalid/Equivalent; K / (K + S) × 100; N/A sem mutantes válidos).
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from sdqe.contracts.models import Envelope, MutationStatus, StepError
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class SpecOperator(StrEnum):
+    RELACIONAL = "relacional"
+    LIMITE = "limite"
+    INVERSAO = "inversao_booleana"
+    REMOCAO = "remocao_condicao"
+    VALOR = "valor_esperado"
+    TRANSICAO = "transicao"
+    IA = "proposta_ia"
+
+
+class InvalidReason(StrEnum):
+    IMPLEMENTACAO = "implementacao_invalida"
+    SEM_IMPLEMENTACAO = "sem_implementacao"
+    NAO_REPRESENTA = "nao_representa_a_regra_mutada"
+    NAO_COMPILA = "nao_compila"
+    FALHA_PREEXISTENTE = "bloqueada_por_falha_preexistente"
+    SEM_TESTE = "sem_teste_ligado_ao_criterio"
+    NAO_EXECUTOU = "testes_nao_executaram"
+    CONTAMINACAO = "falha_fora_do_criterio"
+
+
+class SpecMutant(_Strict):
+    """Mudança semântica em um critério; nunca toca a spec original."""
+
+    id: str = Field(description="SM-<CA>-<hash curto do texto mutado>; estável entre execuções")
+    requirement_id: str
+    criterion_id: str
+    operator: SpecOperator
+    original_text: str
+    mutated_text: str
+    rationale: str = ""
+
+    @model_validator(mode="after")
+    def _changed(self) -> SpecMutant:
+        if " ".join(self.original_text.split()) == " ".join(self.mutated_text.split()):
+            raise ValueError("mutante idêntico ao critério original")
+        return self
+
+
+class CodeEdit(_Strict):
+    file: str = Field(description="caminho relativo à raiz da aplicação")
+    old: str = Field(min_length=1, description="trecho exato, presente uma única vez")
+    new: str
+
+
+class MutantImplementation(_Strict):
+    """Implementação experimental que obedece ao critério mutado (resposta da IA ou arquivo)."""
+
+    edits: list[CodeEdit] = []
+    explanation: str = ""
+    equivalent_claim: str | None = Field(
+        default=None,
+        description="A IA acha que a regra mutada não muda o comportamento; nunca decide",
+    )
+
+
+class RepresentationReview(_Strict):
+    represents: bool
+    reason: str = Field(min_length=1)
+
+
+class SpecMutantResult(_Strict):
+    mutant: SpecMutant
+    mutated_spec_sha256: str
+    implementation_origin: Literal["ia", "arquivo", "nenhuma"]
+    implementation_note: str = Field(
+        default="", description="'fixture' ou 'pessoa' para implementações vindas de arquivo"
+    )
+    edits: list[CodeEdit] = []
+    representation: Literal[
+        "nao_verificada", "revisada_por_ia", "rejeitada_pela_ia", "declarada_em_arquivo"
+    ] = "nao_verificada"
+    status: MutationStatus | None
+    invalid_reason: InvalidReason | None = None
+    evidence: str
+    relevant_tests: list[str] = []
+    killing_tests: list[str] = []
+    other_failures: list[str] = []
+    equivalence_justification: str | None = None
+    ai_equivalence_claim: str | None = None
+    duration_s: float | None = None
+
+    @model_validator(mode="after")
+    def _rules(self) -> SpecMutantResult:
+        if self.status is MutationStatus.KILLED and not self.killing_tests:
+            raise ValueError("Killed exige ao menos um teste do critério que falhou")
+        if self.status is MutationStatus.INVALID and self.invalid_reason is None:
+            raise ValueError("Invalid exige o motivo")
+        if self.status is MutationStatus.EQUIVALENT and not self.equivalence_justification:
+            raise ValueError("Equivalent exige justificativa registrada por uma pessoa")
+        return self
+
+
+class SpecMutationReport(Envelope):
+    kind: Literal["spec_mutation"] = "spec_mutation"
+    spec_sha256: str
+    tests_sha256: str
+    source_sha256: str
+    suite: Literal["oficial", "experimental"]
+    suite_note: str
+    max_per_requirement: int
+    baseline_passed: list[str]
+    baseline_not_passed: list[str]
+    mutants: list[SpecMutantResult]
+    killed: int
+    survived: int
+    invalid: int
+    equivalent: int
+    unclassified: int
+    score: float | None
+    score_display: str
+    originals_intact: bool
+    errors: list[StepError] = Field(default_factory=list)
+
+
+class SuiteApproval(_Strict):
+    """Registro humano que torna oficial uma suíte congelada (hash dos arquivos de teste)."""
+
+    schema_version: Literal["1.0"] = "1.0"
+    approved_by: str = Field(min_length=1)
+    approved_at: str = Field(min_length=1)
+    tests_sha256: str = Field(min_length=64, max_length=64)
+
+
+class SpecMutationConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    max_per_requirement: int = Field(default=5, ge=1)
+    ai_proposals: bool = True
+    review: bool = True
+    timeout_s: float = Field(default=120, gt=0)
+    implementations: str = ".sdqe/mutantes-spec.json"
+    equivalences: str = ".sdqe/equivalencias-spec.json"
+    suite_approval: str = ".sdqe/suite-oficial.json"

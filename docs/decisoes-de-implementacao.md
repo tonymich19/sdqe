@@ -133,6 +133,42 @@ sdqe.json                     configuração (spec, integração, código, teste
   - **Tempo esgotado** [Decidida pelo Tony em 03/12/2026]: a mutação fica sem status, fora do score, listada para revisão, e a execução é marcada incompleta (código de saída 2).
   - Integridade: hash dos arquivos originais antes e depois. Se mudarem, a execução registra erro.
 
+### 6.1 Mutação da especificação (`sdqe mutar-spec`) [Implementação 04/12]
+
+Pergunta: se a regra escrita fosse outra, os testes de referência perceberiam? Complementa a
+mutação de código, que pergunta o mesmo sobre o código.
+
+- Fluxo por mutante: a spec original não muda; a cópia experimental recebe o critério mutado;
+  uma implementação experimental obedece à regra mutada; os mesmos testes rodam sem mudar
+  nenhum resultado esperado; o resultado é comparado com a linha de base; a cópia é apagada.
+- Operadores determinísticos (`mutation/spec_operators.py`), em português e inglês:
+  relacional (`pelo menos` → `mais de`), limite (`n` → `n+1` depois de uma comparação),
+  inversão (`recusada` ↔ `aceita`, negação removida), remoção de condição (`Dado …,`,
+  `obrigatório` → `opcional`), valor esperado (número depois de `então`/`then`) e transição
+  (`A → B` → `B → A`). Propostas da IA entram como operador `proposta_ia`.
+- Limite: `spec_mutation.max_per_requirement` (padrão 5), repartido em rodízio entre
+  critérios e operadores. O ID (`SM-<CA>-<hash do texto mutado>`) é estável.
+- Implementação mutante: arquivo `.sdqe/mutantes-spec.json` (origem `fixture` ou nome da
+  pessoa) ou IA. Regras determinísticas: só arquivos de `source_paths` que não são teste,
+  trecho exato e único, no máximo 5 alterações e 40 linhas, compila. Uma revisão de IA
+  independente só pode recusar (Invalid); nunca confirma por conta própria.
+- Classificação (Python decide):
+  - Killed só quando um teste ligado ao critério (pelo nome do teste) que passava na linha
+    de base falha por asserção;
+  - Invalid quando a implementação falta, é recusada ou não compila; quando nenhum teste
+    do critério passava antes (falha preexistente); quando os testes do critério não
+    executaram; quando só testes de outros critérios falharam;
+  - tempo esgotado: sem classificação e execução incompleta (mesma decisão de 03/12);
+  - Survived quando tudo passa; Equivalent só com entrada humana em
+    `.sdqe/equivalencias-spec.json`. A alegação da IA fica anotada e não decide.
+- Score: mesma fórmula da mutação de código, informativo, `N/A` sem mutantes válidos.
+- Suíte: `experimental` por padrão, com aviso de que não é validação oficial. Fica `oficial`
+  só quando `sdqe aprovar-suite --por <pessoa>` registrou o hash dos testes atuais; se um
+  teste mudar, volta a ser experimental.
+- Isolamento: hash da spec, dos testes e do código antes e depois; os testes rodam numa cópia
+  com o ambiente sem variáveis de nome de segredo (`restricted_env`).
+- Limite conhecido: a ligação teste → critério depende do ID do critério no nome do teste.
+
 ## 7. Segurança, integridade e falhas
 
 - [Redefinida 03/12] RNF02: alterações e comandos ficam limitados ao projeto indicado, e segredos são mascarados nos resultados.

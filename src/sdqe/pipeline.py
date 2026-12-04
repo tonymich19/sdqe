@@ -53,8 +53,10 @@ from sdqe.contracts import (
     StepError,
     TestKind,
 )
+from sdqe.contracts.spec_mutation import SpecMutationReport
 from sdqe.llm.claude_cli import ClaudeCLI, StructuredLLM
 from sdqe.mutation.engine import run_mutations
+from sdqe.mutation.spec_engine import run_spec_mutations
 from sdqe.prd.parser import PrdDocument, parse_decisions, parse_prd
 from sdqe.project import ConfigError, Project, input_versions
 from sdqe.redaction import redact, redact_obj
@@ -397,6 +399,30 @@ def run_mutation_only(ctx: RunContext) -> RunManifest:
     return ctx.finish(input_versions(ctx.project, doc.sha256))
 
 
+def run_spec_mutation_only(ctx: RunContext) -> RunManifest:
+    doc = parse_file(ctx.project.spec_path).document
+    cfg = ctx.project.config.spec_mutation
+    ctx.step("spec_mutation", lambda: run_spec_mutations(ctx.project, ctx.adapter, cfg, ctx.llm))
+    return ctx.finish(input_versions(ctx.project, doc.sha256))
+
+
+def _spec_mutation_lines(m: SpecMutationReport) -> list[str]:
+    lines = [
+        f"Mutação da spec ({m.suite}): score {m.score_display} · Killed {m.killed}, Survived "
+        f"{m.survived}, Invalid {m.invalid}, Equivalent {m.equivalent}, sem classificação "
+        f"{m.unclassified} · originais intactos: {m.originals_intact}",
+        f"  {m.suite_note}",
+    ]
+    for r in m.mutants:
+        st = r.status.value if r.status else "sem classificação"
+        why = f" ({r.invalid_reason.value})" if r.invalid_reason else ""
+        lines.append(
+            f"  {r.mutant.id} [{r.mutant.operator.value}] {st}{why}: "
+            f'"{r.mutant.mutated_text[:120]}"'
+        )
+    return lines
+
+
 def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
     lines = [f"SDQE {__version__} · execução {manifest.run_id} · {manifest.status.value}"]
     pr = ctx.reports.get("prd_analysis")
@@ -533,6 +559,9 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
         for mu in m.mutants:
             if mu.status and mu.status.value == "Survived":
                 lines.append(f"  Survived: {mu.file}:{mu.line} {mu.original} -> {mu.replacement}")
+    sm = ctx.reports.get("spec_mutation")
+    if isinstance(sm, SpecMutationReport):
+        lines += _spec_mutation_lines(sm)
     for err in manifest.errors:
         lines.append(f"! {err.step}/{err.code}: {err.message[:200]}")
     lines.append(f"Relatórios: {ctx.run_dir.relative_to(ctx.project.root).as_posix()}/")

@@ -8,6 +8,7 @@ uma nova classe em :data:`REGISTRY`, sem mudar o núcleo (RNF01).
 from __future__ import annotations
 
 import copy
+import os
 import re
 import subprocess
 import tempfile
@@ -43,11 +44,26 @@ class CommandResult:
     duration_s: float
 
 
-def run_command(cmd: list[str], cwd: Path, timeout_s: float) -> CommandResult:
+SECRET_ENV = re.compile(
+    r"(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH|SESSION|COOKIE|ANTHROPIC|OPENAI|GITHUB|"
+    r"GH_|AWS_|AZURE|GOOGLE|GCP|SSH)",
+    re.IGNORECASE,
+)
+
+
+def restricted_env(base: dict[str, str] | None = None) -> dict[str, str]:
+    """Ambiente sem variáveis com nome de segredo, para rodar código não confiável."""
+    src = dict(os.environ if base is None else base)
+    return {k: v for k, v in src.items() if not SECRET_ENV.search(k)}
+
+
+def run_command(
+    cmd: list[str], cwd: Path, timeout_s: float, env: dict[str, str] | None = None
+) -> CommandResult:
     start = time.monotonic()
     try:
         proc = subprocess.run(
-            cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout_s, check=False
+            cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout_s, check=False, env=env
         )
     except subprocess.TimeoutExpired as exc:
         out = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
@@ -112,6 +128,14 @@ class TechAdapter(ABC):
         self.executable = executable or self.default_executable()
         self.timeout_s = timeout_s
         self.project_root: Path | None = None
+        #: Ambiente dos subprocessos; ``None`` herda o do SDQE.
+        self.env: dict[str, str] | None = None
+
+    def with_restricted_env(self) -> TechAdapter:
+        """Cópia da integração que roda sem variáveis de segredo (código não confiável)."""
+        clone = copy.copy(self)
+        clone.env = restricted_env()
+        return clone
 
     def with_timeout(self, timeout_s: float) -> TechAdapter:
         """Cópia da integração com outro tempo limite (usada na mutação)."""
@@ -164,7 +188,7 @@ class TechAdapter(ABC):
         with tempfile.TemporaryDirectory(prefix="sdqe-run-") as tmp:
             junit = Path(tmp) / "junit.xml"
             cmd = self.test_command(test_paths, junit)
-            res = run_command(cmd, project_root, self.timeout_s)
+            res = run_command(cmd, project_root, self.timeout_s, self.env)
             errors: list[StepError] = []
             results: list[TestResult] = []
             if res.timed_out:

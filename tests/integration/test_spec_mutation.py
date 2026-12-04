@@ -1,0 +1,208 @@
+"""Mutação da especificação de ponta a ponta na aplicação Python de exemplo.
+
+As implementações mutantes vêm de um arquivo marcado como ``fixture``: são exemplos
+escritos para o teste, não resultado de IA nem de uma aplicação real.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from sdqe.contracts import MutationStatus
+from sdqe.contracts.spec_mutation import InvalidReason, SpecMutantResult
+from sdqe.mutation.spec_engine import SpecMutationConfig, run_spec_mutations, suite_fingerprint
+from sdqe.pipeline import build_context
+from sdqe.project import Project, tree_hash
+
+ESTOQUE = "app/estoque.py"
+
+
+def _adapter(root: Path):  # type: ignore[no-untyped-def]
+    return build_context(root, "mutar-spec", use_llm=False).adapter
+
+
+def _write(root: Path, rel: str, data: object) -> None:
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+
+def _impl(mid: str, old: str, new: str, file: str = ESTOQUE) -> dict[str, object]:
+    return {
+        "mutant_id": mid,
+        "origin": "fixture",
+        "edits": [{"file": file, "old": old, "new": new}],
+    }
+
+
+def _by_id(results: list[SpecMutantResult]) -> dict[str, SpecMutantResult]:
+    return {r.mutant.id: r for r in results}
+
+
+def _setup(root: Path) -> None:
+    _write(
+        root,
+        ".sdqe/mutantes-spec.json",
+        {
+            "implementations": [
+                # CA-002 "aceita" -> "recusada": 5 de 5 passa a ser recusada.
+                _impl("SM-CA-002-0a3e7deb", "quantidade <= estoque", "quantidade < estoque"),
+                # CA-004 sem "não cadastrado": todo pedido de 150 paga frete.
+                _impl(
+                    "SM-CA-004-24da4f49",
+                    "return cadastrado and valor >= 100",
+                    "return cadastrado and valor >= 100 and valor != 150",
+                ),
+                # CA-003 "grátis" -> "cobrado": implementação que não compila.
+                _impl(
+                    "SM-CA-003-fac7f62a",
+                    "return cadastrado and valor >= 100",
+                    "return cadastrado and valor >= 100 and",
+                ),
+                # CA-001 "deve" -> "pode": mesma regra escrita de outro jeito.
+                _impl(
+                    "SM-CA-001-de31d77d",
+                    "quantidade > 0 and quantidade <= estoque",
+                    "0 < quantidade <= estoque",
+                ),
+                # CA-001 invertido: tenta mexer no teste em vez da aplicação.
+                _impl(
+                    "SM-CA-001-fd49c73e",
+                    "is False",
+                    "is True",
+                    file="tests/sdqe/test_sdqe_rf_001.py",
+                ),
+            ]
+        },
+    )
+    _write(
+        root,
+        ".sdqe/equivalencias-spec.json",
+        {
+            "equivalences": [
+                {
+                    "mutation_id": "SM-CA-001-de31d77d",
+                    "justification": "'pode ser recusada' é satisfeito por uma aplicação que sempre recusa",
+                    "evidence": "fixture de teste: equivalência escrita para o exemplo",
+                }
+            ]
+        },
+    )
+
+
+def test_mutacao_da_spec_classifica_os_quatro_estados_sem_tocar_os_originais(
+    app_python: Path,
+) -> None:
+    _setup(app_python)
+    project = Project.load(app_python)
+    originals = tree_hash(app_python, ["spec", "app", "tests"])
+    report = run_spec_mutations(project, _adapter(app_python), SpecMutationConfig(), None)
+    r = _by_id(report.mutants)
+
+    assert r["SM-CA-002-0a3e7deb"].status is MutationStatus.KILLED
+    assert r["SM-CA-002-0a3e7deb"].killing_tests == [
+        "tests.sdqe.test_sdqe_rf_001::test_ca_002_aceita_igual_ao_estoque"
+    ] or r["SM-CA-002-0a3e7deb"].killing_tests[0].endswith("test_ca_002_aceita_igual_ao_estoque")
+    assert r["SM-CA-004-24da4f49"].status is MutationStatus.SURVIVED
+    assert r["SM-CA-003-fac7f62a"].invalid_reason is InvalidReason.NAO_COMPILA
+    assert r["SM-CA-001-de31d77d"].status is MutationStatus.EQUIVALENT
+    assert r["SM-CA-001-fd49c73e"].invalid_reason is InvalidReason.IMPLEMENTACAO
+    no_impl = [m for m in report.mutants if m.implementation_origin == "nenhuma"]
+    assert no_impl
+    assert all(m.invalid_reason is InvalidReason.SEM_IMPLEMENTACAO for m in no_impl)
+
+    assert report.score_display == "50.0%"  # 1 Killed / (1 Killed + 1 Survived)
+    assert report.originals_intact
+    assert tree_hash(app_python, ["spec", "app", "tests"]) == originals
+    assert report.suite == "experimental"
+    assert "não é validação oficial" in report.suite_note
+    assert all(
+        len([m for m in report.mutants if m.mutant.requirement_id == q]) <= 5
+        for q in ("RF-001", "RF-002")
+    )
+
+
+def test_falha_preexistente_bloqueia_o_mutante_do_criterio(app_python: Path) -> None:
+    _setup(app_python)
+    test_file = app_python / "tests/sdqe/test_sdqe_rf_001.py"
+    test_file.write_text(
+        test_file.read_text(encoding="utf-8").replace(
+            "reservar(5, 5) is True", "reservar(5, 5) is False"
+        ),
+        encoding="utf-8",
+    )
+    project = Project.load(app_python)
+    report = run_spec_mutations(project, _adapter(app_python), SpecMutationConfig(), None)
+    m = _by_id(report.mutants)["SM-CA-002-0a3e7deb"]
+    assert m.status is MutationStatus.INVALID
+    assert m.invalid_reason is InvalidReason.FALHA_PREEXISTENTE
+    assert any("test_ca_002" in t for t in report.baseline_not_passed)
+
+
+def test_suite_oficial_so_com_aprovacao_humana_do_mesmo_conteudo(app_python: Path) -> None:
+    project = Project.load(app_python)
+    cfg = SpecMutationConfig(max_per_requirement=1)
+    _write(
+        app_python,
+        ".sdqe/suite-oficial.json",
+        {
+            "approved_by": "Pessoa Fixture",
+            "approved_at": "2026-12-04",
+            "tests_sha256": suite_fingerprint(project),
+        },
+    )
+    assert run_spec_mutations(project, _adapter(app_python), cfg, None).suite == "oficial"
+    extra = app_python / "tests/sdqe/test_sdqe_rf_003.py"
+    extra.write_text("def test_ca_009_x():\n    assert True\n", encoding="utf-8")
+    report = run_spec_mutations(project, _adapter(app_python), cfg, None)
+    assert report.suite == "experimental"
+    assert "mudaram desde a aprovação" in report.suite_note
+
+
+def test_ia_implementa_mas_revisao_e_alegacao_de_equivalencia_nao_decidem(
+    app_python: Path, fake_llm
+) -> None:
+    calls: list[str] = []
+
+    def implement(prompt: str) -> dict[str, object]:
+        calls.append(prompt)
+        if "CA-002" in prompt:
+            return {
+                "edits": [
+                    {"file": ESTOQUE, "old": "quantidade <= estoque", "new": "quantidade < estoque"}
+                ],
+                "explanation": "5 de 5 passa a ser recusado",
+            }
+        return {"edits": [], "equivalent_claim": "a regra mutada não muda o comportamento"}
+
+    llm = fake_llm(
+        {
+            "mutante_spec:propor": {"mutants": []},
+            "mutante_spec:implementar": implement,
+            "mutante_spec:revisar": {"represents": False, "reason": "não dá para afirmar"},
+        }
+    )
+    project = Project.load(app_python)
+    report = run_spec_mutations(project, _adapter(app_python), SpecMutationConfig(), llm)
+    r = _by_id(report.mutants)
+    assert r["SM-CA-002-0a3e7deb"].invalid_reason is InvalidReason.NAO_REPRESENTA
+    assert r["SM-CA-002-0a3e7deb"].representation == "rejeitada_pela_ia"
+    claimed = [m for m in report.mutants if m.ai_equivalence_claim]
+    assert claimed
+    assert all(m.status is MutationStatus.INVALID for m in claimed)
+    assert report.equivalent == 0
+    assert report.score is None  # sem mutantes válidos -> N/A
+
+
+def test_cli_mutar_spec_sem_ia_e_aprovar_suite(app_python: Path, capsys) -> None:
+    from sdqe.cli import main
+
+    _setup(app_python)
+    assert main(["--projeto", str(app_python), "mutar-spec", "--sem-ia"]) == 0
+    out = capsys.readouterr().out
+    assert "Mutação da spec (experimental): score 50.0%" in out
+    assert "SM-CA-002-0a3e7deb [inversao_booleana] Killed" in out
+    assert main(["--projeto", str(app_python), "aprovar-suite", "--por", "Pessoa Fixture"]) == 0
+    assert main(["--projeto", str(app_python), "mutar-spec", "--sem-ia"]) == 0
+    assert "Mutação da spec (oficial)" in capsys.readouterr().out

@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from sdqe.adapters.command import CommandConfig
 from sdqe.contracts import InputVersions
+from sdqe.contracts.spec_mutation import SpecMutationConfig
 
 CONFIG_NAME = "sdqe.json"
 IGNORED_DIRS = {
@@ -91,6 +92,7 @@ class ProjectConfig(BaseModel):
     executable: str | None = None
     timeout_s: float = Field(default=300, gt=0)
     mutation: MutationConfig = MutationConfig()
+    spec_mutation: SpecMutationConfig = SpecMutationConfig()
     llm: LLMConfig = LLMConfig()
     command: CommandConfig | None = None
     prd: PrdConfig | None = None

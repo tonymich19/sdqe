@@ -232,6 +232,50 @@
       ],
       "title": "PrdConfig",
       "type": "object"
+    },
+    "SpecMutationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_per_requirement": {
+          "default": 5,
+          "minimum": 1,
+          "title": "Max Per Requirement",
+          "type": "integer"
+        },
+        "ai_proposals": {
+          "default": true,
+          "title": "Ai Proposals",
+          "type": "boolean"
+        },
+        "review": {
+          "default": true,
+          "title": "Review",
+          "type": "boolean"
+        },
+        "timeout_s": {
+          "default": 120,
+          "exclusiveMinimum": 0,
+          "title": "Timeout S",
+          "type": "number"
+        },
+        "implementations": {
+          "default": ".sdqe/mutantes-spec.json",
+          "title": "Implementations",
+          "type": "string"
+        },
+        "equivalences": {
+          "default": ".sdqe/equivalencias-spec.json",
+          "title": "Equivalences",
+          "type": "string"
+        },
+        "suite_approval": {
+          "default": ".sdqe/suite-oficial.json",
+          "title": "Suite Approval",
+          "type": "string"
+        }
+      },
+      "title": "SpecMutationConfig",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -313,6 +357,18 @@
         "timeout_s": 120.0,
         "max_mutants": null,
         "equivalences": ".sdqe/equivalencias.json"
+      }
+    },
+    "spec_mutation": {
+      "$ref": "#/$defs/SpecMutationConfig",
+      "default": {
+        "max_per_requirement": 5,
+        "ai_proposals": true,
+        "review": true,
+        "timeout_s": 120.0,
+        "implementations": ".sdqe/mutantes-spec.json",
+        "equivalences": ".sdqe/equivalencias-spec.json",
+        "suite_approval": ".sdqe/suite-oficial.json"
       }
     },
     "llm": {

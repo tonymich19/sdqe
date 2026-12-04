@@ -1,7 +1,8 @@
 """Linha de comando do SDQE.
 
 Comandos: ``prd`` (perguntas antes da spec), ``ciclo`` (fluxo principal), ``analisar``,
-``aprovar`` (classificação automático/manual), ``impacto``, ``mutar``, ``iniciar``.
+``aprovar`` (classificação automático/manual), ``impacto``, ``mutar``, ``mutar-spec``,
+``aprovar-suite`` (ato humano), ``iniciar``.
 Códigos de saída: 0 sem problemas; 1 problemas de qualidade; 2 execução incompleta ou erro
 de configuração.
 """
@@ -11,10 +12,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sdqe import __version__, approvals
 from sdqe.adapters import REGISTRY
+from sdqe.contracts.spec_mutation import SuiteApproval
+from sdqe.mutation.spec_engine import suite_fingerprint
 from sdqe.pipeline import (
     build_context,
     exit_code,
@@ -22,6 +26,7 @@ from sdqe.pipeline import (
     run_impact,
     run_mutation_only,
     run_prd,
+    run_spec_mutation_only,
     summarize,
 )
 from sdqe.project import CONFIG_NAME, ConfigError, Project
@@ -49,6 +54,12 @@ def _parser() -> argparse.ArgumentParser:
     i = sub.add_parser("impacto", help="compara a especificação atual com uma anterior")
     i.add_argument("anterior", type=Path)
     sub.add_parser("mutar", help="testes de mutação e Mutation Score")
+    ms = sub.add_parser("mutar-spec", help="mutação da especificação (testes de referência)")
+    ms.add_argument("--sem-ia", action="store_true", help="só operadores determinísticos")
+    sp = sub.add_parser(
+        "aprovar-suite", help="registra que uma pessoa aprovou a suíte atual como oficial"
+    )
+    sp.add_argument("--por", required=True, help="pessoa que aprova")
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
@@ -96,6 +107,22 @@ def _approve(root: Path, args: argparse.Namespace) -> int:
     return 0
 
 
+def _approve_suite(root: Path, by: str) -> int:
+    """Comando humano: congela o conteúdo atual dos testes como suíte oficial."""
+    project = Project.load(root)
+    sha = suite_fingerprint(project)
+    record = SuiteApproval(
+        approved_by=by,
+        approved_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        tests_sha256=sha,
+    )
+    path = project.inside(project.config.spec_mutation.suite_approval)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    print(f"Suíte oficial registrada por {by} (testes {sha[:12]}). Mudou um teste, perde o selo.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     root: Path = args.projeto
@@ -104,6 +131,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "aprovar":
             return _approve(root, args)
+        if args.cmd == "aprovar-suite":
+            return _approve_suite(root, args.por)
         if args.cmd == "prd":
             ctx = build_context(root, "prd", use_llm=not args.sem_ia)
             manifest = run_prd(ctx)
@@ -118,6 +147,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "impacto":
             ctx = build_context(root, "impacto", use_llm=False)
             manifest = run_impact(ctx, args.anterior)
+        elif args.cmd == "mutar-spec":
+            ctx = build_context(root, "mutar-spec", use_llm=not args.sem_ia)
+            manifest = run_spec_mutation_only(ctx)
         else:
             ctx = build_context(root, "mutar", use_llm=False)
             manifest = run_mutation_only(ctx)

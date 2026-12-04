@@ -1,0 +1,180 @@
+"""Regras determinísticas da mutação da especificação (operadores e classificação)."""
+
+from __future__ import annotations
+
+import pytest
+
+from sdqe.contracts import ExecutionReport, MutationStatus, StepError, TestOutcome, TestResult
+from sdqe.contracts.spec import AcceptanceCriterion, Requirement
+from sdqe.contracts.spec_mutation import InvalidReason, SpecMutant, SpecOperator
+from sdqe.mutation import spec_operators as ops
+from sdqe.mutation.engine import Equivalence
+from sdqe.mutation.spec_engine import classify, mutated_spec_text
+
+
+def _mut(cid: str = "CA-001") -> SpecMutant:
+    return SpecMutant(
+        id=f"SM-{cid}-x",
+        requirement_id="RF-001",
+        criterion_id=cid,
+        operator=SpecOperator.INVERSAO,
+        original_text="a reserva deve ser recusada",
+        mutated_text="a reserva deve ser aceita",
+    )
+
+
+def _report(
+    outcomes: dict[str, TestOutcome], errors: list[StepError] | None = None
+) -> ExecutionReport:
+    results = [
+        TestResult(
+            test_id=t,
+            name=t,
+            outcome=o,
+            message=None if o is TestOutcome.PASSED else "falhou",
+        )
+        for t, o in outcomes.items()
+    ]
+    ok = bool(results) and not errors and all(o is TestOutcome.PASSED for o in outcomes.values())
+    return ExecutionReport(
+        adapter="x",
+        command=["x"],
+        exit_code=0,
+        results=results,
+        global_success=ok,
+        errors=errors or [],
+    )
+
+
+P, F, E = TestOutcome.PASSED, TestOutcome.FAILED, TestOutcome.ERROR
+CRIT = {"t1": ["CA-001"], "t2": ["CA-002"]}
+
+
+@pytest.mark.parametrize(
+    ("text", "operator", "expected"),
+    [
+        ("o total deve ser pelo menos 10", ops.relational, "o total deve ser mais de 10"),
+        ("total must be at least 10", ops.relational, "total must be more than 10"),
+        ("total must be at least 10", ops.boundary, "total must be at least 11"),
+        ("then the system shows 3 errors", ops.expected_value, "then the system shows 4 errors"),
+        ("a reserva deve ser recusada", ops.boolean_inversion, "a reserva deve ser aceita"),
+        ("the system rejects the change", ops.boolean_inversion, "the system accepts the change"),
+        (
+            "Dado um cliente cadastrado, quando vale 100, então é grátis",
+            ops.condition_removal,
+            "Quando vale 100, então é grátis",
+        ),
+        ("o campo e-mail é obrigatório", ops.condition_removal, "o campo e-mail é opcional"),
+        (
+            "status changes from Draft to Issued",
+            ops.transition,
+            "status changes from Issued to Draft",
+        ),
+        ("Draft → Issued is allowed", ops.transition, "Issued → Draft is allowed"),
+    ],
+)
+def test_cada_operador_faz_uma_mudanca_semantica(text, operator, expected) -> None:
+    assert expected in [m for m, _ in operator(text)]
+
+
+def test_inversao_nao_gera_sinonimos_repetidos_do_mesmo_trecho() -> None:
+    out = ops.boolean_inversion("Ao reservar 5 de 5, a reserva deve ser aceita.")
+    assert [m for m, _ in out] == ["Ao reservar 5 de 5, a reserva deve ser recusada."]
+
+
+def test_limite_nao_confunde_valor_esperado_e_ignora_ids() -> None:
+    text = "CA-010: when the total is at least 10, then 2 items are shown"
+    assert [m for m, _ in ops.expected_value(text)] == [
+        "CA-010: when the total is at least 10, then 3 items are shown"
+    ]
+
+
+def test_limite_por_requisito_reparte_entre_criterios_e_operadores() -> None:
+    req = Requirement(
+        id="RF-001",
+        kind="funcional",
+        title="t",
+        description="d",
+        line=1,
+        criteria=(
+            AcceptanceCriterion(
+                id="CA-001", text="Dado X, o total deve ser pelo menos 10 e é aceito", line=2
+            ),
+            AcceptanceCriterion(id="CA-002", text="o pedido é recusado quando passa de 5", line=3),
+        ),
+    )
+    pool = ops.candidates_for(req)
+    chosen = ops.spread(pool, 3)
+    assert len(chosen) == 3
+    assert {m.criterion_id for m in chosen} == {"CA-001", "CA-002"}
+    assert len({m.id for m in pool}) == len(pool)
+    assert ops.spread(pool, 3) == chosen  # determinístico
+
+
+def test_mutante_identico_ao_original_e_recusado() -> None:
+    with pytest.raises(ValueError, match="idêntico"):
+        SpecMutant(
+            id="SM-CA-001-x",
+            requirement_id="RF-001",
+            criterion_id="CA-001",
+            operator=SpecOperator.IA,
+            original_text="a  b",
+            mutated_text="a b",
+        )
+
+
+def test_spec_mutada_troca_so_o_criterio_na_copia() -> None:
+    spec = "## RF-001 — T\n### Critérios de aceite\n- CA-001: a reserva deve ser recusada\n  continua\n- CA-002: outro\n"
+    out = mutated_spec_text(spec, _mut())
+    assert (
+        out
+        == "## RF-001 — T\n### Critérios de aceite\n- CA-001: a reserva deve ser aceita\n- CA-002: outro\n"
+    )
+
+
+def test_killed_so_quando_teste_do_criterio_que_passava_falha() -> None:
+    v = classify(_mut(), {"t1": P, "t2": P}, CRIT, _report({"t1": F, "t2": P}), None)
+    assert v["status"] is MutationStatus.KILLED
+    assert v["killing_tests"] == ["t1"]
+
+
+def test_falha_so_em_outro_criterio_nao_conta_como_killed() -> None:
+    v = classify(_mut(), {"t1": P, "t2": P}, CRIT, _report({"t1": P, "t2": F}), None)
+    assert v["status"] is MutationStatus.INVALID
+    assert v["invalid_reason"] is InvalidReason.CONTAMINACAO
+
+
+def test_falha_preexistente_bloqueia_em_vez_de_matar() -> None:
+    v = classify(_mut(), {"t1": F, "t2": P}, CRIT, _report({"t1": F, "t2": P}), None)
+    assert v["status"] is MutationStatus.INVALID
+    assert v["invalid_reason"] is InvalidReason.FALHA_PREEXISTENTE
+
+
+def test_teste_que_nao_executou_nao_conta_como_killed() -> None:
+    v = classify(_mut(), {"t1": P, "t2": P}, CRIT, _report({"t1": E, "t2": P}), None)
+    assert v["status"] is MutationStatus.INVALID
+    assert v["invalid_reason"] is InvalidReason.NAO_EXECUTOU
+
+
+def test_sem_teste_ligado_ao_criterio_e_invalid() -> None:
+    v = classify(_mut("CA-009"), {"t1": P}, CRIT, _report({"t1": P}), None)
+    assert v["invalid_reason"] is InvalidReason.SEM_TESTE
+
+
+def test_tempo_esgotado_fica_sem_classificacao() -> None:
+    err = StepError(step="execucao", code="tempo_esgotado", message="x")
+    v = classify(_mut(), {"t1": P}, CRIT, _report({"t1": F}, [err]), None)
+    assert v["status"] is None
+
+
+def test_equivalent_so_com_justificativa_registrada_e_testes_passando() -> None:
+    eq = Equivalence(mutation_id="SM-CA-001-x", justification="x" * 25, evidence="prova")
+    assert classify(_mut(), {"t1": P}, CRIT, _report({"t1": P}), None)["status"] is (
+        MutationStatus.SURVIVED
+    )
+    assert classify(_mut(), {"t1": P}, CRIT, _report({"t1": P}), eq)["status"] is (
+        MutationStatus.EQUIVALENT
+    )
+    killed = classify(_mut(), {"t1": P}, CRIT, _report({"t1": F}), eq)
+    assert killed["status"] is MutationStatus.KILLED
+    assert "contradita" in str(killed["evidence"])

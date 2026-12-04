@@ -177,7 +177,7 @@ class CommandAdapter(TechAdapter):
     ) -> tuple[list[str], CommandResult, list[TestResult], list[StepError]]:
         cmd = self.test_command(test_paths, Path())
         before = _report_stamps(project_root, self.config.junit_reports)
-        res = run_command(cmd, project_root, self.timeout_s)
+        res = run_command(cmd, project_root, self.timeout_s, self.env)
         errors: list[StepError] = []
         results: list[TestResult] = []
         if res.timed_out:

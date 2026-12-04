@@ -505,7 +505,7 @@ def test_ca_064_sem_roteiros_executados(runs: Runs) -> None:
     assert "sem_roteiros_executados" in codes(t)
 
 
-def test_ca_058_e_072_instavel_complementar(runs: Runs) -> None:
+def test_ca_058_ca_072_instavel_complementar(runs: Runs) -> None:
     cs = [crit(f"C{i}") for i in range(5)]
     primary = runs.cycle(cs)
     tq = tq_report(

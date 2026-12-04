@@ -158,6 +158,11 @@ class SpecMutationReport(Envelope):
     suite: Literal["oficial", "experimental"]
     suite_note: str
     traceability_note: str = "pelo ID do critério no nome do teste"
+    criterion_coverage: dict[str, Coverage] = Field(
+        default_factory=dict,
+        description="Melhor cobertura declarada por critério; completa não prova ausência de "
+        "defeitos",
+    )
     max_per_requirement: int
     baseline_passed: list[str]
     baseline_not_passed: list[str]
@@ -178,6 +183,9 @@ class SpecMutationReport(Envelope):
     errors: list[StepError] = Field(default_factory=list)
 
 
+Coverage = Literal["completa", "parcial", "sem_cobertura", "indeterminada"]
+
+
 class TraceEntry(_Strict):
     """Liga testes que não têm o ID do critério no nome (ex.: suíte própria do projeto)."""
 
@@ -185,6 +193,15 @@ class TraceEntry(_Strict):
     criteria: list[str] = Field(min_length=1)
     origin: Literal["pessoa", "inferida"]
     author: str = Field(min_length=1)
+    coverage: dict[str, Coverage] = Field(
+        default_factory=dict,
+        description="Por critério: o que as ASSERÇÕES do teste verificam (não o nome do teste "
+        "nem o código executado). Ausente = indeterminada. 'sem_cobertura' (roda mas não "
+        "verifica) não conta como teste do critério",
+    )
+    gaps: dict[str, str] = Field(
+        default_factory=dict, description="Por critério: a parte que o teste não verifica"
+    )
 
 
 class TraceabilityFile(_Strict):

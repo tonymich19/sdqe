@@ -431,10 +431,25 @@ def _criterion_map(
 ) -> dict[str, list[str]]:
     out = {r.test_id: list(r.criterion_ids) for r in report.results}
     for link in links.links if links else []:
+        verified = [c for c in link.criteria if link.coverage.get(c) != "sem_cobertura"]
         for tid, cids in out.items():
             if link.test in tid:
-                cids += [c for c in link.criteria if c not in cids]
+                cids += [c for c in verified if c not in cids]
     return out
+
+
+_COVERAGE_RANK = {"completa": 3, "parcial": 2, "indeterminada": 1, "sem_cobertura": 0}
+
+
+def criterion_coverage(links: TraceabilityFile | None) -> dict[str, str]:
+    """Melhor cobertura declarada por critério (indeterminada quando não declarada)."""
+    best: dict[str, str] = {}
+    for link in links.links if links else []:
+        for c in link.criteria:
+            cov = link.coverage.get(c, "indeterminada")
+            if c not in best or _COVERAGE_RANK[cov] > _COVERAGE_RANK[best[c]]:
+                best[c] = cov
+    return dict(sorted(best.items()))
 
 
 def load_traceability(path: Path) -> tuple[TraceabilityFile | None, str, StepError | None]:
@@ -774,6 +789,7 @@ def run_spec_mutations(
         suite=suite,  # type: ignore[arg-type]
         suite_note=suite_note,
         traceability_note=trace_note,
+        criterion_coverage=criterion_coverage(links),  # type: ignore[arg-type]
         max_per_requirement=cfg.max_per_requirement,
         baseline_passed=passed,
         baseline_not_passed=sorted(set(_outcomes(baseline)) - set(passed)),

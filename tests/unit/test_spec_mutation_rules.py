@@ -238,3 +238,38 @@ def test_remocao_do_dado_com_virgulas_vai_ate_o_quando() -> None:
         next(m for m, _ in ops.condition_removal(text))
         == "When the user cancels it, Then it is Cancelled."
     )
+
+
+def test_ligacao_sem_cobertura_nao_conta_e_cobertura_por_criterio() -> None:
+    """[04/12, política de cobertura] Cobertura vem das asserções; 'sem_cobertura' (roda mas
+    não verifica) não liga o teste ao critério; sem declaração = indeterminada."""
+    from sdqe.contracts.spec_mutation import TraceabilityFile
+    from sdqe.mutation.spec_engine import _criterion_map, criterion_coverage
+
+    links = TraceabilityFile.model_validate(
+        {
+            "links": [
+                {
+                    "test": "round-trip",
+                    "criteria": ["CA-013", "CA-021"],
+                    "origin": "pessoa",
+                    "author": "p",
+                    "coverage": {"CA-013": "sem_cobertura", "CA-021": "parcial"},
+                    "gaps": {"CA-021": "retorno do save não verificado"},
+                },
+                {
+                    "test": "plain objects",
+                    "criteria": ["CA-014"],
+                    "origin": "pessoa",
+                    "author": "p",
+                },
+            ]
+        }
+    )
+    m = _criterion_map(_report({"x round-trip": P, "x plain objects": P}), links)
+    assert m["x round-trip"] == ["CA-021"]
+    assert criterion_coverage(links) == {
+        "CA-013": "sem_cobertura",
+        "CA-014": "indeterminada",
+        "CA-021": "parcial",
+    }

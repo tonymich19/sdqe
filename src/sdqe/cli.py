@@ -27,6 +27,7 @@ from sdqe.pipeline import (
     run_impact,
     run_mutation_only,
     run_prd,
+    run_quality_only,
     run_spec_mutation_only,
     summarize,
 )
@@ -61,6 +62,8 @@ def _parser() -> argparse.ArgumentParser:
         "aprovar-suite", help="registra que uma pessoa aprovou a suíte atual como oficial"
     )
     sp.add_argument("--por", required=True, help="pessoa que aprova")
+    qa = sub.add_parser("qualificar", help="qualifica os testes gerados (escada de níveis)")
+    qa.add_argument("--repeticoes", type=int, default=3, help="execuções para medir estabilidade")
     g = sub.add_parser("golden", help="avalia os agentes do SDQE com o Golden Dataset")
     g.add_argument("--arquivo", type=Path, default=Path("golden/casos.json"))
     g.add_argument("--com-ia", action="store_true", help="roda também os casos que usam IA")
@@ -168,6 +171,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "impacto":
             ctx = build_context(root, "impacto", use_llm=False)
             manifest = run_impact(ctx, args.anterior)
+        elif args.cmd == "qualificar":
+            ctx = build_context(root, "qualificar", use_llm=False)
+            manifest = run_quality_only(ctx, max(1, args.repeticoes))
         elif args.cmd == "mutar-spec":
             ctx = build_context(root, "mutar-spec", use_llm=not args.sem_ia)
             manifest = run_spec_mutation_only(ctx)

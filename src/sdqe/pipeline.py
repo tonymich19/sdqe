@@ -33,7 +33,14 @@ from pydantic import BaseModel
 
 from sdqe import __version__, approvals
 from sdqe.adapters import TechAdapter, get_adapter
-from sdqe.agents import coverage_impact, prd_analysis, spec_analyzer, test_executor, test_generator
+from sdqe.agents import (
+    coverage_impact,
+    prd_analysis,
+    spec_analyzer,
+    test_executor,
+    test_generator,
+    test_quality,
+)
 from sdqe.agents.spec_analyzer import PrdContext
 from sdqe.contracts import (
     AnalysisReport,
@@ -406,6 +413,49 @@ def run_spec_mutation_only(ctx: RunContext) -> RunManifest:
     return ctx.finish(input_versions(ctx.project, doc.sha256))
 
 
+def run_quality_only(ctx: RunContext, repetitions: int) -> RunManifest:
+    doc = parse_file(ctx.project.spec_path).document
+    partial: set[str] = set()
+    covs = sorted((ctx.project.state_dir / "runs").glob("*/coverage.json"))
+    if covs:
+        cov = CoverageReport.model_validate_json(covs[-1].read_text(encoding="utf-8"))
+        partial = set(cov.partial_criteria)
+    spec_report = test_quality.latest_spec_mutation(ctx.project)
+    ctx.step(
+        "test_quality",
+        lambda: test_quality.qualify(
+            ctx.project,
+            ctx.adapter,
+            doc,
+            repetitions=repetitions,
+            partial=partial,
+            spec_report=spec_report,
+        ),
+    )
+    return ctx.finish(input_versions(ctx.project, doc.sha256))
+
+
+def _quality_lines(q: test_quality.TestQualityReport) -> list[str]:
+    counts = ", ".join(f"{k} {v}" for k, v in q.level_counts.items())
+    lines = [f"Qualificação dos testes ({q.suite}, {q.repetitions} repetições): {counts}"]
+    for c in q.criteria:
+        if not c.tests:
+            continue
+        det = {None: "não medido", True: "sim", False: "não"}[c.detects_violation]
+        part = " · cobertura parcial" if c.partial_coverage else ""
+        lines.append(
+            f"  {c.criterion_id}: {c.tests} teste(s), {c.qualified_tests} qualificado(s), "
+            f"melhor nível {c.best_level}, detecta violação: {det}{part}"
+        )
+    for t in q.tests:
+        if t.defects:
+            lines.append(
+                f"  {t.test_id}: " + "; ".join(f"{d.code} ({d.detail[:80]})" for d in t.defects)
+            )
+    lines += [f"  nota: {n}" for n in q.notes]
+    return lines
+
+
 def _spec_mutation_lines(m: SpecMutationReport) -> list[str]:
     lines = [
         f"Mutação da spec ({m.suite}): score {m.score_display} · Killed {m.killed}, Survived "
@@ -559,6 +609,9 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
         for mu in m.mutants:
             if mu.status and mu.status.value == "Survived":
                 lines.append(f"  Survived: {mu.file}:{mu.line} {mu.original} -> {mu.replacement}")
+    tq = ctx.reports.get("test_quality")
+    if isinstance(tq, test_quality.TestQualityReport):
+        lines += _quality_lines(tq)
     sm = ctx.reports.get("spec_mutation")
     if isinstance(sm, SpecMutationReport):
         lines += _spec_mutation_lines(sm)

@@ -190,6 +190,22 @@ mutação de código, que pergunta o mesmo sobre o código.
   ajustado para fazer um caso passar.
 - Casos de análise semântica só rodam com `--com-ia`; sem IA ficam `nao_executado`.
 
+### 6.3 Qualificação dos testes gerados (`sdqe qualificar`) [Implementação 04/12]
+
+- Escada por teste, que para no primeiro degrau não cumprido: `gerado` → `executavel` →
+  `passou` (em todas as repetições) → `qualificado` (estável e sem defeito estático) →
+  `aprovado_humano` (hash do arquivo registrado em `.sdqe/testes-aprovados.json`) →
+  `oficial` (suíte aprovada com `sdqe aprovar-suite` e o conteúdo atual).
+- Defeitos estáticos (Python com `ast`; outras linguagens com heurística marcada como tal):
+  sem asserção, asserção tautológica, implementação usada como oráculo (os dois lados da
+  comparação chamam a aplicação), mock do próprio comportamento testado, teste sem critério
+  ou com critério inexistente, instável entre repetições, não compila.
+- Fora da escada: `cobertura_parcial` (o critério tem parte aberta) e `detecta_violacao`
+  (o teste matou algum mutante da spec; `não medido` sem relatório de mutação).
+- Repetições em cópias novas da aplicação, para não levar estado de uma para outra.
+- Nada aqui muda um teste nem um resultado esperado. Uma suíte que passa não torna o
+  critério validado.
+
 ## 7. Segurança, integridade e falhas
 
 - [Redefinida 03/12] RNF02: alterações e comandos ficam limitados ao projeto indicado, e segredos são mascarados nos resultados.

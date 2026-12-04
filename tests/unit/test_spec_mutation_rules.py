@@ -178,3 +178,40 @@ def test_equivalent_so_com_justificativa_registrada_e_testes_passando() -> None:
     killed = classify(_mut(), {"t1": P}, CRIT, _report({"t1": F}), eq)
     assert killed["status"] is MutationStatus.KILLED
     assert "contradita" in str(killed["evidence"])
+
+
+def test_obrigacao_e_invertida_e_nao_so_afrouxada() -> None:
+    out = [m for m, _ in ops.condition_removal("Must: Return an empty array")]
+    assert "Must not: Return an empty array" in out
+    assert not any(m.startswith("May") for m in out)
+    assert [m for m, _ in ops.condition_removal("Must not: Import code")] == []
+
+
+def test_diff_da_revisao_marca_todas_as_linhas() -> None:
+    from sdqe.contracts.spec_mutation import CodeEdit
+    from sdqe.mutation.spec_engine import render_diff
+
+    diff = render_diff([CodeEdit(file="a.py", old="x = 1\ny = 2", new="x = 2\ny = 2")])
+    assert diff.splitlines() == ["--- a.py", "- x = 1", "- y = 2", "+ x = 2", "+ y = 2"]
+
+
+def test_criterio_sem_teste_utilizavel_nao_gasta_o_limite() -> None:
+    from sdqe.contracts.spec import SpecDocument
+    from sdqe.contracts.spec_mutation import SpecMutationConfig
+    from sdqe.mutation.spec_engine import select_mutants
+
+    req = Requirement(
+        id="RF-001",
+        kind="funcional",
+        title="t",
+        description="d",
+        line=1,
+        criteria=(
+            AcceptanceCriterion(id="CA-001", text="Dado X, a reserva deve ser recusada", line=2),
+            AcceptanceCriterion(id="CA-002", text="Dado Y, a reserva deve ser aceita", line=3),
+        ),
+    )
+    doc = SpecDocument(path="s", sha256="0" * 64, requirements=(req,))
+    chosen, _ = select_mutants(doc, SpecMutationConfig(max_per_requirement=2), None, {"CA-002"})
+    assert [m.criterion_id for m in chosen].count("CA-002") == 2
+    assert [m.criterion_id for m in chosen].count("CA-001") == 1

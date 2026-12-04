@@ -85,12 +85,14 @@ _NEGATIONS: list[tuple[str, str]] = [
     (r"\bnever\b", "always"),
     (r"\bnunca\b", "sempre"),
 ]
+# Obrigação invertida, não só afrouxada: "must" -> "may" deixa o código original válido
+# e quase sempre gera mutante sem comportamento novo (visto na execução real de 04/12).
 _REQUIRED: list[tuple[str, str]] = [
     (r"\bobrigat[óo]ri([oa])s?\b", "opcional"),
     (r"\brequired\b", "optional"),
     (r"\bmandatory\b", "optional"),
-    (r"\bmust\b", "may"),
-    (r"\bdeve\b", "pode"),
+    (r"\bmust(?!\s+not)\b", "must not"),
+    (r"(?<!não )\bdeve\b", "não deve"),
 ]
 _GIVEN_CLAUSE = re.compile(r"^(?:dado|dada|dados|dadas|given)\b[^,]*,\s*", re.I)
 _AND_CLAUSE = re.compile(r",?\s+(?:e|and)\s+(?=[^,.;]+(?:,|\s+(?:quando|when|então|then)))", re.I)

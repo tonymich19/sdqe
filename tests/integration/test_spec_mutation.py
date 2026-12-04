@@ -60,12 +60,6 @@ def _setup(root: Path) -> None:
                     "return cadastrado and valor >= 100",
                     "return cadastrado and valor >= 100 and",
                 ),
-                # CA-001 "deve" -> "pode": mesma regra escrita de outro jeito.
-                _impl(
-                    "SM-CA-001-de31d77d",
-                    "quantidade > 0 and quantidade <= estoque",
-                    "0 < quantidade <= estoque",
-                ),
                 # CA-001 invertido: tenta mexer no teste em vez da aplicação.
                 _impl(
                     "SM-CA-001-fd49c73e",
@@ -82,8 +76,8 @@ def _setup(root: Path) -> None:
         {
             "equivalences": [
                 {
-                    "mutation_id": "SM-CA-001-de31d77d",
-                    "justification": "'pode ser recusada' é satisfeito por uma aplicação que sempre recusa",
+                    "mutation_id": "SM-CA-002-e6582ec1",
+                    "justification": "dizer 'exatamente 5 em estoque' repete o que 'com 5 em estoque' já diz",
                     "evidence": "fixture de teste: equivalência escrita para o exemplo",
                 }
             ]
@@ -91,13 +85,39 @@ def _setup(root: Path) -> None:
     )
 
 
+REWORDED = (
+    "Ao reservar 5 unidades de um item com exatamente 5 em estoque, a reserva deve ser aceita."
+)
+
+
+def _llm(fake_llm):  # type: ignore[no-untyped-def]
+    """IA simulada: propõe uma reescrita equivalente e não implementa nada além disso."""
+    return fake_llm(
+        {
+            "mutante_spec:propor": lambda p: {
+                "mutants": [
+                    {
+                        "criterion_id": "CA-002",
+                        "mutated_text": REWORDED,
+                        "rationale": "reescrita (fixture)",
+                    }
+                ]
+                if "RF-001" in p
+                else []
+            },
+            "mutante_spec:implementar": {"edits": [], "equivalent_claim": "nada muda (fixture)"},
+            "mutante_spec:revisar": {"represents": True, "reason": "fixture"},
+        }
+    )
+
+
 def test_mutacao_da_spec_classifica_os_quatro_estados_sem_tocar_os_originais(
-    app_python: Path,
+    app_python: Path, fake_llm
 ) -> None:
     _setup(app_python)
     project = Project.load(app_python)
     originals = tree_hash(app_python, ["spec", "app", "tests"])
-    report = run_spec_mutations(project, _adapter(app_python), SpecMutationConfig(), None)
+    report = run_spec_mutations(project, _adapter(app_python), SpecMutationConfig(), _llm(fake_llm))
     r = _by_id(report.mutants)
 
     assert r["SM-CA-002-0a3e7deb"].status is MutationStatus.KILLED
@@ -106,9 +126,9 @@ def test_mutacao_da_spec_classifica_os_quatro_estados_sem_tocar_os_originais(
     ] or r["SM-CA-002-0a3e7deb"].killing_tests[0].endswith("test_ca_002_aceita_igual_ao_estoque")
     assert r["SM-CA-004-24da4f49"].status is MutationStatus.SURVIVED
     assert r["SM-CA-003-fac7f62a"].invalid_reason is InvalidReason.NAO_COMPILA
-    assert r["SM-CA-001-de31d77d"].status is MutationStatus.EQUIVALENT
+    assert r["SM-CA-002-e6582ec1"].status is MutationStatus.EQUIVALENT
     assert r["SM-CA-001-fd49c73e"].invalid_reason is InvalidReason.IMPLEMENTACAO
-    no_impl = [m for m in report.mutants if m.implementation_origin == "nenhuma"]
+    no_impl = [m for m in report.mutants if not m.edits and m.status is MutationStatus.INVALID]
     assert no_impl
     assert all(m.invalid_reason is InvalidReason.SEM_IMPLEMENTACAO for m in no_impl)
 

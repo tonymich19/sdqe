@@ -134,6 +134,10 @@ class SpecMutationReport(Envelope):
     score: float | None
     score_display: str
     originals_intact: bool
+    by_operator: dict[str, dict[str, int]] = Field(
+        default_factory=dict,
+        description="Estados por operador, para medir quais operadores geram mutantes úteis",
+    )
     errors: list[StepError] = Field(default_factory=list)
 
 

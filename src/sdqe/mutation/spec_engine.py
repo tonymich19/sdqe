@@ -181,19 +181,46 @@ def _ai_proposals(
 
 
 def select_mutants(
-    doc: SpecDocument, cfg: SpecMutationConfig, llm: StructuredLLM | None
+    doc: SpecDocument,
+    cfg: SpecMutationConfig,
+    llm: StructuredLLM | None,
+    measurable: set[str] | None = None,
 ) -> tuple[list[SpecMutant], list[StepError]]:
+    """O limite vale para critérios mensuráveis (com teste que passa na linha de base).
+
+    Critério sem teste utilizável recebe um único mutante, que sai Invalid e deixa a
+    lacuna visível sem gastar o limite nem chamadas de IA.
+    """
     chosen: list[SpecMutant] = []
     errors: list[StepError] = []
     for req in doc.requirements:
         pool = candidates_for(req)
-        if llm is not None and cfg.ai_proposals:
+
+        def ok(cid: str) -> bool:
+            return measurable is None or cid in measurable
+
+        if llm is not None and cfg.ai_proposals and any(ok(c.id) for c in req.criteria):
             extra, errs = _ai_proposals(req, llm, cfg.max_per_requirement)
             errors += errs
             ids = {m.id for m in pool}
             pool += [m for m in extra if m.id not in ids]
-        chosen += spread(pool, cfg.max_per_requirement)
+        chosen += spread([m for m in pool if ok(m.criterion_id)], cfg.max_per_requirement)
+        seen: set[str] = set()
+        for m in pool:
+            if not ok(m.criterion_id) and m.criterion_id not in seen:
+                seen.add(m.criterion_id)
+                chosen.append(m)
     return chosen, errors
+
+
+def render_diff(edits: list[CodeEdit]) -> str:
+    """Diff legível: cada linha removida com '-', cada linha nova com '+'."""
+    parts: list[str] = []
+    for e in edits:
+        parts.append(f"--- {e.file}")
+        parts += [f"- {ln}" for ln in e.old.splitlines()]
+        parts += [f"+ {ln}" for ln in e.new.splitlines()]
+    return "\n".join(parts)
 
 
 # ------------------------------------------------------------------ implementação
@@ -240,9 +267,13 @@ def _ai_implementation(
         "Implementação EXPERIMENTAL de um mutante de especificação. O critério original foi "
         "trocado pelo critério mutado abaixo. Altere o MÍNIMO do código da aplicação para que "
         "ele obedeça ao critério mutado e continue obedecendo a todas as outras regras. Não "
-        "altere testes. Cada alteração troca um trecho exato e único ('old') por 'new'. Se a "
-        "regra mutada não muda nenhum comportamento observável, devolva edits vazio e "
-        "explique em equivalent_claim.\n"
+        "altere testes. Cada alteração troca um trecho exato e único ('old') por 'new'. "
+        "O código atual obedece ao critério ORIGINAL; o objetivo é um programa que obedeça ao "
+        "MUTADO e se comporte de forma diferente do original. Se o critério mutado só "
+        "afrouxa a regra (permite mais comportamentos), implemente um comportamento que o "
+        "mutado permite e o original proíbe. Só devolva edits vazio, com a explicação em "
+        "equivalent_claim, quando NENHUM comportamento observável permitido pelo mutado "
+        "difere do original.\n"
         f"CRITÉRIO ORIGINAL ({mutant.criterion_id}): {mutant.original_text}\n"
         f"CRITÉRIO MUTADO: {mutant.mutated_text}\nCÓDIGO:\n" + "\n".join(sources)
     )
@@ -254,7 +285,7 @@ def _ai_implementation(
 def _ai_review(
     mutant: SpecMutant, edits: list[CodeEdit], llm: StructuredLLM
 ) -> RepresentationReview:
-    diff = "\n".join(f"--- {e.file}\n- {e.old}\n+ {e.new}" for e in edits)
+    diff = render_diff(edits)
     prompt = (
         "Revisor independente. Responda se a alteração de código abaixo faz o programa "
         "obedecer ao CRITÉRIO MUTADO (e não ao original), sem mudar outras regras. Se não for "
@@ -506,6 +537,19 @@ def _count(results: list[SpecMutantResult], s: MutationStatus) -> int:
     return sum(1 for r in results if r.status is s)
 
 
+def _by_operator(results: list[SpecMutantResult]) -> dict[str, dict[str, int]]:
+    out: dict[str, dict[str, int]] = {}
+    for r in results:
+        key = (
+            r.invalid_reason.value
+            if r.invalid_reason
+            else (r.status.value if r.status else "sem_classificacao")
+        )
+        bucket = out.setdefault(r.mutant.operator.value, {})
+        bucket[key] = bucket.get(key, 0) + 1
+    return out
+
+
 def run_spec_mutations(
     project: Project,
     adapter: TechAdapter,
@@ -537,7 +581,14 @@ def run_spec_mutations(
     with temporary_copy(project.root, adapter.ignored_dirs()) as copy:
         baseline = runner.run(copy, tests_rels)
     results: list[SpecMutantResult] = []
-    mutants, sel_errors = select_mutants(doc, cfg, llm)
+    crit_map = _criterion_map(baseline, links)
+    measurable = {
+        c
+        for t, cids in crit_map.items()
+        if _outcomes(baseline).get(t) is TestOutcome.PASSED
+        for c in cids
+    }
+    mutants, sel_errors = select_mutants(doc, cfg, llm, measurable)
     errors += sel_errors
     for m in mutants:
         try:
@@ -597,6 +648,7 @@ def run_spec_mutations(
         score=score,
         score_display=display,
         originals_intact=intact,
+        by_operator=_by_operator(results),
         errors=errors,
     )
 

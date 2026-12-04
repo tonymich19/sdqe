@@ -15,6 +15,11 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SCHEMA_VERSION = "1.0"
+# 1.1 (0.1.3): manifest e mutation.json ganham campos novos. A 0.1.3 lê 1.0 e 1.1; leitores
+# 1.0 (como a 0.1.2) rejeitam 1.1 (docs/compatibilidade.md).
+SCHEMA_VERSION_1_1 = "1.1"
+SchemaVersion = Literal["1.0", "1.1"]
+DataOrigin = Literal["real", "simulado", "nao_declarada"]
 
 
 class _Strict(BaseModel):
@@ -26,7 +31,7 @@ def _now() -> datetime:
 
 
 class Envelope(_Strict):
-    schema_version: Literal["1.0"] = "1.0"
+    schema_version: SchemaVersion = "1.0"
     kind: str
     generated_at: datetime = Field(default_factory=_now)
 
@@ -504,6 +509,7 @@ class MutantResult(_Strict):
 
 
 class MutationReport(Envelope):
+    schema_version: SchemaVersion = "1.1"
     kind: Literal["mutation"] = "mutation"
     reference_passed: bool
     reference_message: str | None = None
@@ -517,6 +523,11 @@ class MutationReport(Envelope):
     score_display: str
     originals_intact: bool | None
     errors: list[StepError] = []
+    suite: Literal["oficial", "experimental"] | None = Field(
+        default=None, description="estado da suíte usada (0.1.3); None em relatórios 1.0"
+    )
+    tests_sha256: str | None = Field(default=None, description="hash dos testes usados (0.1.3)")
+    source_sha256: str | None = Field(default=None, description="hash do código mutado (0.1.3)")
 
 
 # ---------------------------------------------------------------- Execução
@@ -537,6 +548,19 @@ class InputVersions(_Strict):
     git_commit: str | None = None
     prd_sha256: str | None = None
     label: str | None = None
+    # 0.1.3: hashes dos arquivos de configuração e dos registros humanos. None = arquivo
+    # ausente ou execução anterior à 0.1.3 (sem como saber o conteúdo usado).
+    config_sha256: str | None = None
+    approvals_sha256: str | None = Field(default=None, description="approval.file")
+    test_approvals_sha256: str | None = Field(default=None, description="testes-aprovados")
+    suite_approval_sha256: str | None = None
+    manual_results_sha256: str | None = Field(default=None, description="manual_tests_dir")
+    failure_reviews_sha256: str | None = Field(default=None, description="revisoes-falhas")
+    equivalences_sha256: str | None = Field(default=None, description="mutation.equivalences")
+    spec_equivalences_sha256: str | None = None
+    traceability_sha256: str | None = None
+    spec_mutants_sha256: str | None = Field(default=None, description="spec_mutation.implementations")
+    prd_decisions_sha256: str | None = None
 
 
 class ModelUsageRecord(_Strict):
@@ -634,7 +658,25 @@ class TestRunIsolation(_Strict):
     )
 
 
+class GateReason(_Strict):
+    """Um motivo do Quality Gate: o que fez a execução não ser aprovada."""
+
+    code: str
+    artifact: str | None = Field(description="artefato da execução de onde vem o motivo")
+    items: list[str] = Field(description="critérios, requisitos, regras, testes ou etapas")
+
+
+class QualityGate(_Strict):
+    """Gate calculado pelo núcleo, pela mesma função que define o código de saída (N-01)."""
+
+    code: Literal[0, 1, 2]
+    status: Literal["aprovado", "reprovado", "incompleto"]
+    profile: Literal["padrao", "oficial"]
+    reasons: list[GateReason]
+
+
 class RunManifest(Envelope):
+    schema_version: SchemaVersion = "1.1"
     kind: Literal["run"] = "run"
     run_id: str
     sdqe_version: str
@@ -656,6 +698,12 @@ class RunManifest(Envelope):
     ai_isolation: AIIsolation | None = None
     test_isolation: TestRunIsolation = TestRunIsolation()
     finished_at: datetime | None = None
+    quality_gate: QualityGate | None = Field(
+        default=None, description="0.1.3; ausente em manifests anteriores"
+    )
+    data_origin: DataOrigin = Field(
+        default="nao_declarada", description="declarada em sdqe.json (data_origin)"
+    )
 
 
 ImpactReport.model_rebuild()

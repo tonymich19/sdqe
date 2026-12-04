@@ -17,7 +17,14 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sdqe import alert_normalization, approvals, benchmark, decision_log, golden
+from sdqe import (
+    alert_normalization,
+    approvals,
+    benchmark,
+    decision_log,
+    failure_reviews,
+    golden,
+)
 from sdqe.adapters import REGISTRY
 from sdqe.agents import test_quality
 from sdqe.build_info import version_text
@@ -111,6 +118,13 @@ def _parser() -> argparse.ArgumentParser:
         type=Path,
         help="copia o log de depuração da sessão sintética (pode conter dados do ambiente)",
     )
+    rf = sub.add_parser(
+        "revisar-falha", help="registra a origem confirmada por pessoa de uma falha do critério"
+    )
+    rf.add_argument("criterio", help="ID do critério com falha no último ciclo, ex.: CA-001")
+    rf.add_argument("--origem", required=True, choices=["codigo", "teste", "spec"])
+    rf.add_argument("--por", required=True, help="pessoa que revisou")
+    rf.add_argument("--motivo", required=True, help="o que a pessoa verificou")
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
@@ -160,6 +174,19 @@ def _approve(root: Path, args: argparse.Namespace) -> int:
     for r in records:
         what = f"corrigida de {r.proposed} para {r.decided}" if r.corrected else r.decided
         print(f"{r.criterion_id}: classificação {what}, registrada por {r.approved_by}")
+    return 0
+
+
+def _review_failure(root: Path, args: argparse.Namespace) -> int:
+    """Comando humano: confirma a origem de uma falha (código, teste ou spec)."""
+    project = Project.load(root)
+    doc = parse_file(project.spec_path).document
+    recs = failure_reviews.review(project, doc, args.criterio, args.origem, args.por, args.motivo)
+    for r in recs:
+        print(
+            f"{r.criterion_id}: falha de {r.item} revisada por {r.reviewed_by}, origem "
+            f"{r.confirmed_origin}; vale enquanto critério, teste e código não mudarem."
+        )
     return 0
 
 
@@ -293,11 +320,15 @@ def main(argv: list[str] | None = None) -> int:
             return _approve_tests(root, args.arquivos, args.por)
         if args.cmd == "aprovar-suite":
             return _approve_suite(root, args.por)
+        if args.cmd == "revisar-falha":
+            return _review_failure(root, args)
         if args.cmd == "prd":
             ctx = build_context(root, "prd", use_llm=not args.sem_ia)
             manifest = run_prd(ctx)
         elif args.cmd == "ciclo":
-            ctx = build_context(root, "ciclo", use_llm=not args.sem_ia)
+            ctx = build_context(
+                root, "ciclo", use_llm=not args.sem_ia, require_official=args.exigir_oficial
+            )
             manifest = run_cycle(
                 ctx, generate=not args.sem_ia, execute=not args.sem_execucao, mutate=args.mutacao
             )

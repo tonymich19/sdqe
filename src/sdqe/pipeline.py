@@ -23,7 +23,7 @@ import json
 import secrets
 import shutil
 import traceback
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -31,7 +31,7 @@ from typing import Literal, TypeVar
 
 from pydantic import BaseModel
 
-from sdqe import __version__, approvals, decision_log
+from sdqe import __version__, approvals, decision_log, failure_reviews
 from sdqe.adapters import TechAdapter, get_adapter
 from sdqe.agents import (
     coverage_impact,
@@ -48,6 +48,7 @@ from sdqe.contracts import (
     AnalysisReport,
     CoverageReport,
     ExecutionReport,
+    GateReason,
     GenerationReport,
     ImpactReport,
     InputVersions,
@@ -55,12 +56,14 @@ from sdqe.contracts import (
     MutationReport,
     PrdAnalysisReport,
     PrdDecision,
+    QualityGate,
     RunManifest,
     RunStatus,
     Severity,
     SpecDocument,
     StepError,
     TestKind,
+    TestOutcome,
 )
 from sdqe.contracts.spec_mutation import SpecMutationReport
 from sdqe.llm import registro
@@ -102,6 +105,7 @@ class RunContext:
     errors: list[StepError] = field(default_factory=list)
     reports: dict[str, BaseModel] = field(default_factory=dict)
     llm_steps: dict[int, str] = field(default_factory=dict)
+    require_official: bool = False
 
     def _llm_calls(self) -> int:
         return len(getattr(self.llm, "calls", None) or [])
@@ -176,6 +180,10 @@ class RunContext:
             else RunStatus.COMPLETE
         )
         manifest = RunManifest(
+            quality_gate=evaluate_gate(
+                self, status, self.steps, require_official=self.require_official
+            ),
+            data_origin=self.project.config.data_origin or "nao_declarada",
             run_id=self.run_id,
             sdqe_version=__version__,
             sdqe_build=build_id(),
@@ -211,7 +219,12 @@ class RunContext:
 
 
 def build_context(
-    root: Path, command: str, *, use_llm: bool = True, llm: StructuredLLM | None = None
+    root: Path,
+    command: str,
+    *,
+    use_llm: bool = True,
+    llm: StructuredLLM | None = None,
+    require_official: bool = False,
 ) -> RunContext:
     project = Project.load(root)
     adapter = get_adapter(
@@ -223,7 +236,9 @@ def build_context(
     adapter.project_root = project.root
     if use_llm and llm is None:
         llm = from_config(project.config.llm)
-    return RunContext(project, adapter, llm if use_llm else None, command)
+    return RunContext(
+        project, adapter, llm if use_llm else None, command, require_official=require_official
+    )
 
 
 def _snapshot_path(project: Project) -> Path:
@@ -409,12 +424,15 @@ def run_cycle(  # noqa: PLR0915
                 suite=suite,
             )
 
-        ctx.step("coverage", cover)
+        coverage = ctx.step("coverage", cover)
+        ctx.step(
+            "registros_humanos", lambda: failure_reviews.human_records(project, doc, coverage)
+        )
     else:
         ctx.skip("coverage")
 
     if mutate:
-        ctx.step("mutation", lambda: run_mutations(project, adapter))
+        ctx.step("mutation", lambda: _mutations(project, adapter))
 
     inputs = input_versions(project, doc.sha256)
     manifest = ctx.finish(inputs)
@@ -450,8 +468,22 @@ def run_impact(ctx: RunContext, previous_spec: Path) -> RunManifest:
 
 def run_mutation_only(ctx: RunContext) -> RunManifest:
     doc = parse_file(ctx.project.spec_path).document
-    ctx.step("mutation", lambda: run_mutations(ctx.project, ctx.adapter))
+    ctx.step("mutation", lambda: _mutations(ctx.project, ctx.adapter))
     return ctx.finish(input_versions(ctx.project, doc.sha256))
+
+
+def _mutations(project: Project, adapter: TechAdapter) -> MutationReport:
+    """Mutação de código com a suíte e os hashes usados gravados no relatório (N-07)."""
+    report = run_mutations(project, adapter)
+    _, suite = test_quality.test_origins(project, [])
+    inputs = input_versions(project, "")
+    return report.model_copy(
+        update={
+            "suite": suite,
+            "tests_sha256": inputs.tests_sha256,
+            "source_sha256": inputs.app_sha256,
+        }
+    )
 
 
 def run_spec_mutation_only(ctx: RunContext, only: set[str] | None = None) -> RunManifest:
@@ -802,49 +834,107 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
     return "\n".join(lines)
 
 
-def exit_code(ctx: RunContext, manifest: RunManifest, *, require_official: bool = False) -> int:
-    """0 = sem problemas; 1 = problemas de qualidade encontrados; 2 = execução incompleta.
+def _reason(code: str, artifact: str | None, items: list[str]) -> GateReason:
+    return GateReason(code=code, artifact=artifact, items=sorted(set(items)))
 
-    ``require_official`` (``--exigir-oficial``): critério coberto só por testes que não são
-    oficiais também é problema de qualidade (1).
-    """
-    if manifest.status is RunStatus.INCOMPLETE:
-        return 2
-    cov = ctx.reports.get("coverage")
-    if require_official and not (isinstance(cov, CoverageReport) and cov.measured):
-        return 1  # gate de CI: cobertura não medida nunca passa como oficial
-    if require_official and isinstance(cov, CoverageReport):
-        not_official = [
-            cc.criterion_id
-            for rc in cov.requirements
-            for cc in rc.criteria
-            if cc.tests and cc.origin != "oficial"
-        ]
-        if not_official:
-            return 1
+
+def _official_reasons(cov: object) -> list[GateReason]:
+    if not (isinstance(cov, CoverageReport) and cov.measured):
+        # gate de CI: cobertura não medida nunca passa como oficial
+        return [_reason("cobertura_nao_medida", "coverage.json", [])]
+    not_official = [
+        cc.criterion_id
+        for rc in cov.requirements
+        for cc in rc.criteria
+        if cc.tests and cc.origin != "oficial"
+    ]
+    return [_reason("sem_teste_oficial", "coverage.json", not_official)] if not_official else []
+
+
+def _quality_reasons(ctx: RunContext) -> list[GateReason]:
+    out: list[GateReason] = []
     a = ctx.reports.get("analysis")
     e = ctx.reports.get("execution")
     c = ctx.reports.get("coverage")
     if isinstance(a, AnalysisReport) and (a.blocked_requirements or a.blocked_criteria):
-        return 1
+        out.append(
+            _reason("critical_bloqueio", "analysis.json", a.blocked_criteria + a.blocked_requirements)
+        )
     pr = ctx.reports.get("prd_analysis")
-    if isinstance(pr, PrdAnalysisReport) and (pr.pending_rules or pr.premature_spec):
-        return 1
+    if isinstance(pr, PrdAnalysisReport):
+        if pr.pending_rules:
+            out.append(_reason("prd_regra_pendente", "prd_analysis.json", pr.pending_rules))
+        if pr.premature_spec:
+            out.append(_reason("spec_prematura", "prd_analysis.json", pr.premature_spec))
     if isinstance(e, ExecutionReport) and not e.global_success:
-        return 1
-    if isinstance(c, CoverageReport) and (
-        (isinstance(e, ExecutionReport) and c.measured and c.uncovered_criteria)
-        or c.pending_approval
-    ):
+        failed = [r.test_id for r in e.results if r.outcome is TestOutcome.FAILED]
+        not_run = [r.test_id for r in e.results if r.outcome is TestOutcome.ERROR]
+        if failed:
+            out.append(_reason("testes_falharam", "execution.json", failed))
+        if not_run:
+            out.append(_reason("testes_nao_executaram", "execution.json", not_run))
+        if not failed and not not_run:
+            out.append(_reason("execucao_sem_sucesso", "execution.json", []))
+    if isinstance(c, CoverageReport):
         # Sem execução a cobertura não foi medida (P-11): só a aprovação pendente conta.
-        return 1
+        if isinstance(e, ExecutionReport) and c.measured and c.uncovered_criteria:
+            out.append(_reason("criterio_sem_teste", "coverage.json", c.uncovered_criteria))
+        if c.pending_approval:
+            out.append(_reason("classificacao_pendente", "coverage.json", c.pending_approval))
     me = ctx.reports.get("manual_execution")
-    if isinstance(me, ManualExecutionReport) and any(
-        r.status in ("falhou", "invalido") for r in me.results
-    ):
-        return 1
+    if isinstance(me, ManualExecutionReport):
+        for st, code in (("falhou", "manual_falhou"), ("invalido", "manual_invalido")):
+            ids = [r.criterion_id for r in me.results if r.status == st]
+            if ids:
+                out.append(_reason(code, "manual_execution.json", ids))
     m = ctx.reports.get("mutation")
     if isinstance(m, MutationReport) and not m.reference_passed:
         # Sem testes de referência verdes não há Mutation Score: é problema de qualidade.
-        return 1
-    return 0
+        out.append(_reason("referencia_mutacao_falhou", "mutation.json", []))
+    return out
+
+
+def evaluate_gate(
+    ctx: RunContext, status: RunStatus, steps: Mapping[str, str], *, require_official: bool
+) -> QualityGate:
+    """Quality Gate da execução: fonte única do código de saída e do bloco do manifest (N-01).
+
+    Código 2 (incompleto): alguma etapa falhou, ficou parcial ou bloqueada (ou houve erro
+    bloqueante); os motivos de qualidade continuam listados. Código 1 (reprovado): execução
+    completa com algum motivo de qualidade. Código 0 (aprovado): nenhum motivo.
+    ``require_official`` (``--exigir-oficial``): critério coberto só por testes que não são
+    oficiais também é motivo de qualidade.
+    """
+    reasons: list[GateReason] = []
+    if status is RunStatus.INCOMPLETE:
+        not_done = [k for k, v in steps.items() if v in NOT_DONE]
+        if not not_done:
+            not_done = [e.step for e in ctx.errors if e.code not in NON_BLOCKING_ERRORS]
+        reasons.append(_reason("etapa_incompleta", "manifest.json", not_done))
+    if require_official:
+        reasons += _official_reasons(ctx.reports.get("coverage"))
+    reasons += _quality_reasons(ctx)
+    reasons.sort(key=lambda r: (r.code, r.items))
+    code: Literal[0, 1, 2] = (
+        2 if status is RunStatus.INCOMPLETE else 1 if reasons else 0
+    )
+    return QualityGate(
+        code=code,
+        status=("aprovado", "reprovado", "incompleto")[code],
+        profile="oficial" if require_official else "padrao",
+        reasons=reasons,
+    )
+
+
+def exit_code(ctx: RunContext, manifest: RunManifest, *, require_official: bool = False) -> int:
+    """0 = sem problemas; 1 = problemas de qualidade encontrados; 2 = execução incompleta.
+
+    O código vem do Quality Gate (``evaluate_gate``), a mesma função que grava o bloco
+    ``quality_gate`` no manifest.
+    """
+    if (
+        manifest.quality_gate is not None
+        and manifest.quality_gate.profile == ("oficial" if require_official else "padrao")
+    ):
+        return manifest.quality_gate.code
+    return evaluate_gate(ctx, manifest.status, manifest.steps, require_official=require_official).code

@@ -24,6 +24,8 @@ from sdqe.contracts.spec_mutation import SpecMutationConfig
 from sdqe.llm.isolamento import IsolationConfigError, build_env
 
 CONFIG_NAME = "sdqe.json"
+FAILURE_REVIEWS = ".sdqe/revisoes-falhas.json"
+TEST_APPROVALS = ".sdqe/testes-aprovados.json"
 IGNORED_DIRS = {
     ".git",
     ".sdqe",
@@ -120,6 +122,9 @@ class ProjectConfig(BaseModel):
     # Configuração de execução de um roteiro manual (ex.: papel, navegador), por critério.
     # Vale só para o teste: entra no roteiro, nunca no critério nem na spec.
     manual_settings: dict[str, str] = Field(default_factory=dict)
+    # Origem dos dados do projeto (0.1.3). Ausente = "nao_declarada" no manifest; o SDQE
+    # nunca presume "real" (decisão D-08 do M1).
+    data_origin: Literal["real", "simulado"] | None = None
 
     @model_validator(mode="after")
     def _command_block(self) -> ProjectConfig:
@@ -261,4 +266,28 @@ def input_versions(project: Project, spec_sha256: str, label: str | None = None)
         git_commit=git_commit(project.root),
         prd_sha256=_file_sha(project, project.config.prd.path) if project.config.prd else None,
         label=label,
+        **record_hashes(project),
     )
+
+
+def record_hashes(project: Project) -> dict[str, str | None]:
+    """Hashes da configuração e dos registros humanos (0.1.3; ``None`` = arquivo ausente)."""
+    cfg = project.config
+    sm = cfg.spec_mutation
+    manual = project.manual_dir
+    decisions = cfg.prd.decisions if cfg.prd else None
+    return {
+        "config_sha256": _file_sha(project, CONFIG_NAME),
+        "approvals_sha256": _file_sha(project, cfg.approval.file) if cfg.approval else None,
+        "test_approvals_sha256": _file_sha(project, TEST_APPROVALS),
+        "suite_approval_sha256": _file_sha(project, sm.suite_approval),
+        "manual_results_sha256": (
+            tree_hash(project.root, [cfg.manual_tests_dir]) if manual.is_dir() else None
+        ),
+        "failure_reviews_sha256": _file_sha(project, FAILURE_REVIEWS),
+        "equivalences_sha256": _file_sha(project, cfg.mutation.equivalences),
+        "spec_equivalences_sha256": _file_sha(project, sm.equivalences),
+        "traceability_sha256": _file_sha(project, sm.traceability),
+        "spec_mutants_sha256": _file_sha(project, sm.implementations),
+        "prd_decisions_sha256": _file_sha(project, decisions) if decisions else None,
+    }

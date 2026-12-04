@@ -513,16 +513,101 @@ class InputVersions(_Strict):
     label: str | None = None
 
 
+class ModelUsageRecord(_Strict):
+    """Uso por modelo informado pelo Claude CLI (``modelUsage``)."""
+
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_creation_tokens: int = 0
+    cost_usd: float | None = Field(
+        default=None, description="estimativa do CLI; com OAuth não é cobrança"
+    )
+    cost_basis: str | None = None
+
+
+class LLMCall(_Strict):
+    """Uma tentativa de chamada ao agente de IA (uma sessão isolada do CLI)."""
+
+    step: str | None = None
+    task: str
+    attempt: int
+    ok: bool
+    error_code: str | None = None
+    duration_s: float
+    cost_usd: float | None = None
+    model_requested: str | None = None
+    model_init: str | None = None
+    models: dict[str, ModelUsageRecord] = {}
+    isolation: str | None = Field(
+        default=None, description="isolada, violada, inconclusiva ou bloqueada_politica"
+    )
+    isolation_findings: list[dict[str, str]] = []
+    cli_version: str | None = None
+
+
+class LLMUsageSummary(_Strict):
+    """Modelo efetivo, tokens e custo estimado da execução (P-05, P-09)."""
+
+    calls: int = Field(description="chamadas pedidas pelas etapas")
+    attempts: int = Field(description="sessões do CLI abertas, incluindo novas tentativas")
+    failures: int
+    duration_s: float
+    model_requested: str = Field(
+        description="valor de llm.model, ou 'padrao_da_conta' quando ausente"
+    )
+    models_effective: list[str] = Field(description="modelos que responderam, lidos da resposta")
+    tokens: dict[str, ModelUsageRecord] = {}
+    cost_usd: float | None = Field(
+        default=None, description="soma do custo estimado; None quando o CLI não informou"
+    )
+    cost_note: str = (
+        "custo estimado pelo Claude CLI a preço de tabela (costBasis); "
+        "com assinatura OAuth não corresponde a cobrança"
+    )
+    by_step: dict[str, dict[str, float | int | None]] = {}
+    calls_detail: list[LLMCall] = []
+
+
+class AIIsolation(_Strict):
+    """Isolamento do agente de IA; não é garantia absoluta (docs/validacao-isolamento-cli.md)."""
+
+    verdict: Literal["isolada", "violada", "inconclusiva", "bloqueada", "nao_usada"]
+    cli_version: str | None = None
+    validated_versions: list[str] = []
+    profile: list[str] = Field(default=[], description="flags fixas do perfil, sem o schema")
+    env_names: list[str] = Field(default=[], description="nomes (não valores) repassados ao CLI")
+    findings: list[dict[str, str]] = []
+    note: str = (
+        "sonda sintética na mesma sessão de cada chamada; detecção de MCP, conectores, hooks, "
+        "skills, memória e advisor. Reduz riscos; não é garantia absoluta"
+    )
+
+
+class TestRunIsolation(_Strict):
+    """Proteção da execução dos testes gerados (não é sandbox)."""
+
+    mechanism: str = "restricted_env"
+    note: str = (
+        "os testes rodam como processo comum do usuário, com ambiente de variáveis reduzido; "
+        "têm acesso ao sistema de arquivos e à rede. restricted_env não é sandbox"
+    )
+
+
 class RunManifest(Envelope):
     kind: Literal["run"] = "run"
     run_id: str
     sdqe_version: str
+    sdqe_build: str | None = None
     command: str
     status: RunStatus
     inputs: InputVersions
-    steps: dict[str, Literal["ok", "falhou", "pulado"]]
+    steps: dict[str, Literal["ok", "falhou", "pulado", "parcial"]]
     artifacts: dict[str, str]
     errors: list[StepError] = []
+    llm: LLMUsageSummary | None = None
+    ai_isolation: AIIsolation | None = None
+    test_isolation: TestRunIsolation = TestRunIsolation()
     finished_at: datetime | None = None
 
 

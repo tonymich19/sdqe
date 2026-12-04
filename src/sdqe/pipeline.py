@@ -43,6 +43,7 @@ from sdqe.agents import (
     testability,
 )
 from sdqe.agents.spec_analyzer import PrdContext
+from sdqe.build_info import build_id
 from sdqe.contracts import (
     AnalysisReport,
     CoverageReport,
@@ -62,7 +63,8 @@ from sdqe.contracts import (
     TestKind,
 )
 from sdqe.contracts.spec_mutation import SpecMutationReport
-from sdqe.llm.claude_cli import ClaudeCLI, StructuredLLM
+from sdqe.llm import registro
+from sdqe.llm.claude_cli import StructuredLLM, from_config
 from sdqe.mutation.engine import run_mutations
 from sdqe.mutation.spec_engine import run_spec_mutations
 from sdqe.prd.parser import PrdDocument, parse_decisions, parse_prd
@@ -71,7 +73,7 @@ from sdqe.redaction import redact, redact_obj
 from sdqe.spec.parser import parse_file, parse_text
 
 T = TypeVar("T")
-StepState = Literal["ok", "falhou", "pulado"]
+StepState = Literal["ok", "falhou", "pulado", "parcial"]
 NON_BLOCKING_ERRORS = {
     "alerta_semantico_descartado",
     "avaliacao_nao_conferida",
@@ -97,6 +99,10 @@ class RunContext:
     artifacts: dict[str, str] = field(default_factory=dict)
     errors: list[StepError] = field(default_factory=list)
     reports: dict[str, BaseModel] = field(default_factory=dict)
+    llm_steps: dict[int, str] = field(default_factory=dict)
+
+    def _llm_calls(self) -> int:
+        return len(getattr(self.llm, "calls", None) or [])
 
     @property
     def run_dir(self) -> Path:
@@ -114,9 +120,11 @@ class RunContext:
             self.errors += [e for e in errs if isinstance(e, StepError)]
 
     def step(self, name: str, fn: Callable[[], T]) -> T | None:
+        before = self._llm_calls()
         try:
             value = fn()
         except Exception as exc:
+            self._mark_llm(name, before)
             self.steps[name] = "falhou"
             self.errors.append(
                 StepError(
@@ -127,10 +135,15 @@ class RunContext:
                 )
             )
             return None
+        self._mark_llm(name, before)
         self.steps[name] = "ok"
         if isinstance(value, BaseModel):
             self.save(name, value)
         return value
+
+    def _mark_llm(self, name: str, before: int) -> None:
+        for i in range(before, self._llm_calls()):
+            self.llm_steps.setdefault(i, name)
 
     def skip(self, *names: str) -> None:
         for n in names:
@@ -146,12 +159,15 @@ class RunContext:
         manifest = RunManifest(
             run_id=self.run_id,
             sdqe_version=__version__,
+            sdqe_build=build_id(),
             command=self.command,
             status=status,
             inputs=inputs,
             steps=self.steps,
             artifacts=dict(self.artifacts),
             errors=self.errors,
+            llm=registro.usage_summary(self.llm, self.llm_steps),
+            ai_isolation=registro.isolation_summary(self.llm),
             finished_at=datetime.now(UTC),
         )
         self.run_dir.mkdir(parents=True, exist_ok=True)
@@ -187,7 +203,9 @@ def build_context(
     )
     adapter.project_root = project.root
     if use_llm and llm is None:
-        llm = ClaudeCLI(model=project.config.llm.model, timeout_s=project.config.llm.timeout_s)
+        llm = from_config(
+            project.config.llm.model, project.config.llm.timeout_s, project.config.llm.env_extra
+        )
     return RunContext(project, adapter, llm if use_llm else None, command)
 
 
@@ -279,6 +297,7 @@ def run_cycle(  # noqa: PLR0915
     prd_doc, prd_report = _prd_step(ctx, doc)
     prd_ctx = PrdContext(prd_doc, prd_report) if prd_doc and prd_report else None
     analysis = ctx.step("analysis", lambda: spec_analyzer.analyze(parsed, ctx.llm, prd_ctx))
+    _mark_semantic(ctx, analysis)
     if analysis is not None and analysis.semantic_review == "executada":
         _log_decisions(ctx, analysis, doc)
 
@@ -425,11 +444,33 @@ def _file_text(project: Project, rel: str | None) -> str | None:
     return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
+def _mark_semantic(ctx: RunContext, analysis: AnalysisReport | None) -> None:
+    """P-10: a análise estrutural pode estar ok enquanto a revisão semântica falhou."""
+    if analysis is None:
+        return
+    semantic: StepState = {"executada": "ok", "falhou": "falhou"}.get(  # type: ignore[assignment]
+        analysis.semantic_review, "pulado"
+    )
+    ctx.steps["analysis_semantic"] = semantic
+    if semantic == "falhou":
+        ctx.steps["analysis"] = "parcial"
+
+
+def _effective_model(ctx: RunContext) -> str:
+    calls = getattr(ctx.llm, "calls", None) or []
+    seen = sorted({m for c in calls if getattr(c, "ok", False) for m in getattr(c, "models", {})})
+    if not seen:
+        seen = sorted({c.model_init for c in calls if getattr(c, "model_init", None)})
+    if seen:
+        return ",".join(seen)
+    return str(getattr(ctx.llm, "model", None) or "padrao_da_conta")
+
+
 def _log_decisions(ctx: RunContext, analysis: AnalysisReport, doc: SpecDocument) -> None:
     """Grava a decisão de cada critério no histórico (sem cache, sem votação)."""
     project = ctx.project
     prd = project.config.prd
-    model = getattr(ctx.llm, "model", None) or "padrao_do_cli"
+    model = _effective_model(ctx)
     decisions = decision_log.decisions_from(
         analysis,
         doc,
@@ -520,7 +561,10 @@ def _spec_mutation_lines(m: SpecMutationReport) -> list[str]:
 
 
 def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
-    lines = [f"SDQE {__version__} · execução {manifest.run_id} · {manifest.status.value}"]
+    lines = [
+        f"SDQE {__version__} (build {manifest.sdqe_build or '?'}) · execução {manifest.run_id} · "
+        f"{manifest.status.value}"
+    ]
     pr = ctx.reports.get("prd_analysis")
     if isinstance(pr, PrdAnalysisReport):
         lines.append(
@@ -664,8 +708,15 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
     sm = ctx.reports.get("spec_mutation")
     if isinstance(sm, SpecMutationReport):
         lines += _spec_mutation_lines(sm)
+    lines += registro.console_lines(manifest.llm, manifest.ai_isolation)
+    partial = [k for k, v in manifest.steps.items() if v == "parcial"]
+    if partial:
+        lines.append(f"Etapas parciais: {', '.join(partial)}")
     for err in manifest.errors:
-        lines.append(f"! {err.step}/{err.code}: {err.message[:200]}")
+        lines.append(f"! {err.step}/{err.code}: {err.message[:300]}")
+        first = next((ln.strip() for ln in (err.detail or "").splitlines() if ln.strip()), "")
+        if first and not first.startswith("Traceback") and first not in err.message:
+            lines.append(f"    detalhe: {first[:300]}")
     lines.append(f"Relatórios: {ctx.run_dir.relative_to(ctx.project.root).as_posix()}/")
     return "\n".join(lines)
 

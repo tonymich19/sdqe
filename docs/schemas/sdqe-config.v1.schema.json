@@ -155,6 +155,7 @@
             }
           ],
           "default": null,
+          "description": "ausente: modelo padrão da conta; o efetivo é registrado",
           "title": "Model"
         },
         "timeout_s": {
@@ -162,6 +163,14 @@
           "exclusiveMinimum": 0,
           "title": "Timeout S",
           "type": "number"
+        },
+        "env_extra": {
+          "description": "variáveis de autenticação ou rede repassadas ao Claude CLI (só nomes aceitos pelo isolamento, ex.: ANTHROPIC_BASE_URL)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Env Extra",
+          "type": "array"
         }
       },
       "title": "LLMConfig",
@@ -387,7 +396,8 @@
       "$ref": "#/$defs/LLMConfig",
       "default": {
         "model": null,
-        "timeout_s": 300.0
+        "timeout_s": 300.0,
+        "env_extra": []
       }
     },
     "command": {

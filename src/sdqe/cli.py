@@ -2,7 +2,8 @@
 
 Comandos: ``prd`` (perguntas antes da spec), ``ciclo`` (fluxo principal), ``analisar``,
 ``aprovar`` (classificação automático/manual), ``impacto``, ``mutar``, ``mutar-spec``,
-``aprovar-suite`` (ato humano), ``golden``, ``iniciar``.
+``aprovar-suite`` (ato humano), ``golden``, ``iniciar``, ``diagnosticar`` (isolamento da IA,
+só com dados sintéticos).
 Códigos de saída: 0 sem problemas; 1 problemas de qualidade; 2 execução incompleta ou erro
 de configuração.
 """
@@ -15,10 +16,12 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sdqe import __version__, alert_normalization, approvals, benchmark, decision_log, golden
+from sdqe import alert_normalization, approvals, benchmark, decision_log, golden
 from sdqe.adapters import REGISTRY
+from sdqe.build_info import version_text
 from sdqe.contracts.spec_mutation import SuiteApproval
-from sdqe.llm.claude_cli import ClaudeCLI
+from sdqe.llm import isolamento, registro
+from sdqe.llm.claude_cli import ClaudeCLI, diagnose, from_config
 from sdqe.mutation.spec_engine import suite_fingerprint
 from sdqe.pipeline import (
     build_context,
@@ -38,7 +41,7 @@ from sdqe.spec.parser import parse_file
 
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="sdqe", description=__doc__.splitlines()[0])
-    p.add_argument("--version", action="version", version=f"sdqe {__version__}")
+    p.add_argument("--version", action="version", version=version_text())
     p.add_argument("--projeto", type=Path, default=Path("."), help="raiz da aplicação avaliada")
     sub = p.add_subparsers(dest="cmd", required=True)
     q = sub.add_parser("prd", help="analisa o PRD e lista as perguntas antes da spec")
@@ -82,6 +85,20 @@ def _parser() -> argparse.ArgumentParser:
         "--incluir-reservada", action="store_true", help="roda a divisão reservada (avaliação)"
     )
     g.add_argument("--saida", type=Path, help="grava o relatório JSON neste arquivo")
+    dg = sub.add_parser(
+        "diagnosticar",
+        help="verifica o isolamento do Claude CLI com uma sonda sintética (sem dados do projeto)",
+    )
+    dg.add_argument(
+        "--avisar",
+        action="store_true",
+        help="só informa: sai com 0 mesmo se o isolamento falhar (não libera o envio de dados)",
+    )
+    dg.add_argument(
+        "--guardar-log",
+        type=Path,
+        help="copia o log de depuração da sessão sintética (pode conter dados do ambiente)",
+    )
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
@@ -156,6 +173,49 @@ def _golden(args: argparse.Namespace) -> int:
     return 0 if report.scored_passed == report.scored_total else 1
 
 
+def _diagnose(root: Path, args: argparse.Namespace) -> int:
+    """Sonda isolada com dado sintético. Nunca lê nem envia arquivos do projeto."""
+    model, timeout_s, env_extra = None, 300.0, []
+    try:
+        cfg = Project.load(root).config.llm
+        model, timeout_s, env_extra = cfg.model, cfg.timeout_s, cfg.env_extra
+    except (ConfigError, FileNotFoundError, OSError):
+        pass  # sem projeto: perfil padrão
+    cli = from_config(model, timeout_s, env_extra)
+    rec, err = diagnose(cli, args.guardar_log)
+    iso = registro.isolation_summary_from(rec, err)
+    print(f"{version_text()} · diagnóstico do isolamento da IA (dado sintético)")
+    print(
+        f"Claude CLI: {rec.cli_version or 'não lido'} · validadas: "
+        f"{', '.join(sorted(isolamento.VALIDATED_CLI_VERSIONS))}"
+    )
+    print(
+        f"Modelo pedido: {model or 'padrao_da_conta'} · efetivo: "
+        f"{', '.join(sorted(rec.models)) or rec.model_init or 'não informado'}"
+    )
+    print(f"Variáveis repassadas (só nomes): {', '.join(cli.last_env_names) or 'nenhuma'}")
+    print(f"Resultado: {iso.verdict}")
+    for f in iso.findings:
+        print(f"  {f.get('code')}: {f.get('detail', '')[:300]}")
+    if err is not None:
+        print(f"  {err.code}: {err.message}")
+    if args.guardar_log:
+        print(
+            f"Log de depuração em {args.guardar_log} (trate como sensível; não anexe a "
+            "chamados sem revisar)"
+        )
+    print("Nota: a sonda reduz riscos; não é garantia absoluta de isolamento.")
+    if iso.verdict == "isolada":
+        return 0
+    if args.avisar:
+        print(
+            "Modo --avisar: só informativo. Os comandos do SDQE continuam sem enviar dados "
+            "do projeto enquanto o isolamento falhar."
+        )
+        return 0
+    return 2 if err is not None and err.code.startswith("cli_") else 1
+
+
 def _benchmark(root: Path, runs: int, parallel: int) -> int:
     if runs < 1 or parallel < 1:
         print("execuções e paralelo devem ser pelo menos 1", file=sys.stderr)
@@ -182,6 +242,8 @@ def main(argv: list[str] | None = None) -> int:
         runs = [r for f in args.arquivos for r in alert_normalization.keys_from_file(f)]
         print(alert_normalization.summarize(alert_normalization.normalize_runs(runs)))
         return 0
+    if args.cmd == "diagnosticar":
+        return _diagnose(root, args)
     if args.cmd == "benchmark":
         return _benchmark(root, args.execucoes, args.paralelo)
     if args.cmd == "divergencias":

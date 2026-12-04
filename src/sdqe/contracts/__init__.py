@@ -7,6 +7,7 @@ de qualquer arquivo JSON do SDQE sem depender de dashboard (RNF08).
 
 from sdqe.contracts.models import (
     SCHEMA_VERSION,
+    AIIsolation,
     Alert,
     AnalysisReport,
     ApprovalRecord,
@@ -24,10 +25,13 @@ from sdqe.contracts.models import (
     GenerationReport,
     ImpactReport,
     InputVersions,
+    LLMCall,
+    LLMUsageSummary,
     Location,
     ManualExecutionReport,
     ManualResult,
     ManualScript,
+    ModelUsageRecord,
     MutantResult,
     MutationReport,
     MutationStatus,
@@ -46,11 +50,13 @@ from sdqe.contracts.models import (
     TestKind,
     TestOutcome,
     TestResult,
+    TestRunIsolation,
 )
 from sdqe.contracts.spec import AcceptanceCriterion, Requirement, SpecDocument
 
 __all__ = [
     "SCHEMA_VERSION",
+    "AIIsolation",
     "AcceptanceCriterion",
     "Alert",
     "AnalysisReport",
@@ -69,10 +75,13 @@ __all__ = [
     "GenerationReport",
     "ImpactReport",
     "InputVersions",
+    "LLMCall",
+    "LLMUsageSummary",
     "Location",
     "ManualExecutionReport",
     "ManualResult",
     "ManualScript",
+    "ModelUsageRecord",
     "MutantResult",
     "MutationReport",
     "MutationStatus",
@@ -93,4 +102,5 @@ __all__ = [
     "TestKind",
     "TestOutcome",
     "TestResult",
+    "TestRunIsolation",
 ]

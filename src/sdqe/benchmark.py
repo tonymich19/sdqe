@@ -33,7 +33,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sdqe.agents import spec_analyzer
 from sdqe.alert_normalization import AlertKey
 from sdqe.contracts import AnalysisReport, Severity
-from sdqe.llm.claude_cli import ClaudeCLI, StructuredLLM
+from sdqe.llm.claude_cli import StructuredLLM, from_config
 from sdqe.mutation.engine import temporary_copy
 from sdqe.project import IGNORED_DIRS, Project, tree_hash
 from sdqe.spec.parser import parse_file
@@ -141,7 +141,9 @@ def _one(project: Project, index: int, llm: StructuredLLM | None) -> RunOutcome:
         if llm is not None:
             runner = llm
         else:
-            runner = ClaudeCLI(model=cp.config.llm.model, timeout_s=cp.config.llm.timeout_s)
+            runner = from_config(
+                cp.config.llm.model, cp.config.llm.timeout_s, cp.config.llm.env_extra
+            )
         parsed = parse_file(cp.spec_path)
         try:
             report: AnalysisReport | None = spec_analyzer.analyze(parsed, runner)

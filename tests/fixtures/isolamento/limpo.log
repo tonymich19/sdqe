@@ -1,0 +1,9 @@
+2026-12-04T16:05:36.951Z [DEBUG] Found 4 plugins (4 enabled, 0 disabled)
+2026-12-04T16:05:37.030Z [DEBUG] Loaded 0 unique skills (0 unconditional, 0 conditional, managed: 0, user: 0, project: 0, additional: 0, legacy commands: 0)
+2026-12-04T16:05:37.073Z [DEBUG] Artifacts MCP server not added: remote_session
+2026-12-04T16:05:37.083Z [DEBUG] [MCP] --mcp-config servers running fully async (nonblocking)
+2026-12-04T16:05:37.083Z [DEBUG] [MCP] claude.ai connectors running fully async (nonblocking)
+2026-12-04T16:05:37.117Z [DEBUG] hooks module cc-plugin-agents-md@builtin loaded (native, environment 1, tier builtin); events: session.start,prompt.context
+2026-12-04T16:05:37.122Z [DEBUG] Registered 0 hooks from 4 plugins
+2026-12-04T16:05:37.144Z [DEBUG] [claudeai-mcp] Disabled via env var
+2026-12-04T16:05:37.441Z [DEBUG] Hooks: checkForNewResponses returning 0 responses, 0 hooks still pending

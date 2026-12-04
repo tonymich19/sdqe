@@ -153,18 +153,27 @@ def coverage(  # noqa: PLR0915
             for cid in targets:
                 if cid:
                     doubts.setdefault(cid, []).append(f"{a.id} {a.code}")
+    open_parts: dict[str, list[str]] = {}
+    for a in analysis.alerts:
+        if a.code == "FRONTEIRA_ABERTA" and a.location.criterion_id and a.term:
+            parts = open_parts.setdefault(a.location.criterion_id, [])
+            if a.term not in parts:
+                parts.append(a.term)
     stale = stale or set()
 
     reqs: list[RequirementCoverage] = []
     auto_total = auto_ok = human = n_blocked = 0
     uncovered: list[str] = []
+    partial: list[str] = []
     pending_approval: list[str] = []
     failures: list[FailureTriage] = []
     counts = {"passou": 0, "falhou": 0, "pendente": 0, "invalido": 0, "desatualizado": 0}
     for req in doc.requirements:
         items: list[CriterionCoverage] = []
         for c in req.criteria:
-            status: Literal["coberto", "sem_teste", "avaliacao_humana", "bloqueado_critical"]
+            status: Literal[
+                "coberto", "coberto_parcial", "sem_teste", "avaliacao_humana", "bloqueado_critical"
+            ]
             note: str | None
             tests = by_crit.get(c.id, [])
             approved = approvals.get(c.id) if approvals is not None else None
@@ -194,6 +203,14 @@ def coverage(  # noqa: PLR0915
                             doubts=doubts.get(c.id, []),
                         )
                     )
+            elif tests and c.id in open_parts:
+                # Um teste que passa só nos casos inequívocos não valida o critério inteiro.
+                status = "coberto_parcial"
+                note = "testado só nos casos inequívocos; fronteira não escrita na spec: " + (
+                    ", ".join(f'"{t}"' for t in open_parts[c.id])
+                )
+                auto_total += 1
+                partial.append(c.id)
             elif tests:
                 status, note = "coberto", None
                 auto_total += 1
@@ -227,10 +244,14 @@ def coverage(  # noqa: PLR0915
                     kind=kind,
                     approval=approval,
                     manual_result=mres,
+                    open_parts=open_parts.get(c.id, []),
                 )
             )
         reqs.append(RequirementCoverage(requirement_id=req.id, title=req.title, criteria=items))
-    summary = f"{auto_ok} de {auto_total} automatizáveis; {human} para avaliação humana"
+    summary = f"{auto_ok} de {auto_total} automatizáveis completamente cobertos"
+    if partial:
+        summary += f"; {len(partial)} com teste parcial"
+    summary += f"; {human} para avaliação humana"
     if n_blocked:
         summary += f"; {n_blocked} bloqueados por alerta Critical"
     manual_summary = None
@@ -251,6 +272,7 @@ def coverage(  # noqa: PLR0915
         human_review=human,
         blocked=n_blocked,
         uncovered_criteria=uncovered,
+        partial_criteria=partial,
         tests_without_criterion=orphan,
         summary=summary,
         manual_summary=manual_summary,

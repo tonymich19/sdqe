@@ -377,8 +377,8 @@ def test_nao_permitido_e_formato_valido_tem_classificacao_fixa_pela_spec(fake_ll
     )
     got = sorted((a.code, a.severity.value, a.location.criterion_id) for a in rep.alerts)
     assert got == [
-        ("CASO_NAO_COBERTO", "Warning", "CA-004"),
-        ("CASO_NAO_COBERTO", "Warning", "CA-016"),
+        ("FRONTEIRA_ABERTA", "Warning", "CA-004"),
+        ("FRONTEIRA_ABERTA", "Warning", "CA-016"),
     ]
     assert rep.blocked_criteria == []
 
@@ -428,3 +428,15 @@ def test_nao_permitido_e_formato_valido_tem_classificacao_fixa_pela_spec(fake_ll
     assert [
         (a.code, a.location.criterion_id) for a in rep.alerts if a.severity is Severity.CRITICAL
     ] == [("TERMO_SEM_DEFINICAO", "CA-016")]
+
+
+def test_sinal_da_rejeicao_e_pergunta_fixa_com_termo_estavel(fake_llm) -> None:  # type: ignore[no-untyped-def]
+    """[04/12] O detalhe que mais aparecia e sumia (código/mensagem da rejeição) virou pergunta
+    fixa por critério: o alerta sai sempre com o mesmo tipo e o mesmo termo."""
+    chk = _check("CA-004", "rejects customer creation")
+    chk["rejection_signal"] = "nao_fixado"
+    review = _review(_check("CA-016", "rejects the change"), chk)
+    rep = analyze(parse_text(FATURA), fake_llm({"analise_semantica": review}))
+    got = [(a.code, a.severity.value, a.location.criterion_id, a.term) for a in rep.alerts]
+    assert got == [("DETALHE_EM_ABERTO", "Warning", "CA-004", "sinal da rejeição")]
+    assert rep.blocked_criteria == []

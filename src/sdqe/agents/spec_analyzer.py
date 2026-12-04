@@ -61,6 +61,7 @@ SemanticCategory = Literal[
     "termo_sem_definicao",
     "detalhe_em_aberto",
     "caso_nao_coberto",
+    "fronteira_aberta",
     "redacao",
 ]
 
@@ -74,6 +75,7 @@ CATEGORY_SEVERITY: dict[str, Severity] = {
     "termo_sem_definicao": Severity.CRITICAL,
     "detalhe_em_aberto": Severity.WARNING,
     "caso_nao_coberto": Severity.WARNING,
+    "fronteira_aberta": Severity.WARNING,
     "redacao": Severity.INFO,
 }
 
@@ -147,6 +149,11 @@ class CriterionCheck(BaseModel):
     contradicts: list[str] = Field(
         description="IDs de critérios que não podem ser verdadeiros junto com este"
     )
+    rejection_signal: Literal["nao_se_aplica", "fixado", "nao_fixado"] = Field(
+        default="nao_se_aplica",
+        description="Se o resultado é uma rejeição ou erro: a spec fixa como ela é sinalizada "
+        "(código, status, mensagem)? 'nao_se_aplica' se o resultado não é rejeição",
+    )
     written_terms: list[WrittenTerm] = Field(
         default_factory=list,
         description="Termos de conjunto, lista, limite ou formato cujo conteúdo a spec escreve",
@@ -169,7 +176,7 @@ PROMPT = """Você é o Agente 1 do SDQE, revisor de especificações escritas pa
 Analise SOMENTE os requisitos do JSON abaixo.
 
 PARTE 1 (obrigatória): em "criteria", avalie CADA critério, sem pular nenhum, respondendo
-três perguntas fixas:
+quatro perguntas fixas:
 a) result_excerpt: copie literalmente a parte do critério que diz o resultado que um teste
    verifica ("rejeita", "fica Cancelled", "mostra o nome"...). Use null SÓ se o critério não
    diz nenhum resultado verificável.
@@ -189,13 +196,16 @@ b) Termos de conjunto, lista, limite ou formato da condição ou do resultado ("
    Nunca invente a regra que a spec não escreve. NÃO inclua:
    - termos que o teste satisfaz sem conhecer o conteúdo (ex.: banco vazio já satisfaz
      "nenhum cliente igual existe");
-   - detalhes de um resultado que já é verificável (código HTTP, texto ou formato da
-     mensagem, tipo de retorno, ordem): isso vai para a parte 2 como detalhe_em_aberto;
+   - detalhes de um resultado que já é verificável: o sinal de uma rejeição vai em d);
+     tipo de retorno ou ordem vão para a parte 2 como detalhe_em_aberto;
    - parâmetros do ambiente em que o teste roda (papel, orientação, navegador, escala,
      margens, tamanho de tela, dispositivo): quem executa fixa e registra no roteiro, e o
      resultado continua verificável nessa configuração. Vão para a parte 2 como
      detalhe_em_aberto.
 c) contradicts: IDs de outros critérios que não podem ser verdadeiros junto com este.
+d) rejection_signal: se o resultado é uma rejeição ou erro, a spec fixa como ela é
+   sinalizada (código HTTP, status, texto ou formato da mensagem)? "fixado", "nao_fixado" ou
+   "nao_se_aplica" (o resultado não é rejeição). Não repita isso na parte 2.
 
 PARTE 2 (opcional): em "findings", só problemas que NÃO impedem o teste:
 - detalhe_em_aberto: resultado verificável com um detalhe não fixado.
@@ -294,10 +304,22 @@ def _checks_to_findings(
                 continue
             out.append(
                 SemanticFinding(
-                    category="caso_nao_coberto",
+                    category="fronteira_aberta",
                     message=f'Fronteira de "{b.term}" não escrita na spec: {b.open_question} '
                     f"Casos inequívocos usados no teste: {b.clear_cases}",
                     suggestion=b.open_question,
+                    term=b.term,
+                    **base,
+                )
+            )
+        if chk.rejection_signal == "nao_fixado":
+            out.append(
+                SemanticFinding(
+                    category="detalhe_em_aberto",
+                    message="A rejeição é verificável, mas a spec não fixa como ela é sinalizada "
+                    "(código, status ou mensagem).",
+                    suggestion="Como a rejeição deve ser sinalizada?",
+                    term="sinal da rejeição",
                     **base,
                 )
             )
@@ -531,6 +553,7 @@ def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[
                 ),
                 source="semantica",
                 suggestion=f.suggestion,
+                term=f.term,
             )
         )
     return alerts, errors

@@ -93,7 +93,7 @@ Termos de conjunto, lista, limite ou formato ("não permitido", "formato válido
 | A spec... | Classificação | Gravidade |
 | --- | --- | --- |
 | escreve o conteúdo (para complemento, só se disser que a lista é completa) e o trecho citado confere literalmente | escrito | sem alerta |
-| não escreve, mas há casos inequívocos que o teste pode usar | fronteira aberta | Warning `caso_nao_coberto` |
+| não escreve, mas há casos inequívocos que o teste pode usar | fronteira aberta | Warning `fronteira_aberta`; o critério fica como **teste parcial** na cobertura, nunca como completamente coberto |
 | não escreve e não há caso inequívoco, ou a definição citada não está na spec | sem definição | Critical `termo_sem_definicao` |
 
 ## O que o SDQE não faz

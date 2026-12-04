@@ -503,6 +503,16 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
         lines.append(f"Cobertura automática: {c.summary}")
         if c.uncovered_criteria:
             lines.append(f"  Critérios sem teste: {', '.join(c.uncovered_criteria)}")
+        for req_cov in c.requirements:
+            for crit_cov in req_cov.criteria:
+                if crit_cov.open_parts:
+                    parts = ", ".join(f'"{t}"' for t in crit_cov.open_parts)
+                    label = (
+                        "teste parcial" if crit_cov.status == "coberto_parcial" else crit_cov.status
+                    )
+                    lines.append(
+                        f"  {crit_cov.criterion_id} ({label}): fronteira não escrita em {parts}"
+                    )
         if c.manual_summary:
             lines.append(f"Testes manuais: {c.manual_summary}")
         if c.pending_approval:

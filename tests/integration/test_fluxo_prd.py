@@ -415,7 +415,7 @@ def test_comparacao_spec_prd_aponta_divergencias_com_trecho(  # type: ignore[no-
     assert isinstance(cov, CoverageReport)
     assert (
         cov.summary
-        == "2 de 2 automatizáveis; 0 para avaliação humana; 2 bloqueados por alerta Critical"
+        == "2 de 2 automatizáveis completamente cobertos; 0 para avaliação humana; 2 bloqueados por alerta Critical"
     )
     assert exit_code(ctx, manifest) == 1
     assert 'PRD RN-001, linha 7: "Reservar exatamente' in summarize(ctx, manifest)
@@ -513,7 +513,7 @@ def test_aprovacao_da_classificacao_e_resultados_manuais_separados(  # type: ign
     assert isinstance(ex, ExecutionReport)
     assert isinstance(man, ManualExecutionReport)
     assert cov.pending_approval == []
-    assert cov.summary == "3 de 3 automatizáveis; 1 para avaliação humana"
+    assert cov.summary == "3 de 3 automatizáveis completamente cobertos; 1 para avaliação humana"
     assert cov.manual_summary == (
         "1 cenários manuais: 0 passaram, 0 falharam, 1 aguardando execução humana"
     )
@@ -547,7 +547,7 @@ def test_aprovacao_da_classificacao_e_resultados_manuais_separados(  # type: ign
         cov.manual_summary
         == "1 cenários manuais: 1 passaram, 0 falharam, 0 aguardando execução humana"
     )
-    assert cov.summary == "3 de 3 automatizáveis; 1 para avaliação humana"
+    assert cov.summary == "3 de 3 automatizáveis completamente cobertos; 1 para avaliação humana"
     assert exit_code(ctx, manifest) == 0
 
     # Correção da classificação: CA-004 passa a automático, com motivo registrado.
@@ -574,7 +574,7 @@ def test_aprovacao_da_classificacao_e_resultados_manuais_separados(  # type: ign
     assert "CA-004=automatico" in prompt  # a decisão humana manda na geração
     cov = ctx.reports["coverage"]
     assert isinstance(cov, CoverageReport)
-    assert cov.summary == "4 de 4 automatizáveis; 0 para avaliação humana"
+    assert cov.summary == "4 de 4 automatizáveis completamente cobertos; 0 para avaliação humana"
     assert cov.manual_summary is None
 
     # Mudar o critério expira a aprovação.
@@ -786,3 +786,63 @@ def test_sem_prd_valida_so_a_spec_e_encaminha_so_o_criterio_com_lacuna(  # type:
     text = summarize(ctx, manifest)
     assert "Comparação com PRD: não aplicável" in text
     assert "Esclarecer CA-003" in text
+
+
+def test_parte_testada_nao_faz_o_criterio_inteiro_aparecer_como_validado(  # type: ignore[no-untyped-def]
+    app_python: Path, fake_llm
+) -> None:
+    """[04/12, pedido do Tony] Regressão do CA-012 ("permitted details") e do CA-004 ("valid
+    email format"): o teste dos casos inequívocos passa, mas a fronteira não escrita deixa o
+    critério como teste parcial, fora da contagem de completamente cobertos."""
+    shutil.rmtree(app_python / "tests" / "sdqe")
+    (app_python / "spec" / "requisitos.md").write_text(SPEC, encoding="utf-8")
+
+    def review(open_term: bool) -> dict[str, Any]:
+        crits = []
+        for c, r in (
+            ("CA-001", "a reserva deve ser recusada"),
+            ("CA-002", "a reserva deve ser aceita"),
+            ("CA-003", "o frete é grátis"),
+            ("CA-004", "o frete é cobrado"),
+        ):
+            chk: dict[str, Any] = {
+                "criterion_id": c,
+                "result_excerpt": r,
+                "undefined_terms": [],
+                "contradicts": [],
+            }
+            if c == "CA-003" and open_term:
+                chk["open_boundary_terms"] = [
+                    {
+                        "term": "cliente cadastrado",
+                        "clear_cases": "cliente com cadastro completo e ativo é cadastrado",
+                        "open_question": "Cadastro incompleto conta como cadastrado?",
+                    }
+                ]
+            crits.append(chk)
+        return {"criteria": crits}
+
+    llm = fake_llm({"analise_semantica": review(True), "gerar_testes": gen_handler})
+    ctx, manifest = _cycle(app_python, llm)
+    cov = ctx.reports["coverage"]
+    assert isinstance(cov, CoverageReport)
+    ca003 = next(c for r in cov.requirements for c in r.criteria if c.criterion_id == "CA-003")
+    assert ca003.tests
+    assert all(t.outcome.value == "passou" for t in ca003.tests)
+    assert ca003.status == "coberto_parcial"
+    assert ca003.open_parts == ["cliente cadastrado"]
+    assert cov.partial_criteria == ["CA-003"]
+    assert cov.automatable_with_test == 2  # CA-003 não entra na contagem de completos
+    assert cov.summary.startswith(
+        "2 de 3 automatizáveis completamente cobertos; 1 com teste parcial"
+    )
+    assert "CA-003" not in cov.uncovered_criteria
+    assert "teste parcial" in summarize(ctx, manifest)
+
+    # Com a fronteira escrita na spec, o mesmo teste passa a cobrir o critério inteiro.
+    llm2 = fake_llm({"analise_semantica": review(False), "gerar_testes": gen_handler})
+    ctx, _m = _cycle(app_python, llm2)
+    cov = ctx.reports["coverage"]
+    assert isinstance(cov, CoverageReport)
+    assert cov.partial_criteria == []
+    assert cov.automatable_with_test == 3

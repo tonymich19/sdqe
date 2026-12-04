@@ -52,6 +52,19 @@
             }
           ],
           "default": null
+        },
+        "term": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Termo do critério a que o alerta se refere, quando houver",
+          "title": "Term"
         }
       },
       "required": [

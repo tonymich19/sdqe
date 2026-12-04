@@ -14,6 +14,7 @@
         "status": {
           "enum": [
             "coberto",
+            "coberto_parcial",
             "sem_teste",
             "avaliacao_humana",
             "bloqueado_critical"
@@ -27,6 +28,15 @@
             "$ref": "#/$defs/TestResult"
           },
           "title": "Tests",
+          "type": "array"
+        },
+        "open_parts": {
+          "default": [],
+          "description": "Termos com fronteira não escrita na spec: o teste cobre só os casos inequívocos, e o critério não conta como completamente coberto",
+          "items": {
+            "type": "string"
+          },
+          "title": "Open Parts",
           "type": "array"
         },
         "note": {
@@ -400,6 +410,15 @@
         "type": "string"
       },
       "title": "Uncovered Criteria",
+      "type": "array"
+    },
+    "partial_criteria": {
+      "default": [],
+      "description": "Critérios com teste, mas só nos casos inequívocos",
+      "items": {
+        "type": "string"
+      },
+      "title": "Partial Criteria",
       "type": "array"
     },
     "tests_without_criterion": {

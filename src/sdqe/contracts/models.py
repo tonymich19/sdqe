@@ -74,6 +74,9 @@ class Alert(_Strict):
     source: Literal["estrutural", "semantica", "comparacao_prd"]
     suggestion: str | None = None
     prd_reference: PrdReference | None = None
+    term: str | None = Field(
+        default=None, description="Termo do critério a que o alerta se refere, quando houver"
+    )
 
 
 class SpecClarification(_Strict):
@@ -366,8 +369,15 @@ class FailureTriage(_Strict):
 class CriterionCoverage(_Strict):
     criterion_id: str
     text: str
-    status: Literal["coberto", "sem_teste", "avaliacao_humana", "bloqueado_critical"]
+    status: Literal[
+        "coberto", "coberto_parcial", "sem_teste", "avaliacao_humana", "bloqueado_critical"
+    ]
     tests: list[TestResult] = []
+    open_parts: list[str] = Field(
+        default=[],
+        description="Termos com fronteira não escrita na spec: o teste cobre só os casos "
+        "inequívocos, e o critério não conta como completamente coberto",
+    )
     note: str | None = None
     kind: TestKind | None = None
     approval: Literal["aprovada", "pendente", "nao_exigida"] = "nao_exigida"
@@ -389,6 +399,9 @@ class CoverageReport(Envelope):
     human_review: int
     blocked: int
     uncovered_criteria: list[str]
+    partial_criteria: list[str] = Field(
+        default=[], description="Critérios com teste, mas só nos casos inequívocos"
+    )
     tests_without_criterion: list[str] = []
     summary: str
     manual_summary: str | None = Field(

@@ -78,6 +78,160 @@
       "title": "Alert",
       "type": "object"
     },
+    "IntakeInfo": {
+      "additionalProperties": false,
+      "description": "Classificação do documento, fontes e perdas de conversão (0.2.0, ``schema_version`` 1.2).",
+      "properties": {
+        "declared_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tipo declarado pela pessoa no sdqe.json",
+          "title": "Declared Type"
+        },
+        "suggested_type": {
+          "description": "Sugestão determinística por marcadores",
+          "title": "Suggested Type",
+          "type": "string"
+        },
+        "effective_type": {
+          "title": "Effective Type",
+          "type": "string"
+        },
+        "markers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Markers",
+          "type": "array"
+        },
+        "functional_checks": {
+          "title": "Functional Checks",
+          "type": "boolean"
+        },
+        "may_release": {
+          "title": "May Release",
+          "type": "boolean"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/IntakeSource"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "suspected_losses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/IntakeLoss"
+          },
+          "title": "Suspected Losses",
+          "type": "array"
+        },
+        "limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "declared_type",
+        "suggested_type",
+        "effective_type",
+        "markers",
+        "functional_checks",
+        "may_release",
+        "sources"
+      ],
+      "title": "IntakeInfo",
+      "type": "object"
+    },
+    "IntakeLoss": {
+      "additionalProperties": false,
+      "description": "Sinal de perda de informação na conversão do documento (REQ-04): não é defeito da spec.",
+      "properties": {
+        "code": {
+          "const": "conversao_suspeita",
+          "default": "conversao_suspeita",
+          "title": "Code",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "line",
+        "reason",
+        "excerpt"
+      ],
+      "title": "IntakeLoss",
+      "type": "object"
+    },
+    "IntakeSource": {
+      "additionalProperties": false,
+      "description": "Fonte registrada para a análise (REQ-05, 0.2.0).",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "purpose": {
+          "title": "Purpose",
+          "type": "string"
+        },
+        "authority": {
+          "enum": [
+            "define_comportamento",
+            "esclarece",
+            "contexto",
+            "localizacao"
+          ],
+          "title": "Authority",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "type",
+        "purpose",
+        "authority",
+        "sha256"
+      ],
+      "title": "IntakeSource",
+      "type": "object"
+    },
     "Location": {
       "additionalProperties": false,
       "properties": {
@@ -273,7 +427,8 @@
       "default": "1.0",
       "enum": [
         "1.0",
-        "1.1"
+        "1.1",
+        "1.2"
       ],
       "title": "Schema Version",
       "type": "string"
@@ -383,6 +538,18 @@
       },
       "title": "Errors",
       "type": "array"
+    },
+    "intake": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IntakeInfo"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "0.2.0: tipo do documento, fontes e perdas de conversão"
     }
   },
   "required": [

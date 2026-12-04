@@ -123,8 +123,12 @@ def suggest_type(text: str) -> tuple[str, list[str]]:
     # O plano de teste costuma citar casos e o PRD costuma citar critérios: não é híbrido.
     if "test_plan" in families:
         families = {"test_plan"}
+    # Spec com estrutura RF + CA completa é spec funcional, mesmo citando o PRD de origem
+    # ("Origem no PRD", RN-xxx): a citação é rastreabilidade. PRD que só cita critérios
+    # (sem cabeçalhos RF) continua PRD.
     if "prd" in families and families - {"prd"} <= {"functional_spec"}:
-        families = {"prd"}
+        rf_ca = {"cabecalho_rf", "criterio_ca"} <= set(found.get("functional_spec", []))
+        families = {"functional_spec"} if rf_ca else {"prd"}
     if not families:
         return "unknown", []
     if len(families) == 1:

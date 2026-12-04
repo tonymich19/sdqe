@@ -89,3 +89,18 @@ def test_perfis_dos_tipos_sem_comportamento_funcional() -> None:
         assert profile(t).functional_checks is True, t
         assert profile(t).may_release is True, t
     assert profile("hybrid").per_section is True
+
+
+def test_spec_rf_ca_que_cita_o_prd_continua_spec_funcional() -> None:
+    """Regressão (0.1.3): spec com RF/CA e seção 'Origem no PRD' não vira PRD."""
+    spec = (
+        "# Spec\n\n## RF-001 — Reserva\n\n### Origem no PRD\n- RN-001\n\n"
+        "### Critérios de aceite\n- CA-001: a reserva deve ser recusada.\n"
+    )
+    cls = classify(spec)
+    assert cls.effective == "functional_spec"
+    assert "prd:regra_rn" in cls.markers
+
+
+def test_prd_que_cita_criterios_continua_prd() -> None:
+    assert classify(PRD + "- CA-001: exemplo citado.\n").effective == "prd"

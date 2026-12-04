@@ -1,0 +1,14 @@
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'AnalysisReport' object has no attribute 'intake'
+
+/tmp/venv/lib/python3.13/site-packages/pydantic/main.py:1110: AttributeError
+=========================== short test summary info ============================
+FAILED tests/integration/test_intake_ciclo.py::test_documento_desconhecido_nao_e_liberado
+FAILED tests/integration/test_intake_ciclo.py::test_checklist_nao_recebe_alertas_funcionais
+FAILED tests/integration/test_intake_ciclo.py::test_hibrido_preserva_secoes_funcionais
+FAILED tests/integration/test_intake_ciclo.py::test_fontes_registradas_no_relatorio
+FAILED tests/integration/test_intake_ciclo.py::test_perda_de_conversao_fica_separada_dos_alertas
+FAILED tests/integration/test_intake_ciclo.py::test_sem_configuracao_nova_o_relatorio_continua_compativel

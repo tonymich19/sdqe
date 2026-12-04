@@ -19,6 +19,9 @@ SCHEMA_VERSION = "1.0"
 # 1.0 (como a 0.1.2) rejeitam 1.1 (docs/compatibilidade.md).
 SCHEMA_VERSION_1_1 = "1.1"
 SchemaVersion = Literal["1.0", "1.1"]
+# 1.2 (0.2.0, DEC-06): só o analysis.json, que ganha o bloco opcional ``intake``. Os demais
+# artefatos seguem em 1.0/1.1 e continuam recusando versões desconhecidas (N-09).
+AnalysisSchemaVersion = Literal["1.0", "1.1", "1.2"]
 DataOrigin = Literal["real", "simulado", "nao_declarada"]
 
 
@@ -97,7 +100,42 @@ class SpecClarification(_Strict):
     question: str
 
 
+class IntakeSource(_Strict):
+    """Fonte registrada para a análise (REQ-05, 0.2.0)."""
+
+    id: str
+    path: str
+    type: str
+    purpose: str
+    authority: Literal["define_comportamento", "esclarece", "contexto", "localizacao"]
+    sha256: str
+
+
+class IntakeLoss(_Strict):
+    """Sinal de perda de informação na conversão do documento (REQ-04): não é defeito da spec."""
+
+    code: Literal["conversao_suspeita"] = "conversao_suspeita"
+    line: int = Field(ge=1)
+    reason: str
+    excerpt: str
+
+
+class IntakeInfo(_Strict):
+    """Classificação do documento, fontes e perdas de conversão (0.2.0, ``schema_version`` 1.2)."""
+
+    declared_type: str | None = Field(description="Tipo declarado pela pessoa no sdqe.json")
+    suggested_type: str = Field(description="Sugestão determinística por marcadores")
+    effective_type: str
+    markers: list[str]
+    functional_checks: bool
+    may_release: bool
+    sources: list[IntakeSource]
+    suspected_losses: list[IntakeLoss] = []
+    limitations: list[str] = []
+
+
 class AnalysisReport(Envelope):
+    schema_version: AnalysisSchemaVersion = "1.0"  # type: ignore[assignment]
     kind: Literal["analysis"] = "analysis"
     spec_path: str
     spec_sha256: str
@@ -123,6 +161,9 @@ class AnalysisReport(Envelope):
         description="Critérios encaminhados para esclarecimento; os demais seguem.",
     )
     errors: list[StepError] = []
+    intake: IntakeInfo | None = Field(
+        default=None, description="0.2.0: tipo do documento, fontes e perdas de conversão"
+    )
 
 
 # ---------------------------------------------------------------- Agente 1: PRD

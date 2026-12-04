@@ -29,6 +29,8 @@ from sdqe.contracts.hashing import (
 )
 from sdqe.contracts.models import FileHash
 from sdqe.contracts.spec_mutation import SpecMutationConfig
+from sdqe.intake.classificacao import DOCUMENT_TYPES
+from sdqe.intake.fontes import SourceDecl, SourceError, register_sources
 from sdqe.llm.isolamento import IsolationConfigError, build_env
 
 CONFIG_NAME = "sdqe.json"
@@ -122,6 +124,27 @@ class ProjectConfig(BaseModel):
     # Origem dos dados do projeto (0.1.3). Ausente = "nao_declarada" no manifest; o SDQE
     # nunca presume "real" (decisão D-08 do M1).
     data_origin: Literal["real", "simulado"] | None = None
+    # 0.2.0 (REQ-03): tipo do documento da spec declarado pela pessoa; ausente = sugestão.
+    document_type: str | None = None
+    # 0.2.0 (REQ-05): fontes complementares. A spec entra sempre como fonte "spec", com
+    # autoridade define_comportamento; autoridade padrão das demais é "contexto".
+    sources: list[SourceDecl] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _intake(self) -> ProjectConfig:
+        if self.document_type is not None and self.document_type not in DOCUMENT_TYPES:
+            raise ValueError(
+                f"document_type inválido: {self.document_type!r}; use um de: "
+                + ", ".join(DOCUMENT_TYPES)
+            )
+        for s in self.sources:
+            if s.id == "spec":
+                raise ValueError("o id de fonte 'spec' é reservado para a especificação")
+            if s.authority == "define_comportamento":
+                raise ValueError(
+                    f"fonte {s.id}: só a especificação (campo 'spec') define o comportamento"
+                )
+        return self
 
     @model_validator(mode="after")
     def _command_block(self) -> ProjectConfig:
@@ -149,6 +172,10 @@ class Project:
             config.approval.file if config.approval else ".",
         ]:
             self.inside(rel)
+        try:
+            register_sources(self.root, config.sources)
+        except SourceError as exc:
+            raise ConfigError(str(exc)) from exc
 
     @classmethod
     def load(cls, root: Path) -> Project:

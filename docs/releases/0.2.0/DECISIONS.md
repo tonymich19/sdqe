@@ -149,8 +149,10 @@ na instalação do usuário. Validar uma versão nova continua exigindo o labora
 e aprovação (HUM-005).
 
 ### DEC-06 — Compatibilidade de contratos
-`indicators.v1` não muda. Os contratos de análise, cobertura, geração e manifest recebem campos
-opcionais e `schema_version` 1.2; leitores aceitam 1.0–1.2.
+`indicators.v1` não muda. Novos dados entram como campos opcionais. Só o artefato que ganha um
+campo novo sobe para `schema_version` 1.2 (no M2, apenas `analysis.json`, com o bloco `intake`);
+os demais continuam em 1.0/1.1 e seguem recusando versões desconhecidas, como exige o teste N-09
+da 0.1.3 (`test_n09_envelope_aceita_1_0_e_1_1`), que não foi alterado.
 
 ### DEC-07 — Golden v2 em arquivo próprio
 Os casos novos ficam em `golden/semantica-v2.json`, sem alterar `golden/casos.json`, cujas

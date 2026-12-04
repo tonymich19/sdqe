@@ -67,6 +67,7 @@ from sdqe.contracts import (
     TestOutcome,
 )
 from sdqe.contracts.spec_mutation import SpecMutationReport
+from sdqe.intake.aplicacao import apply_profile, build_intake
 from sdqe.llm import registro
 from sdqe.llm.claude_cli import ISOLATION_CODES, StructuredLLM, from_config
 from sdqe.mutation.engine import run_mutations
@@ -339,7 +340,13 @@ def run_cycle(  # noqa: PLR0915
 
     prd_doc, prd_report = _prd_step(ctx, doc)
     prd_ctx = PrdContext(prd_doc, prd_report) if prd_doc and prd_report else None
-    analysis = ctx.step("analysis", lambda: spec_analyzer.analyze(parsed, ctx.llm, prd_ctx))
+    intake_info, prof = build_intake(project, spec_text)
+    llm_a = ctx.llm if prof.functional_checks else None
+    prd_a = prd_ctx if prof.functional_checks else None
+    analysis = ctx.step(
+        "analysis",
+        lambda: apply_profile(spec_analyzer.analyze(parsed, llm_a, prd_a), intake_info, prof, doc),
+    )
     _mark_semantic(ctx, analysis)
     if analysis is not None and analysis.semantic_review == "executada":
         _log_decisions(ctx, analysis, doc)

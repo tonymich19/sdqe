@@ -248,6 +248,68 @@
       "title": "PrdConfig",
       "type": "object"
     },
+    "SourceDecl": {
+      "additionalProperties": false,
+      "description": "Fonte como a pessoa declara no ``sdqe.json`` (``sources[]``).",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "functional_spec",
+            "prd",
+            "user_story",
+            "api_spec",
+            "gherkin",
+            "manual_test_case",
+            "test_plan",
+            "process_checklist",
+            "support_report",
+            "hybrid",
+            "unknown",
+            "glossary",
+            "app_context",
+            "api_contract",
+            "business_decisions",
+            "implementation"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "purpose": {
+          "minLength": 1,
+          "title": "Purpose",
+          "type": "string"
+        },
+        "authority": {
+          "default": "contexto",
+          "enum": [
+            "define_comportamento",
+            "esclarece",
+            "contexto",
+            "localizacao"
+          ],
+          "title": "Authority",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "type",
+        "purpose"
+      ],
+      "title": "SourceDecl",
+      "type": "object"
+    },
     "SpecMutationConfig": {
       "additionalProperties": false,
       "properties": {
@@ -467,6 +529,25 @@
       ],
       "default": null,
       "title": "Data Origin"
+    },
+    "document_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Document Type"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceDecl"
+      },
+      "title": "Sources",
+      "type": "array"
     }
   },
   "required": [

@@ -2,13 +2,13 @@
 
 Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque concluído com evidência.
 
-## Estado geral (04/12/2026, ~22:45 UTC)
+## Estado geral (04/12/2026, ~23:15 UTC)
 
 | Etapa | Estado | Evidência |
 | --- | --- | --- |
 | M0 Contexto e baseline | **concluída** | `BASELINE.md`, `evidence/m0/`, matriz com 99 achados, verificador com testes |
-| M1 Especificação e referência | **em andamento**: especificação, critérios, arquitetura, protocolo, pedido de decisões e Golden v2 (proposta, 41 casos) prontos; falta a adjudicação humana e as respostas HD-01..06 | `SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`, `DECISIONS.md` |
-| M2 Ingestão e fontes | **em andamento**: classificação, registro de fontes e normalização prontos (unidade); falta ligar ao pipeline (`sources[]` e tipo declarado no `sdqe.json`) e a análise cruzada | `src/sdqe/intake/`, `evidence/m2/` |
+| M1 Especificação e referência | **concluída**, salvo a adjudicação humana do Golden v2 (HD-05, com o Tony); HD-01..06 aprovadas (HUM-010..015) | `SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`, `DECISIONS.md` |
+| M2 Ingestão e fontes | **concluída**: classificação, fontes e normalização ligadas ao ciclo (`document_type`, `sources[]`, bloco `intake` no `analysis.json` 1.2). Análise cruzada entre fontes fica no M3 | `src/sdqe/intake/`, `evidence/m2/` |
 | M3..M8 | não iniciadas | — |
 
 ## M0 — feito
@@ -53,15 +53,30 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
   Outline sem Examples, Examples vazio, passo sem resultado; limitação registrada para tipos
   sem normalização dedicada.
 - TDD: os testes falharam na coleta antes do código (`evidence/m2/tdd-vermelho-*.txt`).
-- Suíte: ver o último commit (`scripts/verificar.sh`).
+- Ligação ao ciclo: `sdqe.json` ganha `document_type` e `sources[]` (validados ao carregar:
+  tipo inválido, URL, caminho externo, link simbólico, id `spec` reservado e segunda fonte
+  `define_comportamento` viram `ConfigError`). `intake/aplicacao.py` monta o bloco `intake`
+  (tipos declarado/sugerido/efetivo, marcadores, fontes com SHA-256, perdas de conversão,
+  limitações). Tipo sem verificações funcionais não vai para a IA nem recebe alertas de RF/CA;
+  tipo que não libera fica todo bloqueado com o Warning `TIPO_FORA_DO_ESCOPO`.
+- Regressão achada pelos testes do fluxo PRD: spec RF/CA com seção "Origem no PRD" era
+  sugerida como `prd` e ficava toda bloqueada. Corrigido: estrutura RF + CA completa é spec
+  funcional (teste novo `test_spec_rf_ca_que_cita_o_prd_continua_spec_funcional`).
+- Compatibilidade: só o `analysis.json` sobe para 1.2; o manifest e os demais seguem 1.0/1.1 e
+  recusam versão desconhecida (teste N-09 da 0.1.3 mantido sem alteração; DEC-06 ajustada).
+  As duas demos continuam classificadas como `functional_spec`.
+- Fim do M2: `scripts/verificar.sh` verde, 1009 aprovados, 1 pulado, 93,71%
+  (`evidence/m2/verificar-fim-m2.txt`).
 
 ## Arquivos modificados nesta iniciativa
 
 - novos: `docs/releases/0.2.0/*`, `scripts/verificar_rastreabilidade.py`,
   `tests/unit/test_rastreabilidade_020.py`
 - alterados: `scripts/verificar.sh`, `.github/workflows/ci.yml` (verificador e ruff no script)
-- M0/M1: nenhum código de `src/` alterado (regra da seção 31). M2: só o pacote novo
-  `src/sdqe/intake/` (nenhum módulo existente mudou).
+- M0/M1: nenhum código de `src/` alterado (regra da seção 31). M2: pacote novo
+  `src/sdqe/intake/`; alterados `contracts/models.py` (IntakeInfo, analysis 1.2),
+  `project.py` (document_type, sources), `pipeline.py` (run_cycle) e os schemas publicados
+  `analysis.v1` e `sdqe-config.v1` (só campos opcionais). `indicators.v1` intacto.
 
 ## Testes executados
 
@@ -70,6 +85,7 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | M0 baseline | `scripts/verificar.sh` em `864b61b` | 925 passaram, 1 pulado, 93,53% |
 | M0 TDD | `pytest tests/unit/test_rastreabilidade_020.py` antes da mudança do `verificar.sh` | 25 passaram, 1 falhou (esperado) |
 | M0 fim | `scripts/verificar.sh` na branch | 951 passaram (925 + 26 novos), 1 pulado, 93,53%; verificador sem problemas (`evidence/m0/verificar-fim-m0.txt`) |
+| M2 fim | `scripts/verificar.sh` + `pytest` | 1009 passaram, 1 pulado, 93,71%; verificador sem problemas (`evidence/m2/verificar-fim-m2.txt`) |
 
 ## Pendências
 

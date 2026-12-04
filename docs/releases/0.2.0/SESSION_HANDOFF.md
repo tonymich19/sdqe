@@ -5,24 +5,22 @@
 1. Ler `PROMPT.md`, `CONTEXT.md`, `PROGRESS.md` e este arquivo.
 2. Consultar `TRACEABILITY.csv` e rodar `python scripts/verificar_rastreabilidade.py`.
 3. `git fetch origin claude/project-thread-hogd83 && git status && git log --oneline -5`.
-4. Rodar os testes da etapa atual (hoje: `pytest tests/unit/test_rastreabilidade_020.py`).
+4. Rodar os testes da etapa atual (hoje: `pytest tests/unit/test_intake.py tests/unit/test_fontes.py tests/unit/test_normalizacao.py tests/integration/test_intake_ciclo.py`).
 5. Retomar a primeira atividade não concluída abaixo.
 
-## Onde parou (04/12/2026, ~22:45 UTC)
+## Onde parou (04/12/2026, ~23:15 UTC)
 
-- Branch `claude/project-thread-hogd83`, PR em rascunho aberto para `main` (sem merge).
-- M0 concluída; M1 com documentos prontos e o pedido único de decisões (HD-01..HD-06) enviado ao
-  Tony na thread "Implementar SDQE 0.2.0".
-- Nenhum arquivo de `src/` foi alterado.
+- Branch `claude/project-thread-hogd83`, PR #7 em rascunho para `main` (sem merge).
+- M0, M1 (salvo adjudicação do Golden v2) e M2 concluídas. HD-01..06 aprovadas (HUM-010..015).
 
 ## Próxima ação concreta
 
-1. Golden v2 feito (41 casos, proposta). Falta adjudicação (HD-05) e o runner (AC-161, M3).
-2. M2 em andamento: classificação, fontes e normalização prontos (unidade). Próximo: `sources[]`
-   e `document_type` no `sdqe.json` (project.py), registro das fontes e da classificação no
-   manifest/analysis 1.2, perfis aplicados na análise (AC-012..014), e análise cruzada (M3).
-3. HD-01..HD-06 aprovadas (HUM-010..015, 04/12 22:52 UTC) e registradas na matriz. M3 pode
-   aplicar o bloqueio por obrigação; M4 o revisor e o reuso só de decisões humanas.
+1. M3, motor semântico: contrato `Obligation` (ARCHITECTURE.md), decomposição do critério em
+   obrigações com trecho conferido (AC-040..044), dimensões independentes (AC-050..055),
+   bloqueio por obrigação (HUM-010), conflito/esclarecimento por fonte (AC-031, AC-032, usando
+   `SourceRegistry.can_clarify` e `find_excerpt`), gate determinístico e dependências
+   (AC-070..072, inclusive o "os demais seguem" do DIV-01), runner do Golden v2 (AC-161).
+2. Golden v2 aguarda adjudicação do Tony (HD-05); metas percentuais só depois dela.
 
 ## Cuidados
 

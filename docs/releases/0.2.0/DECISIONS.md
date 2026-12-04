@@ -1,0 +1,138 @@
+# SDQE 0.2.0 — Decisões
+
+Três tipos, sempre separados (regra do Tony):
+
+- **HUM-xxx — decisão humana registrada.** Só entra aqui com a fonte verificável (mensagem do
+  Tony com data e hora, ou documento do repositório que a registrou na época). O verificador da
+  matriz só aceita `approved:HUM-xxx` se o registro existir e tiver a linha `Registro:`.
+- **HD-xx — decisão humana pendente.** Proposta com recomendação. Não vale até virar HUM.
+- **DEC-xx — escolha de implementação** feita pelo Claude dentro das regras. Pode ser revista.
+
+---
+
+## Decisões humanas registradas (recuperadas)
+
+### HUM-001 — Mutação com tempo esgotado
+Registro: decisão do Tony em 03/12/2026 (memória do projeto; `docs/decisoes-de-implementacao.md` §6).
+Fica sem classificação, fora do score, e a execução é marcada incompleta (código 2).
+
+### HUM-002 — Políticas de severidade e cobertura (04/12/2026 14:03 UTC)
+Registro: `docs/decisoes-de-implementacao.md` §6.8, PR #1 (decisão do Tony com assistência do ChatGPT).
+Resultado subjetivo sem definição verificável é Critical; a IA não inventa exemplos para virar
+Warning. Contradição comprovada bloqueia os dois critérios. Fronteira aberta é Warning com
+cobertura parcial; termo técnico não gera alerta; parâmetro de ambiente é Warning. Cobertura
+vem das asserções. Métrica não medível é "não medido". Sem meta mínima de Mutation Score.
+
+### HUM-003 — Documentos de projeto sem autoridade automática (04/12/2026 14:37 UTC)
+Registro: `docs/decisoes-de-implementacao.md` §6.8; CA-007 aprovado como Warning com validação parcial.
+
+### HUM-004 — Estados da mutação e aprovação do Golden presa à versão (04/12/2026 14:43 UTC)
+Registro: `docs/decisoes-de-implementacao.md` §6.8, commit `9c2736d` (PR #1).
+
+### HUM-005 — Isolamento estrito e versões validadas do CLI (04/12/2026 15:59, 16:21 e 16:29 UTC)
+Registro: plano da v0.1.1 (memória do projeto) e `docs/mudancas-0.1.1.md`; PR #2.
+Isolamento estrito por padrão; política que impõe MCP para a IA; só versões do CLI
+explicitamente validadas; sonda na mesma sessão, sem cache; nunca registrar segredos.
+
+### HUM-006 — Sem votação nem cache na análise semântica (P-15)
+Registro: `docs/mudancas-0.1.1.md`, linha P-15 ("sem votação nem cache (decisão do responsável)").
+
+### HUM-007 — Cobertura mínima do próprio SDQE em 90%
+Registro: decisão do Tony em 04/12/2026 15:59 UTC (plano da v0.1.1); `scripts/verificar.sh`.
+
+### HUM-008 — Aprovação do M1 do dashboard e do hardening (04/12/2026 21:09 UTC)
+Registro: PR #4 mergeado pelo Tony (`864b61b`), incluindo `docs/evidencias/encerramento-m1.md`
+com a limitação "artifact_sha256 não é assinatura".
+
+### HUM-009 — Escopo e regras da iniciativa 0.2.0 (04/12/2026 21:58 UTC)
+Registro: mensagem do Tony na thread "Implementar SDQE 0.2.0" (cópia em `PROMPT.md`).
+
+---
+
+## Decisões humanas pendentes (pedido único ao Tony em 04/12/2026)
+
+### HD-01 — Bloquear por obrigação, não pelo critério inteiro (SEM-001, SEM-002)
+Conflito: HUM-002 diz que resultado subjetivo/termo sem definição é Critical e bloqueia; o
+prompt pede que um Critical não bloqueie o critério inteiro.
+**Recomendação:** manter a severidade Critical e a proibição de exemplos inventados (HUM-002),
+mas aplicar o bloqueio só às obrigações atingidas. Quando o termo atinge a ação ou a precondição
+comum (contraexemplo do §13), o critério inteiro continua bloqueado. Contradição continua
+bloqueando os dois critérios inteiros.
+
+### HD-02 — Reaproveitar decisões revisadas (SEM-009, §19)
+Conflito: HUM-006 proíbe cache na análise.
+**Recomendação:** reaproveitar **só** decisões confirmadas por pessoa, presas à chave completa
+de hashes (REQ-16); benchmark e Golden sempre sem reaproveitamento; o relatório separa
+"estabilidade por reaproveitamento" de "estabilidade de análises novas". Decisão só concordada
+entre IA e revisor **não** é reaproveitada.
+
+### HD-03 — Autoridade das fontes complementares (SEM-007, §10)
+Conflito: HUM-003 diz que documentos de projeto não resolvem ambiguidades automaticamente.
+**Recomendação:** registro de fontes com autoridade declarada pela pessoa no `sdqe.json`. Só
+fonte declarada `esclarece` (glossário, contrato de API, decisões aprovadas, PRD) pode
+esclarecer definição, precondição e observabilidade, sempre com trecho conferido. Sem
+declaração, vale HUM-003 (contexto, sem autoridade). Conflito com a spec nunca é resolvido pela
+fonte auxiliar.
+
+### HD-04 — Revisor independente: modelo e teto de custo (§15)
+**Recomendação:** o mesmo modelo configurado (`llm.model`), em outra sessão isolada, sem ver a
+decisão inicial; no máximo 1 revisão por decisão sensível e teto padrão de 20 revisões por
+execução (configurável). O custo esperado sobe na proporção das decisões sensíveis; no
+benchmark de 18 critérios, estimativa de +20% a +40% de custo por execução (a medir).
+Alternativa: modelo diferente como revisor (reduz o viés correlacionado, mas o resultado passa
+a depender de dois modelos).
+
+### HD-05 — Material de referência e adjudicação humana (§21, §25, §26)
+1. A "avaliação semântica da 0.1.2" com documentos de naturezas diferentes **não está** no
+   repositório nem nos arquivos do projeto. Se ela existir e puder ser usada, enviar (sem dados
+   corporativos); senão, os SEM-* ficam registrados a partir do prompt e corroborados no código.
+2. Corpus do benchmark: só sintético + projetos públicos já usados (invoice-application commit
+   `adea49f`, benchmark público, PricePulse se for seu e liberado).
+3. O Golden v2 terá ~60 casos sintéticos escritos pelo Claude como **proposta**; a adjudicação
+   é do Tony (ou de quem ele indicar). Sem adjudicação, as metas de precisão/recall ficam "não
+   medidas" e a recomendação final é NO-GO para essas metas.
+4. Metas do §26: as de tolerância zero (liberação indevida, parcial como integral, resultado
+   inventado, regressão de isolamento, 100% rastreado, 100% dos critérios com teste) são
+   impeditivas; as percentuais são impeditivas só depois da adjudicação.
+
+### HD-06 — Backlog fora da 0.2.0
+**Recomendação:** mover para o backlog (não impeditivos): geração paralela por RF (OBS-R4-03),
+histórico de decisões do PRD ao reverter regra (OBS-R4-02), classificação humana de mutantes
+N-05 (OBS-M1-04), filtro de mutantes de configuração (OBS-R4-07). Validações externas V1, V2,
+V8, V11 continuam pendências externas (dependem de conta, SO e política reais).
+
+---
+
+## Escolhas de implementação
+
+### DEC-01 — Documentos em português, nomes de arquivo do prompt
+Os nomes pedidos no prompt (em inglês) foram mantidos; o conteúdo segue a convenção do
+repositório (português). Estados da matriz ficam em inglês, como o prompt definiu.
+
+### DEC-02 — Mapeamento HIST × P × D
+HIST-001..015 correspondem um a um a P-01..P-15 (`docs/mudancas-0.1.1.md`). HIST-016..030
+agrupam D-01..D-22 (`docs/mudancas-0.1.2.md`); cada D-xx também tem linha própria na matriz.
+
+### DEC-03 — Estado das regressões históricas no M0
+Item com teste automatizado nomeado, existente e aprovado na baseline (`evidence/m0/`) fica
+`verified` com essa evidência; todos voltam a ser executados na M6. Item só com validação
+manual fica `specified` até ganhar teste ou validação real nova (AC-002).
+
+### DEC-04 — Verificador da matriz fora do pacote
+`scripts/verificar_rastreabilidade.py` (só biblioteca padrão), porque verifica o processo do
+próprio repositório e não deve ir no ZIP distribuído. Testes em
+`tests/unit/test_rastreabilidade_020.py`.
+
+### DEC-05 — IA real com CLI validado em prefixo temporário
+O container tem o CLI 2.1.337, fora da lista validada. As execuções reais da 0.2.0 usam o
+2.1.336 instalado com `npm install --prefix <tmp>` e `llm.executable`, como na 0.1.2, sem mexer
+na instalação do usuário. Validar uma versão nova continua exigindo o laboratório de isolamento
+e aprovação (HUM-005).
+
+### DEC-06 — Compatibilidade de contratos
+`indicators.v1` não muda. Os contratos de análise, cobertura, geração e manifest recebem campos
+opcionais e `schema_version` 1.2; leitores aceitam 1.0–1.2.
+
+### DEC-07 — Golden v2 em arquivo próprio
+Os casos novos ficam em `golden/semantica-v2.json`, sem alterar `golden/casos.json`, cujas
+aprovações estão presas à versão de cada caso (HUM-004).

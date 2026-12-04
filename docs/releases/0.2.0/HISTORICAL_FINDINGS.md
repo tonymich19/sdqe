@@ -1,0 +1,64 @@
+# SDQE 0.2.0 — Inventário dos achados históricos
+
+A fonte de verdade é `TRACEABILITY.csv` (99 linhas no M0). Este arquivo explica a reconciliação
+e resume. Nenhum achado foi apagado; duplicados estão ligados por `relacionado:`.
+
+## Legenda de `evidence_status`
+
+| Valor | Significado |
+| --- | --- |
+| `confirmado_em_teste` | há teste automatizado nomeado, existente e aprovado na baseline |
+| `confirmado_em_validacao_real` | só validação real registrada (sem teste automatizado) |
+| `confirmado_no_codigo` | a causa técnica foi localizada no código da 0.1.3 durante o M0 |
+| `confirmado_em_benchmark` | medido em benchmark real gravado |
+| `confirmado_no_relatorio` | registrado num relatório histórico; não reproduzido no M0 |
+| `observado_em_avaliacao` | observado em avaliação real em que **a classificação foi feita por IA**; julgamento semântico sujeito a validação humana |
+| `relatado_prompt` | trazido pelo prompt da 0.2.0; causa ainda **hipótese** |
+| `pendente_externo` | depende de recurso que o ambiente não tem |
+| `confirmado_no_ambiente` | observado no container desta sessão |
+
+## Resumo por grupo
+
+| Grupo | Linhas | Origem | Estado no M0 |
+| --- | --- | --- | --- |
+| HIST-001..015 | 15 | P-01..P-15 (`docs/mudancas-0.1.1.md`) | 12 `verified` (teste na baseline); HIST-008, 012, 013 `specified` (só validação manual; AC-002) |
+| HIST-016..030 | 15 | D-01..D-22 agrupados (`docs/mudancas-0.1.2.md`) | 14 `verified`; HIST-028 `specified` |
+| D-01..D-22 | 22 | `docs/mudancas-0.1.2.md`, um a um | 21 `verified` (23 testes nomeados conferidos); D-16 `specified` |
+| SEM-001..018 | 18 | prompt §6, corroborados no código e nos relatórios | `specified` (requisito e critérios escritos no M1) |
+| OBS-R4-* | 8 | rodada 4 de estresse (pontos abertos) | ligados a SEM-* ou propostos ao backlog (HD-06) |
+| OBS-R6-* | 5 | rodada 6 de estabilidade | ligados a SEM-*; OBS-R6-05 impede usar decisões simuladas como referência |
+| OBS-M1-* | 5 | encerramento do M1 do dashboard | encaminhados ao roadmap do dashboard ou backlog; OBS-M1-05 limitação aceita (HUM-008) |
+| OBS-V-01/02/08/11 | 4 | pendências V1, V2, V8, V11 | `external_issue`, roteiro corporativo |
+| OBS-VAL-*, OBS-DOC-*, OBS-ENV-01, OBS-PEND-01 | 7 | validação 0.1.2, divergências do M0, ambiente, aplicações pendentes | ver matriz |
+
+## SEM-*: o que está comprovado e o que é hipótese
+
+| Achado | Causa técnica comprovada no código? | Onde |
+| --- | --- | --- |
+| SEM-001 | sim | `CATEGORY_SEVERITY` + `blocked_sets` em `src/sdqe/agents/spec_analyzer.py` |
+| SEM-002 | sim | unidade de decisão é o critério; débito já registrado em `decisoes-de-implementacao.md` §9 |
+| SEM-003 | parcial | um alerta por termo; o recorte variável foi medido na rodada 6 (classificação por IA) |
+| SEM-004 | sim | moldes fixos em `_checks_to_findings` |
+| SEM-005 | sim | `pipeline.py` imprime "(os demais seguem)" sem checar se algum segue |
+| SEM-006 | sim | `rejection_signal == "nao_fixado"` exige código, status ou mensagem |
+| SEM-007 | parcial | não há registro de fontes; a regra HUM-003 é deliberada (por isso HD-03) |
+| SEM-008 | sim | parser só RF/CA e PRD |
+| SEM-009 | sim (medido) | benchmark-0.1.1: 15 de 18 critérios oscilam; bloqueio estável ~99% |
+| SEM-010, SEM-011 | sim | parser sem aplicabilidade; sem grafo de dependências |
+| SEM-012 | sim | só spec + PRD |
+| SEM-013, SEM-014, SEM-018 | **hipótese** | relatados no prompt; a rodada 6 mostra o mecanismo parecido em `testability` (perguntas v2–v4), mas sem caso que prove no analisador |
+| SEM-015 | sim (medido) | revocação de Critical não medida por falta de Critical confirmado na referência |
+| SEM-016 | parcial | conversores do ensaio existem (`converter*.py`); efeito observado por IA |
+| SEM-017 | sim | `Alert.location` tem linha e termo, sem trecho por comportamento |
+
+A "avaliação semântica da 0.1.2 com documentos de naturezas diferentes" citada no prompt não foi
+encontrada (BASELINE §6). Pedido em HD-05.
+
+## Duplicações relacionadas (não descartadas)
+
+- HIST-015 ↔ SEM-009 ↔ OBS-R4-01 ↔ OBS-R6-01/03: variabilidade semântica.
+- SEM-003 ↔ OBS-R4-04 ↔ OBS-R6-02: alertas e esclarecimentos repetidos.
+- SEM-007 ↔ OBS-R4-08: contexto/premissas fora da fonte.
+- HIST-001 ↔ OBS-V-01/02/08/11: isolamento real ainda pendente de recursos externos.
+- OBS-R4-07 ↔ OBS-M1-03: mutantes de configuração/equivalentes.
+- HIST-021 ↔ OBS-ENV-01: CLI não validado no container.

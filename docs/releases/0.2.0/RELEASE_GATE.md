@@ -1,0 +1,48 @@
+# SDQE 0.2.0 — Release Gate (definição de pronto)
+
+A 0.2.0 só pode ser recomendada como GO quando **todas** as condições abaixo forem verdadeiras e
+comprovadas por evidência em `evidence/`. Nenhuma condição sai daqui sem decisão registrada em
+`DECISIONS.md` e aprovação do Tony. Mesmo com GO, merge, tag e release dependem de ordem
+explícita do Tony.
+
+## Condições objetivas
+
+| # | Condição | Como verificar | Estado |
+| --- | --- | --- | --- |
+| G-01 | Todos os achados conhecidos registrados | `TRACEABILITY.csv` contém HIST-001..030, D-01..D-22, SEM-001..018 e as observações; `python scripts/verificar_rastreabilidade.py` sem problemas | parcial (M0) |
+| G-02 | Itens impeditivos (P0) corrigidos e verificados | `python scripts/verificar_rastreabilidade.py --estrito` sem problemas | aberto |
+| G-03 | Critérios obrigatórios atendidos | todos os AC de `ACCEPTANCE_CRITERIA.md` com teste existente e aprovado (nenhum `planejado:`) | aberto |
+| G-04 | Regressões aplicáveis passando | `scripts/verificar.sh` completo, sem falha; `REGRESSION_PLAN.md` executado na M6 | baseline ok |
+| G-05 | Funcionalidades existentes disponíveis | os 20 comandos de `sdqe --help` da 0.1.3 continuam, com os testes de integração atuais | baseline ok |
+| G-06 | Isolamento validado | testes de isolamento + validação real com CLI validado (AC-153), sem regressão | aberto |
+| G-07 | Cobertura parcial representada corretamente | AC-110..AC-114 aprovados; métrica "parcial declarada integral" = 0 | aberto |
+| G-08 | Nenhuma oficialização indevida | concordância ≠ aprovação (AC-083); gate oficial (AC-073, HIST-026) | aberto |
+| G-09 | Nenhum resultado esperado inventado na referência | AC-061, AC-163; auditoria do Golden v2 | aberto |
+| G-10 | Evolução mensurável no benchmark | `BENCHMARK_PROTOCOL.md` executado; metas do §26 conforme HD-05 | aberto |
+| G-11 | Riscos restantes documentados | `RISKS.md` atualizado; todo `remaining_risk` da matriz revisto | parcial |
+| G-12 | Aprovações humanas registradas | HD-01..HD-06 convertidas em HUM-xxx; Golden v2 adjudicado | aberto |
+| G-13 | Documentação coerente com a implementação | README, guia, compatibilidade, CHANGELOG revisados; DIV-01..06 resolvidas | aberto |
+| G-14 | Pacote de distribuição validado | ZIP + BUILD, instalação limpa e reinstalação (AC-190) | aberto |
+| G-15 | CI aprovado | último commit da branch com CI verde | aberto |
+
+## Pendências impeditivas abertas (P0)
+
+Lista mantida em sincronia com a matriz; o verificador reprova se um P0 aberto faltar aqui.
+
+| Achado | Por que impede | Destino |
+| --- | --- | --- |
+| SEM-001 | bloqueio do critério inteiro por um Critical parcial | M3, depende de HD-01 |
+| SEM-002 | sem testabilidade parcial por comportamento | M3/M5 |
+| SEM-009 | instabilidade das decisões | M4, depende de HD-02 e HD-04 |
+| SEM-015 | precisão e recall não medidos com referência humana | M1/M7, depende de HD-05 |
+| OBS-R4-01 | revalidação instável (mesma causa de SEM-009) | M4 |
+| OBS-R6-05 | aprovações e decisões simuladas no histórico não podem virar referência | M1 (Golden v2) |
+| HIST-008 | resíduos em `~/.claude/projects` sem teste automatizado | M6 (AC-002) |
+| HIST-012 | diagnóstico de autenticação no instalador sem teste | M6 (AC-002) |
+| HIST-013 | Quickstart reproduzível só validado manualmente | M6 (AC-002) |
+| HIST-028 | instalação limpa e reinstalação sem teste | M6 (AC-002) |
+| D-16 | dica de `env_extra` na falha de autenticação sem teste | M6 (AC-002) |
+
+## Recomendação
+
+Estado atual: **NO-GO** (iniciativa no M1). A recomendação final sai no `FINAL_REPORT.md` (M8).

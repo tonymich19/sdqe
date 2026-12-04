@@ -1,0 +1,53 @@
+# SDQE 0.2.0 — Progresso real
+
+Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque concluído com evidência.
+
+## Estado geral (04/12/2026, ~22:45 UTC)
+
+| Etapa | Estado | Evidência |
+| --- | --- | --- |
+| M0 Contexto e baseline | **concluída** | `BASELINE.md`, `evidence/m0/`, matriz com 99 achados, verificador com testes |
+| M1 Especificação e referência | **em andamento**: especificação, critérios, arquitetura, protocolo e pedido de decisões prontos; Golden v2 não iniciado | `SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`, `DECISIONS.md` |
+| M2..M8 | não iniciadas | — |
+
+## M0 — feito
+
+- Contexto reconstruído: repositório (`864b61b`, 0.1.3), memória do projeto, PRs #1–#6,
+  relatórios das rodadas 1–6, benchmark 0.1.1, validação 0.1.2, encerramento do M1.
+- Baseline: 925 aprovados, 1 pulado, cobertura 93,53%, ruff e mypy limpos.
+- Divergências DIV-01..06 registradas (`BASELINE.md` §5).
+- Inventário: HIST-001..030, D-01..D-22, SEM-001..018, 31 observações (`TRACEABILITY.csv`).
+  Os 23 testes de regressão nomeados da 0.1.2 e os testes de P-01..P-15 conferidos.
+- Verificador `scripts/verificar_rastreabilidade.py` + `tests/unit/test_rastreabilidade_020.py`
+  (26 testes). TDD: o teste que exige o verificador no `verificar.sh` falhou antes da mudança
+  (`evidence/m0/tdd-vermelho-verificar-sh.txt`). `verificar.sh` e CI rodam o verificador.
+
+## M1 — feito até agora
+
+- `SPECIFICATION.md`: REQ-01..REQ-21.
+- `ACCEPTANCE_CRITERIA.md`: 84 critérios; 79 testes planejados e os existentes ligados.
+- `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `RISKS.md`, `REGRESSION_PLAN.md`,
+  `BENCHMARK_PROTOCOL.md`, `RELEASE_GATE.md`.
+- `DECISIONS.md`: HUM-001..009 recuperadas com fonte; HD-01..HD-06 pendentes (pedido único ao
+  Tony); DEC-01..07.
+
+## Arquivos modificados nesta iniciativa
+
+- novos: `docs/releases/0.2.0/*`, `scripts/verificar_rastreabilidade.py`,
+  `tests/unit/test_rastreabilidade_020.py`
+- alterados: `scripts/verificar.sh`, `.github/workflows/ci.yml` (verificador e ruff no script)
+- **nenhum** código de `src/` alterado (regra da seção 31).
+
+## Testes executados
+
+| Quando | Comando | Resultado |
+| --- | --- | --- |
+| M0 baseline | `scripts/verificar.sh` em `864b61b` | 925 passaram, 1 pulado, 93,53% |
+| M0 TDD | `pytest tests/unit/test_rastreabilidade_020.py` antes da mudança do `verificar.sh` | 25 passaram, 1 falhou (esperado) |
+| M0 fim | `scripts/verificar.sh` na branch | 951 passaram (925 + 26 novos), 1 pulado, 93,53%; verificador sem problemas (`evidence/m0/verificar-fim-m0.txt`) |
+
+## Pendências
+
+- Decisões HD-01..HD-06 (Tony).
+- Golden v2 (M1), proposta a ser adjudicada.
+- Verificador em modo `--estrito` falha por desenho até o fim (testes planejados e P0 abertos).

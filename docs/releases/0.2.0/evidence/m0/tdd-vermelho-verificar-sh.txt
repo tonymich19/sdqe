@@ -1,0 +1,12 @@
+.........................F                                               [100%]
+=================================== FAILURES ===================================
+_____________________ test_verificar_sh_roda_o_verificador _____________________
+
+    def test_verificar_sh_roda_o_verificador() -> None:
+        script = (ROOT / "scripts" / "verificar.sh").read_text("utf-8")
+>       assert "verificar_rastreabilidade.py" in script
+E       assert 'verificar_rastreabilidade.py' in '#!/usr/bin/env bash\n# RNF05/RNF06: verificações de qualidade do próprio SDQE. Rode antes de cada commit.\nset -euo pipefail\nruff check src tests\nruff format --check src tests\nmypy src\npytest --cov --cov-fail-under=90 "$@"\n'
+
+tests/unit/test_rastreabilidade_020.py:274: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_rastreabilidade_020.py::test_verificar_sh_roda_o_verificador

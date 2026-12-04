@@ -250,6 +250,11 @@ mutação de código, que pergunta o mesmo sobre o código.
   ("não define o formato da rejeição") como limite técnico, o que rebaixava critérios de API
   para manual. Lacunas agora vão num campo próprio (`spec_gaps`), aparecem nos motivos e não
   mudam a classe; limite técnico é só de ambiente (diálogo do sistema, impressora, dispositivo).
+- Perguntas v3 e v4: a v2 ainda deixava a IA listar o documento OpenAPI ausente como
+  dependência externa. A v3 disse "serviços em execução" e a IA passou a listar a própria
+  aplicação, rebaixando todos os critérios de API. A v4 define dependência externa como algo
+  fora do sistema testado que o teste não pode criar (terceiros, hardware, pessoa). Lição: o
+  texto das perguntas muda a classificação; cada mudança sobe `questions_version`.
 
 ### 6.6 Benchmark de estabilidade (`sdqe benchmark --execucoes N --paralelo K`) [Implementação 04/12]
 

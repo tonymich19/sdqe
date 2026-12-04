@@ -36,7 +36,7 @@ from sdqe.redaction import redact
 
 Interface = Literal["api", "funcao", "arquivo", "ui_web", "visual_ou_fisico", "outro"]
 Kind = Literal["automatico", "manual", "hibrido", "indeterminado"]
-QUESTIONS_VERSION = "3"
+QUESTIONS_VERSION = "4"
 
 # Interfaces que as integrações de teste do SDQE alcançam hoje (executores de teste de
 # código). UI web exige automação de navegador, que nenhuma integração configura.
@@ -110,9 +110,10 @@ Q3 interface: por onde o resultado é observado: "api" (HTTP), "funcao" (chamada
    papel, tela do sistema operacional) ou "outro".
 Q5 human_judgment: a conferência exige julgamento humano (aparência, legibilidade,
    "parece correto")? Se sim, diga por quê em human_judgment_reason.
-Q6 external_dependencies: serviços em execução, hardware ou pessoas de que o teste depende
-   no momento de rodar. Documento ou informação que falta à especificação NÃO é dependência:
-   vai em spec_gaps.
+Q6 external_dependencies: só o que está FORA do sistema testado e não pode ser criado pelo
+   próprio teste: serviço de terceiros (pagamento, e-mail), hardware ou uma pessoa. A própria
+   aplicação, seu banco de dados, dados de teste e o navegador NÃO contam. Documento ou
+   informação que falta à especificação também não: vai em spec_gaps.
 Q7 parts: se o critério mistura partes observáveis por programa e partes que não são,
    liste cada parte (trecho do critério), se é observável por programa e sua interface.
 Q8 technical_limits: SÓ limites de ambiente que impedem um programa de observar o resultado

@@ -33,7 +33,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from sdqe.adapters.base import TechAdapter, criterion_ids_in
-from sdqe.contracts import ExecutionReport, TestOutcome
+from sdqe.contracts import ExecutionReport, MutationStatus, TestOutcome
 from sdqe.contracts.spec import SpecDocument
 from sdqe.contracts.spec_mutation import SpecMutationReport
 from sdqe.mutation.engine import temporary_copy
@@ -296,10 +296,25 @@ def _match(test_id: str, table: dict[str, tuple[str, list[TestDefect], str]]) ->
     return next((k for k in table if k and k in test_id), None)
 
 
-def _killers(spec_report: SpecMutationReport | None) -> set[str] | None:
+def _killers(spec_report: SpecMutationReport | None) -> tuple[set[str], set[str]] | None:
+    """(testes que mataram mutante, critérios com mutante válido) ou None sem relatório."""
     if spec_report is None:
         return None
-    return {t for m in spec_report.mutants for t in m.killing_tests}
+    valid = {MutationStatus.KILLED, MutationStatus.SURVIVED}
+    measured = {m.mutant.criterion_id for m in spec_report.mutants if m.status in valid}
+    return {t for m in spec_report.mutants for t in m.killing_tests}, measured
+
+
+def _detects(
+    test_id: str, crit: list[str], killers: tuple[set[str], set[str]] | None
+) -> bool | None:
+    """True se matou um mutante; False só se o critério teve mutante válido e não matou."""
+    if killers is None:
+        return None
+    killed_by, measured = killers
+    if test_id in killed_by:
+        return True
+    return False if set(crit) & measured else None
 
 
 def latest_spec_mutation(project: Project) -> SpecMutationReport | None:
@@ -378,7 +393,7 @@ def qualify(
                 level=level,
                 defects=defects,
                 runs=outcomes,
-                detects_violation=None if killers is None else tid in killers,
+                detects_violation=_detects(tid, crit, killers),
                 partial_coverage=bool(partial and set(crit) & partial),
                 static_analysis=kind,  # type: ignore[arg-type]
             )
@@ -387,7 +402,8 @@ def qualify(
     for cid in sorted(known):
         mine = [t for t in tests if cid in t.criterion_ids]
         best = max((LEVELS.index(t.level) for t in mine), default=None)
-        det = None if killers is None else any(t.detects_violation for t in mine)
+        flags = [t.detects_violation for t in mine if t.detects_violation is not None]
+        det = any(flags) if flags else None
         criteria.append(
             CriterionQuality(
                 criterion_id=cid,

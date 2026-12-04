@@ -52,6 +52,29 @@ def test_escada_de_niveis_separa_passou_de_qualificado(app_python: Path, tmp_pat
         ),
         encoding="utf-8",
     )
+    impl = [
+        ("SM-CA-002-0a3e7deb", "quantidade <= estoque", "quantidade < estoque"),
+        (
+            "SM-CA-004-24da4f49",
+            "return cadastrado and valor >= 100",
+            "return cadastrado and valor >= 100 and valor != 150",
+        ),
+    ]
+    (app_python / ".sdqe/mutantes-spec.json").write_text(
+        json.dumps(
+            {
+                "implementations": [
+                    {
+                        "mutant_id": m,
+                        "origin": "fixture",
+                        "edits": [{"file": "app/estoque.py", "old": o, "new": n}],
+                    }
+                    for m, o, n in impl
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
     spec_report = run_spec_mutations(project, ctx.adapter, SpecMutationConfig(), None)
     _flaky(app_python, tmp_path / "marcador")
     q = qualify(
@@ -67,8 +90,14 @@ def test_escada_de_niveis_separa_passou_de_qualificado(app_python: Path, tmp_pat
     assert by["test_sem_criterio"].level == "passou"
     assert by["test_ca_004_nao_cadastrado_paga_frete"].partial_coverage
     assert q.suite == "experimental"
-    assert by["test_ca_001_recusa_acima_do_estoque"].detects_violation is False
+    # Sem mutante válido de CA-001, "detecta violação" não foi medido (nunca "não").
+    assert by["test_ca_001_recusa_acima_do_estoque"].detects_violation is None
+    assert by["test_ca_002_aceita_igual_ao_estoque"].detects_violation is True
+    assert by["test_ca_004_nao_cadastrado_paga_frete"].detects_violation is False
     crit = {c.criterion_id: c for c in q.criteria}
+    assert crit["CA-002"].detects_violation is True
+    assert crit["CA-004"].detects_violation is False
+    assert crit["CA-001"].detects_violation is None
     assert crit["CA-004"].partial_coverage
     assert crit["CA-003"].qualified_tests == 1
 

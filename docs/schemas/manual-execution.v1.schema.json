@@ -1,0 +1,174 @@
+{
+  "$defs": {
+    "ManualResult": {
+      "additionalProperties": false,
+      "description": "Resultado de um roteiro manual, lido do arquivo preenchido pela pessoa.",
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pendente",
+            "passou",
+            "falhou",
+            "invalido",
+            "desatualizado"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence"
+        },
+        "executed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executed By"
+        },
+        "executed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executed At"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "path",
+        "status"
+      ],
+      "title": "ManualResult",
+      "type": "object"
+    },
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "manual_execution",
+      "default": "manual_execution",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "results": {
+      "items": {
+        "$ref": "#/$defs/ManualResult"
+      },
+      "title": "Results",
+      "type": "array"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StepError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "results"
+  ],
+  "title": "ManualExecutionReport",
+  "type": "object",
+  "$id": "sdqe/manual-execution/1.0"
+}

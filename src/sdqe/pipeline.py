@@ -11,6 +11,10 @@ Escolhas de implementação:
   a diferença vira um relatório de impacto e os requisitos alterados têm seus testes
   gerados de novo (a especificação alimenta os testes; mudanças provocam revisão).
 * Todo JSON gravado passa pelo mascaramento de segredos.
+* Com PRD configurado, o ciclo segue as etapas de ``docs/fluxo.md``: PRD analisado e
+  dúvidas registradas -> spec validada e comparada com o PRD -> testes e roteiros gerados
+  só a partir da spec validada -> classificação aprovada por pessoa -> resultados
+  automáticos e manuais separados, com origem provável de cada falha.
 """
 
 from __future__ import annotations
@@ -27,9 +31,10 @@ from typing import Literal, TypeVar
 
 from pydantic import BaseModel
 
-from sdqe import __version__
+from sdqe import __version__, approvals
 from sdqe.adapters import TechAdapter, get_adapter
-from sdqe.agents import coverage_impact, spec_analyzer, test_executor, test_generator
+from sdqe.agents import coverage_impact, prd_analysis, spec_analyzer, test_executor, test_generator
+from sdqe.agents.spec_analyzer import PrdContext
 from sdqe.contracts import (
     AnalysisReport,
     CoverageReport,
@@ -37,21 +42,32 @@ from sdqe.contracts import (
     GenerationReport,
     ImpactReport,
     InputVersions,
+    ManualExecutionReport,
     MutationReport,
+    PrdAnalysisReport,
+    PrdDecision,
     RunManifest,
     RunStatus,
     Severity,
+    SpecDocument,
     StepError,
+    TestKind,
 )
 from sdqe.llm.claude_cli import ClaudeCLI, StructuredLLM
 from sdqe.mutation.engine import run_mutations
-from sdqe.project import Project, input_versions
+from sdqe.prd.parser import PrdDocument, parse_decisions, parse_prd
+from sdqe.project import ConfigError, Project, input_versions
 from sdqe.redaction import redact, redact_obj
 from sdqe.spec.parser import parse_file, parse_text
 
 T = TypeVar("T")
 StepState = Literal["ok", "falhou", "pulado"]
-NON_BLOCKING_ERRORS = {"alerta_semantico_descartado"}
+NON_BLOCKING_ERRORS = {
+    "alerta_semantico_descartado",
+    "pergunta_descartada",
+    "decisao_sem_pergunta",
+    "decisao_incompleta",
+}
 
 
 @dataclass
@@ -171,16 +187,86 @@ def _snapshot_meta(project: Project) -> Path:
     return project.state_dir / "estado" / "especificacao-anterior.json"
 
 
-def run_cycle(
+def _prd_snapshot(project: Project) -> Path:
+    return project.state_dir / "estado" / "prd-anterior.md"
+
+
+def _load_prd(project: Project) -> PrdDocument | None:
+    cfg = project.config.prd
+    if cfg is None:
+        return None
+    return parse_prd(project.inside(cfg.path).read_text(encoding="utf-8"), cfg.path)
+
+
+def _prd_step(
+    ctx: RunContext, spec: SpecDocument | None
+) -> tuple[PrdDocument | None, PrdAnalysisReport | None]:
+    """Etapas 1 e 2: perguntas sobre o PRD e situação de cada regra."""
+    cfg = ctx.project.config.prd
+    if cfg is None:
+        return None, None
+    holder: dict[str, PrdDocument] = {}
+
+    def run() -> PrdAnalysisReport:
+        prd = _load_prd(ctx.project)
+        assert prd is not None  # noqa: S101 - cfg conferido acima
+        holder["prd"] = prd
+        decisions: list[PrdDecision] = []
+        dec_errors: list[StepError] = []
+        if cfg.decisions and ctx.project.inside(cfg.decisions).is_file():
+            decisions, dec_errors = parse_decisions(
+                ctx.project.inside(cfg.decisions).read_text(encoding="utf-8")
+            )
+        return prd_analysis.analyze_prd(
+            prd,
+            decisions,
+            dec_errors,
+            ctx.project.inside(cfg.questions),
+            spec,
+            ctx.llm,
+            decisions_path=cfg.decisions,
+        )
+
+    report = ctx.step("prd_analysis", run)
+    return holder.get("prd"), report
+
+
+def run_prd(ctx: RunContext) -> RunManifest:
+    """Só as etapas 1 e 2: o que perguntar antes de escrever a spec."""
+    project = ctx.project
+    spec = parse_file(project.spec_path).document if project.spec_path.is_file() else None
+    if project.config.prd is None:
+        raise ConfigError("configure o bloco 'prd' no sdqe.json")
+    _prd_step(ctx, spec)
+    return ctx.finish(input_versions(project, spec.sha256 if spec else ""))
+
+
+def _approved_kinds(project: Project, doc: SpecDocument) -> dict[str, TestKind]:
+    valid = approvals.valid_approvals(project, doc) or {}
+    return {cid: rec.decided for cid, rec in valid.items()}
+
+
+def _proposed_kinds(project: Project, doc: SpecDocument) -> dict[str, TestKind]:
+    current = {c.id: approvals.criterion_sha(r.id, c) for r, c in doc.all_criteria()}
+    return {
+        p.criterion_id: p.proposed
+        for p in approvals.load_proposals(project)
+        if current.get(p.criterion_id) == p.criterion_sha256
+    }
+
+
+def run_cycle(  # noqa: PLR0915
     ctx: RunContext, *, generate: bool = True, execute: bool = True, mutate: bool = False
 ) -> RunManifest:
-    """Ciclo curto: especificação -> alertas -> (impacto) -> testes -> resultados -> cobertura."""
+    """Ciclo curto: (PRD) -> especificação -> alertas -> (impacto) -> testes -> resultados."""
     project, adapter = ctx.project, ctx.adapter
     spec_text = project.spec_path.read_text(encoding="utf-8")
     parsed = parse_text(spec_text, project.config.spec)
     doc = parsed.document
 
-    analysis = ctx.step("analysis", lambda: spec_analyzer.analyze(parsed, ctx.llm))
+    prd_doc, prd_report = _prd_step(ctx, doc)
+    prd_ctx = PrdContext(prd_doc, prd_report) if prd_doc and prd_report else None
+    analysis = ctx.step("analysis", lambda: spec_analyzer.analyze(parsed, ctx.llm, prd_ctx))
 
     impact_report: ImpactReport | None = None
     snap = _snapshot_path(project)
@@ -188,6 +274,11 @@ def run_cycle(
     if snap.is_file():
         before = parse_file(snap).document
         prev = InputVersions.model_validate_json(_snapshot_meta(project).read_text("utf-8"))
+        prd_before = (
+            parse_prd(_prd_snapshot(project).read_text(encoding="utf-8"), "anterior")
+            if _prd_snapshot(project).is_file()
+            else None
+        )
         impact_report = ctx.step(
             "impact",
             lambda: coverage_impact.impact(
@@ -196,6 +287,7 @@ def run_cycle(
                 coverage_impact.tests_by_criterion(project, adapter),
                 prev,
                 input_versions(project, doc.sha256),
+                coverage_impact.prd_rules_changed(prd_before, prd_doc),
             ),
         )
         if impact_report:
@@ -206,13 +298,18 @@ def run_cycle(
     else:
         ctx.skip("impact")
 
+    approved = _approved_kinds(project, doc)
     generation: GenerationReport | None = None
     if generate and analysis is not None and ctx.llm is not None:
         llm = ctx.llm
         generation = ctx.step(
             "generation",
-            lambda: test_generator.generate(doc, analysis, project, adapter, llm, force=changed),
+            lambda: test_generator.generate(
+                doc, analysis, project, adapter, llm, force=changed, approved=approved
+            ),
         )
+        if generation is not None:
+            approvals.save_proposals(project, generation.proposals)
     else:
         ctx.skip("generation")
 
@@ -222,8 +319,33 @@ def run_cycle(
     else:
         ctx.skip("execution")
 
+    manual: ManualExecutionReport | None = None
+    if project.manual_dir.is_dir():
+        manual = ctx.step("manual_execution", lambda: test_executor.read_manual(project, doc))
+
+    # Critério que mudou sem o teste ser refeito: uma falha dele aponta para o teste.
+    regenerated = {
+        f.requirement_id for f in (generation.files if generation else []) if f.status == "gerado"
+    }
+    stale = {
+        c.criterion_id
+        for c in (impact_report.criteria if impact_report else [])
+        if c.change.value != "removido" and c.requirement_id not in regenerated
+    }
     if analysis is not None:
-        ctx.step("coverage", lambda: coverage_impact.coverage(doc, analysis, generation, execution))
+        ctx.step(
+            "coverage",
+            lambda: coverage_impact.coverage(
+                doc,
+                analysis,
+                generation,
+                execution,
+                manual=manual,
+                approvals=approvals.valid_approvals(project, doc),
+                proposed=_proposed_kinds(project, doc),
+                stale=stale,
+            ),
+        )
     else:
         ctx.skip("coverage")
 
@@ -236,6 +358,8 @@ def run_cycle(
         snap.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(project.spec_path, snap)
         _snapshot_meta(project).write_text(inputs.model_dump_json(indent=2), encoding="utf-8")
+        if project.config.prd is not None and prd_report is not None:
+            shutil.copyfile(project.inside(project.config.prd.path), _prd_snapshot(project))
     return manifest
 
 
@@ -266,8 +390,23 @@ def run_mutation_only(ctx: RunContext) -> RunManifest:
     return ctx.finish(input_versions(ctx.project, doc.sha256))
 
 
-def summarize(ctx: RunContext, manifest: RunManifest) -> str:
+def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
     lines = [f"SDQE {__version__} · execução {manifest.run_id} · {manifest.status.value}"]
+    pr = ctx.reports.get("prd_analysis")
+    if isinstance(pr, PrdAnalysisReport):
+        lines.append(
+            f"PRD: {len(pr.rules)} regras · liberadas para a spec: "
+            f"{', '.join(pr.ready_rules) or 'nenhuma'} · aguardando resposta: "
+            f"{', '.join(pr.pending_rules) or 'nenhuma'}"
+        )
+        for q in pr.questions:
+            if q.status == "aberta":
+                lines.append(
+                    f"  [{q.severity.value}] {q.id} ({q.rule_id}, linha {q.line}): {q.question}"
+                )
+                lines.append(f'    trecho: "{q.excerpt}"')
+        if pr.premature_spec:
+            lines.append("  Spec escrita antes do esclarecimento: " + ", ".join(pr.premature_spec))
     a = ctx.reports.get("analysis")
     if isinstance(a, AnalysisReport):
         n = {s: sum(1 for x in a.alerts if x.severity is s) for s in Severity}
@@ -289,6 +428,20 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:
                 )
             )
             lines.append(f"  [{al.severity.value}] {loc}: {al.message}")
+            if al.prd_reference and al.prd_reference.excerpt:
+                ref = al.prd_reference
+                where = f", linha {ref.line}" if ref.line else ""
+                lines.append(f'    PRD {ref.rule_id}{where}: "{ref.excerpt}"')
+        if a.blocked_criteria:
+            lines.append(
+                f"Critérios bloqueados por Critical: {', '.join(a.blocked_criteria)} "
+                "(os demais seguem)"
+            )
+        for cl in a.clarifications:
+            where = cl.criterion_id or cl.requirement_id
+            lines.append(f"  Esclarecer {where} (linha {cl.line}): {cl.question}")
+        if a.prd_comparison == "nao_aplicavel":
+            lines.append("Comparação com PRD: não aplicável (projeto sem PRD)")
     i = ctx.reports.get("impact")
     if isinstance(i, ImpactReport):
         if i.unchanged:
@@ -305,6 +458,10 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:
                     f"  {cc.criterion_id} {cc.change.value}{gap}; revisar: "
                     f"{', '.join(cc.tests_to_review) or 'nenhum teste'}"
                 )
+            if i.prd_rules_changed:
+                lines.append(f"  Regras do PRD alteradas: {', '.join(i.prd_rules_changed)}")
+            if i.criteria_to_revalidate:
+                lines.append(f"  Critérios revalidados: {', '.join(i.criteria_to_revalidate)}")
     g = ctx.reports.get("generation")
     if isinstance(g, GenerationReport):
         for f in g.files:
@@ -314,6 +471,12 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:
             lines.append(f"Testes {f.requirement_id}: {f.status} {f.path or ''}{extra}{why}")
         if g.skipped_blocked:
             lines.append(f"Sem testes por alerta Critical: {', '.join(g.skipped_blocked)}")
+        for prop in g.proposals:
+            deps = f"; depende de: {', '.join(prop.dependencies)}" if prop.dependencies else ""
+            lines.append(
+                f"  Proposta {prop.criterion_id}: {prop.proposed} ({prop.reason or 'sem motivo'})"
+                f"{deps}"
+            )
     e = ctx.reports.get("execution")
     if isinstance(e, ExecutionReport):
         tot = len(e.results)
@@ -329,9 +492,18 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:
                 )
     c = ctx.reports.get("coverage")
     if isinstance(c, CoverageReport):
-        lines.append(f"Cobertura: {c.summary}")
+        lines.append(f"Cobertura automática: {c.summary}")
         if c.uncovered_criteria:
             lines.append(f"  Critérios sem teste: {', '.join(c.uncovered_criteria)}")
+        if c.manual_summary:
+            lines.append(f"Testes manuais: {c.manual_summary}")
+        if c.pending_approval:
+            lines.append("Classificação aguardando aprovação: " + ", ".join(c.pending_approval))
+        for fail in c.failures:
+            lines.append(
+                f"  Falha {fail.criterion_id} ({fail.kind}, {fail.item}): origem provável "
+                f"{fail.origin} — {fail.basis}. Verificar de novo: {'; '.join(fail.recheck)}"
+            )
     m = ctx.reports.get("mutation")
     if isinstance(m, MutationReport):
         lines.append(
@@ -356,11 +528,19 @@ def exit_code(ctx: RunContext, manifest: RunManifest) -> int:
     a = ctx.reports.get("analysis")
     e = ctx.reports.get("execution")
     c = ctx.reports.get("coverage")
-    if isinstance(a, AnalysisReport) and a.blocked_requirements:
+    if isinstance(a, AnalysisReport) and (a.blocked_requirements or a.blocked_criteria):
+        return 1
+    pr = ctx.reports.get("prd_analysis")
+    if isinstance(pr, PrdAnalysisReport) and (pr.pending_rules or pr.premature_spec):
         return 1
     if isinstance(e, ExecutionReport) and not e.global_success:
         return 1
-    if isinstance(c, CoverageReport) and c.uncovered_criteria:
+    if isinstance(c, CoverageReport) and (c.uncovered_criteria or c.pending_approval):
+        return 1
+    me = ctx.reports.get("manual_execution")
+    if isinstance(me, ManualExecutionReport) and any(
+        r.status in ("falhou", "invalido") for r in me.results
+    ):
         return 1
     m = ctx.reports.get("mutation")
     if isinstance(m, MutationReport) and not m.reference_passed:

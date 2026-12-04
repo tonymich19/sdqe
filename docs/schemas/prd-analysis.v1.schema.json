@@ -1,0 +1,372 @@
+{
+  "$defs": {
+    "PrdDecision": {
+      "additionalProperties": false,
+      "description": "Resposta registrada por pessoa responsável (o SDQE só lê, nunca escreve).",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "question_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Question Id"
+        },
+        "rule_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rule Id"
+        },
+        "owner": {
+          "title": "Owner",
+          "type": "string"
+        },
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "question_id",
+        "rule_id",
+        "owner",
+        "answer",
+        "line"
+      ],
+      "title": "PrdDecision",
+      "type": "object"
+    },
+    "PrdQuestion": {
+      "additionalProperties": false,
+      "description": "Pergunta concreta sobre uma regra do PRD, sempre com o trecho que a motivou.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity",
+          "description": "Critical: impede escrever a parte da spec que depende da regra."
+        },
+        "category": {
+          "enum": [
+            "ausente",
+            "ambigua",
+            "contraditoria"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "aberta",
+            "respondida"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "decision_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decision Id"
+        }
+      },
+      "required": [
+        "id",
+        "rule_id",
+        "severity",
+        "category",
+        "question",
+        "excerpt",
+        "line",
+        "status"
+      ],
+      "title": "PrdQuestion",
+      "type": "object"
+    },
+    "PrdRuleStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "status": {
+          "description": "pendente: há pergunta Critical aberta; a parte da spec não pode ser escrita",
+          "enum": [
+            "clara",
+            "pendente",
+            "esclarecida",
+            "nao_analisada"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "open_questions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Open Questions",
+          "type": "array"
+        },
+        "decisions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Decisions",
+          "type": "array"
+        },
+        "spec_requirements": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Spec Requirements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rule_id",
+        "title",
+        "line",
+        "sha256",
+        "status"
+      ],
+      "title": "PrdRuleStatus",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "Critical",
+        "Warning",
+        "Info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "prd_analysis",
+      "default": "prd_analysis",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "prd_path": {
+      "title": "Prd Path",
+      "type": "string"
+    },
+    "prd_sha256": {
+      "title": "Prd Sha256",
+      "type": "string"
+    },
+    "decisions_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Decisions Path"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/PrdRuleStatus"
+      },
+      "title": "Rules",
+      "type": "array"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/PrdQuestion"
+      },
+      "title": "Questions",
+      "type": "array"
+    },
+    "decisions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PrdDecision"
+      },
+      "title": "Decisions",
+      "type": "array"
+    },
+    "ready_rules": {
+      "description": "Regras liberadas para escrever a spec.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Ready Rules",
+      "type": "array"
+    },
+    "pending_rules": {
+      "description": "Regras com dúvida Critical aberta.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Pending Rules",
+      "type": "array"
+    },
+    "premature_spec": {
+      "default": [],
+      "description": "Requisitos da spec escritos a partir de regra ainda pendente.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Premature Spec",
+      "type": "array"
+    },
+    "semantic_review": {
+      "enum": [
+        "executada",
+        "nao_executada",
+        "falhou",
+        "reaproveitada"
+      ],
+      "title": "Semantic Review",
+      "type": "string"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StepError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "prd_path",
+    "prd_sha256",
+    "decisions_path",
+    "rules",
+    "questions",
+    "ready_rules",
+    "pending_rules",
+    "semantic_review"
+  ],
+  "title": "PrdAnalysisReport",
+  "type": "object",
+  "$id": "sdqe/prd-analysis/1.0"
+}

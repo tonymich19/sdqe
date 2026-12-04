@@ -163,7 +163,10 @@ def test_revisao_semantica_deriva_severidade_e_descarta_ids_inexistentes(fake_ll
     assert ("SUGESTAO_CLAREZA", "Info", "CA-002") in sev
     assert len(rep.alerts) == 3
     assert rep.errors[0].code == "alerta_semantico_descartado"
-    assert rep.blocked_requirements == ["RF-001"]  # Warning/Info não bloqueiam
+    # D08 redefinida em 04/12/2026: o Critical bloqueia só o critério afetado (CA-001);
+    # Warning e Info não bloqueiam, e o CA-002 do mesmo requisito segue.
+    assert rep.blocked_requirements == []
+    assert rep.blocked_criteria == ["CA-001"]
     loc = next(a for a in rep.alerts if a.location.criterion_id == "CA-001").location
     assert loc.line == 9  # linha calculada pelo SDQE, não pelo modelo
     assert rep.semantic_review == "executada"

@@ -1,5 +1,26 @@
 {
   "$defs": {
+    "ApprovalConfig": {
+      "additionalProperties": false,
+      "description": "Aprovação humana da classificação automático/manual (etapa 6).",
+      "properties": {
+        "file": {
+          "default": "sdqe-aprovacoes.json",
+          "title": "File",
+          "type": "string"
+        },
+        "approvers": {
+          "description": "pessoas designadas; vazio = qualquer nome informado",
+          "items": {
+            "type": "string"
+          },
+          "title": "Approvers",
+          "type": "array"
+        }
+      },
+      "title": "ApprovalConfig",
+      "type": "object"
+    },
     "CommandConfig": {
       "additionalProperties": false,
       "description": "Bloco ``command`` do ``sdqe.json`` (usado só com ``\"adapter\": \"comando\"``).",
@@ -176,6 +197,41 @@
       },
       "title": "MutationConfig",
       "type": "object"
+    },
+    "PrdConfig": {
+      "additionalProperties": false,
+      "description": "PRD do time de produto e onde ficam as respostas às dúvidas (etapas 1 e 2).",
+      "properties": {
+        "path": {
+          "description": "PRD em Markdown com regras '## RN-001 — Título'",
+          "title": "Path",
+          "type": "string"
+        },
+        "decisions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "decisões vinculadas '## DEC-001 — Título' (opcional)",
+          "title": "Decisions"
+        },
+        "questions": {
+          "default": "sdqe-prd-perguntas.json",
+          "description": "perguntas já feitas; versione junto com o PRD para manter os IDs",
+          "title": "Questions",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "PrdConfig",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -276,6 +332,33 @@
         }
       ],
       "default": null
+    },
+    "prd": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PrdConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "approval": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ApprovalConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "manual_tests_dir": {
+      "default": "testes-manuais",
+      "title": "Manual Tests Dir",
+      "type": "string"
     }
   },
   "required": [

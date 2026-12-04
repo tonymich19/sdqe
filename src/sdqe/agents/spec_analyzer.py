@@ -10,18 +10,37 @@ Fronteira (escolha de implementação):
   -> ``Warning``; sugestão de clareza -> ``Info``.
 * Alertas do modelo que citem requisitos ou critérios inexistentes são descartados e
   contados em ``errors``; a localização (linha) é sempre calculada pelo SDQE.
+* Um ``Critical`` bloqueia só o critério afetado; um ``Critical`` do requisito inteiro
+  (sem critérios, ID repetido, origem pendente no PRD) bloqueia todos os critérios dele.
+  Os demais critérios seguem (D08 redefinida pelo Tony em 04/12/2026).
+* Com PRD configurado, a spec também é comparada com o PRD (etapa 4): verificações
+  programadas de origem e uma comparação feita pelo Claude Code CLI que aponta omissões,
+  contradições e comportamentos acrescentados sem respaldo, sempre com o trecho do PRD
+  conferido pelo SDQE.
 """
 
 from __future__ import annotations
 
 import json
 from collections import Counter
+from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from sdqe.contracts import Alert, AnalysisReport, Location, Severity, SpecDocument, StepError
+from sdqe.contracts import (
+    Alert,
+    AnalysisReport,
+    Location,
+    PrdAnalysisReport,
+    PrdReference,
+    Severity,
+    SpecClarification,
+    SpecDocument,
+    StepError,
+)
 from sdqe.llm.claude_cli import LLMError, StructuredLLM
+from sdqe.prd.parser import PrdDocument, normalize
 from sdqe.spec.parser import ParseIssue, ParseResult
 
 _ISSUE_SEVERITY: dict[str, Severity] = {
@@ -77,6 +96,8 @@ testes automatizados confiáveis. Categorias:
 - CRITERIO_SEM_CONDICAO_OU_RESULTADO: critério sem condição ou sem resultado esperado.
 - AMBIGUIDADE: mais de uma leitura possível, mas ainda dá para testar a leitura provável.
 - SUGESTAO_CLAREZA: melhoria de redação que não impede entender a regra.
+Indique sempre o critério afetado (criterion_id); use null só quando o problema atinge
+todos os critérios do requisito.
 Regras: use exatamente os IDs existentes; não invente valores de negócio (limites,
 idades, percentuais) nem nas sugestões; formule a dúvida como pergunta. Se não houver
 problema, devolva lista vazia. Responda em português.
@@ -231,14 +252,299 @@ def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[
     return alerts, errors
 
 
+# ---------------------------------------------------------------- comparação com o PRD
+
+
+@dataclass(frozen=True)
+class PrdContext:
+    document: PrdDocument
+    report: PrdAnalysisReport
+
+
+PrdCategory = Literal["OMISSAO", "CONTRADICAO", "ACRESCIMO_SEM_RESPALDO"]
+
+
+class PrdFinding(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    category: PrdCategory
+    requirement_id: str = Field(description="ID exato do requisito da spec")
+    criterion_id: str | None = Field(default=None, description="ID exato do critério, ou null")
+    rule_id: str = Field(description="Regra do PRD comparada, ex.: RN-001")
+    prd_excerpt: str | None = Field(
+        default=None,
+        description="Trecho literal do PRD ou da decisão; obrigatório em OMISSAO e CONTRADICAO",
+    )
+    message: str = Field(description="O que diverge, em uma ou duas frases, em português")
+
+
+class PrdComparison(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    findings: list[PrdFinding]
+
+
+PRD_PROMPT = """Você é o Agente 1 do SDQE. Compare cada parte da spec com as regras do PRD de
+onde ela veio e com as decisões registradas para essas regras. Aponte somente:
+- OMISSAO: o PRD ou a decisão exige algo que a spec não diz.
+- CONTRADICAO: a spec diz algo incompatível com o PRD ou com a decisão.
+- ACRESCIMO_SEM_RESPALDO: a spec acrescenta um comportamento que nem o PRD nem as decisões
+  sustentam (indique o critério que acrescenta).
+Em OMISSAO e CONTRADICAO, copie em prd_excerpt um trecho LITERAL do PRD ou da decisão.
+Use exatamente os IDs existentes. Não invente valores de negócio. Sem divergência, devolva
+lista vazia. Responda em português.
+
+PARTES DA SPEC COM SUAS ORIGENS:
+{payload}
+"""
+
+_PRD_SEVERITY: dict[str, Severity] = {
+    "CONTRADICAO": Severity.CRITICAL,
+    "OMISSAO": Severity.WARNING,
+}
+
+
+def _prd_alert(
+    sev: Severity,
+    code: str,
+    msg: str,
+    line: int | None,
+    req: str | None,
+    ca: str | None = None,
+    ref: PrdReference | None = None,
+    suggestion: str | None = None,
+) -> Alert:
+    return Alert(
+        id="",
+        severity=sev,
+        code=code,
+        message=msg,
+        location=Location(line=line, requirement_id=req, criterion_id=ca),
+        source="comparacao_prd",
+        suggestion=suggestion,
+        prd_reference=ref,
+    )
+
+
+def _prd_structural(doc: SpecDocument, prd: PrdContext) -> list[Alert]:
+    alerts: list[Alert] = []
+    status = {r.rule_id: r for r in prd.report.rules}
+    questions = {q.id: q for q in prd.report.questions}
+    for r in doc.requirements:
+        if not r.prd_rules:
+            alerts.append(
+                _prd_alert(
+                    Severity.WARNING,
+                    "SEM_ORIGEM_NO_PRD",
+                    "O requisito não indica de qual regra do PRD veio; não dá para comparar.",
+                    r.line,
+                    r.id,
+                    suggestion="Inclua a seção '### Origem no PRD' com '- RN-000'.",
+                )
+            )
+        for rid in r.prd_rules:
+            st = status.get(rid)
+            rule = prd.document.rule(rid)
+            if st is None or rule is None:
+                alerts.append(
+                    _prd_alert(
+                        Severity.CRITICAL,
+                        "ORIGEM_INEXISTENTE",
+                        f"A origem {rid} não existe no PRD.",
+                        r.line,
+                        r.id,
+                    )
+                )
+            elif st.status == "pendente":
+                open_q = [questions[q] for q in st.open_questions if q in questions]
+                first = open_q[0] if open_q else None
+                alerts.append(
+                    _prd_alert(
+                        Severity.CRITICAL,
+                        "ESCRITA_ANTES_DO_ESCLARECIMENTO",
+                        f"Esta parte foi escrita a partir de {rid}, que ainda tem dúvida "
+                        f"aberta ({', '.join(q.id for q in open_q)}). Confirme com a pessoa "
+                        "responsável e registre a resposta antes de manter o texto.",
+                        r.line,
+                        r.id,
+                        ref=PrdReference(
+                            rule_id=rid,
+                            line=first.line if first else rule.line,
+                            excerpt=first.excerpt if first else None,
+                        ),
+                        suggestion=first.question if first else None,
+                    )
+                )
+            elif st.status == "nao_analisada":
+                alerts.append(
+                    _prd_alert(
+                        Severity.WARNING,
+                        "ORIGEM_NAO_ANALISADA",
+                        f"A regra {rid} mudou e ainda não foi analisada; a comparação "
+                        "com o PRD ficou incompleta.",
+                        r.line,
+                        r.id,
+                        ref=PrdReference(rule_id=rid, line=rule.line),
+                    )
+                )
+    used = {rid for r in doc.requirements for rid in r.prd_rules}
+    for st in prd.report.rules:
+        if st.status in ("clara", "esclarecida") and st.rule_id not in used:
+            alerts.append(
+                _prd_alert(
+                    Severity.INFO,
+                    "REGRA_SEM_SPEC",
+                    f"A regra {st.rule_id} está liberada, mas nenhuma parte da spec a cita.",
+                    None,
+                    None,
+                    ref=PrdReference(rule_id=st.rule_id, line=st.line),
+                )
+            )
+    return alerts
+
+
+def _prd_semantic(
+    doc: SpecDocument, prd: PrdContext, llm: StructuredLLM
+) -> tuple[list[Alert], list[StepError]] | None:
+    ready = set(prd.report.ready_rules)
+    decisions = prd.report.decisions
+    payload = []
+    for r in doc.requirements:
+        origins = [rid for rid in r.prd_rules if rid in ready]
+        if not origins:
+            continue
+        payload.append(
+            {
+                "id": r.id,
+                "titulo": r.title,
+                "descricao": r.description,
+                "criterios": [{"id": c.id, "texto": c.text} for c in r.criteria],
+                "origem": [
+                    {
+                        "regra": rid,
+                        "texto": rule.text,
+                        "decisoes": [
+                            {"id": d.id, "resposta": d.answer}
+                            for d in decisions
+                            if d.rule_id == rid
+                        ],
+                    }
+                    for rid in origins
+                    if (rule := prd.document.rule(rid)) is not None
+                ],
+            }
+        )
+    if not payload:
+        return None
+    result = llm.ask(
+        PRD_PROMPT.format(payload=json.dumps(payload, ensure_ascii=False, indent=1)),
+        PrdComparison,
+        task="comparar_prd",
+    )
+    alerts: list[Alert] = []
+    errors: list[StepError] = []
+    for f in result.findings:
+        req = doc.requirement(f.requirement_id)
+        crit = next((c for c in req.criteria if c.id == f.criterion_id), None) if req else None
+        rule = prd.document.rule(f.rule_id)
+        valid = req is not None and rule is not None and f.rule_id in req.prd_rules
+        valid = valid and (f.criterion_id is None or crit is not None)
+        line: int | None = None
+        if valid and rule is not None and f.prd_excerpt:
+            line = rule.locate(f.prd_excerpt)
+            in_decision = any(
+                normalize(f.prd_excerpt) in normalize(d.answer)
+                for d in decisions
+                if d.rule_id == f.rule_id
+            )
+            valid = line is not None or in_decision
+        elif f.category != "ACRESCIMO_SEM_RESPALDO":
+            valid = False
+        if not valid or req is None:
+            errors.append(
+                StepError(
+                    step="analise",
+                    code="alerta_semantico_descartado",
+                    message=f"Comparação com o PRD citou ID ou trecho que não confere "
+                    f"({f.requirement_id} / {f.criterion_id} / {f.rule_id}); descartada.",
+                    detail=f"{f.message} | trecho: {f.prd_excerpt}",
+                )
+            )
+            continue
+        sev = _PRD_SEVERITY.get(f.category) or (
+            Severity.CRITICAL if crit is not None else Severity.WARNING
+        )
+        alerts.append(
+            _prd_alert(
+                sev,
+                f.category,
+                f.message,
+                crit.line if crit else req.line,
+                req.id,
+                crit.id if crit else None,
+                ref=PrdReference(rule_id=f.rule_id, line=line, excerpt=f.prd_excerpt),
+            )
+        )
+    return alerts, errors
+
+
 _ORDER = {Severity.CRITICAL: 0, Severity.WARNING: 1, Severity.INFO: 2}
 
 
-def analyze(parsed: ParseResult, llm: StructuredLLM | None) -> AnalysisReport:
+def blocked_sets(doc: SpecDocument, alerts: list[Alert]) -> tuple[list[str], list[str]]:
+    """Critérios bloqueados e requisitos sem nenhum critério liberado."""
+    crit_block: set[str] = set()
+    req_block: set[str] = set()
+    for a in alerts:
+        if a.severity is not Severity.CRITICAL or not a.location.requirement_id:
+            continue
+        if a.location.criterion_id:
+            crit_block.add(a.location.criterion_id)
+        else:
+            req_block.add(a.location.requirement_id)
+    blocked_criteria: set[str] = set(crit_block)
+    blocked_reqs: list[str] = []
+    for r in doc.requirements:
+        ids = {c.id for c in r.criteria}
+        if r.id in req_block:
+            blocked_criteria |= ids
+        if r.id in req_block or (ids and ids <= blocked_criteria):
+            blocked_reqs.append(r.id)
+    return sorted(set(blocked_reqs)), sorted(blocked_criteria)
+
+
+def clarifications(doc: SpecDocument, alerts: list[Alert]) -> list[SpecClarification]:
+    """Cada Critical vira um pedido de esclarecimento do critério afetado, com o trecho."""
+    out: list[SpecClarification] = []
+    for a in alerts:
+        rid = a.location.requirement_id
+        req = doc.requirement(rid) if rid else None
+        if a.severity is not Severity.CRITICAL or req is None:
+            continue
+        crit = next((c for c in req.criteria if c.id == a.location.criterion_id), None)
+        out.append(
+            SpecClarification(
+                alert_id=a.id,
+                requirement_id=req.id,
+                criterion_id=crit.id if crit else None,
+                line=a.location.line,
+                excerpt=crit.text if crit else f"{req.id} — {req.title}",
+                question=a.suggestion or a.message,
+            )
+        )
+    return out
+
+
+def analyze(
+    parsed: ParseResult, llm: StructuredLLM | None, prd: PrdContext | None = None
+) -> AnalysisReport:
     doc = parsed.document
     alerts = _structural(doc, parsed.issues)
     errors: list[StepError] = []
     semantic: Literal["executada", "nao_executada", "falhou"] = "nao_executada"
+    # Sem PRD, a spec é validada sozinha (clareza, consistência, testabilidade) e a
+    # comparação fica "não aplicável": nada bloqueia por falta de PRD.
+    comparison: Literal["executada", "nao_executada", "falhou", "nao_aplicavel"] = (
+        "nao_aplicavel" if prd is None else "nao_executada"
+    )
     if llm is not None and doc.requirements:
         try:
             extra, errs = _semantic(doc, llm)
@@ -250,22 +556,35 @@ def analyze(parsed: ParseResult, llm: StructuredLLM | None) -> AnalysisReport:
             errors.append(
                 StepError(step="analise", code=exc.code, message=exc.message, detail=exc.detail)
             )
+    if prd is not None:
+        alerts += _prd_structural(doc, prd)
+        if llm is not None:
+            try:
+                res = _prd_semantic(doc, prd, llm)
+            except LLMError as exc:
+                comparison = "falhou"
+                errors.append(
+                    StepError(step="analise", code=exc.code, message=exc.message, detail=exc.detail)
+                )
+            else:
+                if res is not None:
+                    alerts += res[0]
+                    errors += res[1]
+                    comparison = "executada"
     alerts.sort(key=lambda a: (_ORDER[a.severity], a.location.line or 0, a.code))
     numbered = [a.model_copy(update={"id": f"AL-{i:03d}"}) for i, a in enumerate(alerts, 1)]
-    blocked = sorted(
-        {
-            a.location.requirement_id
-            for a in numbered
-            if a.severity is Severity.CRITICAL and a.location.requirement_id
-        }
-    )
+    blocked, blocked_criteria = blocked_sets(doc, numbered)
     return AnalysisReport(
+        clarifications=clarifications(doc, numbered),
         spec_path=doc.path,
         spec_sha256=doc.sha256,
         requirements_found=[r.id for r in doc.requirements],
         criteria_found=[c.id for _, c in doc.all_criteria()],
         alerts=numbered,
         blocked_requirements=blocked,
+        blocked_criteria=blocked_criteria,
         semantic_review=semantic,
+        prd_sha256=prd.report.prd_sha256 if prd else None,
+        prd_comparison=comparison,
         errors=errors,
     )

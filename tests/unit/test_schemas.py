@@ -7,7 +7,18 @@ from pathlib import Path
 
 import pytest
 
-from sdqe.contracts import AnalysisReport, CoverageReport, ExecutionReport, MutationReport
+from sdqe.contracts import (
+    AnalysisReport,
+    ClassificationApprovals,
+    CoverageReport,
+    ExecutionReport,
+    GenerationReport,
+    ImpactReport,
+    ManualExecutionReport,
+    MutationReport,
+    PrdAnalysisReport,
+    RunManifest,
+)
 
 DOCS = Path(__file__).resolve().parents[2] / "docs" / "schemas"
 
@@ -19,6 +30,12 @@ DOCS = Path(__file__).resolve().parents[2] / "docs" / "schemas"
         ("execution", ExecutionReport),
         ("coverage", CoverageReport),
         ("mutation", MutationReport),
+        ("generation", GenerationReport),
+        ("impact", ImpactReport),
+        ("run", RunManifest),
+        ("prd-analysis", PrdAnalysisReport),
+        ("classification-approvals", ClassificationApprovals),
+        ("manual-execution", ManualExecutionReport),
     ],
 )
 def test_schema_publicado_esta_atualizado(name: str, model: type) -> None:

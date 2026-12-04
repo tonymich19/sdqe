@@ -1,6 +1,7 @@
 """Linha de comando do SDQE.
 
-Comandos: ``ciclo`` (fluxo principal), ``analisar``, ``impacto``, ``mutar``, ``iniciar``.
+Comandos: ``prd`` (perguntas antes da spec), ``ciclo`` (fluxo principal), ``analisar``,
+``aprovar`` (classificação automático/manual), ``impacto``, ``mutar``, ``iniciar``.
 Códigos de saída: 0 sem problemas; 1 problemas de qualidade; 2 execução incompleta ou erro
 de configuração.
 """
@@ -12,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-from sdqe import __version__
+from sdqe import __version__, approvals
 from sdqe.adapters import REGISTRY
 from sdqe.pipeline import (
     build_context,
@@ -20,9 +21,11 @@ from sdqe.pipeline import (
     run_cycle,
     run_impact,
     run_mutation_only,
+    run_prd,
     summarize,
 )
-from sdqe.project import CONFIG_NAME, ConfigError
+from sdqe.project import CONFIG_NAME, ConfigError, Project
+from sdqe.spec.parser import parse_file
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -30,6 +33,13 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"sdqe {__version__}")
     p.add_argument("--projeto", type=Path, default=Path("."), help="raiz da aplicação avaliada")
     sub = p.add_subparsers(dest="cmd", required=True)
+    q = sub.add_parser("prd", help="analisa o PRD e lista as perguntas antes da spec")
+    q.add_argument("--sem-ia", action="store_true")
+    ap = sub.add_parser("aprovar", help="aprova ou corrige a classificação de critérios")
+    ap.add_argument("criterios", nargs="+", help="IDs, ex.: CA-001 CA-002")
+    ap.add_argument("--por", required=True, help="pessoa designada que decide")
+    ap.add_argument("--tipo", choices=["automatico", "manual"], help="corrige a proposta")
+    ap.add_argument("--motivo", help="obrigatório quando corrige a proposta")
     c = sub.add_parser("ciclo", help="especificação -> alertas -> testes -> resultados")
     c.add_argument("--sem-ia", action="store_true", help="só análise estrutural e execução")
     c.add_argument("--sem-execucao", action="store_true")
@@ -76,13 +86,28 @@ def _init(root: Path, adapter: str) -> int:
     return 0
 
 
+def _approve(root: Path, args: argparse.Namespace) -> int:
+    project = Project.load(root)
+    doc = parse_file(project.spec_path).document
+    records = approvals.approve(project, doc, args.criterios, args.por, args.tipo, args.motivo)
+    for r in records:
+        what = f"corrigida de {r.proposed} para {r.decided}" if r.corrected else r.decided
+        print(f"{r.criterion_id}: classificação {what}, registrada por {r.approved_by}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     root: Path = args.projeto
     if args.cmd == "iniciar":
         return _init(root, args.integracao)
     try:
-        if args.cmd == "ciclo":
+        if args.cmd == "aprovar":
+            return _approve(root, args)
+        if args.cmd == "prd":
+            ctx = build_context(root, "prd", use_llm=not args.sem_ia)
+            manifest = run_prd(ctx)
+        elif args.cmd == "ciclo":
             ctx = build_context(root, "ciclo", use_llm=not args.sem_ia)
             manifest = run_cycle(
                 ctx, generate=not args.sem_ia, execute=not args.sem_execucao, mutate=args.mutacao

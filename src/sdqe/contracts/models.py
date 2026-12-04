@@ -55,14 +55,38 @@ class Location(_Strict):
     criterion_id: str | None = None
 
 
+class PrdReference(_Strict):
+    """Trecho do PRD (ou decisão vinculada) que motivou uma pergunta ou um alerta."""
+
+    rule_id: str
+    line: int | None = Field(default=None, ge=1)
+    excerpt: str | None = Field(
+        default=None, description="Texto copiado literalmente do PRD; conferido pelo SDQE"
+    )
+
+
 class Alert(_Strict):
     id: str
     severity: Severity
     code: str
     message: str
     location: Location
-    source: Literal["estrutural", "semantica"]
+    source: Literal["estrutural", "semantica", "comparacao_prd"]
     suggestion: str | None = None
+    prd_reference: PrdReference | None = None
+
+
+class SpecClarification(_Strict):
+    """Lacuna da própria spec encaminhada para esclarecimento, critério por critério."""
+
+    alert_id: str
+    requirement_id: str
+    criterion_id: str | None = Field(
+        description="None só quando a lacuna atinge o requisito inteiro"
+    )
+    line: int | None = Field(default=None, ge=1)
+    excerpt: str = Field(description="Texto da spec que motivou a dúvida")
+    question: str
 
 
 class AnalysisReport(Envelope):
@@ -73,13 +97,100 @@ class AnalysisReport(Envelope):
     criteria_found: list[str]
     alerts: list[Alert]
     blocked_requirements: list[str] = Field(
-        description="Requisitos com alerta Critical: não recebem testes gerados."
+        description="Requisitos com todos os critérios bloqueados por Critical: não recebem "
+        "testes gerados."
+    )
+    blocked_criteria: list[str] = Field(
+        default=[],
+        description="Critérios afetados por alerta Critical: não recebem testes; os demais "
+        "critérios do mesmo requisito seguem.",
     )
     semantic_review: Literal["executada", "nao_executada", "falhou"]
+    prd_sha256: str | None = None
+    prd_comparison: Literal["executada", "nao_executada", "falhou", "nao_aplicavel"] = (
+        "nao_aplicavel"
+    )
+    clarifications: list[SpecClarification] = Field(
+        default=[],
+        description="Critérios encaminhados para esclarecimento; os demais seguem.",
+    )
+    errors: list[StepError] = []
+
+
+# ---------------------------------------------------------------- Agente 1: PRD
+
+
+class PrdQuestion(_Strict):
+    """Pergunta concreta sobre uma regra do PRD, sempre com o trecho que a motivou."""
+
+    id: str
+    rule_id: str
+    severity: Severity = Field(
+        description="Critical: impede escrever a parte da spec que depende da regra."
+    )
+    category: Literal["ausente", "ambigua", "contraditoria"]
+    question: str
+    excerpt: str
+    line: int = Field(ge=1)
+    status: Literal["aberta", "respondida"]
+    decision_id: str | None = None
+
+
+class PrdDecision(_Strict):
+    """Resposta registrada por pessoa responsável (o SDQE só lê, nunca escreve)."""
+
+    id: str
+    question_id: str | None
+    rule_id: str | None
+    owner: str
+    answer: str
+    date: str | None = None
+    line: int = Field(ge=1)
+
+
+class PrdRuleStatus(_Strict):
+    rule_id: str
+    title: str
+    line: int = Field(ge=1)
+    sha256: str
+    status: Literal["clara", "pendente", "esclarecida", "nao_analisada"] = Field(
+        description="pendente: há pergunta Critical aberta; a parte da spec não pode ser escrita"
+    )
+    open_questions: list[str] = []
+    decisions: list[str] = []
+    spec_requirements: list[str] = []
+
+
+class PrdAnalysisReport(Envelope):
+    kind: Literal["prd_analysis"] = "prd_analysis"
+    prd_path: str
+    prd_sha256: str
+    decisions_path: str | None
+    rules: list[PrdRuleStatus]
+    questions: list[PrdQuestion]
+    decisions: list[PrdDecision] = []
+    ready_rules: list[str] = Field(description="Regras liberadas para escrever a spec.")
+    pending_rules: list[str] = Field(description="Regras com dúvida Critical aberta.")
+    premature_spec: list[str] = Field(
+        default=[],
+        description="Requisitos da spec escritos a partir de regra ainda pendente.",
+    )
+    semantic_review: Literal["executada", "nao_executada", "falhou", "reaproveitada"]
     errors: list[StepError] = []
 
 
 # ---------------------------------------------------------------- Agente 2
+
+
+TestKind = Literal["automatico", "manual"]
+
+
+class ManualScript(_Strict):
+    """Roteiro manual proposto pelo gerador a partir do critério da spec validada."""
+
+    preconditions: list[str] = Field(min_length=1)
+    steps: list[str] = Field(min_length=1)
+    expected: str = Field(min_length=1)
 
 
 class CriterionPlan(_Strict):
@@ -87,6 +198,12 @@ class CriterionPlan(_Strict):
     automatable: bool
     reason: str | None = None
     test_names: list[str] = []
+    dependencies: list[str] = []
+    manual_script: ManualScript | None = None
+    manual_path: str | None = None
+    approved_kind: TestKind | None = Field(
+        default=None, description="Classificação aprovada por pessoa usada nesta geração."
+    )
 
     @model_validator(mode="after")
     def _check(self) -> CriterionPlan:
@@ -95,6 +212,41 @@ class CriterionPlan(_Strict):
         if self.automatable and not self.test_names:
             raise ValueError("critério automatizável precisa de ao menos um teste")
         return self
+
+
+class ClassificationProposal(_Strict):
+    criterion_id: str
+    requirement_id: str
+    criterion_sha256: str
+    proposed: TestKind
+    reason: str | None
+    dependencies: list[str] = []
+
+
+class ApprovalRecord(_Strict):
+    """Decisão de pessoa designada sobre a classificação proposta (etapa 6)."""
+
+    criterion_id: str
+    criterion_sha256: str = Field(description="Muda quando o critério muda: aprovação expira.")
+    proposed: TestKind
+    decided: TestKind
+    corrected: bool
+    reason: str | None = None
+    approved_by: str
+    approved_at: datetime
+
+    @model_validator(mode="after")
+    def _reason_on_correction(self) -> ApprovalRecord:
+        if self.corrected != (self.proposed != self.decided):
+            raise ValueError("'corrected' deve indicar se a decisão difere da proposta")
+        if self.corrected and not (self.reason and self.reason.strip()):
+            raise ValueError("correção da classificação precisa de motivo")
+        return self
+
+
+class ClassificationApprovals(Envelope):
+    kind: Literal["classification_approvals"] = "classification_approvals"
+    records: list[ApprovalRecord] = []
 
 
 class GeneratedTestFile(_Strict):
@@ -112,6 +264,13 @@ class GenerationReport(Envelope):
     adapter: str
     files: list[GeneratedTestFile]
     skipped_blocked: list[str] = Field(description="Requisitos bloqueados por Critical.")
+    skipped_criteria: list[str] = Field(
+        default=[], description="Critérios bloqueados por Critical; os demais seguiram."
+    )
+    proposals: list[ClassificationProposal] = []
+    spec_sha256: str | None = Field(
+        default=None, description="Versão da spec validada usada como única fonte dos testes."
+    )
     errors: list[StepError] = []
 
 
@@ -163,7 +322,37 @@ class ExecutionReport(Envelope):
         return self
 
 
+class ManualResult(_Strict):
+    """Resultado de um roteiro manual, lido do arquivo preenchido pela pessoa."""
+
+    criterion_id: str
+    path: str
+    status: Literal["pendente", "passou", "falhou", "invalido", "desatualizado"]
+    observed: str | None = None
+    evidence: str | None = None
+    executed_by: str | None = None
+    executed_at: str | None = None
+    message: str | None = None
+
+
+class ManualExecutionReport(Envelope):
+    kind: Literal["manual_execution"] = "manual_execution"
+    results: list[ManualResult]
+    errors: list[StepError] = []
+
+
 # ---------------------------------------------------------------- Agente 4
+
+
+class FailureTriage(_Strict):
+    """Origem provável de uma falha e o que precisa ser verificado de novo."""
+
+    criterion_id: str
+    kind: TestKind
+    item: str = Field(description="teste automático ou roteiro manual que falhou")
+    origin: Literal["codigo", "spec", "teste"]
+    basis: str
+    recheck: list[str]
 
 
 class CriterionCoverage(_Strict):
@@ -172,6 +361,9 @@ class CriterionCoverage(_Strict):
     status: Literal["coberto", "sem_teste", "avaliacao_humana", "bloqueado_critical"]
     tests: list[TestResult] = []
     note: str | None = None
+    kind: TestKind | None = None
+    approval: Literal["aprovada", "pendente", "nao_exigida"] = "nao_exigida"
+    manual_result: ManualResult | None = None
 
 
 class RequirementCoverage(_Strict):
@@ -191,6 +383,11 @@ class CoverageReport(Envelope):
     uncovered_criteria: list[str]
     tests_without_criterion: list[str] = []
     summary: str
+    manual_summary: str | None = Field(
+        default=None, description="Cenários manuais, sempre separados da cobertura automática."
+    )
+    pending_approval: list[str] = []
+    failures: list[FailureTriage] = []
 
 
 class ChangeKind(StrEnum):
@@ -224,6 +421,11 @@ class ImpactReport(Envelope):
     criteria: list[CriterionChange]
     tests_to_review: list[str]
     unchanged: bool
+    prd_rules_changed: list[str] = []
+    criteria_to_revalidate: list[str] = Field(
+        default=[],
+        description="Critérios atingidos por mudança no PRD ou na spec: validação refeita.",
+    )
 
 
 # ---------------------------------------------------------------- Agente 5
@@ -283,6 +485,7 @@ class InputVersions(_Strict):
     app_sha256: str | None = None
     tests_sha256: str | None = None
     git_commit: str | None = None
+    prd_sha256: str | None = None
     label: str | None = None
 
 

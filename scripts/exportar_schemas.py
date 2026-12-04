@@ -7,11 +7,14 @@ from pathlib import Path
 
 from sdqe.contracts import (
     AnalysisReport,
+    ClassificationApprovals,
     CoverageReport,
     ExecutionReport,
     GenerationReport,
     ImpactReport,
+    ManualExecutionReport,
     MutationReport,
+    PrdAnalysisReport,
     RunManifest,
 )
 from sdqe.project import ProjectConfig
@@ -19,6 +22,9 @@ from sdqe.project import ProjectConfig
 OUT = Path(__file__).resolve().parent.parent / "docs" / "schemas"
 MODELS = {
     "run": RunManifest,
+    "prd-analysis": PrdAnalysisReport,
+    "classification-approvals": ClassificationApprovals,
+    "manual-execution": ManualExecutionReport,
     "analysis": AnalysisReport,
     "generation": GenerationReport,
     "execution": ExecutionReport,

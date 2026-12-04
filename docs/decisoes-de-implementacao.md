@@ -7,6 +7,7 @@ Cada item tem uma origem:
 - **[Recuperada]**: consta do histórico acessível e foi confirmada (D01, D10–D14, D16, D17 do pacote).
 - **[Redefinida 03/12]**: decisão nova, aprovada pelo Tony em 03/12/2026 para substituir um texto original que não foi recuperado. Não é transcrição da conversa original.
 - **[Decidida pelo Tony em 03/12]**: escolha proposta na implementação e aprovada pelo Tony.
+- **[Pedido do Tony em 04/12]**: comportamento pedido pelo Tony em 04/12/2026 (fluxo de `docs/fluxo.md`). O texto em `docs/requisitos.md` ainda precisa da aprovação dele.
 - **[Implementação]**: escolha técnica feita na implementação. Ela não é decisão do Tony, pode ser revista e deve ser aprovada ou ajustada.
 
 ## 1. Arquitetura e fronteiras dos cinco agentes
@@ -19,13 +20,19 @@ Cada item tem uma origem:
 | 4. Cobertura e Impacto | Ligar requisito, critério, teste e resultado; indicar testes a revisar quando a especificação muda | Redefinida 03/12 | `agents/coverage_impact.py`. Não usa IA. A ligação vem do ID do critério no nome do teste. |
 | 5. Mutações | Mutar em cópia temporária, verificar a detecção e calcular o score | Redefinida 03/12 | `mutation/operators.py` e `mutation/engine.py`. Não usa IA. |
 
+- [Pedido do Tony em 04/12] Fluxo PRD (opcional) → esclarecimento → spec → validação → geração → aprovação → execução, descrito em `docs/fluxo.md`. Os cinco agentes continuam os mesmos:
+  - a análise do PRD e a comparação spec–PRD ficam com o Agente 1 (`agents/prd_analysis.py` e `agents/spec_analyzer.py`);
+  - os roteiros manuais e a proposta de classificação ficam com o Agente 2;
+  - a leitura dos resultados manuais fica com o Agente 3;
+  - a cobertura separada, a origem das falhas e a revalidação ficam com o Agente 4.
+- [Implementação] O SDQE não escreve a spec nem responde dúvidas. A etapa 3 é da IA do time. Pôr a redação no SDQE seria uma sexta responsabilidade, e essa decisão é do Tony.
 - [Redefinida 03/12] Python coordena e calcula, o Claude Code CLI interpreta requisitos e cria testes, e o Pydantic valida dados e respostas.
 - [Implementação] O Claude CLI é chamado com `-p --output-format json --json-schema … --tools "" --no-session-persistence`, a partir de um diretório temporário vazio. Sem ferramentas, o modelo não lê nem grava arquivos: quem grava é sempre o Python (RNF02). A validação real está em `docs/validacao-integracao-cli.md`.
 - [Implementação] O SDQE é organizado em módulos: `contracts`, `spec`, `agents`, `adapters`, `mutation`, `llm`, `pipeline` e `cli`. Uma tecnologia nova entra como uma classe em `adapters/` registrada em `REGISTRY`, sem mudar o núcleo (RNF01).
 
 ## 2. Contratos JSON versionados (RNF08)
 
-- [Implementação] Todo documento traz `schema_version: "1.0"`, `kind` e `generated_at`. Os tipos são `run`, `analysis`, `generation`, `execution`, `coverage`, `impact` e `mutation`. Os JSON Schemas estão em `docs/schemas/*.v1.schema.json` e são gerados por `scripts/exportar_schemas.py`. Um teste falha se eles ficarem desatualizados.
+- [Implementação] Todo documento traz `schema_version: "1.0"`, `kind` e `generated_at`. Os tipos são `run`, `analysis`, `generation`, `execution`, `coverage`, `impact`, `mutation`, `prd_analysis`, `classification_approvals` e `manual_execution`. Os três últimos são de 04/12, assim como os campos novos e opcionais de `analysis`, `generation`, `coverage`, `impact` e `run`, que por isso mantêm `1.0`. Os JSON Schemas estão em `docs/schemas/*.v1.schema.json` e são gerados por `scripts/exportar_schemas.py`. Um teste falha se eles ficarem desatualizados.
 - [Implementação] Uma mudança incompatível exige `schema_version` novo. Campos novos e opcionais mantêm `1.0`.
 - [Redefinida 03/12] Os estados de teste são passou, falhou e não executou. Teste que falha ou não executa leva mensagem obrigatória (RF03.2), e o contrato rejeita uma mensagem ausente. O sucesso global só existe quando todos os testes previstos rodam e passam (RF03.3), e o contrato rejeita um sucesso global incoerente com os resultados.
 
@@ -57,7 +64,18 @@ sdqe.json                     configuração (spec, integração, código, teste
 
 ## 4. Especificação e alertas
 
-- [Redefinida 03/12] O formato usa `## RF-001 — Título`, `### Descrição` e `### Critérios de aceite` com `- CA-001: …`. Os IDs `CA-` são únicos no documento. Critical bloqueia só o requisito afetado. Warning e Info não bloqueiam.
+- [Redefinida 03/12] O formato usa `## RF-001 — Título`, `### Descrição` e `### Critérios de aceite` com `- CA-001: …`. Os IDs `CA-` são únicos no documento. Warning e Info não bloqueiam.
+- [Pedido do Tony em 04/12, muda a D08] Um Critical bloqueia só o **critério** afetado, e os demais seguem. Um Critical do requisito inteiro (sem critérios, ID repetido, origem inexistente ou pendente no PRD) bloqueia todos os critérios dele. Cada Critical vira um pedido de esclarecimento em `analysis.clarifications`, com o trecho da spec. O prompt pede ao modelo que sempre indique o critério afetado.
+- [Pedido do Tony em 04/12] O PRD é opcional. Sem PRD, `analysis.prd_comparison` é `nao_aplicavel` e nada bloqueia por isso.
+- [Implementação] PRD: regras `## RN-001 — Título`. Decisões: `## DEC-001 — Título` com `Pergunta`, `Regra`, `Responsável`, `Data` e `Resposta`. Sem `Responsável` ou sem `Resposta`, a decisão é ignorada (`decisao_incompleta`). A spec liga cada parte ao PRD pela seção opcional `### Origem no PRD`.
+- [Implementação] Perguntas do PRD: o modelo propõe a pergunta, a categoria (ausente, ambígua ou contraditória) e o trecho. O Python confere que o trecho existe na regra, calcula a linha e descarta o resto.
+  - Pergunta que impede escrever a parte, ou contradição: Critical. As demais: Warning.
+  - As perguntas ficam em `prd.questions`, que deve ser versionado. A regra só é reanalisada quando seu texto muda, e a numeração continua, para que uma decisão antiga nunca responda uma pergunta nova.
+- [Implementação] Comparação spec–PRD:
+  - `CONTRADICAO` é Critical. `ACRESCIMO_SEM_RESPALDO` é Critical quando aponta um critério. `OMISSAO` é Warning.
+  - Omissão e contradição precisam de trecho literal do PRD ou da decisão, conferido pelo SDQE.
+  - Regra liberada sem spec é Info (`REGRA_SEM_SPEC`), porque a spec pode avançar por partes.
+  - Spec sem origem é Warning (`SEM_ORIGEM_NO_PRD`).
 - [Implementação] Severidade das regras estruturais:
 
 | Código | Severidade | Motivo |
@@ -73,8 +91,23 @@ sdqe.json                     configuração (spec, integração, código, teste
 
 - [Implementação] O comando `sdqe ciclo` executa: análise → impacto (comparado com a última especificação analisada) → geração → execução → cobertura, e opcionalmente mutações.
 - [Implementação] Um requisito cuja impressão digital (título, descrição e critérios) não mudou mantém seus testes. Se mudou, os testes são gerados de novo e o impacto lista os arquivos a revisar. Testes escritos por pessoas, sem o cabeçalho `SDQE-GERADO`, nunca são sobrescritos e entram na cobertura pelo ID no nome.
-- [Implementação] Códigos de saída: 0 sem problemas; 1 problema de qualidade (Critical, teste falhando ou critério sem teste); 2 execução incompleta. Com isso o comando pode rodar em hook ou CI.
-- [Implementação] RF04: cobertura no formato aprovado (`X de Y automatizáveis; Z para avaliação humana`). Critérios de requisitos com Critical são contados à parte, com o acréscimo `; N bloqueados por alerta Critical`.
+- [Implementação] Códigos de saída: 0 sem problemas; 1 problema de qualidade (Critical, regra do PRD pendente, teste falhando, critério sem teste, classificação sem aprovação, resultado manual que falhou ou sem evidência); 2 execução incompleta. Um cenário manual aguardando execução não muda o código. Com isso o comando pode rodar em hook ou CI.
+- [Implementação] RF04: cobertura no formato aprovado (`X de Y automatizáveis; Z para avaliação humana`). Critérios bloqueados por Critical são contados à parte, com o acréscimo `; N bloqueados por alerta Critical`.
+- [Implementação] Geração (etapa 5): `generate` recusa uma análise de outra versão da spec. O requisito vai ao modelo só com os critérios liberados, e a impressão digital inclui a classificação aprovada. Com isso, desbloquear um critério ou corrigir uma classificação gera os testes de novo.
+- [Implementação] Aprovação (etapa 6): a proposta fica em `.sdqe/estado/classificacao-proposta.json`. `sdqe aprovar CA-… --por NOME [--tipo …] [--motivo …]` grava em `approval.file` (versionado).
+  - Só aceita nomes de `approval.approvers`, quando a lista existe.
+  - A correção exige motivo.
+  - O registro guarda o hash do critério, e a aprovação expira quando o critério muda.
+  - Com `approval` configurado, critério sem aprovação vigente aparece em `pending_approval` e o ciclo sai com 1.
+- [Implementação] Roteiros manuais: um arquivo por critério em `manual_tests_dir` (padrão `testes-manuais/`), com cabeçalho `SDQE-GERADO` e o hash do critério.
+  - O SDQE nunca sobrescreve resultado preenchido. Quando o critério muda, o roteiro antigo vai para `historico/` e o resultado vira `desatualizado`.
+  - `passou` ou `falhou` sem resultado observado, evidência e executor vira `invalido`.
+- [Implementação] Origem provável da falha, por regra fixa:
+  - o teste não executou, ou o critério mudou sem o teste ser refeito → `teste`;
+  - o critério tem Warning de clareza → `spec`;
+  - nos demais casos → `codigo`.
+  - Cada falha traz `basis` e `recheck`. É hipótese, não diagnóstico.
+- [Implementação] Revalidação: o ciclo guarda o PRD anterior. Regras alteradas entram em `impact.prd_rules_changed`, e os critérios das partes ligadas a elas, ou alterados na spec, entram em `criteria_to_revalidate`. A análise e a comparação rodam de novo a cada ciclo.
 - [Implementação] RF05: a comparação é feita por ID. Os testes a revisar são achados procurando o ID do critério nos arquivos de teste. Mudança de título ou descrição de um requisito põe em revisão os testes de todos os seus critérios.
 
 ## 6. Mutações (RF06, RNF03)
@@ -116,6 +149,8 @@ sdqe.json                     configuração (spec, integração, código, teste
 
 ## 9. Pendências
 
+- Aprovação do Tony para as verificações novas de `docs/requisitos.md` e para a mudança da D08 (Critical por critério).
+- O fluxo de 04/12 foi testado só com IA simulada (`FakeLLM`) e pytest real. Não foi rodado com o Claude CLI real nem com pessoas, então a qualidade das perguntas e da comparação ainda não foi medida.
 - Critérios de verificação detalhados dos RNF: este arquivo propõe verificações, mas elas não foram aprovadas.
 - Comandos de teste reais, dependências e o contexto de interface (`app_context`) das duas aplicações, quando elas existirem.
 - Valores de negócio das aplicações (idade mínima, faixas de desconto, elegibilidade) ficam nas especificações delas. O núcleo não os define.

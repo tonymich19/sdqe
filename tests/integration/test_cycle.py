@@ -52,6 +52,12 @@ def gen_handler(prompt: str) -> dict[str, object]:
                     "criterion_id": c["id"],
                     "automatable": False,
                     "reason": "exige avaliação humana da mensagem",
+                    "dependencies": ["pessoa para ler a mensagem"],
+                    "manual_script": {
+                        "preconditions": ["cliente sem frete grátis"],
+                        "steps": ["recusar o frete grátis", "ler a mensagem exibida"],
+                        "expected": c["texto"],
+                    },
                 }
             )
     return {"code": code, "criteria": criteria}
@@ -115,7 +121,7 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert m["steps"]["impact"] == "pulado"
     text = summarize(ctx, manifest)
     assert "[Critical]" in text
-    assert "Cobertura: 4 de 4" in text
+    assert "Cobertura automática: 4 de 4" in text
 
     # Ciclo 2 sem mudanças: nada é regenerado, impacto vazio.
     llm.prompts.clear()
@@ -283,7 +289,7 @@ def test_etapa_que_quebra_vira_falhou_e_as_demais_seguem(  # type: ignore[no-unt
 def test_cli_sem_ia_e_impacto(app_python: Path, tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
     assert main(["--projeto", str(app_python), "ciclo", "--sem-ia"]) == 0
     out = capsys.readouterr().out
-    assert "Cobertura: 4 de 4 automatizáveis" in out
+    assert "Cobertura automática: 4 de 4 automatizáveis" in out
     old = tmp_path / "anterior.md"
     old.write_text(
         (app_python / "spec" / "requisitos.md").read_text("utf-8").replace("CA-004", "CA-099"),

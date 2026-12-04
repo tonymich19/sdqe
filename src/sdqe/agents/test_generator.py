@@ -9,7 +9,13 @@ Fronteira (escolha de implementação):
   do critério), grava o arquivo, confere a sintaxe e confirma que o executor reconhece
   os testes (RF02.3). Se falhar, devolve o erro ao modelo uma vez; se falhar de novo, o
   arquivo anterior é restaurado e o requisito fica ``rejeitado``.
-* Requisitos com alerta ``Critical`` não recebem testes; os demais seguem (decisão D08).
+* Só a spec validada alimenta a geração: o PRD nunca entra no pedido ao modelo. Critérios
+  com alerta ``Critical`` ficam de fora; os demais critérios do mesmo requisito seguem
+  (D08 redefinida em 04/12/2026).
+* Para cada critério o modelo propõe a classificação (automático ou manual) com motivo e
+  dependências. Um critério manual recebe um roteiro em Markdown com condições iniciais,
+  passos, resultado esperado e campos para resultado observado e evidência.
+* Se uma pessoa já aprovou ou corrigiu a classificação, a decisão dela é obrigatória.
 * Arquivos gerados levam um cabeçalho ``SDQE-GERADO`` com a impressão digital do
   requisito. Se o requisito não mudou, o arquivo é mantido; arquivos sem o cabeçalho
   (escritos por pessoas) nunca são sobrescritos.
@@ -25,14 +31,19 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from sdqe.adapters.base import TechAdapter, criterion_ids_in
+from sdqe.approvals import criterion_sha
 from sdqe.contracts import (
+    AcceptanceCriterion,
     AnalysisReport,
+    ClassificationProposal,
     CriterionPlan,
     GeneratedTestFile,
     GenerationReport,
+    ManualScript,
     Requirement,
     SpecDocument,
     StepError,
+    TestKind,
 )
 from sdqe.llm.claude_cli import LLMError, StructuredLLM
 from sdqe.project import Project, iter_files
@@ -43,13 +54,29 @@ _HEADER = re.compile(rf"^(?:#|//)\s*{MARKER}\s+(?P<json>\{{.*\}})\s*$", re.M)
 MAX_CONTEXT_CHARS = 60_000
 
 
+class LLMManualScript(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    preconditions: list[str] = Field(description="Condições iniciais para executar")
+    steps: list[str] = Field(description="Passos numeráveis, um por item")
+    expected: str = Field(description="Resultado esperado, tirado só do critério")
+
+
 class LLMCriterionPlan(BaseModel):
     model_config = ConfigDict(extra="forbid")
     criterion_id: str
     automatable: bool
-    reason: str | None = Field(default=None, description="Obrigatório se não automatizável")
+    reason: str | None = Field(
+        default=None, description="Motivo da classificação; obrigatório se não automatizável"
+    )
+    dependencies: list[str] = Field(
+        default_factory=list,
+        description="O que o cenário exige para rodar: dados, ambiente, aparelho, pessoa",
+    )
     test_names: list[str] = Field(
         default_factory=list, description="Nomes/títulos exatos dos testes deste critério"
+    )
+    manual_script: LLMManualScript | None = Field(
+        default=None, description="Obrigatório se não automatizável"
     )
 
 
@@ -62,9 +89,11 @@ class LLMTestFile(BaseModel):
 PROMPT = """Você é o Agente 2 do SDQE. Gere testes automatizados para UM requisito.
 O resultado esperado de cada teste deve vir do critério de aceite, nunca do comportamento
 atual do código: o objetivo é revelar divergências entre especificação e implementação.
-Se um critério exigir avaliação humana ou faltar informação para automatizá-lo, marque
-automatable=false e explique o motivo. Não invente valores de negócio ausentes.
-
+Para cada critério, proponha a classificação: automatable=true (teste automático) ou
+automatable=false (roteiro manual), com motivo e dependências. Critério manual precisa de
+manual_script com condições iniciais, passos e resultado esperado tirado do critério.
+Não invente valores de negócio ausentes.
+{approved}
 {guidance}
 
 Arquivo que será criado (relativo à raiz do projeto): {test_path}
@@ -77,13 +106,16 @@ CONTEXTO DA APLICAÇÃO (interfaces; use apenas para saber como chamar o código
 {feedback}"""
 
 
-def fingerprint(req: Requirement) -> str:
-    data = {
+def fingerprint(req: Requirement, approved: dict[str, TestKind] | None = None) -> str:
+    data: dict[str, object] = {
         "id": req.id,
         "title": req.title,
         "description": req.description,
         "criteria": [[c.id, c.text] for c in req.criteria],
     }
+    mine = {c.id: approved[c.id] for c in req.criteria if approved and c.id in approved}
+    if mine:
+        data["approved"] = mine
     return hashlib.sha256(json.dumps(data, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
@@ -127,18 +159,39 @@ def app_context(project: Project, adapter: TechAdapter) -> str:
     return redact(text) or "(nenhum contexto informado)"
 
 
-def validate_plan(req: Requirement, resp: LLMTestFile) -> list[CriterionPlan]:
+def validate_plan(
+    req: Requirement, resp: LLMTestFile, approved: dict[str, TestKind] | None = None
+) -> list[CriterionPlan]:
     expected = [c.id for c in req.criteria]
     got = [p.criterion_id for p in resp.criteria]
     if sorted(got) != sorted(expected):
         raise ValueError(f"plano deve cobrir exatamente {expected}; recebido {got}")
+    approved = approved or {}
     plans: list[CriterionPlan] = []
     for p in resp.criteria:
+        kind = approved.get(p.criterion_id)
+        if kind is not None and p.automatable != (kind == "automatico"):
+            raise ValueError(
+                f"{p.criterion_id} foi aprovado por pessoa como '{kind}'; respeite a decisão"
+            )
+        if not p.automatable and p.manual_script is None:
+            raise ValueError(f"{p.criterion_id} é manual e precisa de manual_script")
+        try:
+            script = (
+                ManualScript.model_validate(p.manual_script.model_dump())
+                if not p.automatable and p.manual_script
+                else None
+            )
+        except ValidationError as exc:
+            raise ValueError(f"{p.criterion_id}: roteiro manual incompleto: {exc}") from exc
         plan = CriterionPlan(
             criterion_id=p.criterion_id,
             automatable=p.automatable,
             reason=p.reason,
             test_names=p.test_names if p.automatable else [],
+            dependencies=p.dependencies,
+            manual_script=script,
+            approved_kind=kind,
         )
         for name in plan.test_names:
             if p.criterion_id not in criterion_ids_in(name):
@@ -163,6 +216,109 @@ def _plans_from_header(header: dict[str, object]) -> list[CriterionPlan]:
         return []
 
 
+# ---------------------------------------------------------------- roteiros manuais
+
+MANUAL_HEADER = re.compile(rf"^<!--\s*{MARKER}\s+(?P<json>\{{.*\}})\s*-->\s*$", re.M)
+RESULT_FILLED = re.compile(r"^-\s*Situa[cç][aã]o:\s*(passou|falhou)\s*$", re.M | re.I)
+
+
+def manual_header(path: Path) -> dict[str, object] | None:
+    try:
+        m = MANUAL_HEADER.search(path.read_text(encoding="utf-8")[:2000])
+    except OSError:
+        return None
+    if not m:
+        return None
+    try:
+        data = json.loads(m["json"])
+    except json.JSONDecodeError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def render_manual(
+    req: Requirement, crit: AcceptanceCriterion, plan: CriterionPlan, sha: str
+) -> str:
+    script = plan.manual_script
+    if script is None:  # pragma: no cover - validate_plan garante o roteiro
+        raise ValueError("roteiro ausente")
+    header = {"criterion": crit.id, "requirement": req.id, "criterion_sha256": sha}
+    lines = [
+        f"<!-- {MARKER} {json.dumps(header, ensure_ascii=False)} -->",
+        f"# Roteiro manual — {crit.id}",
+        "",
+        f"- Requisito: {req.id} — {req.title}",
+        f"- Critério: {crit.text}",
+        f"- Classificação proposta: manual — {plan.reason or ''}".rstrip(),
+        f"- Dependências: {'; '.join(plan.dependencies) or 'nenhuma informada'}",
+        "",
+        "## Condições iniciais",
+        *[f"- {c}" for c in script.preconditions],
+        "",
+        "## Passos",
+        *[f"{i}. {step}" for i, step in enumerate(script.steps, 1)],
+        "",
+        "## Resultado esperado",
+        script.expected,
+        "",
+        "## Execução (preenchida por quem executa)",
+        "- Situação: pendente",
+        "- Resultado observado:",
+        "- Evidência:",
+        "- Executado por:",
+        "- Data:",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def write_manual(
+    project: Project, req: Requirement, crit: AcceptanceCriterion, plan: CriterionPlan
+) -> str | None:
+    """Grava o roteiro sem apagar resultado humano; devolve o caminho relativo."""
+    target = project.manual_dir / f"{crit.id}.md"
+    rel = target.relative_to(project.root).as_posix()
+    sha = criterion_sha(req.id, crit)
+    if target.exists():
+        header = manual_header(target)
+        if header is None:
+            return rel  # escrito por pessoa: nunca sobrescrito
+        if header.get("criterion_sha256") == sha:
+            return rel  # mesmo critério: preserva o que já foi preenchido
+        if RESULT_FILLED.search(target.read_text(encoding="utf-8")):
+            old = (
+                project.manual_dir / "historico" / f"{crit.id}-{header.get('criterion_sha256')}.md"
+            )
+            old.parent.mkdir(parents=True, exist_ok=True)
+            target.replace(old)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(render_manual(req, crit, plan, sha), encoding="utf-8")
+    return rel
+
+
+def _with_manual(
+    project: Project, req: Requirement, plans: list[CriterionPlan]
+) -> list[CriterionPlan]:
+    by_id = {c.id: c for c in req.criteria}
+    out: list[CriterionPlan] = []
+    for plan in plans:
+        crit = by_id.get(plan.criterion_id)
+        if not plan.automatable and plan.manual_script is not None and crit is not None:
+            path = write_manual(project, req, crit, plan)
+            out.append(plan.model_copy(update={"manual_path": path}))
+        else:
+            out.append(plan)
+    return out
+
+
+def _approved_text(req: Requirement, approved: dict[str, TestKind]) -> str:
+    mine = {c.id: approved[c.id] for c in req.criteria if c.id in approved}
+    if not mine:
+        return ""
+    items = ", ".join(f"{cid}={kind}" for cid, kind in sorted(mine.items()))
+    return f"Classificação aprovada por pessoa (obrigatória): {items}.\n"
+
+
 def _generate_one(
     req: Requirement,
     project: Project,
@@ -170,6 +326,7 @@ def _generate_one(
     llm: StructuredLLM,
     context: str,
     fp: str,
+    approved: dict[str, TestKind],
 ) -> tuple[GeneratedTestFile, list[StepError]]:
     target = project.generated_dir / adapter.test_file_name(req.id)
     rel = target.relative_to(project.root).as_posix()
@@ -196,11 +353,12 @@ def _generate_one(
                     requirement=req_text,
                     context=context,
                     feedback=feedback,
+                    approved=_approved_text(req, approved),
                 ),
                 LLMTestFile,
                 task=f"gerar_testes:{req.id}",
             )
-            plans = validate_plan(req, resp)
+            plans = validate_plan(req, resp, approved)
         except LLMError as exc:
             errors.append(
                 StepError(
@@ -224,7 +382,7 @@ def _generate_one(
                 path=None,
                 sha256=None,
                 fingerprint=fp,
-                criteria=plans,
+                criteria=_with_manual(project, req, plans),
                 status="gerado",
             ), errors
         header = {"requirement": req.id, "fingerprint": fp, "plan": [p.model_dump() for p in plans]}
@@ -244,7 +402,7 @@ def _generate_one(
                 path=rel,
                 sha256=_sha(target),
                 fingerprint=fp,
-                criteria=plans,
+                criteria=_with_manual(project, req, plans),
                 status="gerado",
             ), errors
         last_reason = problem
@@ -269,6 +427,33 @@ def _generate_one(
     ), errors
 
 
+def validated_requirement(req: Requirement, analysis: AnalysisReport) -> Requirement | None:
+    """O requisito só com os critérios liberados pela validação, ou None se nada sobrou."""
+    if req.id in analysis.blocked_requirements:
+        return None
+    blocked = set(analysis.blocked_criteria)
+    allowed = tuple(c for c in req.criteria if c.id not in blocked)
+    if not allowed:
+        return None
+    return req.model_copy(update={"criteria": allowed})
+
+
+def _proposals(req: Requirement, plans: list[CriterionPlan]) -> list[ClassificationProposal]:
+    by_id = {c.id: c for c in req.criteria}
+    return [
+        ClassificationProposal(
+            criterion_id=p.criterion_id,
+            requirement_id=req.id,
+            criterion_sha256=criterion_sha(req.id, by_id[p.criterion_id]),
+            proposed="automatico" if p.automatable else "manual",
+            reason=p.reason,
+            dependencies=p.dependencies,
+        )
+        for p in plans
+        if p.criterion_id in by_id
+    ]
+
+
 def generate(
     doc: SpecDocument,
     analysis: AnalysisReport,
@@ -277,16 +462,25 @@ def generate(
     llm: StructuredLLM,
     *,
     force: set[str] | None = None,
+    approved: dict[str, TestKind] | None = None,
 ) -> GenerationReport:
+    if analysis.spec_sha256 != doc.sha256:
+        raise ValueError("a análise é de outra versão da spec; valide a spec antes de gerar")
     force = force or set()
+    approved = approved or {}
     files: list[GeneratedTestFile] = []
     errors: list[StepError] = []
-    blocked = set(analysis.blocked_requirements)
+    proposals: list[ClassificationProposal] = []
     context: str | None = None
-    for req in doc.requirements:
-        if req.id in blocked or not req.criteria:
+    skipped_criteria: list[str] = []
+    for original in doc.requirements:
+        req = validated_requirement(original, analysis)
+        skipped_criteria += [
+            c.id for c in original.criteria if req is None or c not in req.criteria
+        ]
+        if req is None:
             continue
-        fp = fingerprint(req)
+        fp = fingerprint(req, approved)
         target = project.generated_dir / adapter.test_file_name(req.id)
         rel = target.relative_to(project.root).as_posix()
         header = read_header(target) if target.exists() else None
@@ -305,25 +499,33 @@ def generate(
             )
             continue
         if header is not None and header.get("fingerprint") == fp and req.id not in force:
+            plans = _plans_from_header(header)
             files.append(
                 GeneratedTestFile(
                     requirement_id=req.id,
                     path=rel,
                     sha256=_sha(target),
                     fingerprint=fp,
-                    criteria=_plans_from_header(header),
+                    criteria=plans,
                     status="mantido",
                 )
             )
+            proposals += _proposals(req, plans)
             continue
         if context is None:
             context = app_context(project, adapter)
-        f, errs = _generate_one(req, project, adapter, llm, context, fp)
+        f, errs = _generate_one(req, project, adapter, llm, context, fp, approved)
         files.append(f)
         errors += errs
+        proposals += _proposals(req, f.criteria)
     return GenerationReport(
         adapter=adapter.name,
         files=files,
-        skipped_blocked=sorted(blocked & {r.id for r in doc.requirements}),
+        skipped_blocked=sorted(
+            set(analysis.blocked_requirements) & {r.id for r in doc.requirements}
+        ),
+        skipped_criteria=sorted(skipped_criteria),
+        proposals=proposals,
+        spec_sha256=doc.sha256,
         errors=errors,
     )

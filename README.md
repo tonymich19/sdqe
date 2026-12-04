@@ -85,7 +85,12 @@ A mutação copia o projeto para cada mutante e roda o comando de novo. Em proje
 
 ## Uso no dia a dia
 
+O fluxo completo (PRD opcional → esclarecimento → spec → validação → testes → aprovação → resultados) está em [`docs/fluxo.md`](docs/fluxo.md).
+
 ```bash
+sdqe prd                   # com PRD: perguntas antes da spec, com trecho e linha
+sdqe aprovar CA-001 CA-002 --por "Ana (QA)"            # aprova a classificação proposta
+sdqe aprovar CA-004 --tipo automatico --motivo "..." --por "Ana (QA)"   # corrige
 sdqe ciclo                 # especificação -> alertas -> impacto -> testes -> resultados -> cobertura
 sdqe ciclo --mutacao       # o mesmo, com mutações e Mutation Score
 sdqe ciclo --sem-ia        # só regras estruturais, execução e cobertura (sem custo de IA)
@@ -99,7 +104,7 @@ Os relatórios ficam em `.sdqe/runs/<id>/` (JSON versionado; schemas em `docs/sc
 Códigos de saída:
 
 - 0: sem problemas;
-- 1: problema de qualidade (Critical, teste falhando ou critério sem teste);
+- 1: problema de qualidade (Critical, regra do PRD pendente, teste falhando, critério sem teste, classificação sem aprovação ou resultado manual que falhou ou ficou sem evidência);
 - 2: execução incompleta.
 
 Para que um teste escrito à mão entre na rastreabilidade, ponha o ID do critério no nome: `test_ca_007_...` ou `test("CA-007 ...")`.
@@ -108,7 +113,20 @@ Para que um teste escrito à mão entre na rastreabilidade, ponha o ID do crité
 
 Em `exemplos/` há duas demos com o Claude CLI real, em um domínio fictício de estoque, uma em Python e outra em TypeScript. As saídas reais estão em `docs/evidencias/`. Elas **não** são as aplicações de cadastro e descontos do hackathon.
 
+Blocos opcionais do `sdqe.json` para o fluxo:
+
+```json
+"prd": {"path": "docs/prd.md", "decisions": "docs/decisoes-prd.md", "questions": "docs/prd-perguntas.json"},
+"approval": {"file": "docs/aprovacoes.json", "approvers": ["Ana (QA)"]},
+"manual_tests_dir": "testes-manuais"
+```
+
+Sem `prd`, a spec é validada sozinha e a comparação com o PRD aparece como não aplicável. Sem `approval`, a classificação proposta vale sem aprovação.
+
 ## Documentos
+
+- `docs/fluxo.md`: diagrama e etapas do fluxo com PRD opcional.
+- `docs/requisitos.md`: RF/RNF aprovados e as verificações novas de 04/12, ainda pendentes de aprovação.
 
 - `docs/decisoes-de-implementacao.md`: contratos, fronteiras, diretórios, isolamento e falhas, separados em recuperado, redefinido e escolha de implementação.
 - `docs/validacao-integracao-cli.md`: etapa 2, chamada real Python → Claude CLI → Pydantic.

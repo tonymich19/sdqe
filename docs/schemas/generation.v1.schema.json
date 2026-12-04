@@ -1,5 +1,58 @@
 {
   "$defs": {
+    "ClassificationProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "criterion_sha256": {
+          "title": "Criterion Sha256",
+          "type": "string"
+        },
+        "proposed": {
+          "enum": [
+            "automatico",
+            "manual"
+          ],
+          "title": "Proposed",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "dependencies": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "requirement_id",
+        "criterion_sha256",
+        "proposed",
+        "reason"
+      ],
+      "title": "ClassificationProposal",
+      "type": "object"
+    },
     "CriterionPlan": {
       "additionalProperties": false,
       "properties": {
@@ -30,6 +83,54 @@
           },
           "title": "Test Names",
           "type": "array"
+        },
+        "dependencies": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        },
+        "manual_script": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ManualScript"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "manual_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manual Path"
+        },
+        "approved_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "automatico",
+                "manual"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Classificação aprovada por pessoa usada nesta geração.",
+          "title": "Approved Kind"
         }
       },
       "required": [
@@ -112,6 +213,40 @@
       "title": "GeneratedTestFile",
       "type": "object"
     },
+    "ManualScript": {
+      "additionalProperties": false,
+      "description": "Roteiro manual proposto pelo gerador a partir do critério da spec validada.",
+      "properties": {
+        "preconditions": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Preconditions",
+          "type": "array"
+        },
+        "steps": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "expected": {
+          "minLength": 1,
+          "title": "Expected",
+          "type": "string"
+        }
+      },
+      "required": [
+        "preconditions",
+        "steps",
+        "expected"
+      ],
+      "title": "ManualScript",
+      "type": "object"
+    },
     "StepError": {
       "additionalProperties": false,
       "description": "Falha registrada de uma etapa (RNF07).",
@@ -187,6 +322,36 @@
       },
       "title": "Skipped Blocked",
       "type": "array"
+    },
+    "skipped_criteria": {
+      "default": [],
+      "description": "Critérios bloqueados por Critical; os demais seguiram.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Skipped Criteria",
+      "type": "array"
+    },
+    "proposals": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ClassificationProposal"
+      },
+      "title": "Proposals",
+      "type": "array"
+    },
+    "spec_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Versão da spec validada usada como única fonte dos testes.",
+      "title": "Spec Sha256"
     },
     "errors": {
       "default": [],

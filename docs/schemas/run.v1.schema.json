@@ -48,6 +48,18 @@
           "default": null,
           "title": "Git Commit"
         },
+        "prd_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prd Sha256"
+        },
         "label": {
           "anyOf": [
             {

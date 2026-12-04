@@ -55,6 +55,30 @@ class LLMConfig(BaseModel):
     timeout_s: float = Field(default=300, gt=0)
 
 
+class PrdConfig(BaseModel):
+    """PRD do time de produto e onde ficam as respostas às dúvidas (etapas 1 e 2)."""
+
+    model_config = ConfigDict(extra="forbid")
+    path: str = Field(description="PRD em Markdown com regras '## RN-001 — Título'")
+    decisions: str | None = Field(
+        default=None, description="decisões vinculadas '## DEC-001 — Título' (opcional)"
+    )
+    questions: str = Field(
+        default="sdqe-prd-perguntas.json",
+        description="perguntas já feitas; versione junto com o PRD para manter os IDs",
+    )
+
+
+class ApprovalConfig(BaseModel):
+    """Aprovação humana da classificação automático/manual (etapa 6)."""
+
+    model_config = ConfigDict(extra="forbid")
+    file: str = "sdqe-aprovacoes.json"
+    approvers: list[str] = Field(
+        default_factory=list, description="pessoas designadas; vazio = qualquer nome informado"
+    )
+
+
 class ProjectConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal["1.0"] = "1.0"
@@ -69,6 +93,9 @@ class ProjectConfig(BaseModel):
     mutation: MutationConfig = MutationConfig()
     llm: LLMConfig = LLMConfig()
     command: CommandConfig | None = None
+    prd: PrdConfig | None = None
+    approval: ApprovalConfig | None = None
+    manual_tests_dir: str = "testes-manuais"
 
     @model_validator(mode="after")
     def _command_block(self) -> ProjectConfig:
@@ -87,6 +114,13 @@ class Project:
             config.generated_tests_dir,
             *(config.test_paths or []),
             config.app_context or ".",
+            config.manual_tests_dir,
+            *(
+                [config.prd.path, config.prd.questions, config.prd.decisions or "."]
+                if config.prd
+                else []
+            ),
+            config.approval.file if config.approval else ".",
         ]:
             self.inside(rel)
 
@@ -119,6 +153,10 @@ class Project:
     @property
     def test_paths(self) -> list[str]:
         return self.config.test_paths or [self.config.generated_tests_dir]
+
+    @property
+    def manual_dir(self) -> Path:
+        return self.inside(self.config.manual_tests_dir)
 
     @property
     def state_dir(self) -> Path:
@@ -174,6 +212,11 @@ def git_commit(root: Path) -> str | None:
     return res.stdout.strip() + ("+alteracoes" if dirty.stdout.strip() else "")
 
 
+def _file_sha(project: Project, rel: str) -> str | None:
+    path = project.inside(rel)
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
 def input_versions(project: Project, spec_sha256: str, label: str | None = None) -> InputVersions:
     tests_rel = [project.config.generated_tests_dir, *(project.config.test_paths or [])]
     return InputVersions(
@@ -182,5 +225,6 @@ def input_versions(project: Project, spec_sha256: str, label: str | None = None)
         app_sha256=tree_hash(project.root, project.config.source_paths),
         tests_sha256=tree_hash(project.root, sorted(set(tests_rel))),
         git_commit=git_commit(project.root),
+        prd_sha256=_file_sha(project, project.config.prd.path) if project.config.prd else None,
         label=label,
     )

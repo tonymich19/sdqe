@@ -1,5 +1,147 @@
 {
   "$defs": {
+    "ApprovalConfig": {
+      "additionalProperties": false,
+      "description": "Aprovação humana da classificação automático/manual (etapa 6).",
+      "properties": {
+        "file": {
+          "default": "sdqe-aprovacoes.json",
+          "title": "File",
+          "type": "string"
+        },
+        "approvers": {
+          "description": "pessoas designadas; vazio = qualquer nome informado",
+          "items": {
+            "type": "string"
+          },
+          "title": "Approvers",
+          "type": "array"
+        }
+      },
+      "title": "ApprovalConfig",
+      "type": "object"
+    },
+    "CommandConfig": {
+      "additionalProperties": false,
+      "description": "Bloco ``command`` do ``sdqe.json`` (usado só com ``\"adapter\": \"comando\"``).",
+      "properties": {
+        "language": {
+          "description": "nome da linguagem, só para orientar a geração",
+          "title": "Language",
+          "type": "string"
+        },
+        "run": {
+          "description": "comando de teste; '{tests}' = caminhos",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Run",
+          "type": "array"
+        },
+        "junit_reports": {
+          "description": "padrões glob dos JUnit XML",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Junit Reports",
+          "type": "array"
+        },
+        "source_suffixes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Suffixes",
+          "type": "array"
+        },
+        "test_file": {
+          "description": "nome do arquivo gerado; '{id}' = rf001, '{Id}' = Rf001, '{ID}' = RF-001",
+          "title": "Test File",
+          "type": "string"
+        },
+        "test_globs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Test Globs",
+          "type": "array"
+        },
+        "example_test": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Example Test"
+        },
+        "guidance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Guidance"
+        },
+        "syntax_check": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "comando opcional de checagem; '{file}' = arquivo",
+          "title": "Syntax Check"
+        },
+        "comment_prefix": {
+          "default": "//",
+          "title": "Comment Prefix",
+          "type": "string"
+        },
+        "mutation": {
+          "default": "familia-c",
+          "enum": [
+            "familia-c",
+            "python",
+            "nenhuma"
+          ],
+          "title": "Mutation",
+          "type": "string"
+        },
+        "ignore_dirs": {
+          "description": "pastas de build que não entram nas cópias usadas na mutação",
+          "items": {
+            "type": "string"
+          },
+          "title": "Ignore Dirs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "language",
+        "run",
+        "junit_reports",
+        "source_suffixes",
+        "test_file"
+      ],
+      "title": "CommandConfig",
+      "type": "object"
+    },
     "LLMConfig": {
       "additionalProperties": false,
       "properties": {
@@ -54,6 +196,95 @@
         }
       },
       "title": "MutationConfig",
+      "type": "object"
+    },
+    "PrdConfig": {
+      "additionalProperties": false,
+      "description": "PRD do time de produto e onde ficam as respostas às dúvidas (etapas 1 e 2).",
+      "properties": {
+        "path": {
+          "description": "PRD em Markdown com regras '## RN-001 — Título'",
+          "title": "Path",
+          "type": "string"
+        },
+        "decisions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "decisões vinculadas '## DEC-001 — Título' (opcional)",
+          "title": "Decisions"
+        },
+        "questions": {
+          "default": "sdqe-prd-perguntas.json",
+          "description": "perguntas já feitas; versione junto com o PRD para manter os IDs",
+          "title": "Questions",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "PrdConfig",
+      "type": "object"
+    },
+    "SpecMutationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_per_requirement": {
+          "default": 5,
+          "minimum": 1,
+          "title": "Max Per Requirement",
+          "type": "integer"
+        },
+        "ai_proposals": {
+          "default": true,
+          "title": "Ai Proposals",
+          "type": "boolean"
+        },
+        "review": {
+          "default": true,
+          "title": "Review",
+          "type": "boolean"
+        },
+        "investigate_survivors": {
+          "default": true,
+          "title": "Investigate Survivors",
+          "type": "boolean"
+        },
+        "timeout_s": {
+          "default": 120,
+          "exclusiveMinimum": 0,
+          "title": "Timeout S",
+          "type": "number"
+        },
+        "implementations": {
+          "default": ".sdqe/mutantes-spec.json",
+          "title": "Implementations",
+          "type": "string"
+        },
+        "equivalences": {
+          "default": ".sdqe/equivalencias-spec.json",
+          "title": "Equivalences",
+          "type": "string"
+        },
+        "suite_approval": {
+          "default": ".sdqe/suite-oficial.json",
+          "title": "Suite Approval",
+          "type": "string"
+        },
+        "traceability": {
+          "default": ".sdqe/rastreabilidade.json",
+          "title": "Traceability",
+          "type": "string"
+        }
+      },
+      "title": "SpecMutationConfig",
       "type": "object"
     }
   },
@@ -138,12 +369,71 @@
         "equivalences": ".sdqe/equivalencias.json"
       }
     },
+    "spec_mutation": {
+      "$ref": "#/$defs/SpecMutationConfig",
+      "default": {
+        "max_per_requirement": 5,
+        "ai_proposals": true,
+        "review": true,
+        "investigate_survivors": true,
+        "timeout_s": 120.0,
+        "implementations": ".sdqe/mutantes-spec.json",
+        "equivalences": ".sdqe/equivalencias-spec.json",
+        "suite_approval": ".sdqe/suite-oficial.json",
+        "traceability": ".sdqe/rastreabilidade.json"
+      }
+    },
     "llm": {
       "$ref": "#/$defs/LLMConfig",
       "default": {
         "model": null,
         "timeout_s": 300.0
       }
+    },
+    "command": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CommandConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "prd": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PrdConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "approval": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ApprovalConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "manual_tests_dir": {
+      "default": "testes-manuais",
+      "title": "Manual Tests Dir",
+      "type": "string"
+    },
+    "manual_settings": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Manual Settings",
+      "type": "object"
     }
   },
   "required": [

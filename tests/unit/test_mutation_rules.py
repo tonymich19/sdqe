@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from sdqe.mutation.engine import compute_score
-from sdqe.mutation.operators import python_mutations, typescript_mutations
+from sdqe.mutation.engine import compute_score, spread_sample
+from sdqe.mutation.operators import Mutation, python_mutations, typescript_mutations
 
 PY = '''"""docstring com >= e True e 18"""
 def elegivel(idade, ativo):
@@ -85,3 +85,16 @@ def test_formula_do_score(
     killed: int, survived: int, ref: bool, score: float | None, display: str
 ) -> None:
     assert compute_score(killed, survived, ref) == (score, display)
+
+
+def test_amostra_reparte_o_limite_entre_arquivos() -> None:
+    """No invoice-application, os 20 primeiros mutantes caíram todos em errors.py, session.py,
+    main.py e customer.py (ordem alfabética), e nenhum na regra de negócio."""
+
+    def m(f: str, n: int) -> Mutation:
+        return Mutation(f, n, 1, n, "limite_numerico", "1", "2")
+
+    muts = [m("a.py", i) for i in range(5)] + [m("b.py", 1), m("c.py", 1), m("c.py", 2)]
+    got = [(x.file, x.line) for x in spread_sample(muts, 5)]
+    assert got == [("a.py", 0), ("b.py", 1), ("c.py", 1), ("a.py", 1), ("c.py", 2)]
+    assert len(spread_sample(muts, 100)) == len(muts)

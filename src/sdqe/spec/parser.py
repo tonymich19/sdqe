@@ -2,9 +2,13 @@
 
 Formato reconhecido (decisão redefinida): ``## RF-001 — Título`` ou ``## RNF-001 — Título``,
 seções ``### Descrição`` e ``### Critérios de aceite`` e itens ``- CA-001: texto``.
+A seção opcional ``### Origem no PRD`` lista as regras do PRD (``- RN-001``) que a parte
+da spec implementa; ela liga a spec ao PRD para a comparação da etapa 4.
 
 Tolerâncias (escolha de implementação): travessão, meia-risca ou hífen entre ID e
 título; acentos opcionais nos nomes das seções; ``*`` como marcador de lista.
+Blocos de código cercados (```) dentro da Descrição entram na descrição; nas demais
+seções são ignorados, e cabeçalhos dentro deles nunca abrem requisito.
 Problemas estruturais não interrompem a leitura: viram :class:`ParseIssue` para o
 Agente 1 transformar em alertas.
 """
@@ -26,6 +30,7 @@ _ITEM = re.compile(r"^\s*[-*]\s+(?P<body>.+)$")
 _CA = re.compile(r"^(?P<id>CA-\d+)\s*[:—–-]\s*(?P<text>.*)$")
 _CA_LIKE = re.compile(r"^\s*CA[-_ ]?\d*", re.I)
 _FENCE = re.compile(r"^\s*(```|~~~)")
+_RN = re.compile(r"\bRN-\d+\b")
 
 
 def _norm(text: str) -> str:
@@ -51,6 +56,7 @@ class _ReqDraft:
     criteria: list[AcceptanceCriterion]
     has_desc: bool = False
     has_crit: bool = False
+    prd_rules: list[str] | None = None
 
 
 @dataclass(frozen=True)
@@ -77,10 +83,13 @@ def parse_text(text: str, path: str = "<memoria>") -> ParseResult:  # noqa: PLR0
 
     for lineno, raw in enumerate(text.splitlines(), start=1):
         line = raw.rstrip()
-        if _FENCE.match(line):
-            in_fence = not in_fence
-            continue
-        if in_fence:
+        if _FENCE.match(line) or in_fence:
+            if _FENCE.match(line):
+                in_fence = not in_fence
+            # Blocos de código na Descrição (algoritmos, tabelas, listas de arquivos) fazem
+            # parte da regra e seguem para a análise; em outras seções continuam ignorados.
+            if current is not None and section == "desc" and line.strip():
+                current.description.append(line.strip())
             continue
         if m := _REQ.match(line):
             current = _ReqDraft(m["id"], (m["title"] or "").strip(), lineno, [], [])
@@ -115,6 +124,9 @@ def parse_text(text: str, path: str = "<memoria>") -> ParseResult:  # noqa: PLR0
             elif name.startswith("criterios de aceite") or name.startswith("criterio de aceite"):
                 section = "crit"
                 current.has_crit = True
+            elif name.startswith("origem"):
+                section = "origem"
+                current.prd_rules = current.prd_rules or []
             else:
                 section = None
                 issues.append(
@@ -130,6 +142,13 @@ def parse_text(text: str, path: str = "<memoria>") -> ParseResult:  # noqa: PLR0
         if section == "desc":
             if line.strip():
                 current.description.append(line.strip())
+            continue
+        if section == "origem":
+            origins = current.prd_rules if current.prd_rules is not None else []
+            for rid in _RN.findall(line):
+                if rid not in origins:
+                    origins.append(rid)
+            current.prd_rules = origins
             continue
         if section == "crit":
             if m := _ITEM.match(line):
@@ -171,6 +190,7 @@ def parse_text(text: str, path: str = "<memoria>") -> ParseResult:  # noqa: PLR0
             line=d.line,
             has_description_section=d.has_desc,
             has_criteria_section=d.has_crit,
+            prd_rules=tuple(d.prd_rules or ()),
         )
         for d in drafts
     )

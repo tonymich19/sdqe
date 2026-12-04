@@ -16,9 +16,11 @@ import subprocess
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from sdqe.adapters.command import CommandConfig
 from sdqe.contracts import InputVersions
+from sdqe.contracts.spec_mutation import SpecMutationConfig
 
 CONFIG_NAME = "sdqe.json"
 IGNORED_DIRS = {
@@ -54,6 +56,30 @@ class LLMConfig(BaseModel):
     timeout_s: float = Field(default=300, gt=0)
 
 
+class PrdConfig(BaseModel):
+    """PRD do time de produto e onde ficam as respostas às dúvidas (etapas 1 e 2)."""
+
+    model_config = ConfigDict(extra="forbid")
+    path: str = Field(description="PRD em Markdown com regras '## RN-001 — Título'")
+    decisions: str | None = Field(
+        default=None, description="decisões vinculadas '## DEC-001 — Título' (opcional)"
+    )
+    questions: str = Field(
+        default="sdqe-prd-perguntas.json",
+        description="perguntas já feitas; versione junto com o PRD para manter os IDs",
+    )
+
+
+class ApprovalConfig(BaseModel):
+    """Aprovação humana da classificação automático/manual (etapa 6)."""
+
+    model_config = ConfigDict(extra="forbid")
+    file: str = "sdqe-aprovacoes.json"
+    approvers: list[str] = Field(
+        default_factory=list, description="pessoas designadas; vazio = qualquer nome informado"
+    )
+
+
 class ProjectConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal["1.0"] = "1.0"
@@ -66,7 +92,21 @@ class ProjectConfig(BaseModel):
     executable: str | None = None
     timeout_s: float = Field(default=300, gt=0)
     mutation: MutationConfig = MutationConfig()
+    spec_mutation: SpecMutationConfig = SpecMutationConfig()
     llm: LLMConfig = LLMConfig()
+    command: CommandConfig | None = None
+    prd: PrdConfig | None = None
+    approval: ApprovalConfig | None = None
+    manual_tests_dir: str = "testes-manuais"
+    # Configuração de execução de um roteiro manual (ex.: papel, navegador), por critério.
+    # Vale só para o teste: entra no roteiro, nunca no critério nem na spec.
+    manual_settings: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _command_block(self) -> ProjectConfig:
+        if self.adapter == "comando" and self.command is None:
+            raise ValueError("'adapter': 'comando' exige o bloco 'command'")
+        return self
 
 
 class Project:
@@ -79,6 +119,13 @@ class Project:
             config.generated_tests_dir,
             *(config.test_paths or []),
             config.app_context or ".",
+            config.manual_tests_dir,
+            *(
+                [config.prd.path, config.prd.questions, config.prd.decisions or "."]
+                if config.prd
+                else []
+            ),
+            config.approval.file if config.approval else ".",
         ]:
             self.inside(rel)
 
@@ -113,17 +160,31 @@ class Project:
         return self.config.test_paths or [self.config.generated_tests_dir]
 
     @property
+    def manual_dir(self) -> Path:
+        return self.inside(self.config.manual_tests_dir)
+
+    @property
     def state_dir(self) -> Path:
         return self.inside(".sdqe")
 
 
+def _inside_root(p: Path, root: Path) -> bool:
+    """Arquivo comum dentro da raiz: nem link simbólico, nem caminho que resolve para fora."""
+    if p.is_symlink():
+        return False
+    real, base = p.resolve(), root.resolve()
+    return real == base or base in real.parents
+
+
 def iter_files(base: Path, root: Path) -> list[Path]:
+    """Arquivos do projeto; links simbólicos ficam de fora (não são lidos, enviados à IA nem
+    alterados), para que um link não leve o SDQE a ler ou escrever fora da raiz."""
     if base.is_file():
-        return [base]
+        return [base] if _inside_root(base, root) else []
     out = []
     for p in sorted(base.rglob("*")):
         rel = p.relative_to(root).parts
-        if p.is_file() and not any(part in IGNORED_DIRS for part in rel):
+        if p.is_file() and not any(part in IGNORED_DIRS for part in rel) and _inside_root(p, root):
             out.append(p)
     return out
 
@@ -166,6 +227,11 @@ def git_commit(root: Path) -> str | None:
     return res.stdout.strip() + ("+alteracoes" if dirty.stdout.strip() else "")
 
 
+def _file_sha(project: Project, rel: str) -> str | None:
+    path = project.inside(rel)
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
 def input_versions(project: Project, spec_sha256: str, label: str | None = None) -> InputVersions:
     tests_rel = [project.config.generated_tests_dir, *(project.config.test_paths or [])]
     return InputVersions(
@@ -174,5 +240,6 @@ def input_versions(project: Project, spec_sha256: str, label: str | None = None)
         app_sha256=tree_hash(project.root, project.config.source_paths),
         tests_sha256=tree_hash(project.root, sorted(set(tests_rel))),
         git_commit=git_commit(project.root),
+        prd_sha256=_file_sha(project, project.config.prd.path) if project.config.prd else None,
         label=label,
     )

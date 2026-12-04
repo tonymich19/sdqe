@@ -1,6 +1,8 @@
 """Linha de comando do SDQE.
 
-Comandos: ``ciclo`` (fluxo principal), ``analisar``, ``impacto``, ``mutar``, ``iniciar``.
+Comandos: ``prd`` (perguntas antes da spec), ``ciclo`` (fluxo principal), ``analisar``,
+``aprovar`` (classificação automático/manual), ``impacto``, ``mutar``, ``mutar-spec``,
+``aprovar-suite`` (ato humano), ``golden``, ``iniciar``.
 Códigos de saída: 0 sem problemas; 1 problemas de qualidade; 2 execução incompleta ou erro
 de configuração.
 """
@@ -10,19 +12,28 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
-from sdqe import __version__
+from sdqe import __version__, alert_normalization, approvals, benchmark, decision_log, golden
 from sdqe.adapters import REGISTRY
+from sdqe.contracts.spec_mutation import SuiteApproval
+from sdqe.llm.claude_cli import ClaudeCLI
+from sdqe.mutation.spec_engine import suite_fingerprint
 from sdqe.pipeline import (
     build_context,
     exit_code,
     run_cycle,
     run_impact,
     run_mutation_only,
+    run_prd,
+    run_quality_only,
+    run_spec_mutation_only,
+    run_testability_only,
     summarize,
 )
-from sdqe.project import CONFIG_NAME, ConfigError
+from sdqe.project import CONFIG_NAME, ConfigError, Project
+from sdqe.spec.parser import parse_file
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -30,6 +41,13 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"sdqe {__version__}")
     p.add_argument("--projeto", type=Path, default=Path("."), help="raiz da aplicação avaliada")
     sub = p.add_subparsers(dest="cmd", required=True)
+    q = sub.add_parser("prd", help="analisa o PRD e lista as perguntas antes da spec")
+    q.add_argument("--sem-ia", action="store_true")
+    ap = sub.add_parser("aprovar", help="aprova ou corrige a classificação de critérios")
+    ap.add_argument("criterios", nargs="+", help="IDs, ex.: CA-001 CA-002")
+    ap.add_argument("--por", required=True, help="pessoa designada que decide")
+    ap.add_argument("--tipo", choices=["automatico", "manual"], help="corrige a proposta")
+    ap.add_argument("--motivo", help="obrigatório quando corrige a proposta")
     c = sub.add_parser("ciclo", help="especificação -> alertas -> testes -> resultados")
     c.add_argument("--sem-ia", action="store_true", help="só análise estrutural e execução")
     c.add_argument("--sem-execucao", action="store_true")
@@ -39,6 +57,31 @@ def _parser() -> argparse.ArgumentParser:
     i = sub.add_parser("impacto", help="compara a especificação atual com uma anterior")
     i.add_argument("anterior", type=Path)
     sub.add_parser("mutar", help="testes de mutação e Mutation Score")
+    ms = sub.add_parser("mutar-spec", help="mutação da especificação (testes de referência)")
+    ms.add_argument("--sem-ia", action="store_true", help="só operadores determinísticos")
+    ms.add_argument("--criterios", nargs="+", help="limita a mutação a estes critérios")
+    sp = sub.add_parser(
+        "aprovar-suite", help="registra que uma pessoa aprovou a suíte atual como oficial"
+    )
+    sp.add_argument("--por", required=True, help="pessoa que aprova")
+    qa = sub.add_parser("qualificar", help="qualifica os testes gerados (escada de níveis)")
+    qa.add_argument("--repeticoes", type=int, default=3, help="execuções para medir estabilidade")
+    sub.add_parser("testabilidade", help="perguntas fixas de testabilidade por critério")
+    sub.add_parser("divergencias", help="decisões por critério ao longo das execuções")
+    na = sub.add_parser(
+        "normalizar-alertas", help="agrupa alertas equivalentes entre execuções e mede"
+    )
+    na.add_argument("arquivos", nargs="+", type=Path, help="analysis.json ou benchmark")
+    bm = sub.add_parser("benchmark", help="benchmark de estabilidade da análise da spec")
+    bm.add_argument("--execucoes", type=int, default=30)
+    bm.add_argument("--paralelo", type=int, default=1)
+    g = sub.add_parser("golden", help="avalia os agentes do SDQE com o Golden Dataset")
+    g.add_argument("--arquivo", type=Path, default=Path("golden/casos.json"))
+    g.add_argument("--com-ia", action="store_true", help="roda também os casos que usam IA")
+    g.add_argument(
+        "--incluir-reservada", action="store_true", help="roda a divisão reservada (avaliação)"
+    )
+    g.add_argument("--saida", type=Path, help="grava o relatório JSON neste arquivo")
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
@@ -50,7 +93,7 @@ def _init(root: Path, adapter: str) -> int:
         print(f"{CONFIG_NAME} já existe; nada foi alterado.", file=sys.stderr)
         return 2
     py = adapter == "python-pytest"
-    cfg = {
+    cfg: dict[str, object] = {
         "schema_version": "1.0",
         "spec": "spec/requisitos.md",
         "adapter": adapter,
@@ -58,8 +101,73 @@ def _init(root: Path, adapter: str) -> int:
         "generated_tests_dir": "tests/sdqe" if py else "test/sdqe",
         "app_context": "spec/contexto.md",
     }
+    if adapter == "comando":
+        # Exemplo para Gradle (Kotlin/Java); troque pelo executor do seu projeto.
+        cfg["generated_tests_dir"] = "src/test/kotlin/sdqe"
+        cfg["source_paths"] = ["src/main"]
+        cfg["command"] = {
+            "language": "Kotlin (JUnit 5)",
+            "run": ["./gradlew", "test", "--rerun", "--tests", "sdqe.*"],
+            "junit_reports": ["build/test-results/test/*.xml"],
+            "source_suffixes": [".kt"],
+            "test_file": "Sdqe{Id}Test.kt",
+            "example_test": "src/test/kotlin/CAMINHO/DE/UM/TesteExistente.kt",
+            "mutation": "familia-c",
+        }
     path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     print(f"{CONFIG_NAME} criado. Ajuste os caminhos para o seu projeto.")
+    return 0
+
+
+def _approve(root: Path, args: argparse.Namespace) -> int:
+    project = Project.load(root)
+    doc = parse_file(project.spec_path).document
+    records = approvals.approve(project, doc, args.criterios, args.por, args.tipo, args.motivo)
+    for r in records:
+        what = f"corrigida de {r.proposed} para {r.decided}" if r.corrected else r.decided
+        print(f"{r.criterion_id}: classificação {what}, registrada por {r.approved_by}")
+    return 0
+
+
+def _approve_suite(root: Path, by: str) -> int:
+    """Comando humano: congela o conteúdo atual dos testes como suíte oficial."""
+    project = Project.load(root)
+    sha = suite_fingerprint(project)
+    record = SuiteApproval(
+        approved_by=by,
+        approved_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        tests_sha256=sha,
+    )
+    path = project.inside(project.config.spec_mutation.suite_approval)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    print(f"Suíte oficial registrada por {by} (testes {sha[:12]}). Mudou um teste, perde o selo.")
+    return 0
+
+
+def _golden(args: argparse.Namespace) -> int:
+    llm = ClaudeCLI() if args.com_ia else None
+    report = golden.run_golden(
+        golden.load(args.arquivo), llm, include_held_out=args.incluir_reservada
+    )
+    if args.saida:
+        args.saida.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    print(golden.summarize_golden(report))
+    return 0 if report.scored_passed == report.scored_total else 1
+
+
+def _benchmark(root: Path, runs: int, parallel: int) -> int:
+    if runs < 1 or parallel < 1:
+        print("execuções e paralelo devem ser pelo menos 1", file=sys.stderr)
+        return 2
+    project = Project.load(root)
+    rep = benchmark.run_benchmark(project, runs, parallel)
+    out = project.state_dir / "benchmarks"
+    out.mkdir(parents=True, exist_ok=True)
+    name = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + ".json"
+    (out / name).write_text(rep.model_dump_json(indent=2), encoding="utf-8")
+    print(benchmark.summarize(rep))
+    print(f"Relatório: .sdqe/benchmarks/{name}")
     return 0
 
 
@@ -68,8 +176,28 @@ def main(argv: list[str] | None = None) -> int:
     root: Path = args.projeto
     if args.cmd == "iniciar":
         return _init(root, args.integracao)
+    if args.cmd == "golden":
+        return _golden(args)
+    if args.cmd == "normalizar-alertas":
+        runs = [r for f in args.arquivos for r in alert_normalization.keys_from_file(f)]
+        print(alert_normalization.summarize(alert_normalization.normalize_runs(runs)))
+        return 0
+    if args.cmd == "benchmark":
+        return _benchmark(root, args.execucoes, args.paralelo)
+    if args.cmd == "divergencias":
+        project = Project.load(root)
+        history = decision_log.read(project.state_dir / decision_log.LOG_NAME)
+        print(decision_log.summarize(decision_log.divergences(history)))
+        return 0
     try:
-        if args.cmd == "ciclo":
+        if args.cmd == "aprovar":
+            return _approve(root, args)
+        if args.cmd == "aprovar-suite":
+            return _approve_suite(root, args.por)
+        if args.cmd == "prd":
+            ctx = build_context(root, "prd", use_llm=not args.sem_ia)
+            manifest = run_prd(ctx)
+        elif args.cmd == "ciclo":
             ctx = build_context(root, "ciclo", use_llm=not args.sem_ia)
             manifest = run_cycle(
                 ctx, generate=not args.sem_ia, execute=not args.sem_execucao, mutate=args.mutacao
@@ -80,6 +208,15 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "impacto":
             ctx = build_context(root, "impacto", use_llm=False)
             manifest = run_impact(ctx, args.anterior)
+        elif args.cmd == "testabilidade":
+            ctx = build_context(root, "testabilidade", use_llm=True)
+            manifest = run_testability_only(ctx)
+        elif args.cmd == "qualificar":
+            ctx = build_context(root, "qualificar", use_llm=False)
+            manifest = run_quality_only(ctx, max(1, args.repeticoes))
+        elif args.cmd == "mutar-spec":
+            ctx = build_context(root, "mutar-spec", use_llm=not args.sem_ia)
+            manifest = run_spec_mutation_only(ctx, set(args.criterios or []) or None)
         else:
             ctx = build_context(root, "mutar", use_llm=False)
             manifest = run_mutation_only(ctx)

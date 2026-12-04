@@ -7,6 +7,8 @@ uma nova classe em :data:`REGISTRY`, sem mudar o núcleo (RNF01).
 
 from __future__ import annotations
 
+import copy
+import os
 import re
 import subprocess
 import tempfile
@@ -15,7 +17,7 @@ import xml.etree.ElementTree as ET
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
-from typing import ClassVar, Literal
+from typing import ClassVar
 
 from sdqe.contracts import ExecutionReport, StepError, TestOutcome, TestResult
 from sdqe.redaction import redact
@@ -42,11 +44,26 @@ class CommandResult:
     duration_s: float
 
 
-def run_command(cmd: list[str], cwd: Path, timeout_s: float) -> CommandResult:
+SECRET_ENV = re.compile(
+    r"(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH|SESSION|COOKIE|ANTHROPIC|OPENAI|GITHUB|"
+    r"GH_|AWS_|AZURE|GOOGLE|GCP|SSH)",
+    re.IGNORECASE,
+)
+
+
+def restricted_env(base: dict[str, str] | None = None) -> dict[str, str]:
+    """Ambiente sem variáveis com nome de segredo, para rodar código não confiável."""
+    src = dict(os.environ if base is None else base)
+    return {k: v for k, v in src.items() if not SECRET_ENV.search(k)}
+
+
+def run_command(
+    cmd: list[str], cwd: Path, timeout_s: float, env: dict[str, str] | None = None
+) -> CommandResult:
     start = time.monotonic()
     try:
         proc = subprocess.run(
-            cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout_s, check=False
+            cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout_s, check=False, env=env
         )
     except subprocess.TimeoutExpired as exc:
         out = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
@@ -103,12 +120,35 @@ def parse_junit(xml_text: str, file_level_names: set[str] | None = None) -> list
 
 class TechAdapter(ABC):
     name: ClassVar[str]
-    language: ClassVar[Literal["python", "typescript"]]
-    source_suffixes: ClassVar[tuple[str, ...]]
+    #: Analisador léxico da mutação: ``python``, ``typescript``/``familia-c`` ou ``nenhuma``.
+    language: str
+    source_suffixes: tuple[str, ...]
 
     def __init__(self, executable: str | None = None, timeout_s: float = 300.0) -> None:
         self.executable = executable or self.default_executable()
         self.timeout_s = timeout_s
+        self.project_root: Path | None = None
+        #: Ambiente dos subprocessos; ``None`` herda o do SDQE.
+        self.env: dict[str, str] | None = None
+
+    def with_restricted_env(self) -> TechAdapter:
+        """Cópia da integração que roda sem variáveis de segredo (código não confiável)."""
+        clone = copy.copy(self)
+        clone.env = restricted_env()
+        return clone
+
+    def with_timeout(self, timeout_s: float) -> TechAdapter:
+        """Cópia da integração com outro tempo limite (usada na mutação)."""
+        clone = copy.copy(self)
+        clone.timeout_s = timeout_s
+        return clone
+
+    def comment_prefix(self) -> str:
+        return "#" if self.language == "python" else "//"
+
+    def ignored_dirs(self) -> set[str]:
+        """Pastas extras que não entram nas cópias temporárias (ex.: saída de build)."""
+        return set()
 
     @staticmethod
     @abstractmethod
@@ -148,7 +188,7 @@ class TechAdapter(ABC):
         with tempfile.TemporaryDirectory(prefix="sdqe-run-") as tmp:
             junit = Path(tmp) / "junit.xml"
             cmd = self.test_command(test_paths, junit)
-            res = run_command(cmd, project_root, self.timeout_s)
+            res = run_command(cmd, project_root, self.timeout_s, self.env)
             errors: list[StepError] = []
             results: list[TestResult] = []
             if res.timed_out:

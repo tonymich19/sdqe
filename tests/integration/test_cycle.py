@@ -52,6 +52,12 @@ def gen_handler(prompt: str) -> dict[str, object]:
                     "criterion_id": c["id"],
                     "automatable": False,
                     "reason": "exige avaliação humana da mensagem",
+                    "dependencies": ["pessoa para ler a mensagem"],
+                    "manual_script": {
+                        "preconditions": ["cliente sem frete grátis"],
+                        "steps": ["recusar o frete grátis", "ler a mensagem exibida"],
+                        "expected": c["texto"],
+                    },
                 }
             )
     return {"code": code, "criteria": criteria}
@@ -60,7 +66,7 @@ def gen_handler(prompt: str) -> dict[str, object]:
 SEMANTIC = {
     "findings": [
         {
-            "category": "AMBIGUIDADE",
+            "category": "detalhe_em_aberto",
             "requirement_id": "RF-002",
             "criterion_id": "CA-003",
             "message": "'pelo menos 100' e 'vale 100' usam moedas não informadas.",
@@ -91,7 +97,7 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert analysis["blocked_requirements"] == ["RF-003"]
     sev = {(a["code"], a["severity"]) for a in analysis["alerts"]}  # type: ignore[union-attr]
     assert ("REQ_SEM_CRITERIOS", "Critical") in sev
-    assert ("AMBIGUIDADE", "Warning") in sev
+    assert ("DETALHE_EM_ABERTO", "Warning") in sev
     gen = ctx.reports["generation"]
     assert isinstance(gen, GenerationReport)
     assert {f.requirement_id: f.status for f in gen.files} == {
@@ -104,7 +110,7 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert generated.startswith("# SDQE-GERADO ")
     cov = ctx.reports["coverage"]
     assert isinstance(cov, CoverageReport)
-    assert cov.summary == "4 de 4 automatizáveis; 0 para avaliação humana"
+    assert cov.summary == "4 de 4 automatizáveis completamente cobertos; 0 para avaliação humana"
     assert exit_code(ctx, manifest) == 1  # há requisito bloqueado
     m = json.loads((ctx.run_dir / "manifest.json").read_text("utf-8"))
     assert m["kind"] == "run"
@@ -115,7 +121,7 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert m["steps"]["impact"] == "pulado"
     text = summarize(ctx, manifest)
     assert "[Critical]" in text
-    assert "Cobertura: 4 de 4" in text
+    assert "Cobertura automática: 4 de 4" in text
 
     # Ciclo 2 sem mudanças: nada é regenerado, impacto vazio.
     llm.prompts.clear()
@@ -127,6 +133,12 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert not any(t.startswith("gerar_testes") for t, _ in llm.prompts)
     imp2 = ctx2.reports["impact"]
     assert isinstance(imp2, ImpactReport)
+    # Cada ciclo com revisão semântica grava a decisão de cada critério no histórico.
+    from sdqe import decision_log
+
+    history = decision_log.read(app_python / ".sdqe" / decision_log.LOG_NAME)
+    assert {d.run_id for d in history} == {ctx.run_id, ctx2.run_id}
+    assert all(d.status == "estavel" for d in decision_log.divergences(history))
     assert imp2.unchanged
 
     # Mudança somente na especificação: CA-002 alterado, CA-005 novo.
@@ -159,7 +171,7 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert regenerated == {"RF-001", "RF-002"}
     cov3 = ctx3.reports["coverage"]
     assert isinstance(cov3, CoverageReport)
-    assert cov3.summary == "4 de 4 automatizáveis; 1 para avaliação humana"
+    assert cov3.summary == "4 de 4 automatizáveis completamente cobertos; 1 para avaliação humana"
 
 
 def test_teste_falho_aparece_no_resultado(app_python: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
@@ -283,7 +295,7 @@ def test_etapa_que_quebra_vira_falhou_e_as_demais_seguem(  # type: ignore[no-unt
 def test_cli_sem_ia_e_impacto(app_python: Path, tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
     assert main(["--projeto", str(app_python), "ciclo", "--sem-ia"]) == 0
     out = capsys.readouterr().out
-    assert "Cobertura: 4 de 4 automatizáveis" in out
+    assert "Cobertura automática: 4 de 4 automatizáveis completamente cobertos" in out
     old = tmp_path / "anterior.md"
     old.write_text(
         (app_python / "spec" / "requisitos.md").read_text("utf-8").replace("CA-004", "CA-099"),

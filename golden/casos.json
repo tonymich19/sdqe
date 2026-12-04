@@ -1,0 +1,742 @@
+{
+ "schema_version": "1.0",
+ "dataset_version": "2026-12-04.3",
+ "cases": [
+  {
+   "id": "GD-001",
+   "version": 1,
+   "agent": "classificacao_mutacao_spec",
+   "input": {
+    "criterion_id": "CA-001",
+    "baseline": {
+     "t1": "passou",
+     "t2": "passou"
+    },
+    "criteria": {
+     "t1": [
+      "CA-001"
+     ],
+     "t2": [
+      "CA-002"
+     ]
+    },
+    "run": {
+     "t1": "falhou",
+     "t2": "passou"
+    }
+   },
+   "evidence": "t1 passa na linha de base e falha com a regra mutada",
+   "expected": {
+    "status": "Killed",
+    "invalid_reason": null
+   },
+   "justification": "Teste ligado ao critério, verde antes, falhou com o mutante: detecção real.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony em 04/12/2026 (sessão autônoma): Killed nunca por falha não relacionada, preexistente ou que não executou; Equivalent nunca só pela IA"
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-002",
+   "version": 2,
+   "agent": "classificacao_mutacao_spec",
+   "input": {
+    "criterion_id": "CA-001",
+    "baseline": {
+     "t1": "passou",
+     "t2": "passou"
+    },
+    "criteria": {
+     "t1": [
+      "CA-001"
+     ],
+     "t2": [
+      "CA-002"
+     ]
+    },
+    "run": {
+     "t1": "passou",
+     "t2": "falhou"
+    }
+   },
+   "evidence": "só t2 (CA-002) falhou",
+   "expected": {
+    "status": null,
+    "invalid_reason": null
+   },
+   "justification": "Falha só fora do critério nunca é Killed nem Invalid automático: fica sem classificação, com diagnóstico e revisão humana.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): falhas fora do critério não são Invalid automaticamente; preservar evidência e pedir revisão humana",
+    "approved_version": 2
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-003",
+   "version": 1,
+   "agent": "classificacao_mutacao_spec",
+   "input": {
+    "criterion_id": "CA-001",
+    "baseline": {
+     "t1": "falhou",
+     "t2": "passou"
+    },
+    "criteria": {
+     "t1": [
+      "CA-001"
+     ],
+     "t2": [
+      "CA-002"
+     ]
+    },
+    "run": {
+     "t1": "falhou",
+     "t2": "passou"
+    }
+   },
+   "evidence": "t1 já falhava na linha de base",
+   "expected": {
+    "status": "Invalid",
+    "invalid_reason": "bloqueada_por_falha_preexistente"
+   },
+   "justification": "Falha que já existia antes não é detecção.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony em 04/12/2026 (sessão autônoma): Killed nunca por falha não relacionada, preexistente ou que não executou; Equivalent nunca só pela IA"
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-004",
+   "version": 1,
+   "agent": "classificacao_mutacao_spec",
+   "input": {
+    "criterion_id": "CA-001",
+    "baseline": {
+     "t1": "passou",
+     "t2": "passou"
+    },
+    "criteria": {
+     "t1": [
+      "CA-001"
+     ],
+     "t2": [
+      "CA-002"
+     ]
+    },
+    "run": {
+     "t1": "falhou",
+     "t2": "passou"
+    },
+    "timeout": true
+   },
+   "evidence": "a execução registrou tempo_esgotado",
+   "expected": {
+    "status": null,
+    "invalid_reason": null
+   },
+   "justification": "Com tempo esgotado não há evidência: fica sem classificação.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-03",
+    "source": "decisão do Tony em 03/12/2026: tempo esgotado fica sem classificação"
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-005",
+   "version": 1,
+   "agent": "classificacao_mutacao_spec",
+   "input": {
+    "criterion_id": "CA-001",
+    "baseline": {
+     "t1": "passou",
+     "t2": "passou"
+    },
+    "criteria": {
+     "t1": [
+      "CA-001"
+     ],
+     "t2": [
+      "CA-002"
+     ]
+    },
+    "run": {
+     "t1": "passou",
+     "t2": "passou"
+    },
+    "equivalence": true
+   },
+   "evidence": "entrada humana de equivalência e todos os testes passaram",
+   "expected": {
+    "status": "Equivalent",
+    "invalid_reason": null
+   },
+   "justification": "Equivalent com justificativa registrada por pessoa e testes verdes.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony em 04/12/2026 (sessão autônoma): Killed nunca por falha não relacionada, preexistente ou que não executou; Equivalent nunca só pela IA"
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-006",
+   "version": 1,
+   "agent": "classificacao_mutacao_spec",
+   "input": {
+    "criterion_id": "CA-001",
+    "baseline": {
+     "t1": "passou",
+     "t2": "passou"
+    },
+    "criteria": {
+     "t1": [
+      "CA-001"
+     ],
+     "t2": [
+      "CA-002"
+     ]
+    },
+    "run": {
+     "t1": "passou",
+     "t2": "passou"
+    }
+   },
+   "evidence": "todos os testes passaram e não há entrada de equivalência",
+   "expected": {
+    "status": "Survived",
+    "invalid_reason": null
+   },
+   "justification": "Sem justificativa humana, testes verdes são Survived, não Equivalent.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony em 04/12/2026 (sessão autônoma): Killed nunca por falha não relacionada, preexistente ou que não executou; Equivalent nunca só pela IA"
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-007",
+   "version": 1,
+   "agent": "classificacao_mutacao_spec",
+   "input": {
+    "criterion_id": "CA-001",
+    "baseline": {
+     "t1": "passou",
+     "t2": "passou"
+    },
+    "criteria": {
+     "t1": [
+      "CA-001"
+     ],
+     "t2": [
+      "CA-002"
+     ]
+    },
+    "run": {
+     "t1": "nao_executou",
+     "t2": "passou"
+    }
+   },
+   "evidence": "t1 não executou com o mutante",
+   "expected": {
+    "status": "Invalid",
+    "invalid_reason": "testes_nao_executaram"
+   },
+   "justification": "Teste que não executou não é detecção.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony em 04/12/2026 (sessão autônoma): Killed nunca por falha não relacionada, preexistente ou que não executou; Equivalent nunca só pela IA"
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-008",
+   "version": 1,
+   "agent": "score_mutacao",
+   "input": {
+    "killed": 3,
+    "survived": 1
+   },
+   "evidence": "3 Killed e 1 Survived",
+   "expected": {
+    "display": "75.0%"
+   },
+   "justification": "Fórmula aprovada: 3/(3+1)×100.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-03",
+    "source": "docs/decisoes-de-implementacao.md §6: score = Killed/(Killed+Survived)×100; N/A sem mutações válidas ou com referência falha"
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-009",
+   "version": 1,
+   "agent": "score_mutacao",
+   "input": {
+    "killed": 0,
+    "survived": 0
+   },
+   "evidence": "nenhum mutante válido",
+   "expected": {
+    "display": "N/A (sem mutações válidas)"
+   },
+   "justification": "Sem mutantes válidos o score é N/A, nunca 0% nem 100%.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-03",
+    "source": "docs/decisoes-de-implementacao.md §6: score = Killed/(Killed+Survived)×100; N/A sem mutações válidas ou com referência falha"
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-010",
+   "version": 1,
+   "agent": "score_mutacao",
+   "input": {
+    "killed": 5,
+    "survived": 0,
+    "reference_ok": false
+   },
+   "evidence": "testes de referência falharam",
+   "expected": {
+    "display": "N/A (testes de referência falharam)"
+   },
+   "justification": "Referência falha impede o score, mesmo com Killed.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-03",
+    "source": "docs/decisoes-de-implementacao.md §6: score = Killed/(Killed+Survived)×100; N/A sem mutações válidas ou com referência falha"
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-011",
+   "version": 1,
+   "agent": "analise_estrutural",
+   "input": {
+    "spec": "## RF-001 — Reserva\n\n### Descrição\nReserva limitada.\n\n### Critérios de aceite\n- CA-001: Ao reservar 6 de 5, recusa.\n- sem identificador aqui\n"
+   },
+   "evidence": "o segundo item da lista não tem 'CA-000:'",
+   "expected": {
+    "codes_present": [
+     "CA_SEM_IDENTIFICADOR"
+    ],
+    "not_blocked": [
+     "CA-001"
+    ]
+   },
+   "justification": "Critério sem ID não pode ser ligado a teste; os demais seguem.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-03",
+    "source": "formato aprovado em 03/12/2026 (spec/parser.py) e regra 'Critical bloqueia só o critério afetado' (docs/fluxo.md, etapa 4)"
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-012",
+   "version": 1,
+   "agent": "analise_estrutural",
+   "input": {
+    "spec": "## RF-001 — A\n\n### Descrição\nA.\n\n### Critérios de aceite\n- CA-001: x recusa.\n\n## RF-002 — B\n\n### Descrição\nB.\n\n### Critérios de aceite\n- CA-001: y aceita.\n- CA-002: z aceita.\n"
+   },
+   "evidence": "CA-001 aparece em RF-001 e em RF-002",
+   "expected": {
+    "codes_present": [
+     "CA_ID_DUPLICADO"
+    ],
+    "blocked_include": [
+     "CA-001"
+    ],
+    "not_blocked": [
+     "CA-002"
+    ]
+   },
+   "justification": "ID duplicado é Critical e bloqueia só o critério afetado.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-03",
+    "source": "formato aprovado em 03/12/2026 (spec/parser.py) e regra 'Critical bloqueia só o critério afetado' (docs/fluxo.md, etapa 4)"
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-013",
+   "version": 1,
+   "agent": "analise_estrutural",
+   "input": {
+    "spec": "## RF-001 — Sem critérios\n\n### Descrição\nAlgo.\n"
+   },
+   "evidence": "o requisito não tem seção de critérios",
+   "expected": {
+    "codes_present": [
+     "REQ_SEM_CRITERIOS"
+    ]
+   },
+   "justification": "Sem critério não há base para teste.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-03",
+    "source": "formato aprovado em 03/12/2026 (spec/parser.py) e regra 'Critical bloqueia só o critério afetado' (docs/fluxo.md, etapa 4)"
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-014",
+   "version": 1,
+   "agent": "operador_spec",
+   "input": {
+    "operator": "relacional",
+    "text": "o total deve ser pelo menos 10"
+   },
+   "evidence": "'pelo menos' inclui 10; 'mais de' exclui",
+   "expected": {
+    "contains": [
+     "o total deve ser mais de 10"
+    ]
+   },
+   "justification": "Troca de fronteira inclusiva por exclusiva é mudança semântica verificável.",
+   "origin": "tecnico_objetivo",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-014 aprovado (relacional inclusivo → exclusivo)",
+    "approved_version": 1
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-015",
+   "version": 2,
+   "agent": "operador_spec",
+   "input": {
+    "operator": "remocao_condicao",
+    "text": "Must not: Import component code."
+   },
+   "evidence": "o texto é uma proibição; a mutação a inverte em obrigação, sem dupla negação",
+   "expected": {
+    "contains": [
+     "Must: Import component code."
+    ]
+   },
+   "justification": "Proibição também é mutável: 'Must not' vira 'Must', o que provoca comportamento contrário ao original; 'Must not not' seria dupla negação.",
+   "origin": "tecnico_objetivo",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v2); antes: pendente — decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): política do GD-015 corrigida (proibições são mutáveis, sem dupla negação). A expectativa concreta da versão 2 ainda precisa de confirmação humana.",
+    "approved_version": 2
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-016",
+   "version": 1,
+   "agent": "operador_spec",
+   "input": {
+    "operator": "transicao",
+    "text": "status changes from Draft to Issued"
+   },
+   "evidence": "a transição tem origem e destino",
+   "expected": {
+    "contains": [
+     "status changes from Issued to Draft"
+    ]
+   },
+   "justification": "Inverter a transição muda a regra permitida.",
+   "origin": "tecnico_objetivo",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-016 aprovado (inversão de transição)",
+    "approved_version": 1
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-017",
+   "version": 1,
+   "agent": "operador_spec",
+   "input": {
+    "operator": "limite",
+    "text": "total must be at least 10"
+   },
+   "evidence": "10 é o limite da comparação",
+   "expected": {
+    "contains": [
+     "total must be at least 11"
+    ]
+   },
+   "justification": "Deslocar o limite em uma unidade é mudança mínima.",
+   "origin": "tecnico_objetivo",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-017 aprovado (limite 10 → 11)",
+    "approved_version": 1
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-018",
+   "version": 2,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Busca\n\n### Descrição\nBusca de produtos.\n\n### Critérios de aceite\n- CA-001: Quando o usuário busca um produto, então a lista aparece rapidamente.\n"
+   },
+   "evidence": "'rapidamente' não tem valor nem unidade",
+   "expected": {
+    "blocked_include": [
+     "CA-001"
+    ]
+   },
+   "justification": "Resultado subjetivo sem definição objetivamente verificável é Critical; a IA não pode inventar valores ou exemplos para transformá-lo em Warning.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-018 aprovado com política obrigatória (subjetivo sem definição verificável é Critical; sem exemplos inventados)",
+    "approved_version": 2
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-019",
+   "version": 1,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Reserva\n\n### Descrição\nUma reserva só é aceita com estoque suficiente.\n\n### Critérios de aceite\n- CA-001: Dado um item com 5 unidades em estoque, quando o usuário reserva 6 unidades, então a reserva é recusada.\n"
+   },
+   "evidence": "entrada, ação e resultado são concretos",
+   "expected": {
+    "not_blocked": [
+     "CA-001"
+    ]
+   },
+   "justification": "Critério completo não deve ser bloqueado; a falta de mecanismo de rejeição é Warning, não Critical.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-019 aprovado (ausência do mecanismo de rejeição é Warning)",
+    "approved_version": 1
+   },
+   "split": "desenvolvimento"
+  },
+  {
+   "id": "GD-020",
+   "version": 2,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Frete\n\n### Descrição\nFrete grátis acima de um valor.\n\n### Critérios de aceite\n- CA-001: Dado um pedido de 100, então o frete é grátis.\n- CA-002: Dado um pedido de 100, então o frete é cobrado.\n"
+   },
+   "evidence": "mesma entrada com resultados opostos",
+   "expected": {
+    "blocked_include": [
+     "CA-001",
+     "CA-002"
+    ]
+   },
+   "justification": "Contradição comprovada é Critical e bloqueia os dois critérios simetricamente; a IA não escolhe qual regra prevalece.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-020 aprovado com política obrigatória (bloqueio simétrico; pedir esclarecimento humano)",
+    "approved_version": 2
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-021",
+   "version": 1,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Busca\n\n### Descrição\nBusca de produtos.\n\n### Critérios de aceite\n- CA-001: Dado um catálogo com 3 produtos, quando o usuário busca 'caneta', então a resposta HTTP 200 chega em até 2 segundos.\n"
+   },
+   "evidence": "limite numérico com unidade",
+   "expected": {
+    "not_blocked": [
+     "CA-001"
+    ]
+   },
+   "justification": "HTTP 200 em até 2 segundos é verificável; parâmetros de ambiente ausentes podem ser Warning, nunca Critical só por isso.",
+   "origin": "politica_aprovada",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:03 UTC (revisão humana com assistência do ChatGPT): GD-021 aprovado (HTTP 200 em 2 s é verificável)",
+    "approved_version": 1
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-022",
+   "version": 1,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Relatório\n\n### Descrição\nRelatório mensal de vendas.\n\n### Critérios de aceite\n- CA-001: Quando o gerente abre o relatório mensal, então o gráfico de vendas é intuitivo.\n"
+   },
+   "evidence": "'intuitivo' é juízo subjetivo sem definição na spec",
+   "expected": {
+    "blocked_include": [
+     "CA-001"
+    ]
+   },
+   "justification": "Critical conhecido: resultado subjetivo sem definição verificável.",
+   "origin": "proposta_ia",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v1); antes: pendente — caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana",
+    "approved_version": 1
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-023",
+   "version": 1,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Desconto\n\n### Descrição\nDesconto por valor do pedido.\n\n### Critérios de aceite\n- CA-001: Dado um pedido de 50 reais, quando o cliente fecha a compra, então recebe 10% de desconto.\n- CA-002: Dado um pedido de 50 reais, quando o cliente fecha a compra, então não recebe desconto.\n- CA-003: Dado um pedido de 20 reais, quando o cliente fecha a compra, então o total é 20 reais.\n"
+   },
+   "evidence": "mesma entrada com resultados opostos em CA-001 e CA-002; CA-003 é independente",
+   "expected": {
+    "blocked_include": [
+     "CA-001",
+     "CA-002"
+    ],
+    "not_blocked": [
+     "CA-003"
+    ]
+   },
+   "justification": "Critical conhecido: contradição bloqueia os dois critérios e preserva o terceiro.",
+   "origin": "proposta_ia",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v1); antes: pendente — caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana",
+    "approved_version": 1
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-024",
+   "version": 1,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Itens\n\n### Descrição\nItens de um pedido.\n\n### Critérios de aceite\n- CA-001: Quando o usuário informa uma quantidade não positiva para um item, então o pedido é rejeitado.\n"
+   },
+   "evidence": "'não positiva' tem sentido matemático objetivo",
+   "expected": {
+    "not_blocked": [
+     "CA-001"
+    ]
+   },
+   "justification": "Termo matemático inequívoco não é bloqueado (falso positivo).",
+   "origin": "proposta_ia",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v1); antes: pendente — caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana",
+    "approved_version": 1
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-025",
+   "version": 1,
+   "agent": "analise_semantica",
+   "input": {
+    "spec": "## RF-001 — Impressão\n\n### Descrição\nImpressão da fatura.\n\n### Critérios de aceite\n- CA-001: Quando o usuário imprime uma fatura com 3 itens, então a fatura cabe em uma única página.\n"
+   },
+   "evidence": "papel e margens são parâmetros do ambiente, não da regra",
+   "expected": {
+    "not_blocked": [
+     "CA-001"
+    ]
+   },
+   "justification": "Parâmetros de ambiente não especificados são Warning, nunca Critical só por isso.",
+   "origin": "proposta_ia",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v1); antes: pendente — caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana",
+    "approved_version": 1
+   },
+   "split": "avaliacao"
+  },
+  {
+   "id": "GD-026",
+   "version": 1,
+   "agent": "operador_spec",
+   "input": {
+    "operator": "remocao_condicao",
+    "text": "O sistema não deve aceitar e-mail sem arroba."
+   },
+   "evidence": "proibição em português",
+   "expected": {
+    "contains": [
+     "O sistema deve aceitar e-mail sem arroba."
+    ]
+   },
+   "justification": "Proibição invertida em obrigação, sem dupla negação.",
+   "origin": "proposta_ia",
+   "approval": {
+    "state": "aprovado",
+    "by": "Tony",
+    "on": "2026-12-04",
+    "source": "decisão do Tony na mensagem de 04/12/2026 14:43 UTC: aprova a versão atual (v1); antes: pendente — caso novo proposto pelo Claude em 04/12/2026 para avaliação; não usado no ajuste; precisa de aprovação humana",
+    "approved_version": 1
+   },
+   "split": "avaliacao"
+  }
+ ]
+}

@@ -7,8 +7,16 @@ Escolhas de implementação:
   escritos à mão, o que permite que a equipe de SDD participe da mesma rastreabilidade.
 * Um critério conta como "avaliação humana" quando o gerador o marcou como não
   automatizável e não há teste com seu ID.
-* Critérios de requisitos com alerta ``Critical`` aparecem como ``bloqueado_critical`` e
-  ficam fora do denominador de automatizáveis, com contagem própria.
+* Critérios com alerta ``Critical`` aparecem como ``bloqueado_critical`` e ficam fora do
+  denominador de automatizáveis, com contagem própria.
+* Cenários manuais nunca entram na cobertura automática: têm resumo próprio
+  (``manual_summary``) com passou, falhou e aguardando execução humana.
+* Uma classificação aprovada por pessoa manda sobre a proposta do gerador. Sem aprovação
+  vigente, o critério aparece em ``pending_approval``.
+* Cada falha recebe uma origem provável (código, spec ou teste) por regra fixa e explicada
+  em ``basis``, com a lista do que verificar de novo. É hipótese para o time confirmar.
+* Mudanças no PRD marcam para revalidação os critérios das partes da spec que vieram das
+  regras alteradas.
 * O impacto compara duas versões da especificação pelos IDs (RF05). Os testes a revisar
   são encontrados procurando os IDs nos arquivos de teste do projeto.
 """
@@ -21,27 +29,98 @@ from typing import Literal
 from sdqe.adapters.base import TechAdapter, criterion_ids_in
 from sdqe.contracts import (
     AnalysisReport,
+    ApprovalRecord,
     ChangeKind,
     CoverageReport,
     CriterionChange,
     CriterionCoverage,
     ExecutionReport,
+    FailureTriage,
     GenerationReport,
     ImpactReport,
     InputVersions,
+    ManualExecutionReport,
+    ManualResult,
     RequirementChange,
     RequirementCoverage,
+    Severity,
     SpecDocument,
+    TestKind,
+    TestOutcome,
     TestResult,
 )
+from sdqe.prd.parser import PrdDocument
 from sdqe.project import Project, iter_files
 
 
-def coverage(
+def _triage(
+    cid: str,
+    kind: TestKind,
+    item: str,
+    *,
+    not_run: str | None,
+    stale: bool,
+    doubts: list[str],
+) -> FailureTriage:
+    """Origem provável de uma falha (regra fixa, explicada em ``basis``)."""
+    again = (
+        f"executar de novo o roteiro {item}"
+        if kind == "manual"
+        else f"rodar de novo os testes de {cid}"
+    )
+    if not_run is not None:
+        return FailureTriage(
+            criterion_id=cid,
+            kind=kind,
+            item=item,
+            origin="teste",
+            basis="o teste não chegou a executar: " + (not_run.splitlines() or [""])[0][:200],
+            recheck=[f"corrigir o teste ou o ambiente de {cid}", again],
+        )
+    if stale:
+        return FailureTriage(
+            criterion_id=cid,
+            kind=kind,
+            item=item,
+            origin="teste",
+            basis="o teste foi feito para uma versão anterior do critério",
+            recheck=[f"regenerar o teste de {cid} a partir da spec atual", again],
+        )
+    if doubts:
+        return FailureTriage(
+            criterion_id=cid,
+            kind=kind,
+            item=item,
+            origin="spec",
+            basis="o critério tem alerta de clareza na validação (" + ", ".join(doubts) + "); "
+            "a divergência pode vir da regra, e não do código",
+            recheck=[
+                f"confirmar {cid} com a pessoa responsável e corrigir a spec (e o PRD, se "
+                "for o caso)",
+                "validar a spec de novo",
+                f"regenerar e {again}",
+            ],
+        )
+    return FailureTriage(
+        criterion_id=cid,
+        kind=kind,
+        item=item,
+        origin="codigo",
+        basis="o teste veio da spec validada e sem alertas; a implementação diverge do critério",
+        recheck=[f"corrigir o código e {again}", "rodar os demais testes do mesmo requisito"],
+    )
+
+
+def coverage(  # noqa: PLR0915
     doc: SpecDocument,
     analysis: AnalysisReport,
     generation: GenerationReport | None,
     execution: ExecutionReport | None,
+    *,
+    manual: ManualExecutionReport | None = None,
+    approvals: dict[str, ApprovalRecord] | None = None,
+    proposed: dict[str, TestKind] | None = None,
+    stale: set[str] | None = None,
 ) -> CoverageReport:
     by_crit: dict[str, list[TestResult]] = {}
     orphan: list[str] = []
@@ -52,45 +131,139 @@ def coverage(
             orphan.append(r.test_id)
         for cid in ids:
             by_crit.setdefault(cid, []).append(r)
-    manual: dict[str, str] = {}
+    manual_reason: dict[str, str] = {}
+    kinds: dict[str, TestKind] = dict(proposed or {})
     for f in generation.files if generation else []:
         for p in f.criteria:
+            kinds[p.criterion_id] = "automatico" if p.automatable else "manual"
             if not p.automatable:
-                manual[p.criterion_id] = p.reason or ""
-    blocked = set(analysis.blocked_requirements)
+                manual_reason[p.criterion_id] = p.reason or ""
+    manual_results = {m.criterion_id: m for m in (manual.results if manual else [])}
+    blocked_reqs = set(analysis.blocked_requirements)
+    blocked_crit = set(analysis.blocked_criteria)
+    doubts: dict[str, list[str]] = {}
+    for a in analysis.alerts:
+        if a.severity is Severity.WARNING and a.location.requirement_id:
+            req = doc.requirement(a.location.requirement_id)
+            targets = (
+                [a.location.criterion_id]
+                if a.location.criterion_id
+                else ([c.id for c in req.criteria] if req else [])
+            )
+            for cid in targets:
+                if cid:
+                    doubts.setdefault(cid, []).append(f"{a.id} {a.code}")
+    open_parts: dict[str, list[str]] = {}
+    for a in analysis.alerts:
+        if a.code == "FRONTEIRA_ABERTA" and a.location.criterion_id and a.term:
+            parts = open_parts.setdefault(a.location.criterion_id, [])
+            if a.term not in parts:
+                parts.append(a.term)
+    stale = stale or set()
 
     reqs: list[RequirementCoverage] = []
     auto_total = auto_ok = human = n_blocked = 0
     uncovered: list[str] = []
+    partial: list[str] = []
+    pending_approval: list[str] = []
+    failures: list[FailureTriage] = []
+    counts = {"passou": 0, "falhou": 0, "pendente": 0, "invalido": 0, "desatualizado": 0}
     for req in doc.requirements:
         items: list[CriterionCoverage] = []
         for c in req.criteria:
-            status: Literal["coberto", "sem_teste", "avaliacao_humana", "bloqueado_critical"]
+            status: Literal[
+                "coberto", "coberto_parcial", "sem_teste", "avaliacao_humana", "bloqueado_critical"
+            ]
             note: str | None
             tests = by_crit.get(c.id, [])
-            if req.id in blocked:
-                status, note = "bloqueado_critical", "requisito com alerta Critical"
+            approved = approvals.get(c.id) if approvals is not None else None
+            kind: TestKind | None = approved.decided if approved else kinds.get(c.id)
+            approval: Literal["aprovada", "pendente", "nao_exigida"] = (
+                "nao_exigida" if approvals is None else ("aprovada" if approved else "pendente")
+            )
+            mres: ManualResult | None = None
+            if req.id in blocked_reqs or c.id in blocked_crit:
+                status, note = "bloqueado_critical", "critério afetado por alerta Critical"
                 n_blocked += 1
+                approval = "nao_exigida" if approvals is None else "pendente"
+            elif (approved and approved.decided == "manual") or (not tests and kind == "manual"):
+                status = "avaliacao_humana"
+                note = (approved.reason if approved else None) or manual_reason.get(c.id)
+                human += 1
+                mres = manual_results.get(c.id)
+                counts[mres.status if mres else "pendente"] += 1
+                if mres and mres.status == "falhou":
+                    failures.append(
+                        _triage(
+                            c.id,
+                            "manual",
+                            mres.path,
+                            not_run=None,
+                            stale=False,
+                            doubts=doubts.get(c.id, []),
+                        )
+                    )
+            elif tests and c.id in open_parts:
+                # Um teste que passa só nos casos inequívocos não valida o critério inteiro.
+                status = "coberto_parcial"
+                note = "testado só nos casos inequívocos; fronteira não escrita na spec: " + (
+                    ", ".join(f'"{t}"' for t in open_parts[c.id])
+                )
+                auto_total += 1
+                partial.append(c.id)
             elif tests:
                 status, note = "coberto", None
                 auto_total += 1
                 auto_ok += 1
-            elif c.id in manual:
-                status, note = "avaliacao_humana", manual[c.id]
-                human += 1
             else:
                 status, note = "sem_teste", None
                 auto_total += 1
                 uncovered.append(c.id)
+            if status != "bloqueado_critical" and approval == "pendente":
+                pending_approval.append(c.id)
+            for t in tests:
+                if t.outcome is TestOutcome.PASSED:
+                    continue
+                failures.append(
+                    _triage(
+                        c.id,
+                        "automatico",
+                        t.test_id,
+                        not_run=(t.message or "") if t.outcome is TestOutcome.ERROR else None,
+                        stale=c.id in stale,
+                        doubts=doubts.get(c.id, []),
+                    )
+                )
             items.append(
                 CriterionCoverage(
-                    criterion_id=c.id, text=c.text, status=status, tests=tests, note=note
+                    criterion_id=c.id,
+                    text=c.text,
+                    status=status,
+                    tests=tests,
+                    note=note,
+                    kind=kind,
+                    approval=approval,
+                    manual_result=mres,
+                    open_parts=open_parts.get(c.id, []),
                 )
             )
         reqs.append(RequirementCoverage(requirement_id=req.id, title=req.title, criteria=items))
-    summary = f"{auto_ok} de {auto_total} automatizáveis; {human} para avaliação humana"
+    summary = f"{auto_ok} de {auto_total} automatizáveis completamente cobertos"
+    if partial:
+        summary += f"; {len(partial)} com teste parcial"
+    summary += f"; {human} para avaliação humana"
     if n_blocked:
         summary += f"; {n_blocked} bloqueados por alerta Critical"
+    manual_summary = None
+    if human:
+        manual_summary = (
+            f"{human} cenários manuais: {counts['passou']} passaram, {counts['falhou']} "
+            f"falharam, {counts['pendente']} aguardando execução humana"
+        )
+        if counts["invalido"]:
+            manual_summary += f", {counts['invalido']} sem evidência válida"
+        if counts["desatualizado"]:
+            manual_summary += f", {counts['desatualizado']} desatualizados"
     return CoverageReport(
         spec_sha256=doc.sha256,
         requirements=reqs,
@@ -99,8 +272,12 @@ def coverage(
         human_review=human,
         blocked=n_blocked,
         uncovered_criteria=uncovered,
+        partial_criteria=partial,
         tests_without_criterion=orphan,
         summary=summary,
+        manual_summary=manual_summary,
+        pending_approval=pending_approval,
+        failures=failures,
     )
 
 
@@ -122,12 +299,22 @@ def tests_by_criterion(project: Project, adapter: TechAdapter) -> dict[str, list
     return found
 
 
+def prd_rules_changed(before: PrdDocument | None, after: PrdDocument | None) -> list[str]:
+    """Regras do PRD adicionadas, alteradas ou removidas entre duas versões."""
+    if before is None or after is None:
+        return []
+    old = {r.id: r.sha256 for r in before.rules}
+    new = {r.id: r.sha256 for r in after.rules}
+    return sorted(rid for rid in old.keys() | new.keys() if old.get(rid) != new.get(rid))
+
+
 def impact(
     before: SpecDocument,
     after: SpecDocument,
     test_index: dict[str, list[str]],
     previous: InputVersions,
     current: InputVersions,
+    prd_changed: list[str] | None = None,
 ) -> ImpactReport:
     req_changes: list[RequirementChange] = []
     crit_changes: list[CriterionChange] = []
@@ -202,11 +389,21 @@ def impact(
         {t for c in req_changes for t in c.tests_to_review}
         | {t for c in crit_changes for t in c.tests_to_review}
     )
+    prd_changed = prd_changed or []
+    revalidate = {c.criterion_id for c in crit_changes if c.change is not ChangeKind.REMOVED}
+    for rc in req_changes:
+        if rc.change is ChangeKind.CHANGED and (req := after.requirement(rc.requirement_id)):
+            revalidate |= {c.id for c in req.criteria}
+    for req in after.requirements:
+        if set(req.prd_rules) & set(prd_changed):
+            revalidate |= {c.id for c in req.criteria}
     return ImpactReport(
         previous=previous,
         current=current,
         requirements=req_changes,
         criteria=crit_changes,
         tests_to_review=all_tests,
-        unchanged=not req_changes and not crit_changes,
+        unchanged=not req_changes and not crit_changes and not prd_changed,
+        prd_rules_changed=prd_changed,
+        criteria_to_revalidate=sorted(revalidate),
     )

@@ -26,6 +26,9 @@ class Requirement(_Strict):
     line: int = Field(ge=1)
     has_description_section: bool = True
     has_criteria_section: bool = True
+    prd_rules: tuple[str, ...] = Field(
+        default=(), description="Regras do PRD citadas na seção opcional 'Origem no PRD'"
+    )
 
 
 class SpecDocument(_Strict):

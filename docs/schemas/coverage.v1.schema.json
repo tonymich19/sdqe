@@ -14,6 +14,7 @@
         "status": {
           "enum": [
             "coberto",
+            "coberto_parcial",
             "sem_teste",
             "avaliacao_humana",
             "bloqueado_critical"
@@ -29,6 +30,15 @@
           "title": "Tests",
           "type": "array"
         },
+        "open_parts": {
+          "default": [],
+          "description": "Termos com fronteira não escrita na spec: o teste cobre só os casos inequívocos, e o critério não conta como completamente coberto",
+          "items": {
+            "type": "string"
+          },
+          "title": "Open Parts",
+          "type": "array"
+        },
         "note": {
           "anyOf": [
             {
@@ -40,6 +50,43 @@
           ],
           "default": null,
           "title": "Note"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "automatico",
+                "manual"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kind"
+        },
+        "approval": {
+          "default": "nao_exigida",
+          "enum": [
+            "aprovada",
+            "pendente",
+            "nao_exigida"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "manual_result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ManualResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -48,6 +95,164 @@
         "status"
       ],
       "title": "CriterionCoverage",
+      "type": "object"
+    },
+    "FailureTriage": {
+      "additionalProperties": false,
+      "description": "Origem provável de uma falha e o que precisa ser verificado de novo.",
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "automatico",
+            "manual"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "item": {
+          "description": "teste automático ou roteiro manual que falhou",
+          "title": "Item",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "codigo",
+            "spec",
+            "teste"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        },
+        "recheck": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recheck",
+          "type": "array"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "kind",
+        "item",
+        "origin",
+        "basis",
+        "recheck"
+      ],
+      "title": "FailureTriage",
+      "type": "object"
+    },
+    "ManualResult": {
+      "additionalProperties": false,
+      "description": "Resultado de um roteiro manual, lido do arquivo preenchido pela pessoa.",
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pendente",
+            "passou",
+            "falhou",
+            "invalido",
+            "desatualizado"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ambiente usado (navegador, escala, margens...), quando pedido",
+          "title": "Environment"
+        },
+        "executed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executed By"
+        },
+        "executed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executed At"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "path",
+        "status"
+      ],
+      "title": "ManualResult",
       "type": "object"
     },
     "RequirementCoverage": {
@@ -207,6 +412,15 @@
       "title": "Uncovered Criteria",
       "type": "array"
     },
+    "partial_criteria": {
+      "default": [],
+      "description": "Critérios com teste, mas só nos casos inequívocos",
+      "items": {
+        "type": "string"
+      },
+      "title": "Partial Criteria",
+      "type": "array"
+    },
     "tests_without_criterion": {
       "default": [],
       "items": {
@@ -218,6 +432,35 @@
     "summary": {
       "title": "Summary",
       "type": "string"
+    },
+    "manual_summary": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Cenários manuais, sempre separados da cobertura automática.",
+      "title": "Manual Summary"
+    },
+    "pending_approval": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Pending Approval",
+      "type": "array"
+    },
+    "failures": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FailureTriage"
+      },
+      "title": "Failures",
+      "type": "array"
     }
   },
   "required": [

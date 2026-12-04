@@ -1,0 +1,102 @@
+{
+  "$defs": {
+    "ApprovalRecord": {
+      "additionalProperties": false,
+      "description": "Decisão de pessoa designada sobre a classificação proposta (etapa 6).",
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "criterion_sha256": {
+          "description": "Muda quando o critério muda: aprovação expira.",
+          "title": "Criterion Sha256",
+          "type": "string"
+        },
+        "proposed": {
+          "enum": [
+            "automatico",
+            "manual"
+          ],
+          "title": "Proposed",
+          "type": "string"
+        },
+        "decided": {
+          "enum": [
+            "automatico",
+            "manual"
+          ],
+          "title": "Decided",
+          "type": "string"
+        },
+        "corrected": {
+          "title": "Corrected",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "approved_by": {
+          "title": "Approved By",
+          "type": "string"
+        },
+        "approved_at": {
+          "format": "date-time",
+          "title": "Approved At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "criterion_sha256",
+        "proposed",
+        "decided",
+        "corrected",
+        "approved_by",
+        "approved_at"
+      ],
+      "title": "ApprovalRecord",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "classification_approvals",
+      "default": "classification_approvals",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "records": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ApprovalRecord"
+      },
+      "title": "Records",
+      "type": "array"
+    }
+  },
+  "title": "ClassificationApprovals",
+  "type": "object",
+  "$id": "sdqe/classification-approvals/1.0"
+}

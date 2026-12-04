@@ -24,7 +24,8 @@
         "source": {
           "enum": [
             "estrutural",
-            "semantica"
+            "semantica",
+            "comparacao_prd"
           ],
           "title": "Source",
           "type": "string"
@@ -40,6 +41,30 @@
           ],
           "default": null,
           "title": "Suggestion"
+        },
+        "prd_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrdReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "term": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Termo do critério a que o alerta se refere, quando houver",
+          "title": "Term"
         }
       },
       "required": [
@@ -97,6 +122,47 @@
       "title": "Location",
       "type": "object"
     },
+    "PrdReference": {
+      "additionalProperties": false,
+      "description": "Trecho do PRD (ou decisão vinculada) que motivou uma pergunta ou um alerta.",
+      "properties": {
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Texto copiado literalmente do PRD; conferido pelo SDQE",
+          "title": "Excerpt"
+        }
+      },
+      "required": [
+        "rule_id"
+      ],
+      "title": "PrdReference",
+      "type": "object"
+    },
     "Severity": {
       "enum": [
         "Critical",
@@ -105,6 +171,63 @@
       ],
       "title": "Severity",
       "type": "string"
+    },
+    "SpecClarification": {
+      "additionalProperties": false,
+      "description": "Lacuna da própria spec encaminhada para esclarecimento, critério por critério.",
+      "properties": {
+        "alert_id": {
+          "title": "Alert Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "criterion_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None só quando a lacuna atinge o requisito inteiro",
+          "title": "Criterion Id"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "excerpt": {
+          "description": "Texto da spec que motivou a dúvida",
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "alert_id",
+        "requirement_id",
+        "criterion_id",
+        "excerpt",
+        "question"
+      ],
+      "title": "SpecClarification",
+      "type": "object"
     },
     "StepError": {
       "additionalProperties": false,
@@ -193,11 +316,20 @@
       "type": "array"
     },
     "blocked_requirements": {
-      "description": "Requisitos com alerta Critical: não recebem testes gerados.",
+      "description": "Requisitos com todos os critérios bloqueados por Critical: não recebem testes gerados.",
       "items": {
         "type": "string"
       },
       "title": "Blocked Requirements",
+      "type": "array"
+    },
+    "blocked_criteria": {
+      "default": [],
+      "description": "Critérios afetados por alerta Critical: não recebem testes; os demais critérios do mesmo requisito seguem.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Blocked Criteria",
       "type": "array"
     },
     "semantic_review": {
@@ -208,6 +340,38 @@
       ],
       "title": "Semantic Review",
       "type": "string"
+    },
+    "prd_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Prd Sha256"
+    },
+    "prd_comparison": {
+      "default": "nao_aplicavel",
+      "enum": [
+        "executada",
+        "nao_executada",
+        "falhou",
+        "nao_aplicavel"
+      ],
+      "title": "Prd Comparison",
+      "type": "string"
+    },
+    "clarifications": {
+      "default": [],
+      "description": "Critérios encaminhados para esclarecimento; os demais seguem.",
+      "items": {
+        "$ref": "#/$defs/SpecClarification"
+      },
+      "title": "Clarifications",
+      "type": "array"
     },
     "errors": {
       "default": [],

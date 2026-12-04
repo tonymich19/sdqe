@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AdminLTE Design System</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.3.1/index.css"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="./assets/overview/css/adminlte.css" />
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body { display: flex; flex-direction: column; }
+      .ds-nav .nav-link[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+      .ds-nav .nav-link.active { font-weight: 600; border-bottom: 2px solid var(--bs-primary); }
+      .ds-view { flex: 1 1 auto; min-height: 0; display: none; }
+      .ds-view.active { display: block; }
+      .ds-view iframe { border: 0; width: 100%; height: 100%; display: block; }
+    </style>
+  </head>
+  <body>
+    <!-- Barra do catálogo: mesma marcação e classes do .app-header do AdminLTE -->
+    <nav class="app-header navbar navbar-expand bg-body border-bottom ds-nav">
+      <div class="container-fluid">
+        <a href="#overview" class="navbar-brand d-flex align-items-center gap-2">
+          <img
+            src="./assets/overview/assets/img/AdminLTELogo.png"
+            alt="AdminLTE Logo"
+            class="opacity-75 shadow rounded-circle"
+            style="height: 33px"
+          />
+          <span class="fw-light">AdminLTE Design System</span>
+        </a>
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="#overview" data-view="overview">Overview</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#components" data-view="components" aria-disabled="true"
+              >Components</a
+            >
+          </li>
+        </ul>
+      </div>
+    </nav>
+    <main class="ds-view" id="view-overview">
+      <iframe src="./assets/overview/index.html" title="Overview"></iframe>
+    </main>
+    <main class="ds-view" id="view-components"></main>
+    <script>
+      (() => {
+        const views = { overview: 'view-overview', components: 'view-components' };
+        const enabled = (name) =>
+          !document.querySelector(`[data-view="${name}"]`).hasAttribute('aria-disabled');
+        const show = () => {
+          let name = location.hash.replace('#', '') || 'overview';
+          if (!views[name] || !enabled(name)) name = 'overview';
+          for (const [key, id] of Object.entries(views)) {
+            document.getElementById(id).classList.toggle('active', key === name);
+            document.querySelector(`[data-view="${key}"]`).classList.toggle('active', key === name);
+          }
+        };
+        window.addEventListener('hashchange', show);
+        show();
+      })();
+    </script>
+  </body>
+</html>

@@ -193,7 +193,10 @@ b) Termos de conjunto, lista, limite ou formato da condição ou do resultado ("
       inequívocos sem adivinhar a regra: casos que a própria spec dá (ex.: outro critério que
       proíbe algo) ou que decorrem de um sentido técnico objetivo (ex.: "ana@" não é um
       e-mail válido). Escreva esses casos em clear_cases e a dúvida da fronteira em
-      open_question. O teste cobre só esses casos (cobertura parcial).
+      open_question. O teste cobre só esses casos (cobertura parcial). Vale também quando o
+      critério exige que algo observável apareça (uma mensagem, um aviso, um indicador) sem
+      fixar o texto exato: o teste confere a presença e o que o critério exclui; o texto
+      exato é a dúvida da fronteira.
    3. undefined_terms: nem a spec escreve, nem há caso inequívoco; o teste teria de
       adivinhar. Explique em why. Termos de juízo subjetivo ("rapidamente", "fácil",
       "intuitivo", "agradável", "adequado") sem definição verificável na spec vão SEMPRE

@@ -359,6 +359,13 @@
       "default": "testes-manuais",
       "title": "Manual Tests Dir",
       "type": "string"
+    },
+    "manual_settings": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Manual Settings",
+      "type": "object"
     }
   },
   "required": [

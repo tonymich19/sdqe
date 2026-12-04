@@ -153,7 +153,11 @@ b) undefined_terms: termos da condição ou do resultado cujo CONTEÚDO o teste 
    - termos que o teste satisfaz sem conhecer o conteúdo (ex.: banco vazio já satisfaz
      "nenhum cliente igual existe");
    - detalhes de um resultado que já é verificável (código HTTP, texto ou formato da
-     mensagem, tipo de retorno, ordem): isso vai para a parte 2 como detalhe_em_aberto.
+     mensagem, tipo de retorno, ordem): isso vai para a parte 2 como detalhe_em_aberto;
+   - parâmetros do ambiente em que o teste roda (papel, orientação, navegador, escala,
+     margens, tamanho de tela, dispositivo): quem executa fixa e registra no roteiro, e o
+     resultado continua verificável nessa configuração. Vão para a parte 2 como
+     detalhe_em_aberto.
 c) contradicts: IDs de outros critérios que não podem ser verdadeiros junto com este.
 
 PARTE 2 (opcional): em "findings", só problemas que NÃO impedem o teste:

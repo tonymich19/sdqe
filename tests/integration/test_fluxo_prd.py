@@ -620,6 +620,60 @@ def test_roteiro_preenchido_fica_desatualizado_quando_o_criterio_muda(  # type: 
     assert "frete grátis aplicado" in old[0].read_text("utf-8")
 
 
+def test_configuracao_do_roteiro_vale_so_para_o_teste_e_exige_ambiente_usado(  # type: ignore[no-untyped-def]
+    app_python: Path, fake_llm
+) -> None:
+    _setup(app_python)
+    _answer(app_python)
+    cfg = json.loads((app_python / "sdqe.json").read_text("utf-8"))
+    cfg["manual_settings"] = {"CA-004": "Papel A4, orientação retrato"}
+    (app_python / "sdqe.json").write_text(json.dumps(cfg), encoding="utf-8")
+    llm = _llm(fake_llm)
+    _cycle(app_python, llm)
+    script = app_python / "testes-manuais" / "CA-004.md"
+    body = script.read_text("utf-8")
+    assert "## Configuração definida para esta execução" in body
+    assert "Papel A4, orientação retrato" in body
+    assert "não é requisito do produto" in body
+    assert "- Ambiente usado:" in body
+    spec_text = (app_python / "spec" / "requisitos.md").read_text("utf-8")
+    assert "A4" not in spec_text  # a configuração não vira requisito
+
+    # Sem o ambiente usado, o resultado não vale.
+    filled = (
+        body.replace("- Situação: pendente", "- Situação: passou")
+        .replace("- Resultado observado:", "- Resultado observado: frete de 15 cobrado")
+        .replace("- Evidência:", "- Evidência: captura.png")
+        .replace("- Executado por:", "- Executado por: Ana (QA)")
+    )
+    script.write_text(filled, encoding="utf-8")
+    ctx, _m = _cycle(app_python, llm)
+    man = ctx.reports["manual_execution"]
+    assert isinstance(man, ManualExecutionReport)
+    assert man.results[0].status == "invalido"
+    assert "ambiente usado" in (man.results[0].message or "")
+
+    filled = filled.replace("- Ambiente usado:", "- Ambiente usado: Chrome 131, escala 100%")
+    script.write_text(filled, encoding="utf-8")
+    ctx, _m = _cycle(app_python, llm)
+    man = ctx.reports["manual_execution"]
+    assert isinstance(man, ManualExecutionReport)
+    assert man.results[0].status == "passou"
+    assert man.results[0].environment == "Chrome 131, escala 100%"
+
+    # Outra configuração: o resultado anterior não vale para ela; vai para o histórico.
+    cfg["manual_settings"] = {"CA-004": "Papel Carta, orientação paisagem"}
+    (app_python / "sdqe.json").write_text(json.dumps(cfg), encoding="utf-8")
+    ctx, _m = _cycle(app_python, llm)
+    man = ctx.reports["manual_execution"]
+    assert isinstance(man, ManualExecutionReport)
+    assert man.results[0].status == "pendente"
+    assert "Papel Carta" in script.read_text("utf-8")
+    old = list((app_python / "testes-manuais" / "historico").glob("CA-004-*.md"))
+    assert len(old) == 1
+    assert "Chrome 131" in old[0].read_text("utf-8")
+
+
 def test_origem_da_falha_e_revalidacao_apos_mudanca_no_prd(  # type: ignore[no-untyped-def]
     app_python: Path, fake_llm
 ) -> None:

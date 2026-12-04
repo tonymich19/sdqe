@@ -96,6 +96,9 @@ class ProjectConfig(BaseModel):
     prd: PrdConfig | None = None
     approval: ApprovalConfig | None = None
     manual_tests_dir: str = "testes-manuais"
+    # Configuração de execução de um roteiro manual (ex.: papel, navegador), por critério.
+    # Vale só para o teste: entra no roteiro, nunca no critério nem na spec.
+    manual_settings: dict[str, str] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _command_block(self) -> ProjectConfig:

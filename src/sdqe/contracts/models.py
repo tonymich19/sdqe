@@ -335,6 +335,9 @@ class ManualResult(_Strict):
     status: Literal["pendente", "passou", "falhou", "invalido", "desatualizado"]
     observed: str | None = None
     evidence: str | None = None
+    environment: str | None = Field(
+        default=None, description="Ambiente usado (navegador, escala, margens...), quando pedido"
+    )
     executed_by: str | None = None
     executed_at: str | None = None
     message: str | None = None

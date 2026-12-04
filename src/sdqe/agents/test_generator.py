@@ -236,13 +236,35 @@ def manual_header(path: Path) -> dict[str, object] | None:
     return data if isinstance(data, dict) else None
 
 
+def settings_sha(settings: str | None) -> str | None:
+    return hashlib.sha256(settings.encode("utf-8")).hexdigest()[:16] if settings else None
+
+
 def render_manual(
-    req: Requirement, crit: AcceptanceCriterion, plan: CriterionPlan, sha: str
+    req: Requirement,
+    crit: AcceptanceCriterion,
+    plan: CriterionPlan,
+    sha: str,
+    settings: str | None = None,
 ) -> str:
     script = plan.manual_script
     if script is None:  # pragma: no cover - validate_plan garante o roteiro
         raise ValueError("roteiro ausente")
-    header = {"criterion": crit.id, "requirement": req.id, "criterion_sha256": sha}
+    header: dict[str, str] = {"criterion": crit.id, "requirement": req.id, "criterion_sha256": sha}
+    if settings:
+        header["settings_sha256"] = settings_sha(settings) or ""
+    setting_lines = (
+        [
+            "## Configuração definida para esta execução",
+            settings,
+            "",
+            "Vale só para este teste: não é requisito do produto e não valida outras "
+            "configurações. Registre abaixo, em 'Ambiente usado', o que foi realmente usado.",
+            "",
+        ]
+        if settings
+        else []
+    )
     lines = [
         f"<!-- {MARKER} {json.dumps(header, ensure_ascii=False)} -->",
         f"# Roteiro manual — {crit.id}",
@@ -257,6 +279,7 @@ def render_manual(
         *([f"- Motivo informado pelo gerador: {plan.reason}"] if plan.approved_kind else []),
         f"- Dependências: {'; '.join(plan.dependencies) or 'nenhuma informada'}",
         "",
+        *setting_lines,
         "## Condições iniciais",
         *[f"- {c}" for c in script.preconditions],
         "",
@@ -270,6 +293,7 @@ def render_manual(
         "- Situação: pendente",
         "- Resultado observado:",
         "- Evidência:",
+        *(["- Ambiente usado:"] if settings else []),
         "- Executado por:",
         "- Data:",
         "",
@@ -284,20 +308,25 @@ def write_manual(
     target = project.manual_dir / f"{crit.id}.md"
     rel = target.relative_to(project.root).as_posix()
     sha = criterion_sha(req.id, crit)
+    settings = project.config.manual_settings.get(crit.id)
     if target.exists():
         header = manual_header(target)
         if header is None:
             return rel  # escrito por pessoa: nunca sobrescrito
-        if header.get("criterion_sha256") == sha:
-            return rel  # mesmo critério: preserva o que já foi preenchido
-        if RESULT_FILLED.search(target.read_text(encoding="utf-8")):
+        same = header.get("criterion_sha256") == sha and header.get(
+            "settings_sha256"
+        ) == settings_sha(settings)
+        filled = bool(RESULT_FILLED.search(target.read_text(encoding="utf-8")))
+        if same and filled:
+            return rel  # mesmo critério e mesma configuração: preserva o resultado
+        if filled:
             old = (
                 project.manual_dir / "historico" / f"{crit.id}-{header.get('criterion_sha256')}.md"
             )
             old.parent.mkdir(parents=True, exist_ok=True)
             target.replace(old)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(render_manual(req, crit, plan, sha), encoding="utf-8")
+    target.write_text(render_manual(req, crit, plan, sha, settings), encoding="utf-8")
     return rel
 
 
@@ -504,7 +533,8 @@ def generate(
             )
             continue
         if header is not None and header.get("fingerprint") == fp and req.id not in force:
-            plans = _plans_from_header(header)
+            # O código não muda, mas o roteiro manual acompanha a configuração atual.
+            plans = _with_manual(project, req, _plans_from_header(header))
             files.append(
                 GeneratedTestFile(
                     requirement_id=req.id,

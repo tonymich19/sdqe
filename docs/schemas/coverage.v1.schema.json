@@ -187,6 +187,19 @@
           "default": null,
           "title": "Evidence"
         },
+        "environment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ambiente usado (navegador, escala, margens...), quando pedido",
+          "title": "Environment"
+        },
         "executed_by": {
           "anyOf": [
             {

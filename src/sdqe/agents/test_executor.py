@@ -6,7 +6,7 @@ import re
 import unicodedata
 
 from sdqe.adapters.base import TechAdapter
-from sdqe.agents.test_generator import manual_header
+from sdqe.agents.test_generator import manual_header, settings_sha
 from sdqe.approvals import criterion_sha
 from sdqe.contracts import (
     ExecutionReport,
@@ -49,6 +49,7 @@ _KEYS = {
     "situacao": "status",
     "resultado observado": "observed",
     "evidencia": "evidence",
+    "ambiente usado": "environment",
     "executado por": "executed_by",
     "data": "executed_at",
 }
@@ -82,15 +83,21 @@ def read_manual(project: Project, doc: SpecDocument) -> ManualExecutionReport:
         f = _fields(path.read_text(encoding="utf-8"))
         status_raw = unicodedata.normalize("NFKD", f.get("status", "")).lower()
         values = {
-            k: f.get(k) or None for k in ("observed", "evidence", "executed_by", "executed_at")
+            k: f.get(k) or None
+            for k in ("observed", "evidence", "environment", "executed_by", "executed_at")
         }
-        if header.get("criterion_sha256") != current[cid]:
+        wanted = settings_sha(project.config.manual_settings.get(cid))
+        if (
+            header.get("criterion_sha256") != current[cid]
+            or header.get("settings_sha256") != wanted
+        ):
             results.append(
                 ManualResult(
                     criterion_id=cid,
                     path=rel,
                     status="desatualizado",
-                    message="o critério mudou depois deste roteiro; execute de novo",
+                    message="o critério ou a configuração de execução mudou depois deste "
+                    "roteiro; execute de novo",
                     **values,
                 )
             )
@@ -101,6 +108,7 @@ def read_manual(project: Project, doc: SpecDocument) -> ManualExecutionReport:
                 for key, label in (
                     ("observed", "resultado observado"),
                     ("evidence", "evidência"),
+                    *([("environment", "ambiente usado")] if wanted else []),
                     ("executed_by", "executado por"),
                 )
                 if not values[key]

@@ -84,6 +84,10 @@ Roteiro manual (`testes-manuais/CA-004.md`, gerado). A pessoa preenche a seção
 - Data: 2026-12-04
 ```
 
+Configuração de um teste manual (opcional, em `sdqe.json`): `"manual_settings": {"CA-018": "Papel A4, orientação retrato"}`. O roteiro ganha a seção "Configuração definida para esta execução" e o campo obrigatório `- Ambiente usado:` (navegador, escala, margens). A configuração vale só para o teste: não entra na spec nem vira requisito, e não valida outras configurações. Se ela mudar, o resultado preenchido vai para `testes-manuais/historico/` e o roteiro volta a pendente.
+
+Termos que dependem só do ambiente do teste (papel, navegador, escala, margens, tela, dispositivo) não geram Critical por `termo_sem_definicao`: quem executa fixa e registra esse ambiente no roteiro. Eles viram Warning (`detalhe_em_aberto`).
+
 ## O que o SDQE não faz
 
 - Não escreve a spec. A etapa 3 é da IA do time. Pôr a redação dentro do SDQE seria uma responsabilidade nova, fora dos cinco agentes, e precisa de decisão.

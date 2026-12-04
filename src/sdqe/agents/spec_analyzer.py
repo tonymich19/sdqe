@@ -23,6 +23,7 @@ Fronteira (escolha de implementação):
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import Counter
 from dataclasses import dataclass
@@ -217,6 +218,11 @@ valores de negócio nem nas sugestões; formule dúvidas como perguntas. Respond
 ESPECIFICAÇÃO:
 {spec}
 """
+# Uma "definição" de uma ou duas palavras casa em qualquer lugar da spec e não prova nada.
+MIN_DEFINITION_WORDS = 3
+
+# Versão do prompt derivada do texto: muda sozinha quando o prompt muda.
+PROMPT_VERSION = hashlib.sha256(PROMPT.encode("utf-8")).hexdigest()[:12]
 
 
 def _checks_to_findings(
@@ -266,7 +272,8 @@ def _checks_to_findings(
         for w in chk.written_terms:
             if normalize(w.term) in undefined:
                 continue  # a classificação mais restritiva vale
-            if normalize(w.definition_excerpt) not in spec_text:
+            excerpt = normalize(w.definition_excerpt)
+            if excerpt not in spec_text or len(excerpt.split()) < MIN_DEFINITION_WORDS:
                 # Sem a definição conferida na spec, o termo não está escrito nela.
                 errors.append(
                     StepError(

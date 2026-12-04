@@ -15,7 +15,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sdqe import __version__, approvals, golden
+from sdqe import __version__, approvals, decision_log, golden
 from sdqe.adapters import REGISTRY
 from sdqe.contracts.spec_mutation import SuiteApproval
 from sdqe.llm.claude_cli import ClaudeCLI
@@ -65,6 +65,7 @@ def _parser() -> argparse.ArgumentParser:
     sp.add_argument("--por", required=True, help="pessoa que aprova")
     qa = sub.add_parser("qualificar", help="qualifica os testes gerados (escada de níveis)")
     qa.add_argument("--repeticoes", type=int, default=3, help="execuções para medir estabilidade")
+    sub.add_parser("divergencias", help="decisões por critério ao longo das execuções")
     g = sub.add_parser("golden", help="avalia os agentes do SDQE com o Golden Dataset")
     g.add_argument("--arquivo", type=Path, default=Path("golden/casos.json"))
     g.add_argument("--com-ia", action="store_true", help="roda também os casos que usam IA")
@@ -153,6 +154,11 @@ def main(argv: list[str] | None = None) -> int:
         return _init(root, args.integracao)
     if args.cmd == "golden":
         return _golden(args)
+    if args.cmd == "divergencias":
+        project = Project.load(root)
+        history = decision_log.read(project.state_dir / decision_log.LOG_NAME)
+        print(decision_log.summarize(decision_log.divergences(history)))
+        return 0
     try:
         if args.cmd == "aprovar":
             return _approve(root, args)

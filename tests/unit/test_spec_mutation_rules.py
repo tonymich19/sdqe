@@ -215,3 +215,11 @@ def test_criterio_sem_teste_utilizavel_nao_gasta_o_limite() -> None:
     chosen, _ = select_mutants(doc, SpecMutationConfig(max_per_requirement=2), None, {"CA-002"})
     assert [m.criterion_id for m in chosen].count("CA-002") == 2
     assert [m.criterion_id for m in chosen].count("CA-001") == 1
+
+
+def test_remocao_do_dado_com_virgulas_vai_ate_o_quando() -> None:
+    text = "Given an invoice is Draft, Sent, or Overdue, When the user cancels it, Then it is Cancelled."
+    assert (
+        next(m for m, _ in ops.condition_removal(text))
+        == "When the user cancels it, Then it is Cancelled."
+    )

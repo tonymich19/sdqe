@@ -114,6 +114,27 @@ class SpecMutantResult(_Strict):
         return self
 
 
+class ExperimentalTest(_Strict):
+    """Proposta de teste para um sobrevivente; esperado só do critério ORIGINAL."""
+
+    code: str = ""
+    explanation: str = ""
+    spec_gap: str | None = Field(
+        default=None,
+        description="O critério original não determina o comportamento que distingue o mutante",
+    )
+
+
+class SurvivorProposal(_Strict):
+    mutant_id: str
+    status: Literal["teste_valido", "teste_rejeitado", "lacuna_na_spec", "nao_gerado"]
+    file: str | None = None
+    evidence: str
+    promoted: Literal[False] = Field(
+        default=False, description="Proposta experimental: nunca entra sozinha na suíte"
+    )
+
+
 class SpecMutationReport(Envelope):
     kind: Literal["spec_mutation"] = "spec_mutation"
     spec_sha256: str
@@ -134,6 +155,7 @@ class SpecMutationReport(Envelope):
     score: float | None
     score_display: str
     originals_intact: bool
+    survivor_proposals: list[SurvivorProposal] = Field(default_factory=list)
     by_operator: dict[str, dict[str, int]] = Field(
         default_factory=dict,
         description="Estados por operador, para medir quais operadores geram mutantes úteis",
@@ -169,6 +191,7 @@ class SpecMutationConfig(BaseModel):
     max_per_requirement: int = Field(default=5, ge=1)
     ai_proposals: bool = True
     review: bool = True
+    investigate_survivors: bool = True
     timeout_s: float = Field(default=120, gt=0)
     implementations: str = ".sdqe/mutantes-spec.json"
     equivalences: str = ".sdqe/equivalencias-spec.json"

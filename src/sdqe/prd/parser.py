@@ -72,8 +72,14 @@ class PrdDocument:
         return next((r for r in self.rules if r.id == rule_id), None)
 
 
+_TYPO = str.maketrans({"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'", "–": "-", "—": "-"})
+
+
 def normalize(text: str) -> str:
+    """Forma usada para conferir trechos literais: aspas e travessões tipográficos contam
+    como os simples, para a cópia de um trecho não falhar só pela tipografia."""
     text = unicodedata.normalize("NFC", text).replace("**", "").replace("`", "")
+    text = text.translate(_TYPO)
     return re.sub(r"\s+", " ", text).strip().lower()
 
 

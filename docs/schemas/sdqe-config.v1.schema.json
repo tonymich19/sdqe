@@ -252,6 +252,11 @@
           "title": "Review",
           "type": "boolean"
         },
+        "investigate_survivors": {
+          "default": true,
+          "title": "Investigate Survivors",
+          "type": "boolean"
+        },
         "timeout_s": {
           "default": 120,
           "exclusiveMinimum": 0,
@@ -370,6 +375,7 @@
         "max_per_requirement": 5,
         "ai_proposals": true,
         "review": true,
+        "investigate_survivors": true,
         "timeout_s": 120.0,
         "implementations": ".sdqe/mutantes-spec.json",
         "equivalences": ".sdqe/equivalencias-spec.json",

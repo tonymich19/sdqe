@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -32,6 +33,7 @@ from sdqe.contracts import ExecutionReport, MutationStatus, StepError, TestOutco
 from sdqe.contracts.spec import Requirement, SpecDocument
 from sdqe.contracts.spec_mutation import (
     CodeEdit,
+    ExperimentalTest,
     InvalidReason,
     MutantImplementation,
     RepresentationReview,
@@ -41,6 +43,7 @@ from sdqe.contracts.spec_mutation import (
     SpecMutationReport,
     SpecOperator,
     SuiteApproval,
+    SurvivorProposal,
     TraceabilityFile,
 )
 from sdqe.llm.claude_cli import LLMError, StructuredLLM
@@ -537,6 +540,94 @@ def _count(results: list[SpecMutantResult], s: MutationStatus) -> int:
     return sum(1 for r in results if r.status is s)
 
 
+PROPOSALS_DIR = "propostas-testes"
+
+
+def _proposal_prompt(
+    project: Project, adapter: TechAdapter, r: SpecMutantResult, example: str
+) -> str:
+    return (
+        "Um mutante de especificação sobreviveu: a suíte não percebeu a regra mutada. Escreva "
+        "UM arquivo de teste EXPERIMENTAL que falharia com a implementação mutante e passaria "
+        "com uma implementação que obedece ao critério ORIGINAL. Os resultados esperados "
+        "devem sair SÓ do texto da especificação original (critério e descrição), nunca do "
+        "código. Se a spec original não determina o comportamento que distingue o mutante, "
+        "devolva code vazio e explique em spec_gap qual informação falta.\n"
+        f"{adapter.generation_guidance()}\n"
+        f"CRITÉRIO ORIGINAL ({r.mutant.criterion_id}): {r.mutant.original_text}\n"
+        f"CRITÉRIO MUTADO: {r.mutant.mutated_text}\n"
+        f"ALTERAÇÃO DO MUTANTE:\n{render_diff(r.edits)}\n"
+        f"TESTES EXISTENTES DO CRITÉRIO: {', '.join(r.relevant_tests)}\n"
+        f"EXEMPLO DE TESTE DO PROJETO (só forma):\n{example}"
+    )
+
+
+def _example_test(project: Project) -> str:
+    for rel in project.test_paths:
+        for f in sorted(project.inside(rel).rglob("*")) if project.inside(rel).is_dir() else []:
+            if f.is_file() and f.suffix in {".py", ".js", ".ts", ".kt", ".java", ".dart", ".cs"}:
+                return f.read_text(encoding="utf-8", errors="replace")[:4000]
+    return ""
+
+
+def investigate_survivor(
+    project: Project,
+    adapter: TechAdapter,
+    cfg: SpecMutationConfig,
+    r: SpecMutantResult,
+    llm: StructuredLLM,
+) -> SurvivorProposal:
+    """Propõe e confere um teste experimental; grava só em .sdqe, nunca na suíte."""
+    prompt = _proposal_prompt(project, adapter, r, _example_test(project))
+    task = f"mutante_spec:investigar:{r.mutant.id}"
+    prop = llm.ask(redact(prompt), ExperimentalTest, task=task)
+    if prop.spec_gap and not prop.code.strip():
+        return SurvivorProposal(
+            mutant_id=r.mutant.id,
+            status="lacuna_na_spec",
+            evidence=f"a spec original não decide o caso: {prop.spec_gap}",
+        )
+    if not prop.code.strip():
+        return SurvivorProposal(mutant_id=r.mutant.id, status="nao_gerado", evidence="sem código")
+    name = adapter.test_file_name(f"EXP-{r.mutant.id[-8:]}")
+    out_dir = project.state_dir / PROPOSALS_DIR / r.mutant.id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / name).write_text(prop.code, encoding="utf-8")
+    (out_dir / "LEIA-ME.md").write_text(
+        f"Proposta EXPERIMENTAL para o sobrevivente {r.mutant.id}. Não faz parte da suíte.\n"
+        f"Critério original: {r.mutant.original_text}\nMutado: {r.mutant.mutated_text}\n"
+        f"Explicação: {prop.explanation}\n",
+        encoding="utf-8",
+    )
+    rel = f"{project.config.generated_tests_dir}/{name}"
+    runner = adapter.with_restricted_env().with_timeout(cfg.timeout_s)
+    outcomes: list[ExecutionReport] = []
+    for edits in ([], r.edits):
+        with temporary_copy(project.root, adapter.ignored_dirs()) as copy:
+            dst = copy / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text(prop.code, encoding="utf-8")
+            _apply(copy, edits)
+            outcomes.append(runner.run(copy, [rel]))
+    orig, mut = outcomes
+    ok_orig = bool(orig.results) and all(x.outcome is TestOutcome.PASSED for x in orig.results)
+    fails_mut = any(x.outcome is TestOutcome.FAILED for x in mut.results)
+    status: Literal["teste_valido", "teste_rejeitado"] = (
+        "teste_valido" if ok_orig and fails_mut else "teste_rejeitado"
+    )
+    why = (
+        "passa com a implementação original e falha com a mutante"
+        if status == "teste_valido"
+        else f"original passou: {ok_orig}; mutante falhou: {fails_mut}"
+    )
+    return SurvivorProposal(
+        mutant_id=r.mutant.id,
+        status=status,
+        file=(out_dir / name).relative_to(project.root).as_posix(),
+        evidence=f"{why}. Aguarda revisão humana; não foi promovido.",
+    )
+
+
 def _by_operator(results: list[SpecMutantResult]) -> dict[str, dict[str, int]]:
     out: dict[str, dict[str, int]] = {}
     for r in results:
@@ -637,6 +728,20 @@ def run_spec_mutations(
                     message=f"{r.mutant.id}: {r.evidence}",
                 )
             )
+    proposals: list[SurvivorProposal] = []
+    if llm is not None and cfg.investigate_survivors:
+        for r in results:
+            if r.status is MutationStatus.SURVIVED:
+                try:
+                    proposals.append(investigate_survivor(project, adapter, cfg, r, llm))
+                except (LLMError, OSError) as exc:
+                    errors.append(
+                        StepError(
+                            step=STEP,
+                            code="investigacao_falhou",
+                            message=f"{r.mutant.id}: {exc}"[:300],
+                        )
+                    )
     k, s = _count(results, MutationStatus.KILLED), _count(results, MutationStatus.SURVIVED)
     score, display = compute_score(k, s, True)
     passed = sorted(t for t, o in _outcomes(baseline).items() if o is TestOutcome.PASSED)
@@ -660,6 +765,7 @@ def run_spec_mutations(
         score_display=display,
         originals_intact=intact,
         by_operator=_by_operator(results),
+        survivor_proposals=proposals,
         errors=errors,
     )
 

@@ -31,7 +31,7 @@ from typing import Literal, TypeVar
 
 from pydantic import BaseModel
 
-from sdqe import __version__, approvals
+from sdqe import __version__, approvals, decision_log
 from sdqe.adapters import TechAdapter, get_adapter
 from sdqe.agents import (
     coverage_impact,
@@ -65,7 +65,7 @@ from sdqe.llm.claude_cli import ClaudeCLI, StructuredLLM
 from sdqe.mutation.engine import run_mutations
 from sdqe.mutation.spec_engine import run_spec_mutations
 from sdqe.prd.parser import PrdDocument, parse_decisions, parse_prd
-from sdqe.project import ConfigError, Project, input_versions
+from sdqe.project import CONFIG_NAME, ConfigError, Project, input_versions
 from sdqe.redaction import redact, redact_obj
 from sdqe.spec.parser import parse_file, parse_text
 
@@ -278,6 +278,8 @@ def run_cycle(  # noqa: PLR0915
     prd_doc, prd_report = _prd_step(ctx, doc)
     prd_ctx = PrdContext(prd_doc, prd_report) if prd_doc and prd_report else None
     analysis = ctx.step("analysis", lambda: spec_analyzer.analyze(parsed, ctx.llm, prd_ctx))
+    if analysis is not None and analysis.semantic_review == "executada":
+        _log_decisions(ctx, analysis, doc)
 
     impact_report: ImpactReport | None = None
     snap = _snapshot_path(project)
@@ -415,6 +417,33 @@ def run_spec_mutation_only(ctx: RunContext, only: set[str] | None = None) -> Run
     return ctx.finish(input_versions(ctx.project, doc.sha256))
 
 
+def _file_text(project: Project, rel: str | None) -> str | None:
+    if rel is None:
+        return None
+    path = project.inside(rel)
+    return path.read_text(encoding="utf-8") if path.is_file() else None
+
+
+def _log_decisions(ctx: RunContext, analysis: AnalysisReport, doc: SpecDocument) -> None:
+    """Grava a decisão de cada critério no histórico (sem cache, sem votação)."""
+    project = ctx.project
+    prd = project.config.prd
+    model = getattr(ctx.llm, "model", None) or "padrao_do_cli"
+    decisions = decision_log.decisions_from(
+        analysis,
+        doc,
+        run_id=ctx.run_id,
+        prompt_version=spec_analyzer.PROMPT_VERSION,
+        model=str(model),
+        config_sha256=decision_log.config_fingerprint(
+            (project.root / CONFIG_NAME).read_text(encoding="utf-8")
+        ),
+        prd_sha256=decision_log.sha(_file_text(project, prd.path if prd else None)),
+        decisions_sha256=decision_log.sha(_file_text(project, prd.decisions if prd else None)),
+    )
+    decision_log.append(project.state_dir / decision_log.LOG_NAME, decisions)
+
+
 def run_quality_only(ctx: RunContext, repetitions: int) -> RunManifest:
     doc = parse_file(ctx.project.spec_path).document
     partial: set[str] = set()
@@ -465,6 +494,9 @@ def _spec_mutation_lines(m: SpecMutationReport) -> list[str]:
         f"{m.unclassified} · originais intactos: {m.originals_intact}",
         f"  {m.suite_note}",
     ]
+    for pr in m.survivor_proposals:
+        where = f" ({pr.file})" if pr.file else ""
+        lines.append(f"  Sobrevivente {pr.mutant_id}: {pr.status}{where}: {pr.evidence[:160]}")
     for r in m.mutants:
         st = r.status.value if r.status else "sem classificação"
         why = f" ({r.invalid_reason.value})" if r.invalid_reason else ""

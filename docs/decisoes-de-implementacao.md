@@ -173,6 +173,12 @@ mutação de código, que pergunta o mesmo sobre o código.
   aparecem no relatório como dependência sem aprovação humana.
 - Antes de pedir implementação à IA, o mutante sem teste do critério que passe na linha de
   base já sai como Invalid, sem gastar chamada.
+- Sobreviventes: a IA propõe um teste experimental com esperado tirado só da spec original,
+  ou declara a lacuna da spec. O teste é gravado em `.sdqe/propostas-testes/<mutante>/`,
+  nunca na suíte, e é conferido em duas cópias: precisa passar com o código original e
+  falhar com o mutante (`teste_valido`); senão fica `teste_rejeitado`. Promover é decisão
+  humana.
+- `--criterios CA-x ...` limita a execução a critérios escolhidos.
 
 ### 6.2 Golden Dataset (`sdqe golden`) [Implementação 04/12]
 
@@ -205,6 +211,25 @@ mutação de código, que pergunta o mesmo sobre o código.
 - Repetições em cópias novas da aplicação, para não levar estado de uma para outra.
 - Nada aqui muda um teste nem um resultado esperado. Uma suíte que passa não torna o
   critério validado.
+
+### 6.4 Motor de decisão e histórico de divergências [Implementação 04/12]
+
+- Fluxo: spec → análise semântica (a IA extrai) → conferência das evidências (Python) →
+  motor de decisão (regras fixas no Python) → achados.
+- Cada análise com revisão semântica grava, por critério, a decisão (bloqueado, severidade
+  máxima, alertas com termo) em `.sdqe/historico-decisoes.jsonl`, com a chave das entradas:
+  hash da spec, hash do critério, hash do PRD e das decisões, versão do prompt (hash do
+  texto do prompt), modelo, versão do SDQE e hash da configuração.
+- Sem cache e sem votação: execuções com a mesma chave e decisões diferentes ficam marcadas
+  `instavel`, com cada valor e quantas vezes apareceu (`sdqe divergencias`).
+- Limites da conferência literal, achados ao investigar:
+  - aspas e travessões tipográficos faziam um trecho copiado parecer inexistente;
+    corrigido (a normalização trata “ ” ‘ ’ – — como os simples);
+  - uma "definição" de uma ou duas palavras casa em qualquer lugar da spec; agora a
+    definição citada precisa ter ao menos 3 palavras;
+  - limite que continua: o trecho é procurado na spec inteira, então uma frase verdadeira
+    de outro requisito pode ser citada como definição; e uma paráfrase correta falha. Os
+    dois casos aparecem como `avaliacao_nao_conferida`, para revisão.
 
 ## 7. Segurança, integridade e falhas
 

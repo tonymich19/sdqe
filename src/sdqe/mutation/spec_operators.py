@@ -94,7 +94,12 @@ _REQUIRED: list[tuple[str, str]] = [
     (r"\bmust(?!\s+not)\b", "must not"),
     (r"(?<!não )\bdeve\b", "não deve"),
 ]
-_GIVEN_CLAUSE = re.compile(r"^(?:dado|dada|dados|dadas|given)\b[^,]*,\s*", re.I)
+# A cláusula "Dado/Given" vai até o "quando/when" (pode ter vírgulas: "Draft, Sent, or X,").
+_GIVEN_CLAUSE = re.compile(
+    r"^(?:dado|dada|dados|dadas|given)\b.*?,\s*(?=(?:quando|when)\b)|"
+    r"^(?:dado|dada|dados|dadas|given)\b[^,]*,\s*",
+    re.I,
+)
 _AND_CLAUSE = re.compile(r",?\s+(?:e|and)\s+(?=[^,.;]+(?:,|\s+(?:quando|when|então|then)))", re.I)
 _TRANSITIONS = [
     re.compile(r"(?P<a>\b[\wÀ-ÿ]+)\s*(?P<arrow>→|->|=>)\s*(?P<b>[\wÀ-ÿ]+\b)"),

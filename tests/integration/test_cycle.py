@@ -133,6 +133,12 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert not any(t.startswith("gerar_testes") for t, _ in llm.prompts)
     imp2 = ctx2.reports["impact"]
     assert isinstance(imp2, ImpactReport)
+    # Cada ciclo com revisão semântica grava a decisão de cada critério no histórico.
+    from sdqe import decision_log
+
+    history = decision_log.read(app_python / ".sdqe" / decision_log.LOG_NAME)
+    assert {d.run_id for d in history} == {ctx.run_id, ctx2.run_id}
+    assert all(d.status == "estavel" for d in decision_log.divergences(history))
     assert imp2.unchanged
 
     # Mudança somente na especificação: CA-002 alterado, CA-005 novo.

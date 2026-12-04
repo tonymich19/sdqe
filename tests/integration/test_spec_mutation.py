@@ -268,3 +268,53 @@ def test_cli_limita_a_mutacao_aos_criterios_pedidos(app_python: Path, capsys) ->
     assert "SM-CA-002-0a3e7deb" in out
     assert "SM-CA-001" not in out
     assert "SM-CA-004" not in out
+
+
+def test_sobrevivente_recebe_teste_experimental_conferido_e_nao_promovido(
+    app_python: Path, fake_llm
+) -> None:
+    _setup(app_python)
+    good = "from app.estoque import frete_gratis\n\n\ndef test_ca_004_cadastrado_150():\n    assert frete_gratis(150, True) is True\n"
+    llm = fake_llm(
+        {
+            "mutante_spec:propor": {"mutants": []},
+            "mutante_spec:implementar": {"edits": []},
+            "mutante_spec:revisar": {"represents": True, "reason": "fixture"},
+            "mutante_spec:investigar": {
+                "code": good,
+                "explanation": "RF-002: cadastrado >= 100 é grátis",
+            },
+        }
+    )
+    project = Project.load(app_python)
+    tests_before = tree_hash(app_python, ["tests"])
+    report = run_spec_mutations(project, _adapter(app_python), SpecMutationConfig(), llm)
+    [prop] = report.survivor_proposals
+    assert prop.mutant_id == "SM-CA-004-24da4f49"
+    assert prop.status == "teste_valido"
+    assert prop.file is not None
+    assert prop.file.startswith(".sdqe/propostas-testes/")
+    assert not prop.promoted
+    assert tree_hash(app_python, ["tests"]) == tests_before  # nada entrou na suíte
+
+
+def test_sobrevivente_sem_resposta_na_spec_vira_lacuna_e_teste_ruim_e_rejeitado(
+    app_python: Path, fake_llm
+) -> None:
+    _setup(app_python)
+    bad = "from app.estoque import frete_gratis\n\n\ndef test_ca_004_x():\n    assert frete_gratis(150, False) is False\n"
+    answers = iter(
+        [{"code": "", "spec_gap": "a spec não diz o frete de cadastrado com 150"}, {"code": bad}]
+    )
+    llm = fake_llm(
+        {
+            "mutante_spec:propor": {"mutants": []},
+            "mutante_spec:implementar": {"edits": []},
+            "mutante_spec:investigar": lambda p: next(answers),
+        }
+    )
+    project = Project.load(app_python)
+    first = run_spec_mutations(project, _adapter(app_python), SpecMutationConfig(), llm)
+    assert first.survivor_proposals[0].status == "lacuna_na_spec"
+    second = run_spec_mutations(project, _adapter(app_python), SpecMutationConfig(), llm)
+    assert second.survivor_proposals[0].status == "teste_rejeitado"

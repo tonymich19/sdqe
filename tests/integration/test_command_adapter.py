@@ -203,3 +203,51 @@ def test_mutar_sai_com_1_quando_a_referencia_falha(app_ts: Path) -> None:
 
     _as_command_project(app_ts, run=[sys.executable, "-c", "raise SystemExit(1)"])
     assert main(["--projeto", str(app_ts), "mutar"]) == 1
+
+
+def _cfg(script: str) -> CommandConfig:
+    return CommandConfig(
+        language="x",
+        run=[sys.executable, "-c", script],
+        junit_reports=["out/*.xml"],
+        source_suffixes=[".x"],
+        test_file="t_{id}.x",
+    )
+
+
+def test_relatorio_do_mesmo_segundo_de_outra_chamada_nao_conta(tmp_path: Path) -> None:
+    """Bug achado no specdd/benchmark: o relatório da coleta anterior, gravado menos de 1 s
+    antes, era lido como resultado da execução seguinte, que não rodou nada."""
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "r.xml").write_text(
+        '<testsuite><testcase name="CA-001 velho"/></testsuite>', encoding="utf-8"
+    )
+    rep = CommandAdapter(config=_cfg("print('nenhum teste encontrado')")).run(tmp_path, [])
+    assert rep.results == []
+    assert [e.code for e in rep.errors] == ["executor_sem_relatorio"]
+
+
+def test_codigo_de_saida_diferente_de_zero_nao_e_sucesso(tmp_path: Path) -> None:
+    (tmp_path / "out").mkdir()
+    script = (
+        "import sys; open('out/r.xml','w').write("
+        "'<testsuite><testcase name=\"CA-001 ok\"/></testsuite>'); sys.exit(1)"
+    )
+    rep = CommandAdapter(config=_cfg(script)).run(tmp_path, [])
+    assert [r.outcome for r in rep.results] == [TestOutcome.PASSED]
+    assert [e.code for e in rep.errors] == ["executor_saiu_com_erro"]
+    assert rep.global_success is False
+
+
+def test_coleta_reconhece_nome_com_prefixo_do_describe(tmp_path: Path) -> None:
+    """jest-junit grava 'describe + título' no nome do caso, sem o arquivo."""
+    (tmp_path / "out").mkdir()
+    script = (
+        "open('out/r.xml','w').write('<testsuite><testcase classname=\"RF-003 Servico\" "
+        'name="RF-003 Servico CA-024 carrega os itens iniciais"/></testsuite>\')'
+    )
+    f = tmp_path / "t_rf003.x"
+    f.write_text("test('CA-024 carrega os itens iniciais', () => {})", encoding="utf-8")
+    ids, err = CommandAdapter(config=_cfg(script)).collect(tmp_path, f)
+    assert err is None
+    assert ids == ["RF-003 Servico CA-024 carrega os itens iniciais"]

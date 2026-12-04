@@ -605,6 +605,14 @@ def test_origem_da_falha_e_revalidacao_apos_mudanca_no_prd(  # type: ignore[no-u
     assert imp.prd_rules_changed == ["RN-002"]
     assert imp.criteria_to_revalidate == ["CA-003", "CA-004"]
     assert any(t == "analise_prd" for t, _ in llm3.prompts)  # a regra alterada é reanalisada
+    # Só a RN-002 é revisada, mas as outras regras vão como contexto, para que uma
+    # contradição entre a regra alterada e uma regra intacta possa ser apontada
+    # (bug achado no invoice-application: EUR na RN-008 contra "só USD" na RN-016).
+    prd_prompt = next(p for t, p in llm3.prompts if t == "analise_prd")
+    revisar, contexto = prd_prompt.split("OUTRAS REGRAS DO PRD", 1)
+    assert '"RN-002"' in revisar
+    assert '"RN-001"' not in revisar
+    assert '"RN-001"' in contexto.split("DECISÕES")[0]
     assert any(t == "comparar_prd" for t, _ in llm3.prompts)  # e a spec é comparada de novo
     assert ctx.reports["analysis"].prd_sha256 != imp.previous.prd_sha256  # type: ignore[union-attr]
 

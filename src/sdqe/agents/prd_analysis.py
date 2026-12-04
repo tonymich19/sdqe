@@ -23,6 +23,7 @@ Escolhas de implementação:
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
@@ -69,8 +70,13 @@ contraditória que impediria escrever critérios de aceite testáveis. Regras:
   registradas respondem. Se a regra estiver clara, não faça pergunta.
 Responda em português.
 
-REGRAS:
+REGRAS A REVISAR:
 {rules}
+
+OUTRAS REGRAS DO PRD (só contexto, já revisadas): não faça perguntas sobre elas. Se uma
+regra a revisar contradiz alguma delas, pergunte na regra a revisar (category
+"contraditoria"), cite o trecho da regra a revisar e diga na pergunta com qual regra conflita.
+{context}
 
 DECISÕES JÁ REGISTRADAS (respostas confirmadas com a pessoa responsável):
 {decisions}
@@ -92,18 +98,22 @@ def _save(path: Path, rules: dict[str, dict[str, object]]) -> None:
 
 
 def _ask(
-    rules: list[PrdRule], decisions: list[PrdDecision], llm: StructuredLLM
+    rules: list[PrdRule],
+    decisions: list[PrdDecision],
+    llm: StructuredLLM,
+    others: Sequence[PrdRule] = (),
 ) -> list[LLMPrdQuestion]:
     payload = [{"id": r.id, "titulo": r.title, "texto": r.text} for r in rules]
     ids = {r.id for r in rules}
+    context = [{"id": r.id, "titulo": r.title, "texto": r.text} for r in others if r.id not in ids]
     decs = [
         {"id": d.id, "regra": d.rule_id, "pergunta": d.question_id, "resposta": d.answer}
         for d in decisions
-        if d.rule_id in ids
     ]
     review = llm.ask(
         PROMPT.format(
             rules=json.dumps(payload, ensure_ascii=False, indent=1),
+            context=json.dumps(context, ensure_ascii=False, indent=1) if context else "(nenhuma)",
             decisions=json.dumps(decs, ensure_ascii=False, indent=1) if decs else "(nenhuma)",
         ),
         LLMPrdReview,
@@ -141,7 +151,7 @@ def analyze_prd(  # noqa: PLR0915
         semantic = "nao_executada"
     elif to_review and llm is not None:
         try:
-            found = _ask(to_review, decisions, llm)
+            found = _ask(to_review, decisions, llm, prd.rules)
             semantic = "executada"
         except LLMError as exc:
             semantic = "falhou"

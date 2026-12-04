@@ -19,7 +19,7 @@ Escolhas de implementação:
 from __future__ import annotations
 
 import fnmatch
-import time
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Literal
@@ -43,6 +43,18 @@ DEFAULT_TEST_GLOBS = [
     "*.test.*",
     "*.spec.*",
 ]
+
+
+_LITERAL = re.compile(r"""'([^'\n]{8,})'|"([^"\n]{8,})"|`([^`\n]{8,})`""")
+
+
+def _string_literals(text: str) -> set[str]:
+    return {next(g for g in m.groups() if g) for m in _LITERAL.finditer(text)}
+
+
+def _report_stamps(root: Path, patterns: list[str]) -> dict[Path, int]:
+    """Marca os relatórios que já existiam: só conta o que o executor gravou nesta chamada."""
+    return {p: p.stat().st_mtime_ns for pat in patterns for p in root.glob(pat) if p.is_file()}
 
 
 class CommandConfig(BaseModel):
@@ -164,7 +176,7 @@ class CommandAdapter(TechAdapter):
         self, project_root: Path, test_paths: list[str]
     ) -> tuple[list[str], CommandResult, list[TestResult], list[StepError]]:
         cmd = self.test_command(test_paths, Path())
-        start = time.time() - 1
+        before = _report_stamps(project_root, self.config.junit_reports)
         res = run_command(cmd, project_root, self.timeout_s)
         errors: list[StepError] = []
         results: list[TestResult] = []
@@ -181,7 +193,7 @@ class CommandAdapter(TechAdapter):
                 p
                 for pattern in self.config.junit_reports
                 for p in project_root.glob(pattern)
-                if p.is_file() and p.stat().st_mtime >= start
+                if p.is_file() and before.get(p) != p.stat().st_mtime_ns
             }
         )
         for rep in reports:
@@ -209,12 +221,15 @@ class CommandAdapter(TechAdapter):
         text = test_file.read_text(encoding="utf-8") if test_file.is_file() else ""
         # Um caso é do arquivo quando o relatório aponta o arquivo/classe ou quando o nome
         # do caso aparece no código do arquivo (executores que não informam a origem).
+        titles = _string_literals(text)
         mine = [
             r.name
             for r in results
             if stem in r.test_id
             or (r.file is not None and r.file.endswith(test_file.name))
             or (r.name and r.name in text)
+            # Executores como jest-junit juntam describe + título no nome do caso.
+            or (r.name and any(r.name.endswith(t) for t in titles))
         ]
         if mine:
             return mine, None
@@ -230,7 +245,19 @@ class CommandAdapter(TechAdapter):
                     step="execucao", code="nenhum_teste", message="nenhum teste foi executado"
                 )
             )
-        ok = bool(results) and not errors and all(r.outcome is TestOutcome.PASSED for r in results)
+        passed = all(r.outcome is TestOutcome.PASSED for r in results)
+        if results and passed and res.exit_code not in (0, None) and not res.timed_out:
+            errors.append(
+                StepError(
+                    step="execucao",
+                    code="executor_saiu_com_erro",
+                    message=(
+                        f"todos os casos passaram, mas o executor saiu com código {res.exit_code}"
+                    ),
+                    detail=redact((res.stdout + "\n" + res.stderr)[-3000:]),
+                )
+            )
+        ok = bool(results) and not errors and passed
         return ExecutionReport(
             adapter=self.name,
             command=[Path(cmd[0]).name, *cmd[1:]],

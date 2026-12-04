@@ -289,3 +289,31 @@ def test_gate_nao_aceita_cobertura_nao_medida(app_python: Path) -> None:
         )
         == 1
     )
+
+
+# ------------------------------------------------------------------ 3. embutidos do CLI
+
+_LOG_BASE = (
+    "[DEBUG] claude.ai connectors disabled\n"
+    "[DEBUG] hooks module cc-plugin-agents-md@builtin loaded (native, environment 1, tier "
+    "builtin); events: session.start,prompt.context\n"
+    "[DEBUG] Registered 0 hooks from 4 plugins\n"
+    "[DEBUG] Loaded 0 unique skills (0 unconditional)\n"
+    "[DEBUG] hooks module cc-plugin-agents-md@builtin prompt.context settled in 2.2ms\n"
+)
+
+
+def test_agents_md_embutido_com_memoria_de_projeto_desligada_e_aceito() -> None:
+    log = (
+        _LOG_BASE
+        + "[DEBUG] $.fs.ancestors (cc-plugin-agents-md): project memory is off or waits for trust\n"
+    )
+    bad, unsure = isolamento.inspect_debug(log)
+    assert bad == []
+    assert [f.code for f in unsure if f.code.startswith("contexto")] == []
+
+
+def test_agents_md_embutido_sem_confirmar_memoria_desligada_e_inconclusivo() -> None:
+    bad, unsure = isolamento.inspect_debug(_LOG_BASE)
+    assert bad == []
+    assert "contexto_de_projeto_nao_confirmado" in [f.code for f in unsure]

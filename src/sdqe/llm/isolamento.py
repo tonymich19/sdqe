@@ -227,6 +227,10 @@ HOOK_RUN = re.compile(r"Hooks: ([A-Za-z]+)(?::[^\s\[]*)? \[")
 PLUGIN_HOOKS = re.compile(r"Registered (\d+) hooks from \d+ plugins")
 HOOK_MODULE = re.compile(r"hooks module (\S+) loaded")
 SKILLS_LOADED = re.compile(r"Loaded (\d+) unique skills")
+# Plugin embutido que injeta AGENTS.md/CLAUDE.md dos diretórios ancestrais (v0.1.2): com o
+# perfil ele roda, mas não lê nada porque a memória de projeto está desligada.
+AGENTS_MD_CONTEXT = re.compile(r"hooks module cc-plugin-agents-md@builtin prompt\.context")
+PROJECT_MEMORY_OFF = re.compile(r"project memory is off")
 
 Verdict = Literal["isolada", "violada", "inconclusiva", "bloqueada_politica"]
 
@@ -322,6 +326,14 @@ def inspect_debug(text: str) -> tuple[list[Finding], list[Finding]]:
     skills = [int(n) for n in SKILLS_LOADED.findall(text)]
     if any(skills):
         bad.append(Finding("skills_carregadas_log", f"{max(skills)} skill(s)"))
+    if AGENTS_MD_CONTEXT.search(text) and not PROJECT_MEMORY_OFF.search(text):
+        unsure.append(
+            Finding(
+                "contexto_de_projeto_nao_confirmado",
+                "o plugin embutido agents-md rodou e o log não confirma a memória de projeto "
+                "desligada (AGENTS.md/CLAUDE.md poderiam entrar no contexto)",
+            )
+        )
     return bad, unsure
 
 

@@ -8,7 +8,8 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | --- | --- | --- |
 | M0 Contexto e baseline | **concluída** | `BASELINE.md`, `evidence/m0/`, matriz com 99 achados, verificador com testes |
 | M1 Especificação e referência | **em andamento**: especificação, critérios, arquitetura, protocolo, pedido de decisões e Golden v2 (proposta, 41 casos) prontos; falta a adjudicação humana e as respostas HD-01..06 | `SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`, `DECISIONS.md` |
-| M2..M8 | não iniciadas | — |
+| M2 Ingestão e fontes | **em andamento**: classificação documental e registro de fontes prontos (unidade); falta normalização (Gherkin, caso manual, `conversao_suspeita`), ligação ao pipeline e análise cruzada | `src/sdqe/intake/`, `evidence/m2/` |
+| M3..M8 | não iniciadas | — |
 
 ## M0 — feito
 
@@ -36,12 +37,25 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
   trecho esperado está no documento de entrada e que nada está aprovado sem registro humano.
   O runner (AC-161) fica para a M3, quando o motor existir.
 
+## M2 — feito até agora
+
+- `src/sdqe/intake/classificacao.py`: 11 tipos, sugestão determinística por marcadores, tipo
+  declarado prevalece (sugestão registrada), perfis por tipo (checklist, plano, suporte e
+  desconhecido sem verificações funcionais e sem liberação). Ainda não ligado ao pipeline.
+- `src/sdqe/intake/fontes.py`: `sources[]` com id, tipo, finalidade, autoridade (padrão
+  `contexto`) e SHA-256; recusa URL, caminho fora do projeto, link simbólico e arquivo
+  inexistente; uma só fonte `define_comportamento`; implementação só `localizacao`; conferência
+  de trecho literal na fonte.
+- TDD: os testes falharam na coleta antes do código (`evidence/m2/tdd-vermelho-intake-fontes.txt`).
+- Suíte: 984 passaram, 1 pulado, 93,60%.
+
 ## Arquivos modificados nesta iniciativa
 
 - novos: `docs/releases/0.2.0/*`, `scripts/verificar_rastreabilidade.py`,
   `tests/unit/test_rastreabilidade_020.py`
 - alterados: `scripts/verificar.sh`, `.github/workflows/ci.yml` (verificador e ruff no script)
-- **nenhum** código de `src/` alterado (regra da seção 31).
+- M0/M1: nenhum código de `src/` alterado (regra da seção 31). M2: só o pacote novo
+  `src/sdqe/intake/` (nenhum módulo existente mudou).
 
 ## Testes executados
 

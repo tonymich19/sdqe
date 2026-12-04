@@ -164,6 +164,12 @@
           "title": "Timeout S",
           "type": "number"
         },
+        "executable": {
+          "default": "claude",
+          "description": "Claude CLI a usar (nome no PATH ou caminho absoluto)",
+          "title": "Executable",
+          "type": "string"
+        },
         "env_extra": {
           "description": "variáveis de autenticação ou rede repassadas ao Claude CLI (só nomes aceitos pelo isolamento, ex.: ANTHROPIC_BASE_URL)",
           "items": {
@@ -397,6 +403,7 @@
       "default": {
         "model": null,
         "timeout_s": 300.0,
+        "executable": "claude",
         "env_extra": []
       }
     },

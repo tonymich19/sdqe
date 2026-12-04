@@ -325,11 +325,72 @@ def latest_spec_mutation(project: Project) -> SpecMutationReport | None:
 
 
 def _approved_files(project: Project) -> dict[str, str]:
-    path = project.state_dir / "testes-aprovados.json"
+    path = project.state_dir / APPROVED_TESTS
     if not path.is_file():
         return {}
     data = TestApprovalsFile.model_validate(json.loads(path.read_text(encoding="utf-8")))
     return {a.file: a.sha256 for a in data.approvals}
+
+
+APPROVED_TESTS = "testes-aprovados.json"
+
+
+def approve_test_files(
+    project: Project, files: list[str], by: str, when: str
+) -> list[TestApproval]:
+    """Ato humano: registra que ``by`` revisou estes arquivos de teste com o conteúdo atual."""
+    if not by.strip():
+        raise ValueError("informe quem aprova (--por)")
+    path = project.state_dir / APPROVED_TESTS
+    data = (
+        TestApprovalsFile.model_validate(json.loads(path.read_text(encoding="utf-8")))
+        if path.is_file()
+        else TestApprovalsFile()
+    )
+    roots = [project.inside(r).resolve() for r in project.test_paths]
+    done: list[TestApproval] = []
+    for raw in files:
+        f = project.inside(raw).resolve()
+        if not f.is_file() or not any(f.is_relative_to(r) for r in roots):
+            raise ValueError(f"{raw}: não é um arquivo de teste do projeto (test_paths)")
+        rel = f.relative_to(project.root.resolve()).as_posix()
+        rec = TestApproval(file=rel, sha256=_file_sha(f), approved_by=by, approved_at=when)
+        data.approvals = [a for a in data.approvals if a.file != rel] + [rec]
+        done.append(rec)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(data.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    return done
+
+
+def test_origins(
+    project: Project, test_ids: list[str]
+) -> tuple[dict[str, str], Literal["oficial", "experimental"]]:
+    """Origem de cada teste para a cobertura (P-07), com a mesma regra da escada de níveis.
+
+    experimental: gerado e sem aprovação; aprovado_humano: arquivo aprovado por pessoa com o
+    conteúdo atual; oficial: além disso, a suíte inteira aprovada (``aprovar-suite``).
+    """
+    suite_raw, _ = suite_status(
+        project, project.config.spec_mutation, tree_hash(project.root, list(project.test_paths))
+    )
+    suite: Literal["oficial", "experimental"] = (
+        "oficial" if suite_raw == "oficial" else "experimental"
+    )
+    approved = _approved_files(project)
+    out: dict[str, str] = {}
+    table: dict[str, tuple[str, list[TestDefect], str]] | None = None
+    for tid in test_ids:
+        file: str | None = tid.split("::", maxsplit=1)[0]
+        if not file or not (project.root / file).is_file():
+            if table is None:
+                table = _static_by_test(project)[0]
+            key = _match(tid, table)
+            file = table[key][0] if key else None
+        origin = "experimental"
+        if file and approved.get(file) == _file_sha(project.root / file):
+            origin = "oficial" if suite == "oficial" else "aprovado_humano"
+        out[tid] = origin
+    return out, suite
 
 
 def qualify(

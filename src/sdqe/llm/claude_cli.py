@@ -36,6 +36,7 @@ from typing import Any, Protocol, TypeVar
 from pydantic import BaseModel, ValidationError
 
 from sdqe.llm import isolamento
+from sdqe.project import LLMConfig
 from sdqe.redaction import redact
 
 T = TypeVar("T", bound=BaseModel)
@@ -543,9 +544,14 @@ class ClaudeCLI:
         return _Outcome(value, cost, _usage(res2), str(model_init) if model_init else None)
 
 
-def from_config(model: str | None, timeout_s: float, env_extra: list[str]) -> ClaudeCLI:
+def from_config(cfg: LLMConfig) -> ClaudeCLI:
     """Cliente com a configuração ``llm`` do projeto."""
-    return ClaudeCLI(model=model, timeout_s=timeout_s, env_extra=list(env_extra))
+    return ClaudeCLI(
+        executable=cfg.executable,
+        model=cfg.model,
+        timeout_s=cfg.timeout_s,
+        env_extra=list(cfg.env_extra),
+    )
 
 
 def diagnose(cli: ClaudeCLI, debug_copy: Path | None = None) -> tuple[CallRecord, LLMError | None]:

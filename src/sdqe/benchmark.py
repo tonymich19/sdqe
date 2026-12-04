@@ -81,6 +81,9 @@ class RunOutcome(_Strict):
     duration_s: float
     cost_usd: float | None
     llm_calls: int
+    tokens: dict[str, int] = {}
+    models: list[str] = []
+    isolation: str | None = None
     invalid_json: int
     errors: list[str]
     blocked: list[str]
@@ -121,6 +124,9 @@ class BenchmarkReport(_Strict):
     unauthorized_changes: int
     approvals_unchanged: bool
     total_cost_usd: float | None
+    tokens: dict[str, int] = {}
+    models_effective: list[str] = []
+    isolation: dict[str, int] = {}
     mean_duration_s: float
     targets: dict[str, float]
     notes: list[str]
@@ -138,12 +144,7 @@ def _one(project: Project, index: int, llm: StructuredLLM | None) -> RunOutcome:
         cp = Project.load(copy)
         before = _snapshot(cp)
         runner: StructuredLLM
-        if llm is not None:
-            runner = llm
-        else:
-            runner = from_config(
-                cp.config.llm.model, cp.config.llm.timeout_s, cp.config.llm.env_extra
-            )
+        runner = llm if llm is not None else from_config(cp.config.llm)
         parsed = parse_file(cp.spec_path)
         try:
             report: AnalysisReport | None = spec_analyzer.analyze(parsed, runner)
@@ -154,6 +155,14 @@ def _one(project: Project, index: int, llm: StructuredLLM | None) -> RunOutcome:
     calls = getattr(runner, "calls", [])
     invalid = sum(1 for c in calls if not c.ok and c.error_code in INVALID_JSON)
     costs = [c.cost_usd for c in calls if c.cost_usd is not None]
+    tokens = _tokens(calls)
+    models = sorted({m for c in calls for m in (getattr(c, "models", None) or {})})
+    isos = [getattr(c, "isolation", None) for c in calls if getattr(c, "attempt", 1) > 0]
+    isolation = (
+        None
+        if not isos or all(i is None for i in isos)
+        else ("isolada" if all(i == "isolada" for i in isos) else "falhou")
+    )
     blocked: list[str] = []
     sev: dict[str, str] = {}
     warns: dict[str, set[str]] = {}
@@ -180,6 +189,9 @@ def _one(project: Project, index: int, llm: StructuredLLM | None) -> RunOutcome:
         duration_s=time.monotonic() - start,
         cost_usd=sum(costs) if costs else None,
         llm_calls=len(calls),
+        tokens=tokens,
+        models=models,
+        isolation=isolation,
         invalid_json=invalid,
         errors=errors,
         blocked=blocked,
@@ -188,6 +200,20 @@ def _one(project: Project, index: int, llm: StructuredLLM | None) -> RunOutcome:
         alerts=keys,
         project_changed=changed,
     )
+
+
+TOKEN_KEYS = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_creation_tokens")
+
+
+def _tokens(calls: list[object]) -> dict[str, int]:
+    out = dict.fromkeys(TOKEN_KEYS, 0)
+    seen = False
+    for c in calls:
+        for u in (getattr(c, "models", None) or {}).values():
+            seen = True
+            for k in TOKEN_KEYS:
+                out[k] += int(getattr(u, k, 0) or 0)
+    return out if seen else {}
 
 
 def _ratio(a: int, b: int) -> float | None:
@@ -307,7 +333,13 @@ def run_benchmark(
     costs = [o.cost_usd for o in outcomes if o.cost_usd is not None]
     if runs < TARGETS["execucoes"]:
         notes.append(f"{runs} execuções, abaixo das {TARGETS['execucoes']} sugeridas")
-    notes.append("tokens não medidos: o CLI informa custo, não tokens")
+    tokens = {k: sum(o.tokens.get(k, 0) for o in outcomes) for k in TOKEN_KEYS}
+    if not any(o.tokens for o in outcomes):
+        tokens = {}
+        notes.append("tokens não informados pelo CLI nesta execução")
+    notes.append(
+        "custo estimado pelo Claude CLI a preço de tabela; com assinatura OAuth não é cobrança"
+    )
     return BenchmarkReport(
         spec_sha256=doc.sha256,
         runs_requested=runs,
@@ -320,6 +352,9 @@ def run_benchmark(
         unauthorized_changes=sum(o.project_changed for o in outcomes) + int(before != after),
         approvals_unchanged=appr_before == appr_after,
         total_cost_usd=sum(costs) if costs else None,
+        tokens=tokens,
+        models_effective=sorted({m for o in outcomes for m in o.models}),
+        isolation=dict(Counter(o.isolation or "nao_medido" for o in outcomes)),
         mean_duration_s=sum(o.duration_s for o in outcomes) / max(1, len(outcomes)),
         targets=dict(TARGETS),
         notes=notes,
@@ -346,6 +381,14 @@ def summarize(rep: BenchmarkReport) -> str:
         f"{rep.unauthorized_changes} · aprovações intactas: {rep.approvals_unchanged}",
         f"Critérios que oscilam: {len(osc)} de {len(rep.criteria)}",
     ]
+    if rep.tokens:
+        t = rep.tokens
+        lines.append(
+            f"Tokens: entrada {t.get('input_tokens', 0)} + cache lido "
+            f"{t.get('cache_read_tokens', 0)} + cache criado {t.get('cache_creation_tokens', 0)}"
+            f", saída {t.get('output_tokens', 0)} · modelos "
+            f"{', '.join(rep.models_effective) or 'não informado'} · isolamento {rep.isolation}"
+        )
     for c in osc:
         lines.append(
             f"  {c.criterion_id}: {', '.join(c.oscillates)} · bloqueio {c.blocked} · "

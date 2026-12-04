@@ -357,8 +357,9 @@ def test_diagnostico_usa_so_dado_sintetico(tmp_path: Path) -> None:
 
 
 def test_from_config_e_resumo_sem_ia() -> None:
-    cli = from_config(None, 10, ["ANTHROPIC_BASE_URL"])
+    cli = from_config(LLMConfig(timeout_s=10, env_extra=["ANTHROPIC_BASE_URL"], executable="x"))
     assert cli.env_extra == ["ANTHROPIC_BASE_URL"]
+    assert cli.executable == "x"
     assert registro.usage_summary(object(), {}) is None
     assert registro.isolation_summary(None).verdict == "nao_usada"
     assert registro.console_lines(None, None) == []
@@ -369,3 +370,65 @@ def test_manifest_aceita_os_novos_blocos() -> None:
     for key in ("llm", "ai_isolation", "test_isolation", "sdqe_build"):
         assert key in schema["properties"]
     assert "não é sandbox" in textwrap.dedent(json.dumps(schema, ensure_ascii=False))
+
+
+# ------------------------------------------------------------------ comandos
+
+
+def _with_cli(app: Path, exe: str) -> None:
+    cfg_path = app / "sdqe.json"
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    cfg["llm"] = {"executable": exe, "timeout_s": 30}
+    cfg_path.write_text(json.dumps(cfg), encoding="utf-8")
+
+
+def test_comando_diagnosticar(app_python: Path, tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    from sdqe.cli import main
+
+    exe, log = _fake(tmp_path, "ok")
+    _with_cli(app_python, exe)
+    assert main(["--projeto", str(app_python), "diagnosticar"]) == 0
+    out = capsys.readouterr().out
+    assert "Resultado: isolada" in out
+    assert "não é garantia absoluta" in out
+    assert set(_sent(log)) == {isolamento.PROBE_PROMPT}
+    bad, _ = _fake(tmp_path, "violada_sonda")
+    _with_cli(app_python, bad)
+    keep = tmp_path / "log" / "d.log"
+    assert main(["--projeto", str(app_python), "diagnosticar", "--guardar-log", str(keep)]) == 1
+    out = capsys.readouterr().out
+    assert "Resultado: violada" in out
+    assert "trate como sensível" in out
+    assert main(["--projeto", str(app_python), "diagnosticar", "--avisar"]) == 0
+    assert "só informativo" in capsys.readouterr().out
+    _with_cli(app_python, str(tmp_path / "nao-existe"))
+    assert main(["--projeto", str(app_python), "diagnosticar"]) == 2
+
+
+def test_ciclo_com_isolamento_violado_para_a_ia_e_segue_sem_ela(  # type: ignore[no-untyped-def]
+    app_python: Path, tmp_path: Path, capsys
+) -> None:
+    from sdqe.cli import main
+
+    exe, log = _fake(tmp_path, "violada_sonda")
+    _with_cli(app_python, exe)
+    assert main(["--projeto", str(app_python), "analisar"]) == 2
+    out = capsys.readouterr().out
+    assert "Isolamento da IA (Claude CLI 2.1.336): VIOLADA" in out
+    assert "Etapas parciais: analysis" in out
+    assert "isolamento_violado" in out
+    assert "Cobertura: não medida" in out
+    assert _sent(log) == [isolamento.PROBE_PROMPT]  # nenhum texto da spec saiu
+    run = json.loads((app_python / ".sdqe" / "ultima-execucao.json").read_text("utf-8"))
+    manifest = RunManifest.model_validate_json(
+        (app_python / run["dir"] / "manifest.json").read_text("utf-8")
+    )
+    assert manifest.steps["analysis"] == "parcial"
+    assert manifest.steps["analysis_semantic"] == "falhou"
+    assert manifest.ai_isolation is not None
+    assert manifest.ai_isolation.verdict == "violada"
+    assert manifest.llm is not None
+    assert manifest.llm.failures >= 1
+    assert manifest.llm.calls_detail[0].step == "analysis"
+    assert manifest.test_isolation.mechanism == "restricted_env"
+    assert manifest.sdqe_build

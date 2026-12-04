@@ -203,9 +203,7 @@ def build_context(
     )
     adapter.project_root = project.root
     if use_llm and llm is None:
-        llm = from_config(
-            project.config.llm.model, project.config.llm.timeout_s, project.config.llm.env_extra
-        )
+        llm = from_config(project.config.llm)
     return RunContext(project, adapter, llm if use_llm else None, command)
 
 
@@ -371,9 +369,11 @@ def run_cycle(  # noqa: PLR0915
         if c.change.value != "removido" and c.requirement_id not in regenerated
     }
     if analysis is not None:
-        ctx.step(
-            "coverage",
-            lambda: coverage_impact.coverage(
+
+        def cover() -> CoverageReport:
+            ids = [r.test_id for r in execution.results] if execution else []
+            origins, suite = test_quality.test_origins(project, ids)
+            return coverage_impact.coverage(
                 doc,
                 analysis,
                 generation,
@@ -382,8 +382,11 @@ def run_cycle(  # noqa: PLR0915
                 approvals=approvals.valid_approvals(project, doc),
                 proposed=_proposed_kinds(project, doc),
                 stale=stale,
-            ),
-        )
+                test_origins=origins,
+                suite=suite,
+            )
+
+        ctx.step("coverage", cover)
     else:
         ctx.skip("coverage")
 
@@ -665,8 +668,19 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
                     f"  [{r.outcome.value}] {r.name}: {(r.message or '').splitlines()[0][:160]}"
                 )
     c = ctx.reports.get("coverage")
-    if isinstance(c, CoverageReport):
+    measured = isinstance(e, ExecutionReport)
+    if isinstance(c, CoverageReport) and not measured:
+        # P-11: sem execução não há cobertura; o relatório só guarda a classificação.
+        lines.append("Cobertura: não medida (testes não executados nesta execução)")
+        if c.pending_approval:
+            lines.append("Classificação aguardando aprovação: " + ", ".join(c.pending_approval))
+    elif isinstance(c, CoverageReport):
         lines.append(f"Cobertura automática: {c.summary}")
+        if c.suite != "oficial" and c.automatable_with_test:
+            lines.append(
+                "  Suíte experimental: revise os testes e registre a aprovação com "
+                "`sdqe aprovar-suite --por NOME` (ato humano; o SDQE não aprova sozinho)"
+            )
         if c.uncovered_criteria:
             lines.append(f"  Critérios sem teste: {', '.join(c.uncovered_criteria)}")
         for req_cov in c.requirements:
@@ -688,6 +702,13 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
                 f"  Falha {fail.criterion_id} ({fail.kind}, {fail.item}): origem provável "
                 f"{fail.origin} — {fail.basis}. Verificar de novo: {'; '.join(fail.recheck)}"
             )
+    elif not measured and ctx.command in ("ciclo", "analisar"):
+        lines.append("Cobertura: não medida (testes não executados nesta execução)")
+    if ctx.project.config.approval is None and isinstance(c, CoverageReport):
+        lines.append(
+            "Aviso: sem bloco 'approval' no sdqe.json, a classificação automático/manual não "
+            "passa por aprovação humana"
+        )
     m = ctx.reports.get("mutation")
     if isinstance(m, MutationReport):
         lines.append(
@@ -721,10 +742,24 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
     return "\n".join(lines)
 
 
-def exit_code(ctx: RunContext, manifest: RunManifest) -> int:
-    """0 = sem problemas; 1 = problemas de qualidade encontrados; 2 = execução incompleta."""
+def exit_code(ctx: RunContext, manifest: RunManifest, *, require_official: bool = False) -> int:
+    """0 = sem problemas; 1 = problemas de qualidade encontrados; 2 = execução incompleta.
+
+    ``require_official`` (``--exigir-oficial``): critério coberto só por testes que não são
+    oficiais também é problema de qualidade (1).
+    """
     if manifest.status is RunStatus.INCOMPLETE:
         return 2
+    cov = ctx.reports.get("coverage")
+    if require_official and isinstance(cov, CoverageReport):
+        not_official = [
+            cc.criterion_id
+            for rc in cov.requirements
+            for cc in rc.criteria
+            if cc.tests and cc.origin != "oficial"
+        ]
+        if not_official:
+            return 1
     a = ctx.reports.get("analysis")
     e = ctx.reports.get("execution")
     c = ctx.reports.get("coverage")
@@ -735,7 +770,10 @@ def exit_code(ctx: RunContext, manifest: RunManifest) -> int:
         return 1
     if isinstance(e, ExecutionReport) and not e.global_success:
         return 1
-    if isinstance(c, CoverageReport) and (c.uncovered_criteria or c.pending_approval):
+    if isinstance(c, CoverageReport) and (
+        (isinstance(e, ExecutionReport) and c.uncovered_criteria) or c.pending_approval
+    ):
+        # Sem execução a cobertura não foi medida (P-11): só a aprovação pendente conta.
         return 1
     me = ctx.reports.get("manual_execution")
     if isinstance(me, ManualExecutionReport) and any(

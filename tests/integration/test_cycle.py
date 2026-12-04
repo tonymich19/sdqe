@@ -110,7 +110,10 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert generated.startswith("# SDQE-GERADO ")
     cov = ctx.reports["coverage"]
     assert isinstance(cov, CoverageReport)
-    assert cov.summary == "4 de 4 automatizáveis completamente cobertos; 0 para avaliação humana"
+    assert (
+        cov.summary
+        == "4 de 4 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial); 0 para avaliação humana"
+    )
     assert exit_code(ctx, manifest) == 1  # há requisito bloqueado
     m = json.loads((ctx.run_dir / "manifest.json").read_text("utf-8"))
     assert m["kind"] == "run"
@@ -171,7 +174,10 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert regenerated == {"RF-001", "RF-002"}
     cov3 = ctx3.reports["coverage"]
     assert isinstance(cov3, CoverageReport)
-    assert cov3.summary == "4 de 4 automatizáveis completamente cobertos; 1 para avaliação humana"
+    assert (
+        cov3.summary
+        == "4 de 4 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial); 1 para avaliação humana"
+    )
 
 
 def test_teste_falho_aparece_no_resultado(app_python: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]

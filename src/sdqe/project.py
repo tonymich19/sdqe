@@ -57,6 +57,9 @@ class LLMConfig(BaseModel):
         default=None, description="ausente: modelo padrão da conta; o efetivo é registrado"
     )
     timeout_s: float = Field(default=300, gt=0)
+    executable: str = Field(
+        default="claude", description="Claude CLI a usar (nome no PATH ou caminho absoluto)"
+    )
     env_extra: list[str] = Field(
         default_factory=list,
         description="variáveis de autenticação ou rede repassadas ao Claude CLI (só nomes "

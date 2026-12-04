@@ -382,6 +382,11 @@ class CriterionCoverage(_Strict):
     kind: TestKind | None = None
     approval: Literal["aprovada", "pendente", "nao_exigida"] = "nao_exigida"
     manual_result: ManualResult | None = None
+    origin: Literal["experimental", "aprovado_humano", "oficial"] | None = Field(
+        default=None,
+        description="melhor origem entre os testes do critério: experimental (gerado, sem "
+        "aprovação), aprovado_humano (arquivo aprovado por pessoa) ou oficial (suíte aprovada)",
+    )
 
 
 class RequirementCoverage(_Strict):
@@ -409,6 +414,15 @@ class CoverageReport(Envelope):
     )
     pending_approval: list[str] = []
     failures: list[FailureTriage] = []
+    suite: Literal["oficial", "experimental"] = Field(
+        default="experimental", description="estado da suíte (aprovar-suite); P-07"
+    )
+    origin_counts: dict[str, int] = Field(
+        default={}, description="critérios completamente cobertos por origem do melhor teste"
+    )
+    experimental_only: list[str] = Field(
+        default=[], description="critérios cobertos só por testes ainda não aprovados por pessoa"
+    )
 
 
 class ChangeKind(StrEnum):

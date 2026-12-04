@@ -88,6 +88,14 @@ Configuração de um teste manual (opcional, em `sdqe.json`): `"manual_settings"
 
 Termos que dependem só do ambiente do teste (papel, navegador, escala, margens, tela, dispositivo) não geram Critical por `termo_sem_definicao`: quem executa fixa e registra esse ambiente no roteiro. Eles viram Warning (`detalhe_em_aberto`).
 
+Termos de conjunto, lista, limite ou formato ("não permitido", "formato válido de e-mail") recebem uma de três classificações, por regra fixa:
+
+| A spec... | Classificação | Gravidade |
+| --- | --- | --- |
+| escreve o conteúdo (para complemento, só se disser que a lista é completa) e o trecho citado confere literalmente | escrito | sem alerta |
+| não escreve, mas há casos inequívocos que o teste pode usar | fronteira aberta | Warning `caso_nao_coberto` |
+| não escreve e não há caso inequívoco, ou a definição citada não está na spec | sem definição | Critical `termo_sem_definicao` |
+
 ## O que o SDQE não faz
 
 - Não escreve a spec. A etapa 3 é da IA do time. Pôr a redação dentro do SDQE seria uma responsabilidade nova, fora dos cinco agentes, e precisa de decisão.

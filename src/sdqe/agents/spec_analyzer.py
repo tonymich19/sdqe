@@ -114,6 +114,25 @@ class UndefinedTerm(BaseModel):
     why: str = Field(description="O que o teste precisa saber desse termo e a spec não diz")
 
 
+class WrittenTerm(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    term: str = Field(description="Termo copiado LITERALMENTE do critério")
+    definition_excerpt: str = Field(
+        description="Trecho copiado LITERALMENTE da spec (descrição ou outro critério) que "
+        "escreve o conteúdo do termo"
+    )
+
+
+class OpenBoundaryTerm(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    term: str = Field(description="Termo copiado LITERALMENTE do critério")
+    clear_cases: str = Field(
+        description="Casos inequívocos que o teste pode usar sem adivinhar a fronteira: um "
+        "caso que certamente está dentro e um que certamente está fora"
+    )
+    open_question: str = Field(description="O que fica sem resposta na fronteira")
+
+
 class CriterionCheck(BaseModel):
     model_config = ConfigDict(extra="forbid")
     criterion_id: str = Field(description="ID exato do critério")
@@ -127,6 +146,14 @@ class CriterionCheck(BaseModel):
     )
     contradicts: list[str] = Field(
         description="IDs de critérios que não podem ser verdadeiros junto com este"
+    )
+    written_terms: list[WrittenTerm] = Field(
+        default_factory=list,
+        description="Termos de conjunto, lista, limite ou formato cujo conteúdo a spec escreve",
+    )
+    open_boundary_terms: list[OpenBoundaryTerm] = Field(
+        default_factory=list,
+        description="Termos cujo conteúdo a spec não escreve, mas que têm casos inequívocos",
     )
 
 
@@ -146,10 +173,20 @@ três perguntas fixas:
 a) result_excerpt: copie literalmente a parte do critério que diz o resultado que um teste
    verifica ("rejeita", "fica Cancelled", "mostra o nome"...). Use null SÓ se o critério não
    diz nenhum resultado verificável.
-b) undefined_terms: termos da condição ou do resultado cujo CONTEÚDO o teste precisa
-   conhecer para montar a condição ou conferir o resultado (uma lista, um conjunto, um valor,
-   um limite, "legível", "todos os campos obrigatórios", "detalhes permitidos") e que NÃO
-   estão escritos na própria spec (descrição ou outros critérios). NÃO inclua:
+b) Termos de conjunto, lista, limite ou formato da condição ou do resultado ("não permitido",
+   "inválido", "formato válido", "todos os campos", "detalhes permitidos", "legível"...).
+   Classifique CADA um em exatamente uma lista, por este procedimento fixo:
+   1. written_terms: a spec (descrição ou outro critério) escreve o conteúdo. Copie em
+      definition_excerpt a frase literal. Para termo por complemento ("não permitido",
+      "inválido", "as demais"), só conta como escrito se a spec disser que a lista é completa
+      ("somente", "apenas", "as demais são rejeitadas", tabela com todos os casos).
+   2. open_boundary_terms: a spec não escreve o conteúdo, mas o teste pode usar casos
+      inequívocos sem adivinhar a regra: casos que a própria spec dá (ex.: outro critério que
+      proíbe algo) ou que qualquer definição razoável aceita (ex.: "ana@" não é um e-mail
+      válido). Escreva esses casos em clear_cases e a dúvida da fronteira em open_question.
+   3. undefined_terms: nem a spec escreve, nem há caso inequívoco; o teste teria de
+      adivinhar. Explique em why.
+   Nunca invente a regra que a spec não escreve. NÃO inclua:
    - termos que o teste satisfaz sem conhecer o conteúdo (ex.: banco vazio já satisfaz
      "nenhum cliente igual existe");
    - detalhes de um resultado que já é verificável (código HTTP, texto ou formato da
@@ -205,6 +242,62 @@ def _checks_to_findings(
                     message="O critério não diz nenhum resultado que um teste possa verificar.",
                     suggestion="Qual é o resultado esperado que o teste deve conferir?",
                     excerpt=crit.text,
+                    **base,
+                )
+            )
+        spec_text = normalize(
+            " ".join(
+                part
+                for r in doc.requirements
+                for part in (r.description or "", *(c.text for c in r.criteria))
+            )
+        )
+        undefined = {normalize(t.term) for t in chk.undefined_terms}
+        for w in chk.written_terms:
+            if normalize(w.term) in undefined:
+                continue  # a classificação mais restritiva vale
+            if normalize(w.definition_excerpt) not in spec_text:
+                # Sem a definição conferida na spec, o termo não está escrito nela.
+                errors.append(
+                    StepError(
+                        step="analise",
+                        code="avaliacao_nao_conferida",
+                        message=f'{crit.id}: a definição citada para "{w.term}" não está '
+                        "literalmente na spec; o termo conta como sem definição.",
+                        detail=w.definition_excerpt,
+                    )
+                )
+                out.append(
+                    SemanticFinding(
+                        category="termo_sem_definicao",
+                        message=f'"{w.term}": a definição citada não foi encontrada na spec.',
+                        suggestion=f'O que exatamente "{w.term}" inclui, para o teste conferir?',
+                        excerpt=w.term,
+                        term=w.term,
+                        **base,
+                    )
+                )
+        for b in chk.open_boundary_terms:
+            if normalize(b.term) in undefined:
+                continue
+            if not b.clear_cases.strip():
+                out.append(
+                    SemanticFinding(
+                        category="termo_sem_definicao",
+                        message=f'"{b.term}": sem casos inequívocos para o teste usar.',
+                        suggestion=f'O que exatamente "{b.term}" inclui, para o teste conferir?',
+                        excerpt=b.term,
+                        term=b.term,
+                        **base,
+                    )
+                )
+                continue
+            out.append(
+                SemanticFinding(
+                    category="caso_nao_coberto",
+                    message=f'Fronteira de "{b.term}" não escrita na spec: {b.open_question} '
+                    f"Casos inequívocos usados no teste: {b.clear_cases}",
+                    suggestion=b.open_question,
                     **base,
                 )
             )

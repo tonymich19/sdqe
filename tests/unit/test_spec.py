@@ -289,3 +289,142 @@ def test_critical_semantico_so_vale_com_evidencia_conferida_no_texto(fake_llm) -
     # Mesmas entradas, mesma avaliação: mesmos bloqueios (a regra é determinística).
     again = analyze(parse_text(MODELO), fake_llm({"analise_semantica": review}))
     assert again.blocked_criteria == rep.blocked_criteria
+
+
+FATURA = """# Faturas
+
+## RF-001 — Cliente
+
+### Descrição
+Cadastro de cliente.
+
+### Critérios de aceite
+- CA-004: The system rejects customer creation when the email is not in a valid email format.
+
+## RF-003 — Status
+
+### Descrição
+Mudança de status da fatura.
+
+### Critérios de aceite
+- CA-013: Given an invoice is Draft, When the user marks it Sent, Then its status becomes Sent.
+- CA-016: Given a requested status change is not allowed, When the user submits it, Then the system rejects the change.
+- CA-017: A Paid invoice cannot move to another status.
+"""
+
+FECHADA = FATURA.replace(
+    "Mudança de status da fatura.",
+    "Mudança de status da fatura. The only allowed status transition is Draft → Sent; "
+    "every other status change is rejected.",
+)
+
+
+def _check(ca: str, result: str, **terms: object) -> dict[str, object]:
+    return {
+        "criterion_id": ca,
+        "result_excerpt": result,
+        "undefined_terms": terms.get("undefined", []),
+        "written_terms": terms.get("written", []),
+        "open_boundary_terms": terms.get("open", []),
+        "contradicts": [],
+    }
+
+
+def _review(ca016: dict[str, object], ca004: dict[str, object]) -> dict[str, object]:
+    return {
+        "criteria": [
+            ca004,
+            _check("CA-013", "its status becomes Sent"),
+            ca016,
+            _check("CA-017", "cannot move to another status"),
+        ],
+        "findings": [],
+    }
+
+
+CA004_ABERTO = _check(
+    "CA-004",
+    "rejects customer creation",
+    open=[
+        {
+            "term": "valid email format",
+            "clear_cases": '"ana@" é inválido; "ana@teste.com" é válido',
+            "open_question": "Qual regra decide os casos de fronteira?",
+        }
+    ],
+)
+
+
+def test_nao_permitido_e_formato_valido_tem_classificacao_fixa_pela_spec(fake_llm) -> None:  # type: ignore[no-untyped-def]
+    """[04/12, pedido do Tony] Regressão do CA-016 ("not allowed") e do CA-004 ("valid email
+    format"). A classificação sai do que a spec escreve, por regra fixa:
+    lista declarada completa → sem alerta; casos inequívocos sem a regra → Warning;
+    sem nenhum dos dois → Critical. Definição citada que não está na spec → Critical."""
+    # 1. Spec sem lista fechada; CA-017 dá um caso inequívoco: Warning, não bloqueia.
+    aberto = _check(
+        "CA-016",
+        "rejects the change",
+        open=[
+            {
+                "term": "not allowed",
+                "clear_cases": "Paid → qualquer status (CA-017)",
+                "open_question": "Draft → Paid é permitido?",
+            }
+        ],
+    )
+    rep = analyze(
+        parse_text(FATURA), fake_llm({"analise_semantica": _review(aberto, CA004_ABERTO)})
+    )
+    got = sorted((a.code, a.severity.value, a.location.criterion_id) for a in rep.alerts)
+    assert got == [
+        ("CASO_NAO_COBERTO", "Warning", "CA-004"),
+        ("CASO_NAO_COBERTO", "Warning", "CA-016"),
+    ]
+    assert rep.blocked_criteria == []
+
+    # 2. Spec com a lista declarada completa e definição citada literalmente: sem alerta.
+    escrito = _check(
+        "CA-016",
+        "rejects the change",
+        written=[
+            {
+                "term": "not allowed",
+                "definition_excerpt": "every other status change is rejected",
+            }
+        ],
+    )
+    rep = analyze(
+        parse_text(FECHADA), fake_llm({"analise_semantica": _review(escrito, CA004_ABERTO)})
+    )
+    assert [a.location.criterion_id for a in rep.alerts] == ["CA-004"]
+    assert rep.blocked_criteria == []
+
+    # 3. A mesma resposta contra a spec sem a frase: a definição não confere → Critical.
+    rep = analyze(
+        parse_text(FATURA), fake_llm({"analise_semantica": _review(escrito, CA004_ABERTO)})
+    )
+    assert rep.blocked_criteria == ["CA-016"]
+    assert any(e.code == "avaliacao_nao_conferida" for e in rep.errors)
+
+    # 4. Fronteira aberta sem caso inequívoco não vale como Warning → Critical.
+    sem_caso = _check(
+        "CA-016",
+        "rejects the change",
+        open=[{"term": "not allowed", "clear_cases": " ", "open_question": "?"}],
+    )
+    rep = analyze(
+        parse_text(FATURA), fake_llm({"analise_semantica": _review(sem_caso, CA004_ABERTO)})
+    )
+    assert rep.blocked_criteria == ["CA-016"]
+
+    # 5. Termo em duas listas: vale a mais restritiva.
+    duplo = _check(
+        "CA-016",
+        "rejects the change",
+        undefined=[{"term": "not allowed", "why": "w"}],
+        open=[{"term": "not allowed", "clear_cases": "x", "open_question": "y"}],
+    )
+    rep = analyze(parse_text(FATURA), fake_llm({"analise_semantica": _review(duplo, CA004_ABERTO)}))
+    assert [
+        (a.code, a.location.criterion_id) for a in rep.alerts if a.severity is Severity.CRITICAL
+    ] == [("TERMO_SEM_DEFINICAO", "CA-016")]

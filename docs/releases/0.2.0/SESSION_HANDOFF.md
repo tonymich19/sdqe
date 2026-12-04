@@ -18,10 +18,9 @@
 ## Próxima ação concreta
 
 1. Golden v2 feito (41 casos, proposta). Falta adjudicação (HD-05) e o runner (AC-161, M3).
-2. M2 em andamento: classificação e registro de fontes prontos. Próximo: normalização
-   (`src/sdqe/intake/normalizacao.py`: elementos com origem textual, Gherkin com Background e
-   Examples, tabela passo/resultado, `conversao_suspeita`; AC-020..024), depois `sources[]` no
-   `sdqe.json` e o tipo declarado no pipeline (AC-012..014).
+2. M2 em andamento: classificação, fontes e normalização prontos (unidade). Próximo: `sources[]`
+   e `document_type` no `sdqe.json` (project.py), registro das fontes e da classificação no
+   manifest/analysis 1.2, perfis aplicados na análise (AC-012..014), e análise cruzada (M3).
 3. Quando o Tony responder: registrar cada resposta como HUM-0xx em `DECISIONS.md`, atualizar
    `human_review_status` na matriz e o `RELEASE_GATE.md`.
 

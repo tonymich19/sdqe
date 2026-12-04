@@ -8,7 +8,7 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | --- | --- | --- |
 | M0 Contexto e baseline | **concluída** | `BASELINE.md`, `evidence/m0/`, matriz com 99 achados, verificador com testes |
 | M1 Especificação e referência | **em andamento**: especificação, critérios, arquitetura, protocolo, pedido de decisões e Golden v2 (proposta, 41 casos) prontos; falta a adjudicação humana e as respostas HD-01..06 | `SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`, `DECISIONS.md` |
-| M2 Ingestão e fontes | **em andamento**: classificação documental e registro de fontes prontos (unidade); falta normalização (Gherkin, caso manual, `conversao_suspeita`), ligação ao pipeline e análise cruzada | `src/sdqe/intake/`, `evidence/m2/` |
+| M2 Ingestão e fontes | **em andamento**: classificação, registro de fontes e normalização prontos (unidade); falta ligar ao pipeline (`sources[]` e tipo declarado no `sdqe.json`) e a análise cruzada | `src/sdqe/intake/`, `evidence/m2/` |
 | M3..M8 | não iniciadas | — |
 
 ## M0 — feito
@@ -46,8 +46,14 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
   `contexto`) e SHA-256; recusa URL, caminho fora do projeto, link simbólico e arquivo
   inexistente; uma só fonte `define_comportamento`; implementação só `localizacao`; conferência
   de trecho literal na fonte.
-- TDD: os testes falharam na coleta antes do código (`evidence/m2/tdd-vermelho-intake-fontes.txt`).
-- Suíte: 984 passaram, 1 pulado, 93,60%.
+- `src/sdqe/intake/normalizacao.py`: elementos com fonte, linhas, texto literal e trecho; RF/CA
+  pelo parser da 0.1.3 (mesmo `SpecDocument` nas demos); Gherkin com Background ligado,
+  passos em ordem, tabelas e Examples; caso manual por tabela passo/resultado; prosa não vira
+  critério; `conversao_suspeita` para tabela/definição citada e ausente, Then sem When,
+  Outline sem Examples, Examples vazio, passo sem resultado; limitação registrada para tipos
+  sem normalização dedicada.
+- TDD: os testes falharam na coleta antes do código (`evidence/m2/tdd-vermelho-*.txt`).
+- Suíte: ver o último commit (`scripts/verificar.sh`).
 
 ## Arquivos modificados nesta iniciativa
 

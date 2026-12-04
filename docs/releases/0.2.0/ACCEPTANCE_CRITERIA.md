@@ -19,11 +19,11 @@ O formato da tabela é lido por `scripts/verificar_rastreabilidade.py`: não mud
 | AC-012 | REQ-03 | Documento `unknown` ou `support_report` nunca produz decisão `liberado` nem cobertura | U | planejado:tests/unit/test_intake.py::test_documento_desconhecido_nao_e_liberado |
 | AC-013 | REQ-03 | Checklist de processo e plano de teste não recebem alertas de comportamento funcional | U,M | planejado:tests/unit/test_intake.py::test_checklist_nao_recebe_alertas_funcionais |
 | AC-014 | REQ-03 | Documento híbrido preserva e analisa as seções funcionais | U | planejado:tests/unit/test_intake.py::test_hibrido_preserva_secoes_funcionais |
-| AC-020 | REQ-04 | O formato RF/CA atual gera o mesmo `SpecDocument` da 0.1.3 nas demos e fixtures | U | planejado:tests/unit/test_normalizacao.py::test_rf_ca_compativel_com_0_1_3 |
-| AC-021 | REQ-04 | Todo elemento normalizado tem `source_id`, linhas e trecho original literal | U | planejado:tests/unit/test_normalizacao.py::test_elementos_tem_origem_textual |
-| AC-022 | REQ-04 | Gherkin preserva Background, ordem dos passos e tabelas Examples | U | planejado:tests/unit/test_normalizacao.py::test_gherkin_preserva_background_e_tabelas |
-| AC-023 | REQ-04 | Prosa isolada não vira critério de aceitação | U | planejado:tests/unit/test_normalizacao.py::test_prosa_nao_vira_criterio |
-| AC-024 | REQ-04 | Perda suspeita de conversão gera `conversao_suspeita`, contada à parte dos problemas da spec | U | planejado:tests/unit/test_normalizacao.py::test_perda_de_conversao_e_achado_proprio |
+| AC-020 | REQ-04 | O formato RF/CA atual gera o mesmo `SpecDocument` da 0.1.3 nas demos e fixtures | U | tests/unit/test_normalizacao.py::test_rf_ca_compativel_com_0_1_3 |
+| AC-021 | REQ-04 | Todo elemento normalizado tem `source_id`, linhas e trecho original literal | U | tests/unit/test_normalizacao.py::test_elementos_tem_origem_textual; tests/unit/test_normalizacao.py::test_caso_manual_vira_passos_e_resultados; tests/unit/test_normalizacao.py::test_tipo_sem_normalizacao_dedicada_registra_limitacao |
+| AC-022 | REQ-04 | Gherkin preserva Background, ordem dos passos e tabelas Examples | U | tests/unit/test_normalizacao.py::test_gherkin_preserva_background_e_tabelas |
+| AC-023 | REQ-04 | Prosa isolada não vira critério de aceitação | U | tests/unit/test_normalizacao.py::test_prosa_nao_vira_criterio |
+| AC-024 | REQ-04 | Perda suspeita de conversão gera `conversao_suspeita`, contada à parte dos problemas da spec | U | tests/unit/test_normalizacao.py::test_perda_de_conversao_e_achado_proprio |
 | AC-030 | REQ-05 | Fonte sem registro (id, tipo, hash, finalidade, autoridade) não é usada | U | planejado:tests/unit/test_fontes.py::test_fonte_sem_registro_nao_e_usada |
 | AC-031 | REQ-05 | Fonte auxiliar em conflito com a spec gera `conflito_entre_fontes` e não sobrescreve o requisito | U,M | planejado:tests/unit/test_fontes.py::test_fonte_auxiliar_nao_sobrescreve_spec |
 | AC-032 | REQ-05 | Esclarecimento por fonte só vale com trecho literal conferido e autoridade `esclarece` declarada | U,M | planejado:tests/unit/test_fontes.py::test_esclarecimento_exige_trecho_e_autoridade |

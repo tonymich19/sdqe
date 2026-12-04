@@ -1,0 +1,176 @@
+// Tema SDQE sobre o AdminLTE 4.10.4 (M2.2).
+//
+// Regra: só muda o que a proposta aprovada pede. Estrutura, componentes, raios, sombras,
+// grid e espaçamento continuam os do AdminLTE. Cores de status continuam as do Bootstrap.
+// Valores de origem: docs/assets/*.svg do SDQE (#0D1117, #161B22, #30363D, #38BDF8, #94A3B8,
+// #F8FAFC). #0369A1 é adaptado: #38BDF8 sobre branco tem contraste 2,1:1.
+
+// ---------------------------------------------------------------- identidade (adaptado)
+$primary: #0369a1;
+
+// `code` do Bootstrap (#d63384) tem 4,3:1 sobre o fundo terciário e reprova no axe
+$code-color: #9d174d;
+
+// Tema escuro com as cores do SDQE
+$body-bg-dark: #0d1117;
+$body-secondary-bg-dark: #161b22;
+$body-tertiary-bg-dark: #11161d;
+$border-color-dark: #30363d;
+$link-color-dark: #38bdf8;
+$link-hover-color-dark: #7dd3fc;
+$primary-text-emphasis-dark: #38bdf8;
+
+// Barra lateral escura (o AdminLTE aplica data-bs-theme="dark" na barra)
+$lte-sidebar-color-dark: #94a3b8;
+$lte-sidebar-hover-color-dark: #f8fafc;
+$lte-sidebar-active-color-dark: #f8fafc;
+$lte-sidebar-menu-active-color-dark: #f8fafc;
+$lte-sidebar-menu-active-bg-dark: rgba(56, 189, 248, .14);
+$lte-sidebar-submenu-color-dark: #94a3b8;
+$lte-sidebar-submenu-active-color-dark: #f8fafc;
+$lte-sidebar-header-color-dark: #94a3b8;
+
+@import "admin-lte/src/scss/adminlte";
+
+// ---------------------------------------------------------------- padrões novos do SDQE
+// Tudo abaixo é "novo": não existe no AdminLTE. Cada padrão tem texto e ícone no HTML;
+// a forma (borda, hachura) é um segundo canal além da cor.
+
+:root,
+[data-bs-theme] {
+  --sdqe-mono: #{$font-family-monospace};
+  --sdqe-hachura: rgba(var(--bs-body-color-rgb), .07);
+}
+
+// Barra lateral: o item ativo ganha um marcador à esquerda (não só a cor)
+.app-sidebar .sidebar-menu .nav-link.active {
+  box-shadow: inset 3px 0 0 #38bdf8;
+}
+
+.sdqe-mono {
+  font-family: var(--sdqe-mono);
+  font-size: .875em;
+}
+
+// Selo de estado: ícone + texto, sempre
+.sdqe-selo {
+  display: inline-flex;
+  gap: .3rem;
+  align-items: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// Marcadores dos eixos (disponibilidade, atualidade, origem, inferência)
+.sdqe-marcadores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+.sdqe-marcador {
+  display: inline-flex;
+  gap: .25rem;
+  align-items: center;
+  padding: .15rem .5rem;
+  font-size: .8rem;
+  line-height: 1.3;
+  border: 1px solid var(--bs-border-color);
+  border-radius: $border-radius-pill;
+}
+
+// ---- disponibilidade: forma da borda e tratamento do valor
+// a borda de cima continua a do card-outline (cor da classificação)
+.sdqe-disp-incompleto {
+  border-right: 2px dashed var(--bs-secondary-color) !important;
+  border-bottom: 2px dashed var(--bs-secondary-color) !important;
+  border-left: 2px dashed var(--bs-secondary-color) !important;
+}
+
+.sdqe-disp-invalido {
+  background-image: repeating-linear-gradient(45deg, var(--sdqe-hachura) 0 6px, transparent 6px 12px);
+  border: 2px solid var(--bs-secondary-color) !important;
+}
+
+.sdqe-disp-ausente {
+  border: 2px dotted var(--bs-secondary-color) !important;
+}
+
+.sdqe-valor-na {
+  color: var(--bs-secondary-color);
+}
+
+// ---- inferência: "≈" antes do valor e sublinhado tracejado
+.sdqe-inferido {
+  text-decoration: underline dashed;
+  text-underline-offset: .2em;
+}
+
+.sdqe-inferido::before {
+  content: "≈ ";
+}
+
+// ---- origem simulada: faixa listrada no topo da página
+.sdqe-faixa-simulado {
+  color: var(--bs-warning-text-emphasis);
+  background-color: var(--bs-warning-bg-subtle);
+  background-image: repeating-linear-gradient(-45deg, rgba($warning, .25) 0 10px, transparent 10px 20px);
+  border: 1px solid var(--bs-warning-border-subtle);
+  border-radius: var(--bs-border-radius);
+}
+
+// ---- Quality Gate em destaque (adaptado do callout)
+.sdqe-gate {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  padding: 1.25rem 1.5rem;
+  border-left-width: .5rem;
+}
+
+.sdqe-gate .sdqe-gate-icone {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.sdqe-gate .sdqe-gate-status {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sdqe-gate.sdqe-gate-incompleto {
+  border-left-style: dashed;
+}
+
+// ---- small-box dos atalhos: valor N/A menor que número
+.small-box .sdqe-na-motivo {
+  font-size: .85rem;
+}
+
+// ---- card de indicador (card-outline do AdminLTE com fundo neutro)
+.sdqe-indicador .sdqe-valor {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sdqe-familia {
+  padding: .75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.sdqe-familia > .sdqe-familia-titulo {
+  margin-bottom: .5rem;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--bs-secondary-color);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+// ---- gráfico pequeno dentro do card de mutação
+.sdqe-grafico {
+  height: 130px;
+}

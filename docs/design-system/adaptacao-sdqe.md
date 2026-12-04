@@ -1,187 +1,265 @@
-# Proposta de adaptação visual: AdminLTE 4 para o Dashboard SDQE (M2.1)
+# Adaptação visual: AdminLTE 4 para o Dashboard SDQE (M2.2)
 
-Status: **proposta para aprovação**. Nada desta página está implementado. A base extraída
-está em [`design-system/adminlte-design-system/`](../../design-system/adminlte-design-system/README.md).
+Status: **proposta visual para aprovação**. As decisões gerais foram aprovadas pelo Tony em
+04/12/2026 (AdminLTE 4 como referência, cores do SDQE, Quality Gate em destaque, seis atalhos,
+sete indicadores do M1, filtros no hash, padrões de estado). Esta versão aplica os nove ajustes
+obrigatórios daquela aprovação e mostra o resultado em páginas que abrem no navegador:
 
-Cada decisão abaixo diz se é **extraída** (vem do AdminLTE sem mudança), **adaptada** (vem
-do AdminLTE com outro valor ou outro uso) ou **nova** (não existe no AdminLTE).
+| Página | O que é |
+|---|---|
+| [`assets/sdqe/index.html`](../../design-system/adminlte-design-system/assets/sdqe/index.html) | Overview SDQE com dados simulados |
+| [`assets/sdqe/estados.html`](../../design-system/adminlte-design-system/assets/sdqe/estados.html) | padrões de estado que o documento simulado não exercita |
+| [`design-system.html`](../../design-system/adminlte-design-system/design-system.html) | catálogo: Overview do AdminLTE, Components, Overview SDQE e Estados SDQE |
+
+Isto **não** é o M3. As páginas são HTML estático escrito à mão para aprovação visual; o
+Overview de verdade (TypeScript, rotas, leitura de qualquer documento) é o M3, e o comando
+`sdqe painel` é o M5.
+
+Cada decisão diz se é **extraída** (vem do AdminLTE sem mudança), **adaptada** (vem do AdminLTE
+com outro valor ou outro uso) ou **nova** (não existe no AdminLTE).
 
 ## 1. Princípios
 
-1. **Hub de investigação.** O Overview responde "onde olhar primeiro". Cada card leva ao
-   relatório do indicador já filtrado nos pontos que pedem atenção.
+1. **Hub de investigação.** O Overview responde "onde olhar primeiro". Cada atalho e cada card
+   leva ao relatório do indicador (M4) com o filtro no hash da URL.
 2. **O frontend só lê `indicators.v1`.** Valor, classificação, contagens, motivos e gate vêm
-   prontos do documento. O frontend filtra, ordena e mostra; não soma, não divide, não
-   reclassifica. Onde o documento traz uma contagem (`counts`), o número exibido é ela.
-3. **Nenhum estado só por cor.** Todo estado tem texto e ícone, e os eixos diferentes usam
-   canais visuais diferentes (seção 4).
-4. **Dado simulado sempre identificado.** Qualquer tela ou exemplo com dado que não veio de
-   uma execução real leva a marca "Dados simulados".
+   prontos do documento. O frontend escolhe campos e mostra; não soma, não divide, não
+   reclassifica. Todo número exibido é um campo do documento (seção 6).
+3. **Nenhum estado só por cor.** Todo estado tem texto e ícone, e eixos diferentes usam canais
+   visuais diferentes (seção 4).
+4. **Ausência de medida é N/A com motivo.** Nunca "Nenhum", nunca 0 no lugar de uma medida que
+   não existe (seção 3.4).
+5. **Dado simulado sempre identificado.** Faixa no topo da página e ribbon "Simulado" em cada
+   card cujo `data_origin` é `simulado`.
 
-## 2. Identidade
+## 2. Contrato: identificadores reais
 
-A identidade do SDQE já existe nos SVGs do README (`docs/assets/*.svg`): fundo `#0D1117` e
-`#161B22`, bordas `#30363D`, destaque azul-céu `#38BDF8`, verde `#16A34A`, texto secundário
-`#94A3B8`. A proposta leva essa identidade para o "cromo" do painel (barra lateral, marca,
-links) e mantém a paleta de status do Bootstrap, que o AdminLTE já calibra para contraste.
+O Overview confere os três identificadores antes de mostrar qualquer coisa e recusa outro
+documento. Valores tirados de `docs/schemas/indicators.v1.schema.json` e da saída do núcleo
+0.1.3:
 
-| Token | Valor proposto | Tipo | Motivo |
-|---|---|---|---|
-| Barra lateral | fundo `#161B22`, borda `#30363D`, texto `#94A3B8`, item ativo `#38BDF8` | adaptado | identidade do SDQE; `#38BDF8` sobre `#161B22` tem contraste 8,1:1 |
-| Marca | logo do SDQE (`docs/assets/logo.svg`) e "SDQE" | adaptado | troca o logo do AdminLTE |
-| `--bs-primary` (links e botões no tema claro) | `#0369A1` | adaptado | `#38BDF8` sobre branco tem 2,1:1 e reprova; `#0369A1` tem 5,9:1 e é da mesma família |
-| Primário no tema escuro | `#38BDF8` | adaptado | 8,1:1 sobre o fundo escuro do SDQE |
-| Fundo do conteúdo | claro: `#fff` e `#f8f9fa`; escuro: `#0D1117` e `#161B22` | adaptado | tema escuro passa a usar as cores do SDQE |
-| Cores de status | success `#198754`, warning `#ffc107`, danger `#dc3545`, secondary `#6c757d`, info `#0dcaf0` | extraído | já usadas pelo AdminLTE; texto pequeno usa as variações `-text-emphasis` |
-| Fonte do texto | Source Sans 3 Variable, empacotada localmente | extraído | mantém o AdminLTE; deixa de vir do CDN |
-| Fonte de IDs, hashes e run_id | pilha mono do sistema (`ui-monospace`, `SFMono-Regular`, `Menlo`, `Consolas`) | nova | os SVGs do SDQE já usam mono para identificadores |
-| Raio, sombra, grid, espaçamento | os do AdminLTE (README da extração) | extraído | sem motivo para mudar |
+| Campo ou nome | Valor | O que é |
+|---|---|---|
+| `kind` | `"indicators"` | tipo do documento |
+| `schema_version` | `"1.0"` | versão do formato do documento |
+| `indicators_version` | `"indicators.v1"` | versão do conjunto de indicadores e regras |
+| `$id` do schema | `"sdqe/indicators/1.0"` | identificador do schema JSON (draft 2020-12, sem a palavra `$schema`) |
+| `indicators.v1` | nome do contrato | nome usado na documentação e no arquivo do schema |
 
-## 3. Overview: o hub de investigação
+A versão anterior desta proposta e o exemplo da especificação do M1 citavam
+`indicators_version = "1.0.0"`. Esse valor não existe no núcleo atual e foi corrigido.
 
-Esboço da ordem dos blocos (largura `lg` ou maior):
+## 3. Overview
 
 ```
 ┌ barra lateral ┐┌──────────────────────────────────────────────────────────────┐
-│ SDQE          ││ Overview · execução de referência · as_of · gerador · origem │
-│ Overview      │├──────────────────────────────────────────────────────────────┤
-│ Qualidade     ││ QUALITY GATE  [ícone] Reprovado · perfil oficial             │
-│ Rastreab.     ││ motivos do gate (gate.reasons)               Abrir o gate →  │
-│ Execução      │├──────────────────────────────────────────────────────────────┤
-│ Mutação spec  ││ PONTOS DE ATENÇÃO (seis atalhos com contagem e filtro)       │
-│ Impacto       │├───────────────────┬───────────────────┬──────────────────────┤
-│ Quality Gate  ││ Qualidade da spec │ Cobertura de req. │ Conformidade à spec  │
-│               │├───────────────────┼───────────────────┴──────────────────────┤
-│               ││ Taxa de aprovação │ MUTAÇÃO  Código  │  Especificação        │
+│ SDQE          ││ Overview · as_of · gerador · contrato        SDQE / Overview │
+│ Overview      ││ [faixa listrada] Dados simulados (project.data_origin)       │
+│ RELATÓRIOS    │├──────────────────────────────────────────────────────────────┤
+│ (M4)          ││ QUALITY GATE  [escudo] Reprovado · perfil · código · run_id  │
+│ Quality Rep.  ││ motivos (gate.reasons) com os itens           Abrir o gate → │
+│ Traceability  │├──────────────────────────────────────────────────────────────┤
+│ Test Exec.    ││ PONTOS DE ATENÇÃO: seis small-box sólidos, 3 por linha       │
+│ Spec Mutation │├───────────────────┬───────────────────┬──────────────────────┤
+│ Change Impact ││ Spec Quality      │ Req. Coverage     │ Spec Compliance      │
+│ Quality Gate  │├───────────────────┼───────────────────┴──────────────────────┤
+│               ││ Test Pass Rate    │ MUTAÇÃO  Code     │  Specification       │
 │               │├───────────────────┴──────────────────────────────────────────┤
-│               ││ Situação dos dados: completude, consistência temporal,       │
-│               ││ críticos não resolvidos, tentativas mais novas que falharam  │
+│               ││ Situação dos dados (snapshot)                                │
 └───────────────┘└──────────────────────────────────────────────────────────────┘
 ```
 
-### 3.1 Quality Gate em destaque
+### 3.1 Quality Gate em destaque (adaptado do callout)
 
-Card de largura total no topo (**adaptado** do callout com borda esquerda grossa). Mostra
-`quality_gate.gate.status` (aprovado, reprovado ou incompleto) com ícone grande e texto,
-`gate.profile`, os motivos de `gate.reasons` e o link para a tela do Quality Gate.
+Card de largura total no topo, com borda esquerda de `.5rem`, ícone de 3rem e o status em
+1,75rem. Mostra `quality_gate.gate.status`, `gate.profile`, `gate.code`,
+`quality_gate.source.run_id` e cada motivo de `gate.reasons` (`code`, `artifact` e os `items`
+como selos em fonte mono).
 
-| `gate.status` | Ícone | Texto | Cor da borda |
+| `gate.status` | Ícone | Callout | Forma |
 |---|---|---|---|
-| aprovado | `bi-shield-check` | Aprovado | success |
-| reprovado | `bi-shield-x` | Reprovado | danger |
-| incompleto | `bi-shield-exclamation` com borda tracejada | Incompleto | warning |
+| `aprovado` | `bi-shield-check` | success | borda sólida |
+| `reprovado` | `bi-shield-x` | danger | borda sólida |
+| `incompleto` | `bi-shield-exclamation` | warning | borda tracejada |
 
-### 3.2 Pontos de atenção (os seis filtros)
+### 3.2 Pontos de atenção: small-box original do AdminLTE (ajuste 1)
 
-Uma faixa de seis atalhos (**adaptado** do info-box). Cada um mostra o número tirado de
-`counts` do indicador, sem somar, e abre o relatório com o filtro aplicado. Quando a contagem
-é zero, o atalho aparece neutro com "Nenhum".
+Os seis atalhos usam o **small-box original** (fundo sólido, número grande, ícone de fundo,
+rodapé com link), sem mudança de forma (**extraído**). A cor do fundo é a classificação do
+indicador ligado ao atalho:
 
-| Atalho | Indicador | Número exibido (`counts`) | Filtro aplicado nos `items` | Tela |
+| `classification` do indicador | Fundo | Texto |
+|---|---|---|
+| `critico` | `text-bg-danger` | branco (4,5:1 ou mais, conferido pelo axe) |
+| `atencao` | `text-bg-warning` | escuro, como o AdminLTE já faz |
+| `adequado` | `text-bg-success` | branco |
+| `null` (sem classificação) ou indicador sem medida | `text-bg-secondary` | branco |
+
+Além da cor, cada atalho tem o selo da classificação com ícone e texto, e o rodapé diz para
+onde vai. Os números vêm de `counts`, sem somar:
+
+| Atalho | Indicador | Número principal | Linha de apoio | Filtro (M4) |
 |---|---|---|---|---|
-| Problemas na especificação | `specification_quality` | `alerts` e `blocked`, lado a lado | `kind = alerta`, por severidade (Critical, Warning, Info) | Quality Report |
-| Critérios sem cobertura | `requirement_coverage` | `without_test` (e `partial` ao lado) | `state = sem_teste` (opcional `coberto_parcial`) | Traceability Matrix |
-| Problemas de conformidade | `specification_compliance` | `nao_conforme_confirmado`, `falha_em_investigacao`, `nao_verificado`, separados | `state` em um desses três | Quality Report |
-| Falhas na execução de testes | `test_pass_rate` | `falhou` (e `nao_executou` ao lado) | `state = falhou` | Test Execution Report |
-| Mutantes de código sobreviventes | `code_mutation_score` | `survived` | `state = Survived` | Quality Report, seção de mutação |
-| Mutantes de especificação sobreviventes | `specification_mutation_score` | `survived` | `state = Survived` | Specification Mutation Report |
+| Problemas na especificação | `specification_quality` | `counts.alerts` | `counts.blocked`, primeiro motivo | `#/qualidade?tipo=alerta` |
+| Critérios sem cobertura | `requirement_coverage` | `counts.without_test` | `counts.partial`, motivo crítico com o critério | `#/rastreabilidade?estado=sem_teste` |
+| Problemas de conformidade | `specification_compliance` | `counts.nao_conforme_confirmado` | `counts.falha_em_investigacao` e `counts.nao_verificado`, **separados** | `#/qualidade?conformidade=...` |
+| Falhas na execução de testes | `test_pass_rate` | `counts.falhou` | `counts.nao_executou`; "falha de teste ainda não é defeito confirmado" | `#/execucao?estado=falhou` |
+| Mutantes de código sobreviventes | `code_mutation_score` | `counts.survived` | "Lacuna nos testes, não defeito confirmado"; atualidade | `#/qualidade?mutante=Survived` |
+| Mutantes de especificação sobreviventes | `specification_mutation_score` | `counts.survived`, ou N/A (3.4) | motivo; atualidade | `#/mutacao-spec?estado=Survived` |
 
-O filtro vai na URL (por exemplo `#/rastreabilidade?estado=sem_teste`), para que o link possa
-ser copiado e aberto offline.
+A versão anterior propunha contar alertas por severidade. O documento não traz essa contagem
+(teria de ser calculada a partir de `items`), então o atalho mostra só `counts.alerts` e a
+divisão por severidade fica para o relatório.
 
-### 3.3 Cards dos indicadores
+### 3.3 Cards de indicador: card-outline com fundo neutro (ajuste 2)
 
-Anatomia (**adaptada** do small-box com o `card-outline` do AdminLTE: borda superior de 3px
-na cor da classificação, fundo claro em vez de fundo sólido colorido):
+Os indicadores percentuais usam o `card card-outline` do AdminLTE (**extraído**): fundo neutro
+do corpo, borda superior de 3px na cor da classificação. Anatomia:
 
-1. Rótulo (`label`) e selo da classificação (ícone e texto).
-2. Valor grande: `metric.display`, exatamente como vem.
-3. Linha de apoio: `metric.numerator` de `metric.denominator`, quando existirem.
-4. Fila de marcadores: disponibilidade, atualidade, origem dos dados, inferência.
-5. Rodapé com dois links: "Abrir relatório" e "N pontos de atenção" (filtro da seção 3.2).
+1. Título (`label`) e ribbon "Simulado" quando `data_origin = simulado`.
+2. Selo da classificação com ícone e texto (cor `*-emphasis`, que passa em contraste).
+3. Valor: `metric.display`, exatamente como vem.
+4. Linha de apoio: `metric.numerator` de `metric.denominator` e as `secondary_metrics`.
+5. Marcadores de disponibilidade e atualidade (e de inferência quando houver).
+6. Lista dos motivos (`reasons[].message`), com o tipo de problema (3.5).
+7. Rodapé: "Abrir relatório" (M4).
 
-Os sete indicadores aprovados no M1 continuam os mesmos; o Quality Gate é o card do topo e
-os outros seis ficam no grid.
+**Família de mutação.** Code Mutation Score e Specification Mutation Score ficam juntos dentro
+de um quadro "Mutação" (**novo**), com a mesma anatomia, o subtítulo "Código" ou
+"Especificação", um gráfico de barra empilhada com os estados dos mutantes (de `counts`, na
+ordem do núcleo: Killed, Survived, Equivalent, Invalid, Indeterminado, Não medido, Sem
+classificação; cada rótulo da legenda traz o número) e a lista `mismatched_inputs` quando o
+indicador está desatualizado.
 
-**Família de mutação.** Code Mutation Score e Spec Mutation Score ficam juntos sob o cabeçalho
-"Mutação", com a mesma anatomia, o mesmo ícone de família (`bi-bug`) e só o subtítulo
-diferente ("Código" e "Especificação"). A mesma regra vale nas telas de detalhe.
+### 3.4 N/A com motivo (ajuste 3)
+
+Regra: quando `metric.value` é `null`, ou `availability` é `ausente`, `invalido` ou
+`nao_aplicavel`, o valor é `metric.display` (que o núcleo já grava como `"N/A"`) e o motivo
+aparece logo abaixo, em texto: `availability_reason.message` com o `code` em fonte mono. Nunca
+"Nenhum", nunca 0.
+
+| Caso no documento simulado | O que aparece |
+|---|---|
+| `specification_mutation_score`: disponível, `classification = null`, `metric.value = null` | small-box cinza "N/A" com "nenhum mutante Killed ou Survived"; card com "N/A" e "Motivo: ... (`sem_mutantes_pontuaveis`)" |
+| `test_pass_rate.secondary_metrics[0]` (Manual Pass Rate) com `value = null` | "Manual Pass Rate: N/A (nenhum roteiro manual passou ou falhou)" |
+
+Zero continua zero quando é medida: "0 alertas" e "Critérios bloqueados: 0" são contagens que
+o núcleo mediu.
+
+**Lacuna do contrato (não alterada).** Uma métrica secundária com valor nulo não aponta para o
+seu motivo. Nesta proposta o motivo do Manual Pass Rate foi ligado à mão
+(`reasons[0]`, código `sem_roteiros_executados`). No M3 isso vira uma tabela fixa no frontend
+(nome da métrica → código do motivo); se o Tony preferir, a ligação pode entrar no contrato
+numa versão futura, com aprovação.
+
+### 3.5 Tipos de problema: confirmado, em investigação, sobrevivente (ajuste 4)
+
+| Tipo | Origem no documento | Ícone e texto | Observação |
+|---|---|---|---|
+| Não conformidade confirmada | `counts.nao_conforme_confirmado`, item `nao_conforme_confirmado` | `bi-x-octagon-fill` "confirmada por pessoa" + selo `bi-person-check` Revisada | único que é defeito confirmado |
+| Falha em investigação | `counts.falha_em_investigacao` | `bi-search` "Em investigação (não confirmada)" | teste falhou, sem revisão humana válida |
+| Não verificado | `counts.nao_verificado` | texto "Não verificado" | sem evidência de conformidade |
+| Teste que falhou | `test_pass_rate.counts.falhou` | `bi-x-octagon-fill` "teste automático falhou" | "falha de teste ainda não é defeito confirmado" |
+| Mutante sobrevivente | `counts.survived` | `bi-bug` "Lacuna nos testes, não defeito confirmado" | mostra que o teste não pega a mudança; não prova defeito |
 
 ## 4. Padrões de estado
 
-Cada eixo tem um canal visual próprio, para que dois estados de eixos diferentes nunca se
-confundam (um indicador pode ser "Atenção" e "Desatualizado" ao mesmo tempo).
+Todos aparecem em [`estados.html`](../../design-system/adminlte-design-system/assets/sdqe/estados.html),
+com exemplos ilustrativos marcados como simulados e os códigos e mensagens reais do núcleo.
 
-| Eixo | Campo em `indicators.v1` | Canal visual |
+| Eixo | Campo | Canal visual |
 |---|---|---|
-| Classificação | `classification` | cor da borda superior, ícone e selo com texto |
+| Classificação | `classification` | cor da borda superior ou do fundo, ícone e selo com texto |
 | Disponibilidade | `availability` | estilo da borda e tratamento do valor |
 | Atualidade | `freshness` | marcador com relógio |
-| Origem dos dados | `data_origin` (indicador, execução e projeto) | faixa no canto (ribbon) e marcador |
-| Inferência | `metric.inferred`, `metric.bounds`, `items[].inferred_fields` | sinal "≈", intervalo e marcador |
-| Evidência do item | `items[].evidence_level` | selo no item |
+| Origem | `data_origin` | ribbon, faixa no topo e marcador |
+| Inferência | `metric.inferred`, `metric.bounds`, `items[].inferred_fields` | "≈" antes do valor, intervalo e sublinhado tracejado |
+| Evidência | `items[].evidence_level` | selo no item |
 
-| Estado | Quando (`indicators.v1`) | Ícone | Texto | Forma | Cor |
-|---|---|---|---|---|---|
-| Adequado | `classification = adequado` | `bi-check-circle-fill` | Adequado | borda superior sólida | success |
-| Atenção | `classification = atencao` | `bi-exclamation-triangle-fill` | Atenção | borda superior sólida | warning, texto em `warning-text-emphasis` |
-| Crítico | `classification = critico` | `bi-x-octagon-fill` | Crítico | borda superior sólida e lista dos itens críticos | danger |
-| N/A | `availability = nao_aplicavel` | `bi-dash-circle` | Não se aplica | valor "—", card sem sombra | secondary |
-| Incompleto | `availability = incompleto` | `bi-hourglass-split` | Incompleto | borda inteira tracejada; valor mantido (a classificação nunca é Adequado) | cinza com a cor da classificação na borda superior |
-| Inválido | `availability = invalido` | `bi-shield-x` | Inválido | fundo com hachura diagonal cinza, valor "—", motivo de `availability_reason` visível | cinza escuro, nunca vermelho, para não parecer Crítico |
-| Sem dados | `availability = ausente` | `bi-cloud-slash` | Sem dados | borda pontilhada, valor "—" | secondary |
-| Desatualizado | `freshness = desatualizado` | `bi-clock-history` | Desatualizado | marcador e lista de `mismatched_inputs` no detalhe | info, texto em `info-text-emphasis` |
-| Evidência experimental | `evidence_level = experimental` | `bi-flask` | Experimental | selo contornado | secondary |
-| Evidência revisada | `evidence_level = revisada` | `bi-person-check` | Revisada | selo preenchido | success-subtle |
-| Dados simulados | `data_origin = simulado` | `bi-cone-striped` | Dados simulados | ribbon no canto do card; faixa no topo da página se `project.data_origin = simulado` | warning |
-| Origem não declarada | `data_origin = nao_declarada` | `bi-question-diamond` | Origem não declarada | marcador contornado | secondary |
-| Dados inferidos | `metric.inferred = true` ou campo em `inferred_fields` | `bi-lightbulb` | Inferido | "≈" antes do valor, intervalo "entre low e high" de `bounds`, sublinhado tracejado no campo inferido | info |
+| Estado | Ícone | Forma | Cor | Tipo |
+|---|---|---|---|---|
+| Adequado | `bi-check-circle-fill` | borda superior sólida | success | extraído |
+| Atenção | `bi-exclamation-triangle-fill` | borda superior sólida | warning (`warning-text-emphasis` no texto) | extraído |
+| Crítico | `bi-x-octagon-fill` | borda superior sólida | danger | extraído |
+| Sem classificação (`null`) | `bi-dash-circle` | borda neutra | secondary | adaptado |
+| Disponível | `bi-check2-circle` | marcador | neutro | novo |
+| Incompleto | `bi-hourglass-split` | laterais e base tracejadas; a borda de cima mantém a classificação; valor e `bounds` mantidos | cinza | novo |
+| Inválido | `bi-shield-x` | hachura diagonal, borda cinza, valor N/A, motivo | cinza, nunca vermelho | novo |
+| Ausente (sem dados) | `bi-cloud-slash` | borda pontilhada, valor N/A, motivo | cinza | novo |
+| Não se aplica | `bi-dash-circle` | valor N/A, motivo | cinza | novo; o núcleo 0.1.3 não produz este estado, a forma fica pronta |
+| Atual / Desatualizado | `bi-clock` / `bi-clock-history` | marcador; `mismatched_inputs` no card | neutro / info | novo |
+| Simulado | `bi-cone-striped` | ribbon "Simulado" e faixa listrada | warning | adaptado do ribbon |
+| Real | `bi-database-check` | marcador | neutro | novo |
+| Origem não declarada | `bi-question-diamond` | marcador contornado | secondary | novo |
+| Inferido | `bi-lightbulb` | "≈", intervalo, sublinhado tracejado | info | novo |
+| Revisada / Experimental | `bi-person-check` / `bi-flask` | selo | success-subtle / neutro | adaptado do badge |
 
-Os ribbons, callouts, badges e bordas vêm do AdminLTE (**extraído**). Os ícones citados existem no Bootstrap Icons 1.13.2 (conferido no pacote npm). Hachura, tracejado,
-pontilhado e o sinal "≈" são **novos**.
+Avisos da página inteira vêm de `snapshot` e ficam no quadro "Situação dos dados":
+`snapshot.temporal.consistent`, `snapshot.completeness`, `snapshot.quality.by_classification`.
+`snapshot.quality.unresolved_critical` e `snapshot.newer_failed_attempts` ficam no relatório
+do Quality Gate (M4).
 
-Avisos que valem para a tela inteira usam callouts no topo:
-`snapshot.completeness.complete = false`, `snapshot.temporal.consistent = false`,
-`snapshot.newer_failed_attempts` e `snapshot.quality.unresolved_critical`.
+## 5. Identidade
 
-## 5. Telas
-
-| Tela | O que mostra | Origem no documento | Componentes do AdminLTE |
+| Token | Valor | Tipo | Motivo |
 |---|---|---|---|
-| Overview | gate, seis atalhos, seis cards, situação dos dados | `indicators.*`, `snapshot`, `reference`, `as_of` | callout, info-box, small-box adaptado, card-outline |
-| Quality Report | qualidade da spec, conformidade e mutação de código, com motivos e limitações | `specification_quality`, `specification_compliance`, `code_mutation_score` | cards, tabelas, badges, callouts |
-| Traceability Matrix | critério por teste, cobertura, nível de evidência | `requirement_coverage.items`, `evidence` | tabela com filtros, badges |
-| Test Execution Report | testes por resultado, execução de origem | `test_pass_rate.items`, `source`, `runs` | tabela, barra de progresso empilhada |
-| Specification Mutation Report | mutantes da spec, sobreviventes, alegações de equivalência pendentes | `specification_mutation_score.items` (`equivalence_claim_pending`) | tabela, badges, ribbon |
-| Change Impact Report | itens revalidados ou com spec alterada, histórico de críticos | `critical_history`, `resolution`, `latest_attempt` | timeline, tabela |
-| Quality Gate | status, perfil, motivos e o que falta para aprovar | `quality_gate.gate`, `snapshot` | callout grande, lista de motivos |
+| Barra lateral | AdminLTE escura; texto `#94A3B8`, ativo `#F8FAFC` com fundo `rgba(56,189,248,.14)` e marcador `#38BDF8` à esquerda | adaptado | cores dos SVGs do SDQE |
+| Marca | `docs/assets/logo.svg` e "SDQE" | adaptado | troca o logo do AdminLTE |
+| `$primary` (tema claro) | `#0369A1` | adaptado | `#38BDF8` sobre branco tem 2,1:1 |
+| Links e primário no escuro | `#38BDF8`, hover `#7DD3FC` | adaptado | identidade |
+| Fundos do escuro | `#0D1117`, `#161B22`, `#11161D`; borda `#30363D` | adaptado | identidade |
+| `$code-color` | `#9D174D` | adaptado | o rosa do Bootstrap (`#D63384`) tem 4,3:1 no fundo terciário e reprova no axe |
+| Cores de status | as do Bootstrap | extraído | o AdminLTE já calibra |
+| Fonte | Source Sans 3 Variable, local | extraído | sai do CDN |
+| IDs, hashes, run_id, códigos | `.sdqe-mono`, pilha mono do Bootstrap | novo | identificadores legíveis |
+| Raio, sombra, grid, espaçamento | os do AdminLTE | extraído | sem motivo para mudar |
 
-Em toda tela de detalhe, cada linha leva à evidência (`evidence[].artifact`, `pointer`,
-`line`, `excerpt`) em um painel lateral, com o ID em fonte mono.
+## 6. Campos usados (ajuste 9)
 
-## 6. Interação e responsividade
+Todo valor e todo estado das páginas tem o JSON Pointer no próprio HTML (`data-campo` e
+`data-estado-de`). O validador `design-system/ferramentas/scripts/validar-navegador.mjs` abre a
+página e confere cada um contra o documento simulado: **95 campos e 29 estados, todos iguais**
+nos temas claro e escuro. Nenhum campo fora do contrato é usado.
 
-* **Estados interativos** (extraídos do Bootstrap): hover com fundo `rgba(0,0,0,.1)` na barra
-  lateral, foco com o anel do Bootstrap, item ativo destacado. Na barra escura do SDQE o
-  ativo usa `#38BDF8` com marcador à esquerda, não só a cor.
-* **Responsivo** (extraído): a barra lateral recolhe abaixo de 992px. Os cards vão de 3 por
-  linha (`lg`) para 2 (`md`) e 1 (`sm`). A família de mutação fica sempre lado a lado a
-  partir de `md`. As tabelas usam `table-responsive`.
-* **Temas claro e escuro**: o seletor de tema do AdminLTE fica. O escuro usa as cores do
-  SDQE (seção 2).
+Chaves de `counts` conferidas no núcleo 0.1.3:
 
-## 7. Dados de exemplo no Design System
+| Indicador | `counts` |
+|---|---|
+| `specification_quality` | `criteria`, `blocked`, `alerts` |
+| `requirement_coverage` | `covered`, `partial`, `without_test`, `blocked`, `manual`, `not_measured`, `reviewed`, `eligible` |
+| `specification_compliance` | `conforme`, `conforme_parcial`, `falha_em_investigacao`, `indicio_conformidade`, `nao_conforme_confirmado`, `nao_verificado`, `total` |
+| `test_pass_rate` | `passou`, `falhou`, `nao_executou`, `total`, `without_criterion`, `manual_passou`, `manual_falhou`, `manual_pendente` |
+| `code_mutation_score`, `specification_mutation_score` | `killed`, `survived`, `invalid`, `equivalent`, `indeterminate`, `not_measured`, `unclassified`, `total` |
+| `quality_gate` | sem `counts`; status em `gate` |
 
-O catálogo de componentes (fase 2) vai precisar de exemplos. A proposta é gerar esses
-exemplos com o próprio `sdqe indicadores` sobre os projetos de demonstração do repositório e,
-quando um estado não aparecer nas demos (por exemplo Inválido), usar um documento montado à
-mão marcado com `data_origin = simulado` e a faixa "Dados simulados".
+Indicador sem medida tem `counts = {}`; nesse caso o atalho mostra N/A e o motivo, não 0.
 
-## 8. Decisões para aprovar
+## 7. Dados simulados
 
-1. Identidade: cromo com as cores do SDQE e status do Bootstrap (seção 2).
-2. Overview com o Quality Gate no topo e os seis atalhos logo abaixo (seção 3).
-3. Card claro com borda superior colorida, em vez do small-box de fundo sólido (seção 3.3).
-4. Tabela de padrões de estado (seção 4), em especial Inválido em cinza com hachura e não em
-   vermelho.
-5. Filtros na URL, para abrir links de investigação offline (seção 3.2).
+`assets/sdqe/dados/indicators.v1.simulado.json` é a **saída real** do `sdqe indicadores` 0.1.3
+sobre uma cópia de `exemplos/demo-estoque-python` (cujo `data_origin` já é `simulado`), com
+dois defeitos injetados no código (`quantidade < estoque` e frete grátis com `valor >= 100`) e
+revisões humanas feitas por uma "Revisora simulada". Nada foi escrito à mão no documento.
+O build valida o documento (identificadores, schema e `data_origin = simulado` no projeto e em
+todos os indicadores) antes de gravar `dados.js`.
+
+Os exemplos de `estados.html` para estados que o documento não exercita (Inválido, Ausente,
+Incompleto, Aprovado, Real, Inferido) são ilustrativos, marcados como simulados, e usam códigos
+e mensagens reais do núcleo.
+
+## 8. Telas (M4, não implementadas)
+
+| Tela | Origem no documento |
+|---|---|
+| Quality Report | `specification_quality`, `specification_compliance`, `code_mutation_score` |
+| Traceability Matrix | `requirement_coverage.items`, `evidence` |
+| Test Execution Report | `test_pass_rate.items`, `source`, `runs` |
+| Specification Mutation Report | `specification_mutation_score.items` |
+| Change Impact Report | `critical_history`, `resolution`, `latest_attempt` |
+| Quality Gate | `quality_gate.gate`, `snapshot` |
+
+## 9. Para aprovar nesta entrega
+
+1. Overview SDQE (`assets/sdqe/index.html`) nos temas claro e escuro.
+2. Padrões de estado (`assets/sdqe/estados.html`).
+3. Aba Components do catálogo.

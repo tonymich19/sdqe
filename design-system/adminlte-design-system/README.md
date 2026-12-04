@@ -1,18 +1,111 @@
 # AdminLTE Design System (referência do Dashboard SDQE)
 
 Extração feita com a skill `extract-ds`, no fluxo "copy-first": o projeto de referência foi
-copiado inteiro e passou a ser o catálogo. Nada foi redesenhado nesta etapa. A adaptação ao
-SDQE é uma proposta separada, em [`docs/design-system/adaptacao-sdqe.md`](../../docs/design-system/adaptacao-sdqe.md),
-e só entra no catálogo depois de aprovada.
+copiado inteiro e passou a ser o catálogo. O Overview do AdminLTE foi aprovado tecnicamente
+em 04/12/2026 e a fase 2 (Components) foi feita a partir dele. A adaptação ao SDQE está em
+[`docs/design-system/adaptacao-sdqe.md`](../../docs/design-system/adaptacao-sdqe.md) e aparece
+no catálogo como proposta visual, com dados simulados.
 
 ## Como abrir
 
 Abra `design-system/adminlte-design-system/design-system.html` direto no navegador
-(`file://`), sem servidor. A aba **Overview** mostra o painel do AdminLTE copiado; a aba
-**Components** fica desabilitada até a aprovação do Overview (regra da skill).
+(`file://`), sem servidor. A barra do catálogo tem quatro abas e um botão de tema claro/escuro:
 
-A página precisa de internet na primeira abertura: o AdminLTE carrega Bootstrap, ícones,
-fonte e gráficos de `cdn.jsdelivr.net` (ver Limitações).
+| Aba | Conteúdo | Rede |
+|---|---|---|
+| **Overview** | o painel do AdminLTE copiado | CDN, como o original |
+| **Components** | catálogo extraído do Overview (abaixo) | CDN, como o original |
+| **Overview SDQE** | proposta do Overview do SDQE (`assets/sdqe/index.html`) | nenhuma; tudo local |
+| **Estados SDQE** | padrões de estado (`assets/sdqe/estados.html`) | nenhuma; tudo local |
+
+As duas primeiras precisam de internet: o AdminLTE carrega Bootstrap, ícones, fonte e gráficos
+de `cdn.jsdelivr.net`. As páginas do SDQE abrem offline e também podem ser abertas sozinhas.
+
+## Components (fase 2)
+
+Dez grupos, com menu lateral fixo. Cada espécime é a marcação do Overview do AdminLTE copiada
+como está (trechos de `assets/overview/index.html`), com a classe ou o seletor de origem
+embaixo:
+
+| Grupo | O que mostra |
+|---|---|
+| Tipografia | sete estilos (título da página, valor do small-box, título de card, corpo, nome do chat, `.small`, badge), com família, peso e o `font-size` declarado no CSS |
+| Cores | marca, superfícies, texto, bordas e semânticas nos temas claro e escuro; estados interativos da barra lateral e sobreposições |
+| Fundos | fundo do corpo, da barra lateral e terciário |
+| Superfícies | card com cabeçalho, corpo e rodapé |
+| Ícones | os 39 ícones do Bootstrap Icons usados no Overview, cinco por linha |
+| Navegação | cabeçalho (`app-header`), barra lateral com árvore de menus, breadcrumb, rodapé |
+| Dados e visualização | os quatro small-box, card com gráfico de área (Chart.js), card com mapa (jsvectormap) |
+| Cards e conteúdo | chat direto |
+| Status | badges |
+| Ações | botões |
+
+O catálogo é gerado por `design-system/ferramentas/scripts/gerar-catalogo.py`; não edite
+`design-system.html` à mão.
+
+## Adaptado para o SDQE
+
+Em `assets/sdqe/` (proposta visual do M2, não é o M3):
+
+| Arquivo | O que é |
+|---|---|
+| `index.html` | Overview SDQE: Quality Gate em destaque, seis small-box sólidos de investigação, seis cards de indicador em `card-outline`, família Mutação com gráficos, situação dos dados |
+| `estados.html` | classificação, disponibilidade (incompleto, inválido, ausente, não se aplica), atualidade, origem, inferência, tipos de problema e variantes do gate |
+| `css/sdqe.min.css` | AdminLTE 4.10.4 compilado do Sass com o tema SDQE (`ferramentas/scss/sdqe.scss`) |
+| `js/tema.js` | troca de tema do AdminLTE, em arquivo externo por causa da CSP |
+| `js/chart-tema.js` | preset de tema do Chart.js copiado do Overview do AdminLTE |
+| `js/overview.js` | desenha os dois gráficos de mutação a partir de `counts`, sem calcular |
+| `dados/indicators.v1.simulado.json` | saída real do `sdqe indicadores` sobre um cenário simulado |
+| `dados/dados.js` | o mesmo documento, validado e escapado, para abrir em `file://` |
+| `img/logo-sdqe.svg` | cópia de `docs/assets/logo.svg` |
+| `vendor/` | dependências locais, cada uma com a sua licença |
+
+Componentes **extraídos** sem mudança: app-header, app-sidebar, breadcrumb, small-box, card,
+card-outline, ribbon, callout, badge, footer, dropdown de tema. **Adaptados**: callout do
+Quality Gate (borda e ícone maiores), cores da barra lateral e do tema escuro, `$primary`,
+`$code-color`. **Novos**: `.sdqe-selo`, `.sdqe-marcador`, bordas de disponibilidade
+(tracejada, hachura, pontilhada), `.sdqe-inferido`, `.sdqe-faixa-simulado`, `.sdqe-familia`,
+`.sdqe-mono`. A lista completa e o porquê de cada um está na proposta de adaptação.
+
+## Licenças
+
+| Componente | Versão | Licença | Arquivo |
+|---|---|---|---|
+| AdminLTE | 4.10.4 | MIT | `assets/overview/LICENSE-AdminLTE.txt`, `assets/sdqe/vendor/admin-lte/LICENSE` |
+| Bootstrap | 5.3.9 | MIT | `assets/sdqe/vendor/bootstrap/LICENSE` |
+| Bootstrap Icons | 1.13.2 | MIT | `assets/sdqe/vendor/bootstrap-icons/LICENSE` |
+| Chart.js | 4.6.2 | MIT | `assets/sdqe/vendor/chart.js/LICENSE.md` |
+| Source Sans 3 (Fontsource) | 5.3.1 | SIL OFL 1.1 | `assets/sdqe/vendor/@fontsource-variable/source-sans-3/LICENSE` |
+
+Os trechos de JavaScript copiados do Overview do AdminLTE (`js/tema.js`, `js/chart-tema.js`)
+levam a mesma licença MIT do AdminLTE, citada no cabeçalho de cada arquivo.
+
+## Como reconstruir e validar
+
+Em `design-system/ferramentas/` (Node 20 ou mais novo; nada disso vai para o pacote Python):
+
+```bash
+npm ci
+npm run build              # CSS do tema, vendor/ com licenças, dados.js validado
+npm run validar:dados      # schema indicators.v1 com Ajv 2020 e contraprova
+npm run validar:navegador  # Chromium por file://: console e CSP, rede, campos, axe, screenshots
+python3 scripts/gerar-catalogo.py   # regenera design-system.html
+```
+
+`validar:navegador` usa o Playwright instalado na máquina (`npm i -g playwright` e
+`npx playwright install chromium`). Se a rede bloquear `cdn.jsdelivr.net`, passe
+`CDN_LOCAL=<pasta>` com os pacotes do npm nas mesmas versões (`<pacote>@<versão>/package/...`);
+o script responde as requisições do catálogo do AdminLTE com esses arquivos. As páginas do SDQE
+não fazem requisição nenhuma e o script reprova se fizerem.
+
+### Como o documento simulado foi produzido
+
+1. Cópia de `exemplos/demo-estoque-python` (cujo `project.data_origin` já é `simulado`).
+2. Dois defeitos injetados no código da demo: reserva aceita só com `quantidade < estoque` e
+   frete grátis com `valor >= 100`.
+3. `sdqe` 0.1.3 sem mudança: execução dos testes, mutação de código e de especificação,
+   rastreabilidade e revisões humanas de falha assinadas por "Revisora simulada".
+4. `sdqe indicadores` gera o documento, copiado sem edição para `dados/`.
 
 ## Origem
 
@@ -34,9 +127,10 @@ copyright.
 
 | Caminho | Conteúdo |
 |---|---|
-| `design-system.html` | Catálogo: barra com Overview e Components; Overview em iframe sem borda |
+| `design-system.html` | Catálogo: Overview, Components, Overview SDQE e Estados SDQE |
 | `assets/overview/` | Cópia do AdminLTE 4.10.4 (157 arquivos, cerca de 11 MB) |
 | `assets/overview/index.html` | Painel principal, com o texto editorial trocado (abaixo) |
+| `assets/sdqe/` | Proposta visual do SDQE (seção "Adaptado para o SDQE") |
 | `README.md` | Este documento: tokens, inventário e limitações |
 
 Mudanças feitas na cópia, todas editoriais:
@@ -140,24 +234,23 @@ O mapa-múndi (jsvectormap), o chat direto e o kanban não têm uso previsto no 
   em que aparecem. Tudo pode ser conferido na cópia.
 * **Inferido:** a coluna "uso provável no SDQE" do inventário. É a ponte para a proposta de
   adaptação e não foi testada.
-* **Adaptado:** nada ainda. A adaptação ao SDQE está proposta em
+* **Adaptado:** o tema e as páginas de `assets/sdqe/`, descritos em
   [`docs/design-system/adaptacao-sdqe.md`](../../docs/design-system/adaptacao-sdqe.md).
 
 ## Limitações
 
-1. **Dependência de CDN.** Bootstrap JS, Popper, OverlayScrollbars, ícones, fonte e gráficos
-   vêm de `cdn.jsdelivr.net`. Sem internet o catálogo abre sem ícones, sem fonte e sem
-   gráficos. Para o dashboard final, a proposta de stack prevê empacotar esses arquivos
-   localmente.
-2. **Duas barras no topo.** A barra do catálogo fica acima do cabeçalho do próprio AdminLTE.
-   Mantive as duas porque o cabeçalho original tem o botão da barra lateral e a troca de tema,
-   e em `file://` o catálogo não consegue alcançar o conteúdo do iframe para fundi-las.
-3. **Sem validação em navegador nesta etapa.** A skill pede só conferências estruturais
-   (arquivos e caminhos existem); não tirei capturas de tela nem rodei testes visuais.
-4. **Demo online não consultada.** `adminlte.io` estava bloqueado pela rede do ambiente. A
-   fonte usada foi o repositório oficial, cujo `dist/` é o mesmo conteúdo publicado na demo.
-5. **Textos em inglês e dados de exemplo.** Os dados dos gráficos e tabelas do AdminLTE são
-   fictícios do próprio template. Eles ficam só no catálogo e nunca vão para o dashboard do
-   SDQE.
-6. **Components pendente.** A aba Components e os formatos de tokens da fase 2 da skill só
-   começam depois da aprovação do Overview.
+1. **CDN no catálogo do AdminLTE.** As abas Overview e Components carregam Bootstrap JS,
+   Popper, OverlayScrollbars, ícones, fonte e gráficos de `cdn.jsdelivr.net`, como o original.
+   Sem internet elas abrem sem ícones, sem fonte e sem gráficos. As páginas do SDQE não usam CDN.
+2. **Duas barras no topo.** A barra do catálogo fica acima do cabeçalho do próprio AdminLTE,
+   porque em `file://` o catálogo não alcança o conteúdo do iframe para fundi-las.
+3. **Páginas do SDQE escritas à mão.** `index.html` e `estados.html` são HTML estático para
+   aprovação visual. Os valores batem com o documento simulado (o validador confere cada um),
+   mas a página não lê outro documento: isso é o M3.
+4. **Gráficos de mutação dependem de JavaScript.** O resto da página é HTML puro.
+5. **Demo online não consultada.** `adminlte.io` estava bloqueado pela rede do ambiente; a fonte
+   foi o repositório oficial, cujo `dist/` é o mesmo conteúdo publicado na demo.
+6. **Dados de exemplo do AdminLTE.** Os gráficos, tabelas e textos em inglês das abas Overview e
+   Components são fictícios do próprio template e nunca vão para o dashboard do SDQE.
+7. **Capturas de página inteira.** Nas screenshots de página inteira a barra lateral do AdminLTE
+   termina na altura da janela (ela é fixa); no navegador ela acompanha a rolagem.

@@ -1,19 +1,13 @@
 <!doctype html>
-<html lang="pt-BR" data-bs-theme="light">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AdminLTE Design System</title>
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.3.1/index.css"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
-      crossorigin="anonymous"
-    />
+    <script src="./assets/sdqe/js/tema.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.3.1/index.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/jsvectormap.min.css" crossorigin="anonymous" />
     <link rel="stylesheet" href="./assets/overview/css/adminlte.css" />
     <style>
       html, body { height: 100%; margin: 0; }
@@ -23,29 +17,62 @@
       .ds-view { flex: 1 1 auto; min-height: 0; display: none; }
       .ds-view.active { display: block; }
       .ds-view iframe { border: 0; width: 100%; height: 100%; display: block; }
+      /* Components: fundo principal do Overview, menu lateral fixo, grupos empilhados */
+      #view-components.active { display: flex; overflow: hidden; }
+      .ds-menu { flex: 0 0 13rem; position: sticky; top: 0; overflow-y: auto; padding: 1.25rem 1rem; border-right: 1px solid var(--bs-border-color); }
+      .ds-menu ul { list-style: none; padding: 0; margin: 0; }
+      .ds-menu a { display: block; padding: .35rem .5rem; border-radius: var(--bs-border-radius); color: var(--bs-body-color); text-decoration: none; }
+      .ds-menu a:hover, .ds-menu a.active { background: var(--bs-secondary-bg); }
+      .ds-main { flex: 1 1 auto; overflow-y: auto; padding: 1.5rem 2rem 4rem; }
+      .ds-grupo { margin-bottom: 3rem; scroll-margin-top: 1rem; }
+      .ds-grupo-titulo { font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--bs-border-color); }
+      .ds-subtitulo { font-size: 1rem; font-weight: 600; margin: 1.25rem 0 .5rem; }
+      .ds-spec { margin-bottom: 2rem; }
+      .ds-spec-nome { font-size: .95rem; font-weight: 600; margin-bottom: .5rem; }
+      .ds-meta { margin-top: .5rem; font-size: .8rem; color: var(--bs-secondary-color); display: flex; gap: .75rem; flex-wrap: wrap; }
+      [data-bs-theme=light] .ds-main code { color: #9d174d; }
+      .ds-nota { font-size: .8rem; color: var(--bs-secondary-color); }
+      .ds-tipo { display: grid; grid-template-columns: 14rem 1fr 14rem; grid-template-rows: auto auto; gap: 0 1.5rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--bs-border-color); }
+      .ds-tipo-papel span { display: block; font-size: .8rem; color: var(--bs-secondary-color); }
+      .ds-tipo-tamanho { text-align: right; font-family: var(--bs-font-monospace); font-size: .85rem; }
+      .ds-tipo > .ds-meta { grid-column: 1 / -1; margin-top: .25rem; }
+      .ds-sem-moldura { margin: 0; box-shadow: none; display: inline-block; min-width: 8rem; }
+      .ds-cores { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+      .ds-cor { padding: .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius-lg); background: var(--bs-body-bg); }
+      .ds-cor-modo { display: flex; align-items: center; gap: .5rem; padding: .35rem; margin-top: .35rem; background: var(--bs-body-bg); color: var(--bs-body-color); border-radius: var(--bs-border-radius); }
+      .ds-swatch { width: 2.25rem; height: 2.25rem; border-radius: var(--bs-border-radius); border: 1px solid var(--bs-border-color); flex: none; }
+      .ds-cor-valor { font-size: .8rem; }
+      .ds-amostra-ovl { margin: .5rem 0; }
+      .ds-fundo { height: 7rem; border-radius: var(--bs-border-radius-lg); min-width: 0; max-width: none; }
+      .ds-icones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.25rem .75rem; }
+      .ds-icone { text-align: center; }
+      .ds-icone i { font-size: 1.5rem; display: block; }
+      .ds-icone code { font-size: .75rem; }
+      .ds-recorte { border: 1px solid var(--bs-border-color); }
+      .ds-recorte .app-header { position: static; }
+      .ds-sidebar { height: 34rem; display: flex; }
+      .ds-sidebar .app-sidebar { position: static; height: 100%; }
+      .ds-sidebar .sidebar-wrapper { overflow-y: auto; }
+      @media (max-width: 991.98px) { .ds-menu { display: none; } .ds-tipo { grid-template-columns: 1fr; } .ds-tipo-tamanho { text-align: left; } }
     </style>
   </head>
-  <body>
+  <body class="bg-body-tertiary">
     <!-- Barra do catálogo: mesma marcação e classes do .app-header do AdminLTE -->
     <nav class="app-header navbar navbar-expand bg-body border-bottom ds-nav">
       <div class="container-fluid">
         <a href="#overview" class="navbar-brand d-flex align-items-center gap-2">
-          <img
-            src="./assets/overview/assets/img/AdminLTELogo.png"
-            alt="AdminLTE Logo"
-            class="opacity-75 shadow rounded-circle"
-            style="height: 33px"
-          />
+          <img src="./assets/overview/assets/img/AdminLTELogo.png" alt="AdminLTE Logo" class="opacity-75 shadow rounded-circle" style="height: 33px" />
           <span class="fw-light">AdminLTE Design System</span>
         </a>
         <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#overview" data-view="overview">Overview</a></li>
+          <li class="nav-item"><a class="nav-link" href="#components" data-view="components">Components</a></li>
+          <li class="nav-item"><a class="nav-link" href="#sdqe" data-view="sdqe">Overview SDQE</a></li>
+          <li class="nav-item"><a class="nav-link" href="#estados" data-view="estados">Estados SDQE</a></li>
           <li class="nav-item">
-            <a class="nav-link" href="#overview" data-view="overview">Overview</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#components" data-view="components" aria-disabled="true"
-              >Components</a
-            >
+            <button type="button" class="btn btn-link nav-link" id="ds-tema" aria-label="Trocar tema claro ou escuro">
+              <i class="bi bi-circle-half" aria-hidden="true"></i>
+            </button>
           </li>
         </ul>
       </div>
@@ -53,14 +80,989 @@
     <main class="ds-view" id="view-overview">
       <iframe src="./assets/overview/index.html" title="Overview"></iframe>
     </main>
-    <main class="ds-view" id="view-components"></main>
+    <main class="ds-view" id="view-components">
+      <nav class="ds-menu" aria-label="Grupos de componentes"><ul><li><a href="#g-tipografia" data-grupo="tipografia">Tipografia</a></li><li><a href="#g-cores" data-grupo="cores">Cores</a></li><li><a href="#g-fundos" data-grupo="fundos">Fundos</a></li><li><a href="#g-superficies" data-grupo="superficies">Superfícies</a></li><li><a href="#g-icones" data-grupo="icones">Ícones</a></li><li><a href="#g-navegacao" data-grupo="navegacao">Navegação</a></li><li><a href="#g-dados" data-grupo="dados">Dados e visualização</a></li><li><a href="#g-cards" data-grupo="cards">Cards e conteúdo</a></li><li><a href="#g-status" data-grupo="status">Status</a></li><li><a href="#g-acoes" data-grupo="acoes">Ações</a></li></ul></nav>
+      <div class="ds-main"><section class="ds-grupo" id="g-tipografia" aria-labelledby="t-tipografia"><h2 class="ds-grupo-titulo" id="t-tipografia">Tipografia</h2><div class="ds-tipo"><div class="ds-tipo-papel"><strong>Heading 1</strong><span>Source Sans 3 Variable · 500</span></div><div class="ds-tipo-amostra"><h1 class="mb-0 fs-3">AdminLTE Design System</h1></div><div class="ds-tipo-tamanho">1.75rem | calc(1.3rem + 0.6vw)</div><div class="ds-meta"><code>h1.fs-3</code></div></div><div class="ds-tipo"><div class="ds-tipo-papel"><strong>Valor do small-box</strong><span>Source Sans 3 Variable · 700</span></div><div class="ds-tipo-amostra"><div class="small-box text-bg-primary ds-sem-moldura"><div class="inner"><h3>150</h3></div></div></div><div class="ds-tipo-tamanho">2.2rem | calc(1.345rem + 1.14vw)</div><div class="ds-meta"><code>.small-box h3</code></div></div><div class="ds-tipo"><div class="ds-tipo-papel"><strong>Título de card</strong><span>Source Sans 3 Variable · 400</span></div><div class="ds-tipo-amostra"><div class="card ds-sem-moldura border-0 shadow-none bg-transparent"><h3 class="card-title">Lorem Ipsum</h3></div></div><div class="ds-tipo-tamanho">1.1rem</div><div class="ds-meta"><code>.card-title</code></div></div><div class="ds-tipo"><div class="ds-tipo-papel"><strong>Text 1</strong><span>Source Sans 3 Variable · 400</span></div><div class="ds-tipo-amostra"><p class="mb-0">New Orders</p></div><div class="ds-tipo-tamanho">1rem</div><div class="ds-meta"><code>body (--bs-body-font-size)</code></div></div><div class="ds-tipo"><div class="ds-tipo-papel"><strong>Nome no chat</strong><span>Source Sans 3 Variable · 600</span></div><div class="ds-tipo-amostra"><div class="direct-chat"><span class="direct-chat-name">Alexander Pierce</span></div></div><div class="ds-tipo-tamanho">1rem</div><div class="ds-meta"><code>.direct-chat-name</code></div></div><div class="ds-tipo"><div class="ds-tipo-papel"><strong>Meta</strong><span>Source Sans 3 Variable · 400</span></div><div class="ds-tipo-amostra"><span class="small">23 Jan 2:00 pm</span></div><div class="ds-tipo-tamanho">0.875em</div><div class="ds-meta"><code>small, .small</code></div></div><div class="ds-tipo"><div class="ds-tipo-papel"><strong>Badge</strong><span>Source Sans 3 Variable · 700</span></div><div class="ds-tipo-amostra"><span class="badge text-bg-primary">3</span></div><div class="ds-tipo-tamanho">0.75em</div><div class="ds-meta"><code>.badge (--bs-badge-font-size)</code></div></div></section><section class="ds-grupo" id="g-cores" aria-labelledby="t-cores"><h2 class="ds-grupo-titulo" id="t-cores">Cores</h2><h3 class="ds-subtitulo">Marca e destaque</h3><div class="ds-cores"><div class="ds-cor"><div class="ds-cor-label"><strong>Primária</strong> <code>--bs-primary</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-primary)"></span><span class="ds-cor-valor">Claro: <code>#0d6efd</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-primary)"></span><span class="ds-cor-valor">Escuro: <code>#0d6efd</code></span></div><div class="ds-nota">small-box primário, botão Send, links</div></div></div><h3 class="ds-subtitulo">Superfícies</h3><div class="ds-cores"><div class="ds-cor"><div class="ds-cor-label"><strong>Fundo do corpo</strong> <code>--bs-body-bg</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-body-bg)"></span><span class="ds-cor-valor">Claro: <code>#fff</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-body-bg)"></span><span class="ds-cor-valor">Escuro: <code>#212529</code></span></div><div class="ds-nota">header, cards</div></div><div class="ds-cor"><div class="ds-cor-label"><strong>Fundo secundário</strong> <code>--bs-secondary-bg</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-secondary-bg)"></span><span class="ds-cor-valor">Claro: <code>#e9ecef</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-secondary-bg)"></span><span class="ds-cor-valor">Escuro: <code>#343a40</code></span></div><div class="ds-nota">barra lateral (bg-body-secondary)</div></div><div class="ds-cor"><div class="ds-cor-label"><strong>Fundo terciário</strong> <code>--bs-tertiary-bg</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-tertiary-bg)"></span><span class="ds-cor-valor">Claro: <code>#f8f9fa</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-tertiary-bg)"></span><span class="ds-cor-valor">Escuro: <code>rgb(43, 48, 53)</code></span></div><div class="ds-nota">fundo da aplicação (bg-body-tertiary)</div></div></div><h3 class="ds-subtitulo">Texto e ícones</h3><div class="ds-cores"><div class="ds-cor"><div class="ds-cor-label"><strong>Texto principal</strong> <code>--bs-body-color</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-body-color)"></span><span class="ds-cor-valor">Claro: <code>#212529</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-body-color)"></span><span class="ds-cor-valor">Escuro: <code>#dee2e6</code></span></div><div class="ds-nota">texto do corpo</div></div><div class="ds-cor"><div class="ds-cor-label"><strong>Texto secundário</strong> <code>--bs-secondary-color</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-secondary-color)"></span><span class="ds-cor-valor">Claro: <code>rgba(33, 37, 41, 0.75)</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-secondary-color)"></span><span class="ds-cor-valor">Escuro: <code>rgba(222, 226, 230, 0.75)</code></span></div><div class="ds-nota">subtítulos, timestamps</div></div><div class="ds-cor"><div class="ds-cor-label"><strong>Texto de ênfase</strong> <code>--bs-emphasis-color</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-emphasis-color)"></span><span class="ds-cor-valor">Claro: <code>#000</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-emphasis-color)"></span><span class="ds-cor-valor">Escuro: <code>#fff</code></span></div><div class="ds-nota">títulos de tooltip</div></div></div><h3 class="ds-subtitulo">Bordas</h3><div class="ds-cores"><div class="ds-cor"><div class="ds-cor-label"><strong>Borda</strong> <code>--bs-border-color</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-border-color)"></span><span class="ds-cor-valor">Claro: <code>#dee2e6</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-border-color)"></span><span class="ds-cor-valor">Escuro: <code>#495057</code></span></div><div class="ds-nota">header, cards, rodapé</div></div></div><h3 class="ds-subtitulo">Semânticas</h3><div class="ds-cores"><div class="ds-cor"><div class="ds-cor-label"><strong>Sucesso</strong> <code>--bs-success</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-success)"></span><span class="ds-cor-valor">Claro: <code>#198754</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-success)"></span><span class="ds-cor-valor">Escuro: <code>#198754</code></span></div><div class="ds-nota">small-box de sucesso</div></div><div class="ds-cor"><div class="ds-cor-label"><strong>Aviso</strong> <code>--bs-warning</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-warning)"></span><span class="ds-cor-valor">Claro: <code>#ffc107</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-warning)"></span><span class="ds-cor-valor">Escuro: <code>#ffc107</code></span></div><div class="ds-nota">small-box de aviso, navbar-badge</div></div><div class="ds-cor"><div class="ds-cor-label"><strong>Perigo</strong> <code>--bs-danger</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-danger)"></span><span class="ds-cor-valor">Claro: <code>#dc3545</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-danger)"></span><span class="ds-cor-valor">Escuro: <code>#dc3545</code></span></div><div class="ds-nota">small-box de perigo, navbar-badge</div></div><div class="ds-cor"><div class="ds-cor-label"><strong>Informação</strong> <code>--bs-info</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-info)"></span><span class="ds-cor-valor">Claro: <code>#0dcaf0</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-info)"></span><span class="ds-cor-valor">Escuro: <code>#0dcaf0</code></span></div><div class="ds-nota">rótulo Informational na barra lateral</div></div><div class="ds-cor"><div class="ds-cor-label"><strong>Secundária</strong> <code>--bs-secondary</code></div><div class="ds-cor-modo" data-bs-theme="light"><span class="ds-swatch" style="background:var(--bs-secondary)"></span><span class="ds-cor-valor">Claro: <code>#6c757d</code></span></div><div class="ds-cor-modo" data-bs-theme="dark"><span class="ds-swatch" style="background:var(--bs-secondary)"></span><span class="ds-cor-valor">Escuro: <code>#6c757d</code></span></div><div class="ds-nota">nav-badge da barra lateral</div></div></div><h3 class="ds-subtitulo">Estados interativos</h3><div class="ds-cores"><div class="ds-cor"><div class="ds-cor-label"><strong>Item da barra lateral</strong> <code>--lte-sidebar-hover-bg, --lte-sidebar-menu-active-bg</code></div><div class="small">Default | Hover | Active</div><div><code>transparent | rgba(255, 255, 255, 0.1) | rgba(255, 255, 255, 0.1)</code></div><div class="ds-nota">.app-sidebar (tema escuro)</div></div><div class="ds-cor"><div class="ds-cor-label"><strong>Rodapé do small-box</strong> </div><div class="small">Default | Hover</div><div><code>rgba(0, 0, 0, 0.07) | rgba(0, 0, 0, 0.1)</code></div><div class="ds-nota">.small-box > .small-box-footer</div></div><div class="ds-cor"><div class="ds-cor-label"><strong>Anel de foco</strong> <code>--bs-focus-ring-color</code></div><div class="small">Focus</div><div><code>rgba(13, 110, 253, 0.25)</code></div><div class="ds-nota">foco de controles</div></div></div><h3 class="ds-subtitulo">Sobreposições</h3><div class="ds-cores"><div class="ds-cor"><div class="ds-cor-label"><strong>Ícone do small-box</strong></div><div class="small-box text-bg-success ds-amostra-ovl"><div class="inner"><h3>53%</h3></div><i class="small-box-icon bi bi-graph-up" aria-hidden="true"></i></div><div><code>rgba(0, 0, 0, 0.15)</code></div><div class="ds-nota">.small-box .small-box-icon sobre o fundo sólido</div></div></div></section><section class="ds-grupo" id="g-fundos" aria-labelledby="t-fundos"><h2 class="ds-grupo-titulo" id="t-fundos">Fundos</h2><div class="ds-spec"><h3 class="ds-spec-nome">Fundo da aplicação</h3><div class="bg-body-tertiary ds-fundo"></div><div class="ds-meta"><code>body.bg-body-tertiary</code><span class="ds-nota">fundo principal do Overview e desta aba</span></div></div><div class="ds-spec"><h3 class="ds-spec-nome">Fundo da barra lateral</h3><div class="app-sidebar bg-body-secondary shadow ds-fundo" data-bs-theme="dark"></div><div class="ds-meta"><code>aside.app-sidebar.bg-body-secondary[data-bs-theme="dark"]</code></div></div><div class="ds-spec"><h3 class="ds-spec-nome">Fundo do cabeçalho</h3><div class="bg-body border-bottom ds-fundo"></div><div class="ds-meta"><code>nav.app-header.bg-body</code></div></div><div class="ds-spec"><h3 class="ds-spec-nome">Gradiente primário</h3><div class="text-white bg-primary bg-gradient border-primary ds-fundo"></div><div class="ds-meta"><code>.bg-primary.bg-gradient</code><span class="ds-nota">card do mapa</span></div></div></section><section class="ds-grupo" id="g-superficies" aria-labelledby="t-superficies"><h2 class="ds-grupo-titulo" id="t-superficies">Superfícies</h2><div class="ds-spec"><h3 class="ds-spec-nome">Card</h3><div class="card"><div class="card-header"><h3 class="card-title">Lorem Ipsum</h3></div><div class="card-body">&nbsp;</div></div><div class="ds-meta"><code>.card</code><span class="ds-nota">sombra 0 0 1px rgba(body,.125), 0 1px 3px rgba(body,.2); raio .375rem</span></div></div></section><section class="ds-grupo" id="g-icones" aria-labelledby="t-icones"><h2 class="ds-grupo-titulo" id="t-icones">Ícones</h2><div class="ds-icones"><div class="ds-icone"><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><code>bi-arrows-fullscreen</code></div><div class="ds-icone"><i class="bi bi-bell-fill" aria-hidden="true"></i><code>bi-bell-fill</code></div><div class="ds-icone"><i class="bi bi-book" aria-hidden="true"></i><code>bi-book</code></div><div class="ds-icone"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><code>bi-box-arrow-in-right</code></div><div class="ds-icone"><i class="bi bi-box-seam-fill" aria-hidden="true"></i><code>bi-box-seam-fill</code></div><div class="ds-icone"><i class="bi bi-chat-text" aria-hidden="true"></i><code>bi-chat-text</code></div><div class="ds-icone"><i class="bi bi-chat-text-fill" aria-hidden="true"></i><code>bi-chat-text-fill</code></div><div class="ds-icone"><i class="bi bi-check-lg" aria-hidden="true"></i><code>bi-check-lg</code></div><div class="ds-icone"><i class="bi bi-chevron-right" aria-hidden="true"></i><code>bi-chevron-right</code></div><div class="ds-icone"><i class="bi bi-circle" aria-hidden="true"></i><code>bi-circle</code></div><div class="ds-icone"><i class="bi bi-circle-fill" aria-hidden="true"></i><code>bi-circle-fill</code></div><div class="ds-icone"><i class="bi bi-circle-half" aria-hidden="true"></i><code>bi-circle-half</code></div><div class="ds-icone"><i class="bi bi-clipboard-fill" aria-hidden="true"></i><code>bi-clipboard-fill</code></div><div class="ds-icone"><i class="bi bi-clock-fill" aria-hidden="true"></i><code>bi-clock-fill</code></div><div class="ds-icone"><i class="bi bi-dash-lg" aria-hidden="true"></i><code>bi-dash-lg</code></div><div class="ds-icone"><i class="bi bi-envelope" aria-hidden="true"></i><code>bi-envelope</code></div><div class="ds-icone"><i class="bi bi-file-earmark" aria-hidden="true"></i><code>bi-file-earmark</code></div><div class="ds-icone"><i class="bi bi-file-earmark-fill" aria-hidden="true"></i><code>bi-file-earmark-fill</code></div><div class="ds-icone"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><code>bi-file-earmark-text</code></div><div class="ds-icone"><i class="bi bi-fullscreen-exit" aria-hidden="true"></i><code>bi-fullscreen-exit</code></div><div class="ds-icone"><i class="bi bi-graph-up" aria-hidden="true"></i><code>bi-graph-up</code></div><div class="ds-icone"><i class="bi bi-grid-1x2" aria-hidden="true"></i><code>bi-grid-1x2</code></div><div class="ds-icone"><i class="bi bi-link-45deg" aria-hidden="true"></i><code>bi-link-45deg</code></div><div class="ds-icone"><i class="bi bi-list" aria-hidden="true"></i><code>bi-list</code></div><div class="ds-icone"><i class="bi bi-moon-fill" aria-hidden="true"></i><code>bi-moon-fill</code></div><div class="ds-icone"><i class="bi bi-palette" aria-hidden="true"></i><code>bi-palette</code></div><div class="ds-icone"><i class="bi bi-pencil-square" aria-hidden="true"></i><code>bi-pencil-square</code></div><div class="ds-icone"><i class="bi bi-people" aria-hidden="true"></i><code>bi-people</code></div><div class="ds-icone"><i class="bi bi-people-fill" aria-hidden="true"></i><code>bi-people-fill</code></div><div class="ds-icone"><i class="bi bi-plus-lg" aria-hidden="true"></i><code>bi-plus-lg</code></div><div class="ds-icone"><i class="bi bi-record-circle-fill" aria-hidden="true"></i><code>bi-record-circle-fill</code></div><div class="ds-icone"><i class="bi bi-search" aria-hidden="true"></i><code>bi-search</code></div><div class="ds-icone"><i class="bi bi-speedometer" aria-hidden="true"></i><code>bi-speedometer</code></div><div class="ds-icone"><i class="bi bi-star-fill" aria-hidden="true"></i><code>bi-star-fill</code></div><div class="ds-icone"><i class="bi bi-sun-fill" aria-hidden="true"></i><code>bi-sun-fill</code></div><div class="ds-icone"><i class="bi bi-table" aria-hidden="true"></i><code>bi-table</code></div><div class="ds-icone"><i class="bi bi-translate" aria-hidden="true"></i><code>bi-translate</code></div><div class="ds-icone"><i class="bi bi-tree-fill" aria-hidden="true"></i><code>bi-tree-fill</code></div><div class="ds-icone"><i class="bi bi-x-lg" aria-hidden="true"></i><code>bi-x-lg</code></div></div><div class="ds-meta"><code>Bootstrap Icons 1.13.2 (CDN)</code><span class="ds-nota">ícones usados no Overview</span></div></section><section class="ds-grupo" id="g-navegacao" aria-labelledby="t-navegacao"><h2 class="ds-grupo-titulo" id="t-navegacao">Navegação</h2><div class="ds-spec"><h3 class="ds-spec-nome">Cabeçalho</h3><div class="ds-recorte">      <nav class="app-header navbar navbar-expand bg-body">
+        <!--begin::Container-->
+        <div class="container-fluid">
+          <!--begin::Start Navbar Links-->
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                data-lte-toggle="sidebar"
+                href="#"
+                role="button"
+                aria-label="Toggle sidebar"
+              >
+                <i class="bi bi-list"></i>
+              </a>
+            </li>
+
+            <li class="nav-item d-none d-md-block">
+              <a href="./assets/overview/index.html" class="nav-link">
+                <i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i>
+                Live preview
+              </a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <a href="./assets/overview/docs/introduction.html" class="nav-link">
+                <i class="bi bi-book me-1" aria-hidden="true"></i>
+                Documentation
+              </a>
+            </li>
+          </ul>
+          <!--end::Start Navbar Links-->
+
+          <!--begin::Navbar Search-->
+          <form
+            class="navbar-search d-none d-xl-block ms-3"
+            role="search"
+            action="./pages/search-results.html"
+          >
+            <label for="navbar-search-input" class="visually-hidden">Search</label>
+            <div class="navbar-search-field">
+              <input
+                type="search"
+                id="navbar-search-input"
+                name="q"
+                class="form-control"
+                placeholder="Search…"
+                autocomplete="off"
+              />
+              <button class="navbar-search-submit" type="submit" aria-label="Submit search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+              </button>
+            </div>
+          </form>
+          <!--end::Navbar Search-->
+
+          <!--begin::End Navbar Links-->
+          <ul class="navbar-nav ms-auto">
+            <!--begin::Search (small screens: the field above is hidden, so link to the search page)-->
+            <li class="nav-item d-xl-none">
+              <a class="nav-link" href="./assets/overview/pages/search-results.html" aria-label="Search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+              </a>
+            </li>
+            <!--end::Search-->
+            <!--begin::Messages Dropdown Menu-->
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link"
+                data-bs-toggle="dropdown"
+                href="#"
+                aria-label="Messages: 3 unread"
+              >
+                <i class="bi bi-chat-text"></i>
+                <span class="navbar-badge badge text-bg-danger">3</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <a href="#" class="dropdown-item">
+                  <!--begin::Message-->
+                  <div class="d-flex">
+                    <div class="flex-shrink-0">
+                      <img
+                        src="./assets/overview/assets/img/user1-128x128.jpg"
+                        alt=""
+                        class="img-size-50 rounded-circle me-3"
+                      />
+                    </div>
+                    <div class="flex-grow-1">
+                      <p class="dropdown-item-title">
+                        Brad Diesel
+                        <span class="float-end fs-7 text-danger"
+                          ><i class="bi bi-star-fill"></i
+                        ></span>
+                      </p>
+                      <p class="fs-7">Call me whenever you can...</p>
+                      <p class="fs-7 text-secondary">
+                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                      </p>
+                    </div>
+                  </div>
+                  <!--end::Message-->
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item">
+                  <!--begin::Message-->
+                  <div class="d-flex">
+                    <div class="flex-shrink-0">
+                      <img
+                        src="./assets/overview/assets/img/user8-128x128.jpg"
+                        alt=""
+                        class="img-size-50 rounded-circle me-3"
+                      />
+                    </div>
+                    <div class="flex-grow-1">
+                      <p class="dropdown-item-title">
+                        John Pierce
+                        <span class="float-end fs-7 text-secondary">
+                          <i class="bi bi-star-fill"></i>
+                        </span>
+                      </p>
+                      <p class="fs-7">I got your message bro</p>
+                      <p class="fs-7 text-secondary">
+                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                      </p>
+                    </div>
+                  </div>
+                  <!--end::Message-->
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item">
+                  <!--begin::Message-->
+                  <div class="d-flex">
+                    <div class="flex-shrink-0">
+                      <img
+                        src="./assets/overview/assets/img/user3-128x128.jpg"
+                        alt=""
+                        class="img-size-50 rounded-circle me-3"
+                      />
+                    </div>
+                    <div class="flex-grow-1">
+                      <p class="dropdown-item-title">
+                        Nora Silvester
+                        <span class="float-end fs-7 text-warning">
+                          <i class="bi bi-star-fill"></i>
+                        </span>
+                      </p>
+                      <p class="fs-7">The subject goes here</p>
+                      <p class="fs-7 text-secondary">
+                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                      </p>
+                    </div>
+                  </div>
+                  <!--end::Message-->
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer">See All Messages</a>
+              </div>
+            </li>
+            <!--end::Messages Dropdown Menu-->
+
+            <!--begin::Notifications Dropdown Menu-->
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link"
+                data-bs-toggle="dropdown"
+                href="#"
+                aria-label="Notifications: 15 unread"
+              >
+                <i class="bi bi-bell-fill"></i>
+                <span class="navbar-badge badge text-bg-warning">15</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <span class="dropdown-item dropdown-header">15 Notifications</span>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item">
+                  <i class="bi bi-envelope me-2"></i> 4 new messages
+                  <span class="float-end text-secondary fs-7">3 mins</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item">
+                  <i class="bi bi-people-fill me-2"></i> 8 friend requests
+                  <span class="float-end text-secondary fs-7">12 hours</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item">
+                  <i class="bi bi-file-earmark-fill me-2"></i> 3 new reports
+                  <span class="float-end text-secondary fs-7">2 days</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer"> See All Notifications </a>
+              </div>
+            </li>
+            <!--end::Notifications Dropdown Menu-->
+
+            <!--begin::Language Menu-->
+            <!-- Markup only: swapping the locale is the application's job. The docs
+           Recipes page shows how to wire this to a real locale switch. -->
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link"
+                href="#"
+                id="language-menu"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                aria-label="Change language, current language English"
+              >
+                <i class="bi bi-translate" aria-hidden="true"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="language-menu">
+                <li>
+                  <a class="dropdown-item active" href="#" hreflang="en" aria-current="true">
+                    English
+                    <i class="bi bi-check-lg ms-2" aria-hidden="true"></i>
+                  </a>
+                </li>
+                <li><a class="dropdown-item" href="#" hreflang="es">Español</a></li>
+                <li><a class="dropdown-item" href="#" hreflang="fr">Français</a></li>
+                <li><a class="dropdown-item" href="#" hreflang="de">Deutsch</a></li>
+                <li><a class="dropdown-item" href="#" hreflang="ar">العربية</a></li>
+              </ul>
+            </li>
+            <!--end::Language Menu-->
+
+            <!--begin::Fullscreen Toggle-->
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="#"
+                data-lte-toggle="fullscreen"
+                aria-label="Toggle fullscreen"
+              >
+                <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                <i data-lte-icon="minimize" class="bi bi-fullscreen-exit d-none"></i>
+              </a>
+            </li>
+            <!--end::Fullscreen Toggle-->
+
+            <!--begin::Color Mode Toggle (#6010)-->
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link"
+                href="#"
+                id="bd-theme"
+                aria-label="Toggle color scheme"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="bi bi-sun-fill" data-lte-theme-icon="light"></i>
+                <i class="bi bi-moon-fill d-none" data-lte-theme-icon="dark"></i>
+                <i class="bi bi-circle-half d-none" data-lte-theme-icon="auto"></i>
+              </a>
+              <ul
+                class="dropdown-menu dropdown-menu-end"
+                aria-labelledby="bd-theme"
+                style="--bs-dropdown-min-width: 8rem"
+              >
+                <li>
+                  <button
+                    type="button"
+                    class="dropdown-item d-flex align-items-center"
+                    data-bs-theme-value="light"
+                    aria-pressed="false"
+                  >
+                    <i class="bi bi-sun-fill me-2"></i>
+                    Light
+                    <i class="bi bi-check-lg ms-auto d-none"></i>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="dropdown-item d-flex align-items-center"
+                    data-bs-theme-value="dark"
+                    aria-pressed="false"
+                  >
+                    <i class="bi bi-moon-fill me-2"></i>
+                    Dark
+                    <i class="bi bi-check-lg ms-auto d-none"></i>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="dropdown-item d-flex align-items-center active"
+                    data-bs-theme-value="auto"
+                    aria-pressed="true"
+                  >
+                    <i class="bi bi-circle-half me-2"></i>
+                    Auto
+                    <i class="bi bi-check-lg ms-auto d-none"></i>
+                  </button>
+                </li>
+              </ul>
+            </li>
+            <!--end::Color Mode Toggle-->
+
+            <!--begin::User Menu Dropdown-->
+            <li class="nav-item dropdown user-menu">
+              <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                <img
+                  src="./assets/overview/assets/img/user2-160x160.jpg"
+                  class="user-image rounded-circle shadow"
+                  alt="Alexander Pierce"
+                />
+                <span class="d-none d-xl-inline">Alexander Pierce</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <!--begin::User Image-->
+                <li class="user-header text-bg-primary">
+                  <img
+                    src="./assets/overview/assets/img/user2-160x160.jpg"
+                    class="rounded-circle shadow"
+                    alt="Alexander Pierce"
+                  />
+                  <p>
+                    Alexander Pierce - Web Developer
+                    <small>Member since Nov. 2023</small>
+                  </p>
+                </li>
+                <!--end::User Image-->
+                <!--begin::Menu Body-->
+                <li class="user-body">
+                  <!--begin::Row-->
+                  <div class="row">
+                    <div class="col-4 text-center">
+                      <a href="#">Followers</a>
+                    </div>
+                    <div class="col-4 text-center">
+                      <a href="#">Sales</a>
+                    </div>
+                    <div class="col-4 text-center">
+                      <a href="#">Friends</a>
+                    </div>
+                  </div>
+                  <!--end::Row-->
+                </li>
+                <!--end::Menu Body-->
+                <!--begin::Menu Footer-->
+                <li class="user-footer">
+                  <a href="#" class="btn btn-outline-secondary">Profile</a>
+                  <!--
+              Sign out with a POST, never a GET link: in your app, wrap this
+              button in <form method="post" action="/logout"> with your CSRF
+              token. It is a plain button here because the static demo host
+              rejects POST requests.
+            -->
+                  <button type="button" class="btn btn-outline-danger float-end">Sign out</button>
+                </li>
+                <!--end::Menu Footer-->
+              </ul>
+            </li>
+            <!--end::User Menu Dropdown-->
+          </ul>
+          <!--end::End Navbar Links-->
+        </div>
+        <!--end::Container-->
+      </nav></div><div class="ds-meta"><code>nav.app-header.navbar.navbar-expand.bg-body</code><span class="ds-nota">menus suspensos de mensagens, notificações, idioma, tema e usuário</span></div></div><div class="ds-spec"><h3 class="ds-spec-nome">Barra lateral</h3><div class="ds-sidebar">      <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <!--begin::Sidebar Brand-->
+        <div class="sidebar-brand">
+          <!--begin::Brand Link-->
+          <a href="./assets/overview/index.html" class="brand-link">
+            <!--begin::Brand Image-->
+            <img
+              src="./assets/overview/assets/img/AdminLTELogo.png"
+              alt="AdminLTE Logo"
+              class="brand-image opacity-75 shadow"
+            />
+            <!--end::Brand Image-->
+            <!--begin::Brand Text-->
+            <span class="brand-text fw-light">AdminLTE 4</span>
+            <!--end::Brand Text-->
+          </a>
+          <!--end::Brand Link-->
+        </div>
+        <!--end::Sidebar Brand-->
+        <!--begin::Sidebar Search-->
+        <div class="sidebar-search" role="search">
+          <label for="sidebar-search-input" class="visually-hidden">Filter menu</label>
+          <input
+            type="search"
+            id="sidebar-search-input"
+            class="form-control form-control-sm"
+            placeholder="Filter menu…"
+            autocomplete="off"
+            data-lte-toggle="sidebar-search"
+            data-lte-target="#navigation"
+          />
+          <p class="fs-7 text-secondary mt-2 mb-0" data-lte-search-empty role="status" hidden>
+            No matching pages.
+          </p>
+        </div>
+        <!--end::Sidebar Search-->
+        <!--begin::Sidebar Wrapper-->
+        <div class="sidebar-wrapper">
+          <nav class="mt-2" aria-label="Main navigation">
+            <!--begin::Sidebar Menu-->
+            <ul
+              class="nav sidebar-menu flex-column"
+              data-lte-toggle="treeview"
+              data-accordion="false"
+              id="navigation"
+            >
+              <li class="nav-item menu-open">
+                <a href="#" class="nav-link active">
+                  <i class="nav-icon bi bi-speedometer"></i>
+                  <p>
+                    Dashboard
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="./assets/overview/index.html" class="nav-link active">
+                      <i class="nav-icon bi bi-circle"></i>
+                      <p>Dashboard v1</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./assets/overview/index2.html" class="nav-link">
+                      <i class="nav-icon bi bi-circle"></i>
+                      <p>Dashboard v2</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./assets/overview/index3.html" class="nav-link">
+                      <i class="nav-icon bi bi-circle"></i>
+                      <p>Dashboard v3</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+              <li class="nav-item">
+                <a href="./assets/overview/starter.html" class="nav-link">
+                  <i class="nav-icon bi bi-file-earmark"></i>
+                  <p>Starter Page</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="./assets/overview/generate/theme.html" class="nav-link">
+                  <i class="nav-icon bi bi-palette"></i>
+                  <p>Theme Generate</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-box-seam-fill"></i>
+                  <p>
+                    Widgets
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="./assets/overview/widgets/small-box.html" class="nav-link">
+                      <i class="nav-icon bi bi-circle"></i>
+                      <p>Small Box</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./assets/overview/widgets/info-box.html" class="nav-link">
+                      <i class="nav-icon bi bi-circle"></i>
+                      <p>info Box</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./assets/overview/widgets/cards.html" class="nav-link">
+                      <i class="nav-icon bi bi-circle"></i>
+                      <p>Cards</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./assets/overview/widgets/social.html" class="nav-link">
+                      <i class="nav-icon bi bi-circle"></i>
+                      <p>Social &amp; Post</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+              <li class="nav-item">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-clipboard-fill"></i>
+                  <p>
+                    Layout Options
+                    <span class="nav-badge badge text-bg-secondary me-3">12</span>
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a></li>
+              <li class="nav-header">LABELS</li>
+              <li class="nav-item">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-circle text-danger"></i>
+                  <p class="text">Important</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-circle text-warning"></i>
+                  <p>Warning</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-circle text-info"></i>
+                  <p>Informational</p>
+                </a>
+              </li>
+</ul></nav></div></aside></div><div class="ds-meta"><code>aside.app-sidebar · ul.sidebar-menu[data-lte-toggle=treeview]</code><span class="ds-nota">treeview, nav-header, nav-badge, busca do menu</span></div></div><div class="ds-spec"><h3 class="ds-spec-nome">Breadcrumb</h3>                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb float-sm-end">
+                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+                  </ol>
+                </nav><div class="ds-meta"><code>nav > ol.breadcrumb</code></div></div><div class="ds-spec"><h3 class="ds-spec-nome">Rodapé</h3><div class="ds-recorte">      <footer class="app-footer">
+        <!--begin::To the end-->
+        <div class="float-end d-none d-sm-inline">Anything you want</div>
+        <!--end::To the end-->
+        <!--begin::Copyright-->
+        <strong>
+          Copyright &copy; 2014-2026&nbsp;
+          <a href="https://adminlte.io" class="text-decoration-none">AdminLTE.io</a>.
+        </strong>
+        All rights reserved.
+        <!--end::Copyright-->
+      </footer></div><div class="ds-meta"><code>footer.app-footer</code></div></div></section><section class="ds-grupo" id="g-dados" aria-labelledby="t-dados"><h2 class="ds-grupo-titulo" id="t-dados">Dados e visualização</h2><div class="ds-spec"><h3 class="ds-spec-nome">Small-box</h3>            <!--begin::Row-->
+            <div class="row">
+              <!--begin::Col-->
+              <div class="col-lg-3 col-6">
+                <!--begin::Small Box Widget 1-->
+                <div class="small-box text-bg-primary">
+                  <div class="inner">
+                    <h3>150</h3>
+
+                    <p>New Orders</p>
+                  </div>
+                  <svg
+                    class="small-box-icon"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2.25 2.25a.75.75 0 000 1.5h1.386c.17 0 .318.114.362.278l2.558 9.592a3.752 3.752 0 00-2.806 3.63c0 .414.336.75.75.75h15.75a.75.75 0 000-1.5H5.378A2.25 2.25 0 017.5 15h11.218a.75.75 0 00.674-.421 60.358 60.358 0 002.96-7.228.75.75 0 00-.525-.965A60.864 60.864 0 005.68 4.509l-.232-.867A1.875 1.875 0 003.636 2.25H2.25zM3.75 20.25a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0zM16.5 20.25a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z"
+                    ></path>
+                  </svg>
+                  <a
+                    href="#"
+                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
+                  >
+                    More info <i class="bi bi-link-45deg"></i>
+                  </a>
+                </div>
+                <!--end::Small Box Widget 1-->
+              </div>
+              <!--end::Col-->
+              <div class="col-lg-3 col-6">
+                <!--begin::Small Box Widget 2-->
+                <div class="small-box text-bg-success">
+                  <div class="inner">
+                    <h3>53<sup class="fs-5">%</sup></h3>
+
+                    <p>Bounce Rate</p>
+                  </div>
+                  <svg
+                    class="small-box-icon"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M18.375 2.25c-1.035 0-1.875.84-1.875 1.875v15.75c0 1.035.84 1.875 1.875 1.875h.75c1.035 0 1.875-.84 1.875-1.875V4.125c0-1.036-.84-1.875-1.875-1.875h-.75zM9.75 8.625c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v11.25c0 1.035-.84 1.875-1.875 1.875h-.75a1.875 1.875 0 01-1.875-1.875V8.625zM3 13.125c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v6.75c0 1.035-.84 1.875-1.875 1.875h-.75A1.875 1.875 0 013 19.875v-6.75z"
+                    ></path>
+                  </svg>
+                  <a
+                    href="#"
+                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
+                  >
+                    More info <i class="bi bi-link-45deg"></i>
+                  </a>
+                </div>
+                <!--end::Small Box Widget 2-->
+              </div>
+              <!--end::Col-->
+              <div class="col-lg-3 col-6">
+                <!--begin::Small Box Widget 3-->
+                <div class="small-box text-bg-warning">
+                  <div class="inner">
+                    <h3>44</h3>
+
+                    <p>User Registrations</p>
+                  </div>
+                  <svg
+                    class="small-box-icon"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M6.25 6.375a4.125 4.125 0 118.25 0 4.125 4.125 0 01-8.25 0zM3.25 19.125a7.125 7.125 0 0114.25 0v.003l-.001.119a.75.75 0 01-.363.63 13.067 13.067 0 01-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 01-.364-.63l-.001-.122zM19.75 7.5a.75.75 0 00-1.5 0v2.25H16a.75.75 0 000 1.5h2.25v2.25a.75.75 0 001.5 0v-2.25H22a.75.75 0 000-1.5h-2.25V7.5z"
+                    ></path>
+                  </svg>
+                  <a
+                    href="#"
+                    class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover"
+                  >
+                    More info <i class="bi bi-link-45deg"></i>
+                  </a>
+                </div>
+                <!--end::Small Box Widget 3-->
+              </div>
+              <!--end::Col-->
+              <div class="col-lg-3 col-6">
+                <!--begin::Small Box Widget 4-->
+                <div class="small-box text-bg-danger">
+                  <div class="inner">
+                    <h3>65</h3>
+
+                    <p>Unique Visitors</p>
+                  </div>
+                  <svg
+                    class="small-box-icon"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      clip-rule="evenodd"
+                      fill-rule="evenodd"
+                      d="M2.25 13.5a8.25 8.25 0 018.25-8.25.75.75 0 01.75.75v6.75H18a.75.75 0 01.75.75 8.25 8.25 0 01-16.5 0z"
+                    ></path>
+                    <path
+                      clip-rule="evenodd"
+                      fill-rule="evenodd"
+                      d="M12.75 3a.75.75 0 01.75-.75 8.25 8.25 0 018.25 8.25.75.75 0 01-.75.75h-7.5a.75.75 0 01-.75-.75V3z"
+                    ></path>
+                  </svg>
+                  <a
+                    href="#"
+                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
+                  >
+                    More info <i class="bi bi-link-45deg"></i>
+                  </a>
+                </div>
+                <!--end::Small Box Widget 4-->
+              </div>
+              <!--end::Col-->
+            </div>
+            <!--end::Row--><div class="ds-meta"><code>.small-box.text-bg-{primary|success|warning|danger}</code><span class="ds-nota">variantes observadas: primary, success, warning, danger; ícone escala no hover</span></div></div><div class="ds-spec"><h3 class="ds-spec-nome">Card com gráfico de área</h3>                <div class="card mb-4">
+                  <div class="card-header">
+                    <h3 class="card-title">Lorem Ipsum</h3>
+                  </div>
+
+                  <div class="card-body">
+                    <div class="position-relative" style="height: 300px">
+                      <canvas
+                        id="revenue-chart"
+                        role="img"
+                        aria-label="Area chart of digital goods and electronics sales, January to July 2023"
+                      ></canvas>
+                    </div>
+                  </div>
+                </div>
+                <!-- /.card --><div class="ds-meta"><code>.card · canvas#revenue-chart (Chart.js 4.6.2)</code><span class="ds-nota">tema do gráfico pelo preset do AdminLTE</span></div></div><div class="ds-spec"><h3 class="ds-spec-nome">Card gradiente com mapa e sparklines</h3>                <div class="card text-white bg-primary bg-gradient border-primary mb-4">
+                  <div class="card-header border-0">
+                    <h3 class="card-title">Lorem Ipsum</h3>
+                    <div class="card-tools">
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        data-lte-toggle="card-collapse"
+                        aria-label="Collapse card"
+                      >
+                        <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
+                        <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <div id="world-map" style="height: 220px"></div>
+                  </div>
+                  <div class="card-footer border-0">
+                    <!--begin::Row-->
+                    <div class="row">
+                      <div class="col-4 text-center">
+                        <div class="position-relative" style="height: 50px">
+                          <canvas id="sparkline-1" role="img" aria-label="Visitors trend"></canvas>
+                        </div>
+                        <div class="text-white">Visitors</div>
+                      </div>
+                      <div class="col-4 text-center">
+                        <div class="position-relative" style="height: 50px">
+                          <canvas id="sparkline-2" role="img" aria-label="Online trend"></canvas>
+                        </div>
+                        <div class="text-white">Online</div>
+                      </div>
+                      <div class="col-4 text-center">
+                        <div class="position-relative" style="height: 50px">
+                          <canvas id="sparkline-3" role="img" aria-label="Sales trend"></canvas>
+                        </div>
+                        <div class="text-white">Sales</div>
+                      </div>
+                    </div>
+                    <!--end::Row-->
+                  </div>
+                </div><div class="ds-meta"><code>.card.bg-primary.bg-gradient · #world-map (jsvectormap 1.7.0)</code></div></div></section><section class="ds-grupo" id="g-cards" aria-labelledby="t-cards"><h2 class="ds-grupo-titulo" id="t-cards">Cards e conteúdo</h2><div class="ds-spec"><h3 class="ds-spec-nome">Card de chat direto</h3>                <div class="card direct-chat direct-chat-primary mb-4">
+                  <div class="card-header">
+                    <h3 class="card-title">Dolor Sit</h3>
+
+                    <div class="card-tools">
+                      <span title="3 New Messages" class="badge text-bg-primary"> 3 </span>
+                      <button
+                        type="button"
+                        class="btn btn-tool"
+                        data-lte-toggle="card-collapse"
+                        aria-label="Collapse card"
+                      >
+                        <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
+                        <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-tool"
+                        title="Contacts"
+                        data-lte-toggle="chat-pane"
+                      >
+                        <i class="bi bi-chat-text-fill"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-tool"
+                        data-lte-toggle="card-remove"
+                        aria-label="Remove card"
+                      >
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <!-- /.card-header -->
+                  <div class="card-body">
+                    <!-- Conversations are loaded here -->
+                    <div
+                      class="direct-chat-messages"
+                      role="log"
+                      tabindex="0"
+                      aria-label="Chat messages"
+                    >
+                      <!-- Message. Default to the start -->
+                      <div class="direct-chat-msg">
+                        <div class="direct-chat-infos clearfix">
+                          <span class="direct-chat-name float-start"> Alexander Pierce </span>
+                          <span class="direct-chat-timestamp float-end"> 23 Jan 2:00 pm </span>
+                        </div>
+                        <!-- /.direct-chat-infos -->
+                        <img
+                          class="direct-chat-img"
+                          src="./assets/overview/assets/img/user1-128x128.jpg"
+                          alt="message user image"
+                        />
+                        <!-- /.direct-chat-img -->
+                        <div class="direct-chat-text">
+                          Is this template really for free? That's unbelievable!
+                        </div>
+                        <!-- /.direct-chat-text -->
+                      </div>
+                      <!-- /.direct-chat-msg -->
+
+                      <!-- Message to the end -->
+                      <div class="direct-chat-msg end">
+                        <div class="direct-chat-infos clearfix">
+                          <span class="direct-chat-name float-end"> Sarah Bullock </span>
+                          <span class="direct-chat-timestamp float-start"> 23 Jan 2:05 pm </span>
+                        </div>
+                        <!-- /.direct-chat-infos -->
+                        <img
+                          class="direct-chat-img"
+                          src="./assets/overview/assets/img/user3-128x128.jpg"
+                          alt="message user image"
+                        />
+                        <!-- /.direct-chat-img -->
+                        <div class="direct-chat-text">You better believe it!</div>
+                        <!-- /.direct-chat-text -->
+                      </div>
+                      <!-- /.direct-chat-msg -->
+
+                      <!-- Message. Default to the start -->
+                      <div class="direct-chat-msg">
+                        <div class="direct-chat-infos clearfix">
+                          <span class="direct-chat-name float-start"> Alexander Pierce </span>
+                          <span class="direct-chat-timestamp float-end"> 23 Jan 5:37 pm </span>
+                        </div>
+                        <!-- /.direct-chat-infos -->
+                        <img
+                          class="direct-chat-img"
+                          src="./assets/overview/assets/img/user1-128x128.jpg"
+                          alt="message user image"
+                        />
+                        <!-- /.direct-chat-img -->
+                        <div class="direct-chat-text">
+                          Working with AdminLTE on a great new app! Wanna join?
+                        </div>
+                        <!-- /.direct-chat-text -->
+                      </div>
+                      <!-- /.direct-chat-msg -->
+
+                      <!-- Message to the end -->
+                      <div class="direct-chat-msg end">
+                        <div class="direct-chat-infos clearfix">
+                          <span class="direct-chat-name float-end"> Sarah Bullock </span>
+                          <span class="direct-chat-timestamp float-start"> 23 Jan 6:10 pm </span>
+                        </div>
+                        <!-- /.direct-chat-infos -->
+                        <img
+                          class="direct-chat-img"
+                          src="./assets/overview/assets/img/user3-128x128.jpg"
+                          alt="message user image"
+                        />
+                        <!-- /.direct-chat-img -->
+                        <div class="direct-chat-text">I would love to.</div>
+                        <!-- /.direct-chat-text -->
+                      </div>
+                      <!-- /.direct-chat-msg -->
+                    </div>
+                    <!-- /.direct-chat-messages-->
+
+                    <!-- Contacts are loaded here -->
+                    <div class="direct-chat-contacts">
+                      <ul class="contacts-list">
+                        <li>
+                          <a href="#">
+                            <img
+                              class="contacts-list-img"
+                              src="./assets/overview/assets/img/user1-128x128.jpg"
+                              alt="User Avatar"
+                            />
+
+                            <div class="contacts-list-info">
+                              <span class="contacts-list-name">
+                                Count Dracula
+                                <small class="contacts-list-date float-end"> 2/28/2023 </small>
+                              </span>
+                              <span class="contacts-list-msg"> How have you been? I was... </span>
+                            </div>
+                            <!-- /.contacts-list-info -->
+                          </a>
+                        </li>
+                        <!-- End Contact Item -->
+                        <li>
+                          <a href="#">
+                            <img
+                              class="contacts-list-img"
+                              src="./assets/overview/assets/img/user7-128x128.jpg"
+                              alt="User Avatar"
+                            />
+
+                            <div class="contacts-list-info">
+                              <span class="contacts-list-name">
+                                Sarah Doe
+                                <small class="contacts-list-date float-end"> 2/23/2023 </small>
+                              </span>
+                              <span class="contacts-list-msg"> I will be waiting for... </span>
+                            </div>
+                            <!-- /.contacts-list-info -->
+                          </a>
+                        </li>
+                        <!-- End Contact Item -->
+                        <li>
+                          <a href="#">
+                            <img
+                              class="contacts-list-img"
+                              src="./assets/overview/assets/img/user3-128x128.jpg"
+                              alt="User Avatar"
+                            />
+
+                            <div class="contacts-list-info">
+                              <span class="contacts-list-name">
+                                Nadia Jolie
+                                <small class="contacts-list-date float-end"> 2/20/2023 </small>
+                              </span>
+                              <span class="contacts-list-msg"> I'll call you back at... </span>
+                            </div>
+                            <!-- /.contacts-list-info -->
+                          </a>
+                        </li>
+                        <!-- End Contact Item -->
+                        <li>
+                          <a href="#">
+                            <img
+                              class="contacts-list-img"
+                              src="./assets/overview/assets/img/user5-128x128.jpg"
+                              alt="User Avatar"
+                            />
+
+                            <div class="contacts-list-info">
+                              <span class="contacts-list-name">
+                                Nora S. Vans
+                                <small class="contacts-list-date float-end"> 2/10/2023 </small>
+                              </span>
+                              <span class="contacts-list-msg"> Where is your new... </span>
+                            </div>
+                            <!-- /.contacts-list-info -->
+                          </a>
+                        </li>
+                        <!-- End Contact Item -->
+                        <li>
+                          <a href="#">
+                            <img
+                              class="contacts-list-img"
+                              src="./assets/overview/assets/img/user6-128x128.jpg"
+                              alt="User Avatar"
+                            />
+
+                            <div class="contacts-list-info">
+                              <span class="contacts-list-name">
+                                John K.
+                                <small class="contacts-list-date float-end"> 1/27/2023 </small>
+                              </span>
+                              <span class="contacts-list-msg"> Can I take a look at... </span>
+                            </div>
+                            <!-- /.contacts-list-info -->
+                          </a>
+                        </li>
+                        <!-- End Contact Item -->
+                        <li>
+                          <a href="#">
+                            <img
+                              class="contacts-list-img"
+                              src="./assets/overview/assets/img/user8-128x128.jpg"
+                              alt="User Avatar"
+                            />
+
+                            <div class="contacts-list-info">
+                              <span class="contacts-list-name">
+                                Kenneth M.
+                                <small class="contacts-list-date float-end"> 1/4/2023 </small>
+                              </span>
+                              <span class="contacts-list-msg"> Never mind I found... </span>
+                            </div>
+                            <!-- /.contacts-list-info -->
+                          </a>
+                        </li>
+                        <!-- End Contact Item -->
+                      </ul>
+                      <!-- /.contacts-list -->
+                    </div>
+                    <!-- /.direct-chat-pane -->
+                  </div>
+                  <!-- /.card-body -->
+                  <div class="card-footer">
+                    <form action="#" method="post">
+                      <div class="input-group">
+                        <input
+                          type="text"
+                          name="message"
+                          placeholder="Type Message ..."
+                          class="form-control"
+                        />
+                        <span class="input-group-append">
+                          <button type="button" class="btn btn-primary">Send</button>
+                        </span>
+                      </div>
+                    </form>
+                  </div>
+                  <!-- /.card-footer-->
+                </div>
+                <!-- /.direct-chat --><div class="ds-meta"><code>.card.direct-chat.direct-chat-primary</code><span class="ds-nota">card-tools com badge, recolher e remover; input-group com botão</span></div></div></section><section class="ds-grupo" id="g-status" aria-labelledby="t-status"><h2 class="ds-grupo-titulo" id="t-status">Status</h2><div class="ds-spec"><h3 class="ds-spec-nome">Badges</h3><div class="d-flex gap-3 align-items-center flex-wrap"><span class="badge text-bg-primary">3</span><span class="badge text-bg-danger">3</span><span class="badge text-bg-warning">15</span><span class="badge text-bg-secondary">12</span></div><div class="ds-meta"><code>.badge.text-bg-{primary|danger|warning|secondary}</code><span class="ds-nota">no Overview: card-tools (primary), navbar-badge (danger, warning), nav-badge (secondary)</span></div></div></section><section class="ds-grupo" id="g-acoes" aria-labelledby="t-acoes"><h2 class="ds-grupo-titulo" id="t-acoes">Ações</h2><div class="ds-spec"><h3 class="ds-spec-nome">Botões</h3><div class="d-flex gap-3 align-items-center flex-wrap"><button type="button" class="btn btn-primary">Send</button><button type="button" class="btn btn-tool" aria-label="Collapse card"><i class="bi bi-plus-lg"></i></button><button type="button" class="btn btn-tool" aria-label="Remove card"><i class="bi bi-x-lg"></i></button><span class="p-2 bg-body-secondary rounded" data-bs-theme="dark"><a href="#components" class="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-2"><i class="bi bi-book" aria-hidden="true"></i> View documentation</a></span></div><div class="ds-meta"><code>.btn.btn-primary · .btn.btn-tool · .btn.btn-sm.btn-outline-light</code></div></div></section></div>
+    </main>
+    <main class="ds-view" id="view-sdqe">
+      <iframe src="./assets/sdqe/index.html" title="Overview SDQE (proposta, dados simulados)"></iframe>
+    </main>
+    <main class="ds-view" id="view-estados">
+      <iframe src="./assets/sdqe/estados.html" title="Estados SDQE (proposta, dados simulados)"></iframe>
+    </main>
     <script>
       (() => {
-        const views = { overview: 'view-overview', components: 'view-components' };
+        const views = { overview: 'view-overview', components: 'view-components', sdqe: 'view-sdqe', estados: 'view-estados' };
         const enabled = (name) =>
           !document.querySelector(`[data-view="${name}"]`).hasAttribute('aria-disabled');
         const show = () => {
           let name = location.hash.replace('#', '') || 'overview';
+          if (name.startsWith('g-')) name = 'components';
           if (!views[name] || !enabled(name)) name = 'overview';
           for (const [key, id] of Object.entries(views)) {
             document.getElementById(id).classList.toggle('active', key === name);
@@ -69,7 +1071,307 @@
         };
         window.addEventListener('hashchange', show);
         show();
+        // Menu dos grupos: rola dentro da área principal sem trocar o hash da aba
+        for (const a of document.querySelectorAll('.ds-menu a')) {
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById(`g-${a.dataset.grupo}`).scrollIntoView({ block: 'start' });
+            document.querySelectorAll('.ds-menu a').forEach((x) => x.classList.toggle('active', x === a));
+          });
+        }
+        // Tema: alterna claro/escuro, guarda como o AdminLTE (lte-theme) e recarrega as abas em iframe
+        document.getElementById('ds-tema').addEventListener('click', () => {
+          const root = document.documentElement;
+          const novo = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem('lte-theme', novo); } catch {}
+          root.setAttribute('data-bs-theme', novo);
+          document.querySelectorAll('.ds-view iframe').forEach((f) => f.contentWindow?.location.reload());
+        });
       })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+    <script src="./assets/overview/js/adminlte.js"></script>
+    <!--begin::Third Party Plugin(Chart.js)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"
+      integrity="sha256-PyiPTyaILCa1iTH7WGqbTzA3C13jjWncAFsL0FsI4RM="
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Third Party Plugin(Chart.js)-->
+    <!--begin::Chart.js theme preset-->
+    <script>
+      // Styles every Chart.js chart on the page from AdminLTE's CSS variables —
+      // font, text, gridlines, tooltip and legend — and keeps them in step with the
+      // colour mode (ColorMode, the OS in auto mode, or your own code) and with
+      // `dir="rtl"`. Canvas can't read CSS, so the values are resolved here and
+      // re-applied to every chart whenever <html data-bs-theme> or dir changes.
+      (() => {
+        'use strict';
+        const { Chart } = globalThis;
+        if (!Chart) {
+          return;
+        }
+
+        const root = document.documentElement;
+        const cssVar = (name, fallback = '') =>
+          getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+
+        // "#0d6efd" (or "#06f") + 0.3 -> "rgba(13, 110, 253, 0.3)"; anything else is returned as is.
+        const alpha = (color, opacity) => {
+          let hex = String(color).trim().replace(/^#/, '');
+          if (!/^[\da-f]{3}([\da-f]{3})?$/i.test(hex)) {
+            return color;
+          }
+
+          if (hex.length === 3) {
+            hex = [...hex].map((c) => c + c).join('');
+          }
+
+          const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+          return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+        };
+
+        // Scriptable backgroundColor for area charts: the line colour fading to transparent.
+        const areaFill =
+          (color, from = 0.35, to = 0) =>
+          (context) => {
+            const { ctx, chartArea } = context.chart;
+            if (!chartArea) {
+              return alpha(color, from);
+            }
+
+            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+            gradient.addColorStop(0, alpha(color, from));
+            gradient.addColorStop(1, alpha(color, to));
+            return gradient;
+          };
+
+        // The theme colours currently in Chart.defaults.
+        let applied = [];
+
+        const apply = () => {
+          const text = cssVar('--bs-secondary-color', '#6c757d');
+          const body = cssVar('--bs-body-color', '#212529');
+          const surface = cssVar('--bs-body-bg', '#fff');
+          const grid = `rgba(${cssVar('--bs-emphasis-color-rgb', '0, 0, 0')}, 0.08)`;
+          const rtl = root.getAttribute('dir') === 'rtl';
+          const d = Chart.defaults;
+          applied = [text, grid];
+
+          d.font.family = cssVar('--bs-body-font-family', d.font.family);
+          d.font.size = 12;
+          d.color = text;
+          d.borderColor = grid;
+          d.maintainAspectRatio = false;
+
+          d.scale.grid.color = grid;
+          d.scale.border.color = grid;
+          d.scale.ticks.padding = 8;
+          // Value axes float, category axes keep only their baseline.
+          d.set('scales.linear', { border: { display: false } });
+          d.set('scales.category', { grid: { display: false } });
+
+          d.elements.line.borderWidth = 2;
+          d.elements.point.radius = 0;
+          d.elements.point.hoverRadius = 5;
+          d.elements.point.hitRadius = 8;
+          d.elements.point.hoverBorderWidth = 2;
+          d.elements.point.borderColor = surface;
+          d.elements.bar.borderRadius = 4;
+          d.elements.arc.borderColor = surface;
+          d.elements.arc.borderWidth = 2;
+
+          const { legend, tooltip } = d.plugins;
+          legend.position = 'bottom';
+          legend.rtl = rtl;
+          Object.assign(legend.labels, {
+            color: body,
+            usePointStyle: true,
+            pointStyle: 'circle',
+            boxWidth: 8,
+            boxHeight: 8,
+            padding: 16,
+          });
+
+          Object.assign(tooltip, {
+            rtl,
+            backgroundColor: surface,
+            borderColor: cssVar('--bs-border-color', '#dee2e6'),
+            borderWidth: 1,
+            titleColor: cssVar('--bs-emphasis-color', '#000'),
+            bodyColor: body,
+            titleFont: { weight: '600' },
+            padding: 10,
+            cornerRadius: 6,
+            caretSize: 5,
+            boxPadding: 4,
+            usePointStyle: true,
+          });
+
+          // Line and bar charts share one tooltip per x value, like a dashboard should.
+          for (const type of ['line', 'bar']) {
+            Chart.overrides[type].interaction = { mode: 'index', intersect: false };
+          }
+        };
+
+        // Chart.js copies the scale defaults (tick, grid, border and title colours)
+        // into each chart's config when the chart is created, so new defaults alone
+        // never reach an existing chart's axes. Drop the copies that still hold the
+        // previous theme's colours; update() then copies the new ones in. Colours a
+        // chart set for itself are left alone.
+        const forgetThemeColors = (options, stale) => {
+          for (const [key, value] of Object.entries(options)) {
+            if (value && typeof value === 'object' && !Array.isArray(value)) {
+              forgetThemeColors(value, stale);
+            } else if (/color$/i.test(key) && stale.includes(value)) {
+              delete options[key];
+            }
+          }
+        };
+
+        const refresh = () => {
+          const stale = applied;
+          apply();
+          for (const chart of Object.values(Chart.instances)) {
+            forgetThemeColors(chart.config.options.scales || {}, stale);
+            chart.update('none');
+          }
+        };
+
+        apply();
+        new MutationObserver(refresh).observe(root, {
+          attributes: true,
+          attributeFilter: ['data-bs-theme', 'dir'],
+        });
+        // The web font may arrive after the first draw; redraw so labels use it.
+        document.fonts?.addEventListener('loadingdone', refresh);
+
+        // Helpers for the page's own chart code.
+        // eslint-disable-next-line unicorn/no-global-object-property-assignment
+        globalThis.lteChartTheme = { cssVar, alpha, areaFill, refresh };
+      })();
+    </script>
+    <!--end::Chart.js theme preset-->
+
+    <!-- Chart.js -->
+    <script>
+      // NOTICE!! DO NOT USE ANY OF THIS JAVASCRIPT
+      // IT'S ALL JUST JUNK FOR DEMO
+      // ++++++++++++++++++++++++++++++++++++++++++
+
+      const { areaFill } = globalThis.lteChartTheme;
+
+      new Chart(document.querySelector('#revenue-chart'), {
+        type: 'line',
+        data: {
+          labels: ["Jan '23", "Feb '23", "Mar '23", "Apr '23", "May '23", "Jun '23", "Jul '23"],
+          datasets: [
+            {
+              label: 'Digital Goods',
+              data: [28, 48, 40, 19, 86, 27, 90],
+              borderColor: '#0d6efd',
+              backgroundColor: areaFill('#0d6efd'),
+              pointBackgroundColor: '#0d6efd',
+              fill: true,
+              tension: 0.4,
+            },
+            {
+              label: 'Electronics',
+              data: [65, 59, 80, 81, 56, 55, 40],
+              borderColor: '#20c997',
+              backgroundColor: areaFill('#20c997'),
+              pointBackgroundColor: '#20c997',
+              fill: true,
+              tension: 0.4,
+            },
+          ],
+        },
+        options: {
+          plugins: {
+            legend: {
+              display: false,
+            },
+            tooltip: {
+              callbacks: {
+                title: ([item]) =>
+                  `${new Date(2023, item.dataIndex).toLocaleString('en', { month: 'long' })} 2023`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+            },
+          },
+        },
+      });
+    </script>
+
+    <!-- jsvectormap -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/jsvectormap.min.js"
+      integrity="sha256-yjoBT8ZtgknE2gcA8yvWExzw8LsIAfj6/r/XAw889Qw="
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/maps/world.js"
+      integrity="sha256-3jwsIc9jvdlaTPxHelZqSxiVedrrJhV+jssQEAAiTt0="
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- jsvectormap -->
+    <script>
+      // World map by jsVectorMap
+      const worldMap = new jsVectorMap({
+        selector: '#world-map',
+        map: 'world',
+      });
+
+      // jsVectorMap does not watch its container, so redraw it whenever the
+      // container changes size: window resize, sidebar toggle, or the card
+      // being dragged to the other column. While the page is still loading,
+      // jsVectorMap waits for DOMContentLoaded to build the map, so skip any
+      // call that comes before it has a container.
+      new ResizeObserver(() => {
+        if (worldMap.container) worldMap.updateSize();
+      }).observe(document.querySelector('#world-map'));
+
+      // Sparkline charts
+      const sparkline = (selector, data) =>
+        new Chart(document.querySelector(selector), {
+          type: 'line',
+          data: {
+            labels: data.map((value, index) => index + 1),
+            datasets: [
+              {
+                data,
+                borderColor: '#DCE6EC',
+                backgroundColor: 'rgba(220, 230, 236, 0.3)',
+                pointBackgroundColor: '#DCE6EC',
+                fill: true,
+              },
+            ],
+          },
+          options: {
+            layout: { padding: { top: 2 } },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                displayColors: false,
+                callbacks: { title: () => '' },
+              },
+            },
+            scales: {
+              x: { display: false },
+              y: { display: false, min: 0 },
+            },
+          },
+        });
+
+      sparkline('#sparkline-1', [1000, 1200, 920, 927, 931, 1027, 819, 930, 1021]);
+      sparkline('#sparkline-2', [515, 519, 520, 522, 652, 810, 370, 627, 319, 630, 921]);
+      sparkline('#sparkline-3', [15, 19, 20, 22, 33, 27, 31, 27, 19, 30, 21]);
     </script>
   </body>
 </html>

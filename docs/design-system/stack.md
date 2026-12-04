@@ -1,6 +1,9 @@
-# Proposta de stack e arquitetura do Dashboard SDQE (M2.4)
+# Stack e arquitetura do Dashboard SDQE (M2)
 
-Status: **proposta para aprovação**. Nada foi implementado. A escolha final é do Tony.
+Status: **aprovada pelo Tony em 04/12/2026**: alternativa A (TypeScript, Sass e esbuild),
+Chart.js para gráficos, Vitest, Playwright e axe-core para testes, relatórios estáticos que
+abrem offline sem servidor, assets locais sem CDN. A seção 6 registra o que já foi feito no
+M2.2 e a seção 7 o roteiro.
 
 ## 1. O que a stack precisa atender
 
@@ -116,6 +119,44 @@ src/sdqe/painel/static/         saída compilada, entra no pacote Python
 4. Opcional: um modo "arquivo único" junta tudo num HTML só, para anexar a um CI ou mandar
    por e-mail.
 
+### Validação do documento em tempo de execução
+
+Os tipos do TypeScript só valem para o código que o painel compila. O documento chega de fora
+(`dados.js` gerado por outra execução, ou um arquivo escolhido pelo usuário), então o painel
+valida o documento **antes** de mostrar qualquer coisa:
+
+1. Confere `kind = "indicators"`, `schema_version = "1.0"` e
+   `indicators_version = "indicators.v1"`.
+2. Valida contra `docs/schemas/indicators.v1.schema.json` (draft 2020-12, `$id`
+   `sdqe/indicators/1.0`), inclusive as regras `allOf` de disponibilidade, classificação e
+   evidência.
+3. Se falhar, mostra uma tela de erro com o caminho e a mensagem de cada problema, em texto, e
+   não desenha nenhum indicador.
+
+Como a CSP do painel não permite `eval`, o validador não pode ser o Ajv compilando o schema no
+navegador. No M3 o build gera o validador com o "standalone code" do Ajv (`ajv/dist/standalone`)
+a partir do schema, e o resultado entra no bundle como função comum. No M2.2 a mesma
+validação roda em Node, no build (`design-system/ferramentas/scripts/validar-dados.mjs`, com
+Ajv 2020), e recusa um documento quebrado de propósito como contraprova.
+
+### Proteção contra XSS
+
+* **`dados.js`.** O documento é gravado como
+  `window.SDQE_INDICADORES = Object.freeze(<json>);`, com `<`, `>`, `&`, U+2028 e U+2029
+  trocados por `\uXXXX` (função `jsonSeguro` em `scripts/build.mjs`). Um texto como
+  `</script><script>alert(1)</script>` dentro de um motivo ou de um trecho da spec não fecha o
+  script nem vira código. O documento é validado antes de ser gravado.
+* **HTML de arquivo único (M5).** Quando o painel for gerado num HTML só, o documento entra em
+  `<script type="application/json" id="sdqe-dados">` com o mesmo escape e é lido com
+  `JSON.parse(el.textContent)`; nunca entra como código nem como HTML.
+* **Na tela.** Todo texto do documento entra com `textContent` ou atributos de dados, nunca com
+  `innerHTML`, `insertAdjacentHTML` ou template de HTML. Links montados a partir do documento
+  só aceitam fragmentos (`#/...`).
+* **CSP.** As páginas têm
+  `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'`.
+  Sem script inline, sem `eval`, sem rede. Conferido no Chromium em `file://`: nenhuma violação
+  no console.
+
 ### Regras que a arquitetura garante
 
 * **Sem recálculo.** `selecionar.ts` só lê campos. Um teste percorre os documentos de exemplo
@@ -143,30 +184,45 @@ src/sdqe/painel/static/         saída compilada, entra no pacote Python
 ### O que toca o SDQE
 
 A alternativa A não muda cálculos, o núcleo nem `indicators.v1`. Ela precisa de duas coisas
-fora do núcleo, que ficariam para o M3 e pedem aprovação:
+fora do núcleo, que ficam para o M5 e pedem aprovação:
 
 1. Os arquivos compilados como dados do pacote (`src/sdqe/painel/static/`).
-2. Um comando novo, por exemplo `sdqe painel --saida DIR`, que copia o painel e grava
-   `dados.js` a partir do documento já gerado.
+2. O comando `sdqe painel --saida DIR`, que copia o painel e grava `dados.js` a partir do
+   documento já gerado.
 
-Se a preferência for não tocar no pacote agora, o painel pode começar como pasta separada no
-repositório, aberta pelo seletor de arquivo, e o comando entra depois.
+Até o M5 o painel é uma pasta separada no repositório, aberta com um `dados.js` gerado pelo
+build ou pelo seletor de arquivo.
 
-## 4. Recomendação
+## 4. Decisão
 
-Alternativa **A**: TypeScript compilado para um script clássico, CSS do AdminLTE compilado com
-o tema do SDQE, tudo empacotado e aberto em `file://`. Ela é a única que junta abertura
-offline, fidelidade ao AdminLTE e checagem do contrato na compilação; o custo é ter Node no
-ambiente de quem mantém o frontend e um job a mais no CI.
+Alternativa **A**, aprovada: TypeScript compilado com esbuild para um script clássico, CSS do
+AdminLTE compilado com o tema do SDQE em Sass, tudo empacotado e aberto em `file://`.
 
-Se Node no repositório não for aceitável, a segunda opção é **B**, sabendo que o tema do SDQE
-fica parcial e que não há checagem automática contra o contrato.
+## 5. Decisões aprovadas
 
-## 5. Decisões para aprovar
-
-1. Alternativa A (ou B).
+1. Alternativa A.
 2. Painel aberto em `file://` com `dados.js` e seletor de arquivo; sem servidor.
-3. Assets empacotados, sem CDN, no painel do SDQE (o catálogo do Design System continua usando
-   o CDN do AdminLTE como está).
-4. No M3: arquivos compilados dentro do pacote e o comando `sdqe painel`, ou começar como pasta
-   separada.
+3. Assets locais, sem CDN, no painel do SDQE. O catálogo do Design System copiado do AdminLTE
+   (`design-system.html`, aba Overview e Components) continua usando o CDN como o original.
+4. Chart.js para gráficos; Vitest, Playwright e axe-core para testes.
+
+## 6. O que o M2.2 já montou
+
+Em `design-system/ferramentas/` (Node só para quem mantém; nada disso vai para o pacote):
+
+| Script | O que faz |
+|---|---|
+| `npm run build` | compila `scss/sdqe.scss` (tema sobre o Sass do AdminLTE 4.10.4) para `assets/sdqe/css/sdqe.min.css`; copia AdminLTE JS, Bootstrap, Bootstrap Icons, Chart.js e Source Sans 3 para `assets/sdqe/vendor/` com as licenças; valida o documento simulado e grava `dados.js` com escape |
+| `npm run validar:dados` | valida o documento simulado (identificadores, schema com Ajv 2020, `data_origin = simulado`) e confere que um documento quebrado é recusado |
+| `npm run validar:navegador` | abre as páginas no Chromium por `file://` e confere console e CSP, requisições externas, campos contra o documento, axe-core (WCAG 2.1 A e AA) e tira screenshots claro e escuro |
+
+O TypeScript, as rotas e os testes Vitest entram no M3, com o código do Overview.
+
+## 7. Roteiro
+
+| Marco | Escopo |
+|---|---|
+| M2 | Design System: extração do AdminLTE, catálogo, tema SDQE, proposta visual do Overview (esta etapa) |
+| M3 | Implementação do Overview em TypeScript, lendo qualquer documento `indicators.v1` válido |
+| M4 | Relatórios detalhados (Quality Report, Traceability Matrix, Test Execution, Specification Mutation, Change Impact, Quality Gate) |
+| M5 | Integração definitiva: arquivos no pacote Python e comando `sdqe painel` |

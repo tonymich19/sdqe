@@ -127,15 +127,27 @@ def test_revisao_semantica_deriva_severidade_e_descarta_ids_inexistentes(fake_ll
     llm = fake_llm(
         {
             "analise_semantica": {
-                "findings": [
+                "criteria": [
                     {
-                        "category": "termo_sem_definicao",
-                        "requirement_id": "RF-001",
                         "criterion_id": "CA-001",
-                        "term": "Y",
-                        "excerpt": "o resultado deve ser Y",
-                        "message": "Valor de Y não definido.",
+                        "result_excerpt": "o resultado deve ser Y",
+                        "undefined_terms": [{"term": "Y", "why": "Valor de Y não definido."}],
+                        "contradicts": [],
                     },
+                    {
+                        "criterion_id": "CA-002",
+                        "result_excerpt": "o resultado deve ser W",
+                        "undefined_terms": [],
+                        "contradicts": [],
+                    },
+                    {
+                        "criterion_id": "CA-003",
+                        "result_excerpt": "o valor não aparece",
+                        "undefined_terms": [],
+                        "contradicts": [],
+                    },
+                ],
+                "findings": [
                     {
                         "category": "detalhe_em_aberto",
                         "requirement_id": "RNF-001",
@@ -149,12 +161,12 @@ def test_revisao_semantica_deriva_severidade_e_descarta_ids_inexistentes(fake_ll
                         "message": "Use Dado/Quando/Então.",
                     },
                     {
-                        "category": "contradicao",
+                        "category": "detalhe_em_aberto",
                         "requirement_id": "RF-999",
                         "criterion_id": None,
                         "message": "inventado",
                     },
-                ]
+                ],
             }
         }
     )
@@ -230,41 +242,50 @@ def test_prd_ignora_marcador_de_citacao() -> None:
 
 
 def test_critical_semantico_so_vale_com_evidencia_conferida_no_texto(fake_llm) -> None:  # type: ignore[no-untyped-def]
-    """[04/12, pedido do Tony] Regras verificáveis de gravidade. A categoria decide a
-    gravidade; um Critical sem trecho, termo ou critério em conflito que o SDQE confira no
-    texto é descartado com aviso visível, nunca rebaixado para Warning em silêncio."""
+    """[04/12, pedido do Tony] Regras verificáveis de gravidade. Cada critério recebe as
+    mesmas três perguntas; o Critical sai das respostas por regra fixa e só vale com
+    evidência conferida no texto. Sem evidência, aviso visível; nunca votação."""
 
-    def f(category: str, ca: str, **extra: str) -> dict[str, str]:
+    def chk(ca: str, result: str | None, terms: tuple[str, ...] = (), contra: tuple[str, ...] = ()):  # type: ignore[no-untyped-def]
         return {
-            "category": category,
-            "requirement_id": "RF-001",
             "criterion_id": ca,
-            "message": "m",
-            **extra,
+            "result_excerpt": result,
+            "undefined_terms": [{"term": t, "why": "w"} for t in terms],
+            "contradicts": list(contra),
         }
 
-    findings = [
-        # Critical com evidência conferida: vale.
-        f("termo_sem_definicao", "CA-001", term="Y", excerpt="o resultado deve ser Y"),
-        # Termo que não está no critério: descartado.
-        f("termo_sem_definicao", "CA-002", term="legível", excerpt="o resultado deve ser W"),
-        # Trecho inventado: descartado.
-        f("resultado_ausente", "CA-002", excerpt="nada disso está escrito"),
-        # Contradição com critério de outro requisito: vale.
-        f("contradicao", "CA-002", excerpt="Ao fazer Z", conflicts_with="CA-003"),
-        # Contradição consigo mesmo: descartada.
-        f("contradicao", "CA-001", excerpt="Ao fazer X", conflicts_with="CA-001"),
-        # Detalhe em aberto não precisa de trecho e é sempre Warning.
-        f("detalhe_em_aberto", "CA-002"),
-        f("caso_nao_coberto", "CA-001"),
-    ]
-    rep = analyze(parse_text(MODELO), fake_llm({"analise_semantica": {"findings": findings}}))
+    review = {
+        "criteria": [
+            chk("CA-001", "o resultado deve ser Y", terms=("Y", "legível")),  # "legível" não está
+            chk("CA-002", None, contra=("CA-003", "CA-002")),  # sem resultado; conflito consigo
+            # CA-003 não avaliado: aviso visível
+        ],
+        "findings": [
+            {
+                "category": "detalhe_em_aberto",
+                "requirement_id": "RF-001",
+                "criterion_id": "CA-001",
+                "message": "código de erro não fixado",
+            },
+        ],
+    }
+    rep = analyze(parse_text(MODELO), fake_llm({"analise_semantica": review}))
     got = sorted((a.code, a.severity.value, a.location.criterion_id) for a in rep.alerts)
     assert got == [
-        ("CASO_NAO_COBERTO", "Warning", "CA-001"),
         ("CONTRADICAO", "Critical", "CA-002"),
-        ("DETALHE_EM_ABERTO", "Warning", "CA-002"),
+        ("DETALHE_EM_ABERTO", "Warning", "CA-001"),
+        ("RESULTADO_AUSENTE", "Critical", "CA-002"),
         ("TERMO_SEM_DEFINICAO", "Critical", "CA-001"),
     ]
-    assert [e.code for e in rep.errors] == ["alerta_semantico_descartado"] * 3
+    codes = sorted(e.code for e in rep.errors)
+    assert codes == [
+        "alerta_semantico_descartado",
+        "alerta_semantico_descartado",
+        "criterio_sem_avaliacao",
+    ]
+    assert "CA-003" in next(e.message for e in rep.errors if e.code == "criterio_sem_avaliacao")
     assert rep.blocked_criteria == ["CA-001", "CA-002"]
+
+    # Mesmas entradas, mesma avaliação: mesmos bloqueios (a regra é determinística).
+    again = analyze(parse_text(MODELO), fake_llm({"analise_semantica": review}))
+    assert again.blocked_criteria == rep.blocked_criteria

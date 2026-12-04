@@ -64,6 +64,7 @@ T = TypeVar("T")
 StepState = Literal["ok", "falhou", "pulado"]
 NON_BLOCKING_ERRORS = {
     "alerta_semantico_descartado",
+    "avaliacao_nao_conferida",
     "pergunta_descartada",
     "decisao_sem_pergunta",
     "vinculo_nao_confere",

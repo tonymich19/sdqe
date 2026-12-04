@@ -697,16 +697,14 @@ def test_sem_prd_valida_so_a_spec_e_encaminha_so_o_criterio_com_lacuna(  # type:
     shutil.rmtree(app_python / "tests" / "sdqe")
     (app_python / "spec" / "requisitos.md").write_text(SPEC, encoding="utf-8")
     gap = {
-        "findings": [
-            {
-                "category": "termo_sem_definicao",
-                "requirement_id": "RF-002",
-                "criterion_id": "CA-003",
-                "term": "100",
-                "excerpt": "quando o pedido vale 100",
-                "message": "Não diz a moeda do valor 100.",
-                "suggestion": "Em que moeda é o valor de 100?",
-            }
+        "criteria": [
+            {"criterion_id": c, "result_excerpt": r, "undefined_terms": t, "contradicts": []}
+            for c, r, t in (
+                ("CA-001", "a reserva deve ser recusada", []),
+                ("CA-002", "a reserva deve ser aceita", []),
+                ("CA-003", "o frete é grátis", [{"term": "100", "why": "Não diz a moeda."}]),
+                ("CA-004", "o frete é cobrado", []),
+            )
         ]
     }
     llm = fake_llm(
@@ -722,9 +720,8 @@ def test_sem_prd_valida_so_a_spec_e_encaminha_so_o_criterio_com_lacuna(  # type:
     assert "prd_analysis" not in manifest.steps
     assert not any(a.source == "comparacao_prd" for a in analysis.alerts)
     # Só o critério com lacuna é encaminhado e bloqueado; os demais seguem.
-    assert [(c.criterion_id, c.question) for c in analysis.clarifications] == [
-        ("CA-003", "Em que moeda é o valor de 100?")
-    ]
+    assert [c.criterion_id for c in analysis.clarifications] == ["CA-003"]
+    assert '"100"' in analysis.clarifications[0].question
     assert analysis.clarifications[0].excerpt.startswith("Dado um cliente cadastrado")
     assert analysis.blocked_criteria == ["CA-003"]
     prompts = {t: p for t, p in llm.prompts if t.startswith("gerar_testes")}

@@ -78,26 +78,14 @@ CATEGORY_SEVERITY: dict[str, Severity] = {
 }
 
 
-class SemanticFinding(BaseModel):
+class LLMFinding(BaseModel):
+    """Achado que não impede o teste (a parte 2 do prompt)."""
+
     model_config = ConfigDict(extra="forbid")
-    category: SemanticCategory
+    category: Literal["detalhe_em_aberto", "caso_nao_coberto", "redacao"]
     requirement_id: str = Field(description="ID exato do requisito, ex.: RF-001")
     criterion_id: str | None = Field(
         default=None, description="ID exato do critério, ex.: CA-002, ou null"
-    )
-    excerpt: str | None = Field(
-        default=None,
-        description="Trecho copiado LITERALMENTE do texto do critério (ou da descrição, se "
-        "criterion_id for null). Obrigatório para contradicao, resultado_ausente e "
-        "termo_sem_definicao.",
-    )
-    term: str | None = Field(
-        default=None,
-        description="Só em termo_sem_definicao: o termo, copiado literalmente do critério, "
-        "cujo conteúdo o teste precisa conhecer e a spec não define.",
-    )
-    conflicts_with: str | None = Field(
-        default=None, description="Só em contradicao: ID do outro critério em conflito."
     )
     message: str = Field(description="Problema em uma ou duas frases, em português")
     suggestion: str | None = Field(
@@ -106,38 +94,150 @@ class SemanticFinding(BaseModel):
     )
 
 
+@dataclass(frozen=True)
+class SemanticFinding:
+    """Achado interno: os Critical vêm só da avaliação obrigatória de cada critério."""
+
+    category: SemanticCategory
+    requirement_id: str
+    criterion_id: str | None
+    message: str
+    suggestion: str | None = None
+    excerpt: str | None = None
+    term: str | None = None
+    conflicts_with: str | None = None
+
+
+class UndefinedTerm(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    term: str = Field(description="Termo copiado LITERALMENTE do critério")
+    why: str = Field(description="O que o teste precisa saber desse termo e a spec não diz")
+
+
+class CriterionCheck(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    criterion_id: str = Field(description="ID exato do critério")
+    result_excerpt: str | None = Field(
+        description="Trecho copiado LITERALMENTE do critério com o resultado que um teste "
+        "verifica; null se o critério não diz nenhum resultado verificável"
+    )
+    undefined_terms: list[UndefinedTerm] = Field(
+        description="Termos da condição ou do resultado cujo CONTEÚDO o teste precisa conhecer "
+        "e que a spec não escreve; lista vazia se não houver"
+    )
+    contradicts: list[str] = Field(
+        description="IDs de critérios que não podem ser verdadeiros junto com este"
+    )
+
+
 class SemanticReview(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    findings: list[SemanticFinding]
+    criteria: list[CriterionCheck] = Field(
+        default_factory=list, description="Uma avaliação para CADA critério, sem exceção"
+    )
+    findings: list[LLMFinding] = Field(default_factory=list)
 
 
 PROMPT = """Você é o Agente 1 do SDQE, revisor de especificações escritas para SDD.
-Analise SOMENTE os requisitos do JSON abaixo e aponte problemas que afetem a criação de
-testes automatizados confiáveis. Para cada problema, escolha a categoria seguindo ESTA ORDEM
-e pare na primeira que se aplica:
-1. contradicao: dois critérios não podem ser verdadeiros ao mesmo tempo. Informe
-   conflicts_with (o outro critério) e excerpt (trecho do critério analisado).
-2. resultado_ausente: o critério não diz NENHUM resultado que um teste possa verificar.
-   Informe excerpt.
-3. termo_sem_definicao: a condição ou o resultado usa um termo cujo CONTEÚDO o teste precisa
-   conhecer para verificar (uma lista, um conjunto, um valor, um limite, um adjetivo como
-   "legível", "todos os campos obrigatórios", "permitidos") e esse conteúdo não está escrito
-   na própria spec (descrição ou outros critérios). Informe term (copiado do critério) e excerpt.
-4. detalhe_em_aberto: o critério diz um resultado verificável (ex.: "rejeita", "fica
-   inalterada", "mostra o nome"), mas um detalhe dele não está fixado (código HTTP, texto ou
-   formato da mensagem, tipo de retorno, ordem). O teste verifica o que está escrito sem
-   inventar o detalhe; por isso NÃO é termo_sem_definicao.
-5. caso_nao_coberto: uma situação fora do que o critério descreve (borda, erro, concorrência).
-6. redacao: melhoria de texto que não muda o que se testa.
-Indique sempre o critério afetado (criterion_id); use null só quando o problema atinge
-todos os critérios do requisito. O excerpt deve ser cópia literal, sem reescrever.
-Regras: use exatamente os IDs existentes; não invente valores de negócio (limites,
-idades, percentuais) nem nas sugestões; formule a dúvida como pergunta. Se não houver
-problema, devolva lista vazia. Responda em português.
+Analise SOMENTE os requisitos do JSON abaixo.
+
+PARTE 1 (obrigatória): em "criteria", avalie CADA critério, sem pular nenhum, respondendo
+três perguntas fixas:
+a) result_excerpt: copie literalmente a parte do critério que diz o resultado que um teste
+   verifica ("rejeita", "fica Cancelled", "mostra o nome"...). Use null SÓ se o critério não
+   diz nenhum resultado verificável.
+b) undefined_terms: termos da condição ou do resultado cujo CONTEÚDO o teste precisa
+   conhecer para montar a condição ou conferir o resultado (uma lista, um conjunto, um valor,
+   um limite, "legível", "todos os campos obrigatórios", "detalhes permitidos") e que NÃO
+   estão escritos na própria spec (descrição ou outros critérios). NÃO inclua:
+   - termos que o teste satisfaz sem conhecer o conteúdo (ex.: banco vazio já satisfaz
+     "nenhum cliente igual existe");
+   - detalhes de um resultado que já é verificável (código HTTP, texto ou formato da
+     mensagem, tipo de retorno, ordem): isso vai para a parte 2 como detalhe_em_aberto.
+c) contradicts: IDs de outros critérios que não podem ser verdadeiros junto com este.
+
+PARTE 2 (opcional): em "findings", só problemas que NÃO impedem o teste:
+- detalhe_em_aberto: resultado verificável com um detalhe não fixado.
+- caso_nao_coberto: situação fora do que o critério descreve.
+- redacao: melhoria de texto.
+Regras: use exatamente os IDs existentes; copie termos e trechos sem reescrever; não invente
+valores de negócio nem nas sugestões; formule dúvidas como perguntas. Responda em português.
 
 ESPECIFICAÇÃO:
 {spec}
 """
+
+
+def _checks_to_findings(
+    review: SemanticReview, doc: SpecDocument
+) -> tuple[list[SemanticFinding], list[StepError]]:
+    """Converte a avaliação obrigatória de cada critério em achados Critical por regra fixa."""
+    owner = {c.id: (r, c) for r, c in doc.all_criteria()}
+    out: list[SemanticFinding] = []
+    errors: list[StepError] = []
+    seen: set[str] = set()
+    for chk in review.criteria:
+        if chk.criterion_id not in owner:
+            continue  # ID inexistente: tratado como alerta descartado abaixo
+        seen.add(chk.criterion_id)
+        req, crit = owner[chk.criterion_id]
+        base = {"requirement_id": req.id, "criterion_id": crit.id}
+        if chk.result_excerpt is not None and normalize(chk.result_excerpt) not in normalize(
+            crit.text
+        ):
+            errors.append(
+                StepError(
+                    step="analise",
+                    code="avaliacao_nao_conferida",
+                    message=f"{crit.id}: o trecho de resultado citado pelo revisor não está "
+                    "literalmente no critério; confira o resultado esperado.",
+                    detail=chk.result_excerpt,
+                )
+            )
+        if chk.result_excerpt is None:
+            out.append(
+                SemanticFinding(
+                    category="resultado_ausente",
+                    message="O critério não diz nenhum resultado que um teste possa verificar.",
+                    suggestion="Qual é o resultado esperado que o teste deve conferir?",
+                    excerpt=crit.text,
+                    **base,
+                )
+            )
+        for t in chk.undefined_terms:
+            out.append(
+                SemanticFinding(
+                    category="termo_sem_definicao",
+                    message=f'"{t.term}": {t.why}',
+                    suggestion=f'O que exatamente "{t.term}" inclui, para o teste conferir?',
+                    excerpt=t.term,
+                    term=t.term,
+                    **base,
+                )
+            )
+        for other in chk.contradicts:
+            out.append(
+                SemanticFinding(
+                    category="contradicao",
+                    message=f"{crit.id} e {other} não podem ser verdadeiros ao mesmo tempo.",
+                    suggestion=f"Qual dos dois vale: {crit.id} ou {other}?",
+                    excerpt=crit.text,
+                    conflicts_with=other,
+                    **base,
+                )
+            )
+    missing = [cid for cid in owner if cid not in seen]
+    if missing:
+        errors.append(
+            StepError(
+                step="analise",
+                code="criterio_sem_avaliacao",
+                message="A revisão semântica não avaliou: "
+                + ", ".join(missing)
+                + ". Esses critérios ficaram sem análise de clareza nesta execução.",
+            )
+        )
+    return out, errors
 
 
 def _semantic_evidence_problem(
@@ -274,9 +374,28 @@ def _semantic(doc: SpecDocument, llm: StructuredLLM) -> tuple[list[Alert], list[
         task="analise_semantica",
     )
     alerts: list[Alert] = []
-    errors: list[StepError] = []
+    critical, errors = _checks_to_findings(review, doc)
     all_ids = {c.id for _, c in doc.all_criteria()} | {r.id for r in doc.requirements}
-    for f in review.findings:
+    unknown = [c.criterion_id for c in review.criteria if c.criterion_id not in all_ids]
+    for cid in unknown:
+        errors.append(
+            StepError(
+                step="analise",
+                code="alerta_semantico_descartado",
+                message=f"O revisor avaliou um critério inexistente ({cid}); avaliação descartada.",
+            )
+        )
+    others = [
+        SemanticFinding(
+            category=f.category,
+            requirement_id=f.requirement_id,
+            criterion_id=f.criterion_id,
+            message=f.message,
+            suggestion=f.suggestion,
+        )
+        for f in review.findings
+    ]
+    for f in [*critical, *others]:
         req = doc.requirement(f.requirement_id)
         crit = next((c for c in req.criteria if c.id == f.criterion_id), None) if req else None
         if req is None or (f.criterion_id and crit is None):

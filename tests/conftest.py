@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -29,6 +30,23 @@ class FakeLLM:
         value = self.handlers[key](prompt) if callable(self.handlers[key]) else self.handlers[key]
         if isinstance(value, LLMError):
             raise value
+        if task == "analise_semantica" and isinstance(value, dict) and "criteria" not in value:
+            # Roteiros antigos só listam achados: os critérios não citados são avaliados
+            # como claros (resultado literal, sem termo indefinido, sem contradição).
+            spec = json.loads(prompt.split("ESPECIFICAÇÃO:", 1)[1])
+            value = {
+                **value,
+                "criteria": [
+                    {
+                        "criterion_id": c["id"],
+                        "result_excerpt": c["texto"],
+                        "undefined_terms": [],
+                        "contradicts": [],
+                    }
+                    for r in spec
+                    for c in r["criterios"]
+                ],
+            }
         return response_model.model_validate(value)
 
 

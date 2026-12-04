@@ -278,5 +278,11 @@ def spread(mutants: list[SpecMutant], limit: int) -> list[SpecMutant]:
     by_crit: dict[str, dict[SpecOperator, list[SpecMutant]]] = {}
     for m in mutants:
         by_crit.setdefault(m.criterion_id, {}).setdefault(m.operator, []).append(m)
-    per_crit = [_round_robin(list(ops.values())) for ops in by_crit.values()]
+    # Cada critério começa por um operador diferente (rotação), para variar os operadores
+    # mesmo quando o limite só cobre o primeiro mutante de cada critério.
+    per_crit = []
+    for i, ops in enumerate(by_crit.values()):
+        groups = list(ops.values())
+        k = i % len(groups)
+        per_crit.append(_round_robin(groups[k:] + groups[:k]))
     return _round_robin(per_crit)[:limit]

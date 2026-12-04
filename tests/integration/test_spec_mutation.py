@@ -206,3 +206,33 @@ def test_cli_mutar_spec_sem_ia_e_aprovar_suite(app_python: Path, capsys) -> None
     assert main(["--projeto", str(app_python), "aprovar-suite", "--por", "Pessoa Fixture"]) == 0
     assert main(["--projeto", str(app_python), "mutar-spec", "--sem-ia"]) == 0
     assert "Mutação da spec (oficial)" in capsys.readouterr().out
+
+
+def test_rastreabilidade_liga_testes_sem_id_no_nome_e_avisa_quando_inferida(
+    app_python: Path,
+) -> None:
+    _setup(app_python)
+    (app_python / "tests/sdqe/test_projeto.py").write_text(
+        "from app.estoque import reservar\n\n\ndef test_reserva_do_estoque_inteiro():\n"
+        "    assert reservar(5, 5) is True\n",
+        encoding="utf-8",
+    )
+    _write(
+        app_python,
+        ".sdqe/rastreabilidade.json",
+        {
+            "links": [
+                {
+                    "test": "test_reserva_do_estoque_inteiro",
+                    "criteria": ["CA-002"],
+                    "origin": "inferida",
+                    "author": "fixture",
+                }
+            ]
+        },
+    )
+    project = Project.load(app_python)
+    report = run_spec_mutations(project, _adapter(app_python), SpecMutationConfig(), None)
+    killed = _by_id(report.mutants)["SM-CA-002-0a3e7deb"]
+    assert any("test_reserva_do_estoque_inteiro" in t for t in killed.killing_tests)
+    assert "sem aprovação humana" in report.traceability_note

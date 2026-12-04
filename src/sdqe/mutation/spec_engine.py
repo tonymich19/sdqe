@@ -41,6 +41,7 @@ from sdqe.contracts.spec_mutation import (
     SpecMutationReport,
     SpecOperator,
     SuiteApproval,
+    TraceabilityFile,
 )
 from sdqe.llm.claude_cli import LLMError, StructuredLLM
 from sdqe.mutation.engine import (
@@ -371,8 +372,34 @@ def _load_impls(path: Path) -> tuple[dict[str, FileImplementation], StepError | 
     return {i.mutant_id: i for i in data.implementations}, None
 
 
-def _criterion_map(report: ExecutionReport) -> dict[str, list[str]]:
-    return {r.test_id: list(r.criterion_ids) for r in report.results}
+def _criterion_map(
+    report: ExecutionReport, links: TraceabilityFile | None = None
+) -> dict[str, list[str]]:
+    out = {r.test_id: list(r.criterion_ids) for r in report.results}
+    for link in links.links if links else []:
+        for tid, cids in out.items():
+            if link.test in tid:
+                cids += [c for c in link.criteria if c not in cids]
+    return out
+
+
+def load_traceability(path: Path) -> tuple[TraceabilityFile | None, str, StepError | None]:
+    base = "pelo ID do critério no nome do teste"
+    if not path.is_file():
+        return None, base, None
+    try:
+        data = TraceabilityFile.model_validate_json(path.read_text(encoding="utf-8"))
+    except ValidationError as exc:
+        err = StepError(step=STEP, code="rastreabilidade_invalida", message=str(exc)[:500])
+        return None, base, err
+    inferred = sorted({e.author for e in data.links if e.origin == "inferida"})
+    note = f"{base} e por {len(data.links)} ligação(ões) do arquivo de rastreabilidade"
+    if inferred:
+        note += (
+            f"; ligações inferidas (sem aprovação humana) por {', '.join(inferred)}: "
+            "o resultado depende delas"
+        )
+    return data, note, None
 
 
 def _evaluate(
@@ -385,6 +412,7 @@ def _evaluate(
     impls: dict[str, FileImplementation],
     eq: dict[str, Equivalence],
     llm: StructuredLLM | None,
+    links: TraceabilityFile | None = None,
 ) -> SpecMutantResult:
     start = time.monotonic()
     mutated_spec = mutated_spec_text(spec_text, mutant)
@@ -395,6 +423,10 @@ def _evaluate(
             {**head, **kw, "duration_s": time.monotonic() - start}
         )
 
+    # Antes de gastar IA: sem teste do critério que passe na linha de base, não há o que medir.
+    early = classify(mutant, _outcomes(baseline), _criterion_map(baseline, links), baseline, None)
+    if early.get("invalid_reason") in (InvalidReason.SEM_TESTE, InvalidReason.FALHA_PREEXISTENTE):
+        return done(implementation_origin="nenhuma", **early)
     claim: str | None = None
     if mutant.id in impls:
         fi = impls[mutant.id]
@@ -459,7 +491,7 @@ def _evaluate(
                 )
         report = runner.run(copy, project.test_paths)
     verdict = classify(
-        mutant, _outcomes(baseline), _criterion_map(baseline), report, eq.get(mutant.id)
+        mutant, _outcomes(baseline), _criterion_map(baseline, links), report, eq.get(mutant.id)
     )
     if verdict.get("status") is None and not verdict.get("evidence"):
         verdict["evidence"] = "sem classificação"
@@ -498,6 +530,9 @@ def run_spec_mutations(
     eq, eq_err = load_equivalences(project.inside(cfg.equivalences))
     if eq_err:
         errors.append(eq_err.model_copy(update={"step": STEP}))
+    links, trace_note, trace_err = load_traceability(project.inside(cfg.traceability))
+    if trace_err:
+        errors.append(trace_err)
     runner = adapter.with_restricted_env().with_timeout(cfg.timeout_s)
     with temporary_copy(project.root, adapter.ignored_dirs()) as copy:
         baseline = runner.run(copy, tests_rels)
@@ -506,7 +541,9 @@ def run_spec_mutations(
     errors += sel_errors
     for m in mutants:
         try:
-            results.append(_evaluate(project, adapter, cfg, m, spec_text, baseline, impls, eq, llm))
+            results.append(
+                _evaluate(project, adapter, cfg, m, spec_text, baseline, impls, eq, llm, links)
+            )
         except (LLMError, ValueError, OSError) as exc:
             errors.append(
                 StepError(
@@ -547,6 +584,7 @@ def run_spec_mutations(
         source_sha256=before[2],
         suite=suite,  # type: ignore[arg-type]
         suite_note=suite_note,
+        traceability_note=trace_note,
         max_per_requirement=cfg.max_per_requirement,
         baseline_passed=passed,
         baseline_not_passed=sorted(set(_outcomes(baseline)) - set(passed)),

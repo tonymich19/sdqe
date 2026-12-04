@@ -121,6 +121,7 @@ class SpecMutationReport(Envelope):
     source_sha256: str
     suite: Literal["oficial", "experimental"]
     suite_note: str
+    traceability_note: str = "pelo ID do critério no nome do teste"
     max_per_requirement: int
     baseline_passed: list[str]
     baseline_not_passed: list[str]
@@ -134,6 +135,20 @@ class SpecMutationReport(Envelope):
     score_display: str
     originals_intact: bool
     errors: list[StepError] = Field(default_factory=list)
+
+
+class TraceEntry(_Strict):
+    """Liga testes que não têm o ID do critério no nome (ex.: suíte própria do projeto)."""
+
+    test: str = Field(min_length=3, description="trecho do ID do teste (test_id contém este texto)")
+    criteria: list[str] = Field(min_length=1)
+    origin: Literal["pessoa", "inferida"]
+    author: str = Field(min_length=1)
+
+
+class TraceabilityFile(_Strict):
+    schema_version: Literal["1.0"] = "1.0"
+    links: list[TraceEntry] = []
 
 
 class SuiteApproval(_Strict):
@@ -154,3 +169,4 @@ class SpecMutationConfig(BaseModel):
     implementations: str = ".sdqe/mutantes-spec.json"
     equivalences: str = ".sdqe/equivalencias-spec.json"
     suite_approval: str = ".sdqe/suite-oficial.json"
+    traceability: str = ".sdqe/rastreabilidade.json"

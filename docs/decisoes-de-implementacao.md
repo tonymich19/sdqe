@@ -167,7 +167,12 @@ mutação de código, que pergunta o mesmo sobre o código.
   teste mudar, volta a ser experimental.
 - Isolamento: hash da spec, dos testes e do código antes e depois; os testes rodam numa cópia
   com o ambiente sem variáveis de nome de segredo (`restricted_env`).
-- Limite conhecido: a ligação teste → critério depende do ID do critério no nome do teste.
+- Rastreabilidade: o teste se liga ao critério pelo ID no nome do teste. Para suítes sem o
+  ID no nome (por exemplo, a suíte própria do projeto), `.sdqe/rastreabilidade.json` liga
+  trechos do ID do teste a critérios, com origem `pessoa` ou `inferida`. Ligações inferidas
+  aparecem no relatório como dependência sem aprovação humana.
+- Antes de pedir implementação à IA, o mutante sem teste do critério que passe na linha de
+  base já sai como Invalid, sem gastar chamada.
 
 ## 7. Segurança, integridade e falhas
 

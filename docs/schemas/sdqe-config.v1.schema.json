@@ -272,6 +272,11 @@
           "default": ".sdqe/suite-oficial.json",
           "title": "Suite Approval",
           "type": "string"
+        },
+        "traceability": {
+          "default": ".sdqe/rastreabilidade.json",
+          "title": "Traceability",
+          "type": "string"
         }
       },
       "title": "SpecMutationConfig",
@@ -368,7 +373,8 @@
         "timeout_s": 120.0,
         "implementations": ".sdqe/mutantes-spec.json",
         "equivalences": ".sdqe/equivalencias-spec.json",
-        "suite_approval": ".sdqe/suite-oficial.json"
+        "suite_approval": ".sdqe/suite-oficial.json",
+        "traceability": ".sdqe/rastreabilidade.json"
       }
     },
     "llm": {

@@ -139,6 +139,12 @@ def test_ambiente_restrito_remove_segredos_e_mantem_o_resto() -> None:
     from sdqe.adapters.base import restricted_env
 
     env = restricted_env(
-        {"PATH": "/bin", "ANTHROPIC_API_KEY": "x", "GH_TOKEN": "y", "HOME": "/h", "DB_PASSWORD": "z"}
+        {
+            "PATH": "/bin",
+            "ANTHROPIC_API_KEY": "x",
+            "GH_TOKEN": "y",
+            "HOME": "/h",
+            "DB_PASSWORD": "z",
+        }
     )
     assert env == {"PATH": "/bin", "HOME": "/h"}

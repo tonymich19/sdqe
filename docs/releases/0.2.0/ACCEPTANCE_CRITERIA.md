@@ -54,15 +54,15 @@ O formato da tabela é lido por `scripts/verificar_rastreabilidade.py`: não mud
 | AC-082 | REQ-10 | Divergência material registra as duas avaliações e o motivo, preserva obrigações independentes e manda o resto para pessoa | U,M | planejado:tests/unit/test_revisor.py::test_divergencia_vai_para_pessoa |
 | AC-083 | REQ-10 | Concordância entre revisões não vira aprovação humana | U | planejado:tests/unit/test_revisor.py::test_concordancia_nao_e_aprovacao |
 | AC-084 | REQ-10 | Teto de chamadas respeitado, sem laço; custo, tokens e latência no manifest | U,M | planejado:tests/unit/test_revisor.py::test_teto_de_chamadas_e_custo |
-| AC-090 | REQ-11 | Achados com a mesma causa formam um grupo que preserva todos os membros | U | planejado:tests/unit/test_dedup.py::test_mesma_causa_agrupada |
-| AC-091 | REQ-11 | Problemas distintos com mesma categoria ou palavras parecidas não são fundidos | U | planejado:tests/unit/test_dedup.py::test_problemas_distintos_nao_fundidos |
-| AC-092 | REQ-11 | O relatório separa alertas brutos, causas únicas, critérios afetados e obrigações bloqueadas | U | planejado:tests/unit/test_dedup.py::test_contagens_separadas |
-| AC-100 | REQ-12 | Toda pergunta tem o que falta, por que impede, obrigações, decisão necessária e fonte | U,C | planejado:tests/unit/test_perguntas.py::test_pergunta_tem_os_cinco_campos |
-| AC-101 | REQ-12 | Nenhuma pergunta afirma valor como regra | U | planejado:tests/unit/test_perguntas.py::test_pergunta_nao_afirma_regra |
-| AC-102 | REQ-12 | Lacunas resolvidas pela mesma resposta viram uma pergunta | U | planejado:tests/unit/test_perguntas.py::test_perguntas_agrupadas |
-| AC-103 | REQ-12 | Resposta humana é decisão versionada; pergunta mudada invalida a decisão | U | planejado:tests/unit/test_perguntas.py::test_resposta_versionada |
-| AC-104 | REQ-12 | Rejeição já observável (estado, persistência, evento, HTTP...) não gera alerta de sinal da rejeição | U,M | planejado:tests/unit/test_perguntas.py::test_rejeicao_observavel_sem_alerta |
-| AC-105 | REQ-12 | Rejeição sem nenhum sinal observável continua gerando o alerta | U,M | planejado:tests/unit/test_perguntas.py::test_rejeicao_sem_sinal_gera_alerta |
+| AC-090 | REQ-11 | Achados com a mesma causa formam um grupo que preserva todos os membros | U | tests/unit/test_dedup.py::test_mesma_causa_agrupada |
+| AC-091 | REQ-11 | Problemas distintos com mesma categoria ou palavras parecidas não são fundidos | U | tests/unit/test_dedup.py::test_problemas_distintos_nao_fundidos |
+| AC-092 | REQ-11 | O relatório separa alertas brutos, causas únicas, critérios afetados e obrigações bloqueadas | U | tests/unit/test_dedup.py::test_contagens_separadas |
+| AC-100 | REQ-12 | Toda pergunta tem o que falta, por que impede, obrigações, decisão necessária e fonte | U,C | tests/unit/test_perguntas.py::test_pergunta_tem_os_cinco_campos |
+| AC-101 | REQ-12 | Nenhuma pergunta afirma valor como regra | U | tests/unit/test_perguntas.py::test_pergunta_nao_afirma_regra |
+| AC-102 | REQ-12 | Lacunas resolvidas pela mesma resposta viram uma pergunta | U | tests/unit/test_perguntas.py::test_perguntas_agrupadas |
+| AC-103 | REQ-12 | Resposta humana é decisão versionada; pergunta mudada invalida a decisão | U | tests/unit/test_perguntas.py::test_versao_muda_com_a_pergunta; planejado:tests/unit/test_perguntas.py::test_resposta_versionada |
+| AC-104 | REQ-12 | Rejeição já observável (estado, persistência, evento, HTTP...) não gera alerta de sinal da rejeição | U,M | tests/unit/test_perguntas.py::test_rejeicao_observavel_sem_alerta |
+| AC-105 | REQ-12 | Rejeição sem nenhum sinal observável continua gerando o alerta | U,M | tests/unit/test_perguntas.py::test_rejeicao_sem_sinal_gera_alerta |
 | AC-110 | REQ-13 | Extensão e maturidade da cobertura são campos separados | C | planejado:tests/unit/test_cobertura_obrigacoes.py::test_extensao_e_maturidade_separadas |
 | AC-111 | REQ-13 | 3 obrigações, 2 verificadas e 1 bloqueada dão critério parcial, nunca integral | U | planejado:tests/unit/test_cobertura_obrigacoes.py::test_parcial_nunca_vira_integral |
 | AC-112 | REQ-13 | Obrigações bloqueadas ficam no denominador | U | planejado:tests/unit/test_cobertura_obrigacoes.py::test_bloqueadas_no_denominador |

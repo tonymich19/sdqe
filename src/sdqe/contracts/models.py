@@ -219,6 +219,55 @@ class CriterionDecision(_Strict):
     reasons: list[str] = []
 
 
+class QuestionSource(_Strict):
+    source_id: str
+    line: int | None = Field(default=None, ge=1)
+    excerpt: str
+
+
+class ClarificationQuestion(_Strict):
+    """Pergunta específica para a pessoa (REQ-12). Nunca afirma valor como regra."""
+
+    id: str = Field(description="QS-<hash8 da causa>; estável enquanto a causa for a mesma")
+    version: str = Field(description="Muda quando a pergunta muda; resposta antiga não vale")
+    group_key: str
+    missing: str = Field(description="O que está indefinido")
+    why: str = Field(description="Por que impede a validação")
+    decision_needed: str
+    criteria: list[str]
+    obligations: list[str]
+    alert_ids: list[str] = []
+    problem_codes: list[str] = []
+    source: QuestionSource
+    hypotheses: list[str] = Field(
+        default=[], description="Textos da IA, sempre marcados como hipótese, nunca como regra"
+    )
+    status: Literal["aberta", "respondida"] = "aberta"
+
+
+class CauseGroup(_Strict):
+    """Achados com a mesma causa (REQ-11). Agrupar não muda nenhuma decisão."""
+
+    id: str
+    key: str
+    code: str
+    severity: Severity | None = None
+    criteria: list[str]
+    obligations: list[str]
+    alert_ids: list[str] = []
+    problem_codes: list[str] = []
+    terms: list[str] = []
+    question_id: str | None = None
+
+
+class SemanticSummary(_Strict):
+    raw_alerts: int
+    unique_causes: int
+    affected_criteria: int
+    blocked_obligations: int
+    pending_obligations: int
+
+
 class AnalysisReport(Envelope):
     schema_version: AnalysisSchemaVersion = "1.0"  # type: ignore[assignment]
     kind: Literal["analysis"] = "analysis"
@@ -262,6 +311,9 @@ class AnalysisReport(Envelope):
     not_applicable_criteria: list[str] = []
     semantic_problems: list[SemanticProblem] = []
     decision_rules_version: str | None = None
+    questions: list[ClarificationQuestion] = []
+    cause_groups: list[CauseGroup] = []
+    semantic_summary: SemanticSummary | None = None
 
 
 # ---------------------------------------------------------------- Agente 1: PRD

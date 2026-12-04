@@ -76,6 +76,8 @@ def apply_profile(
             source="estrutural",
         )
         alerts = report.alerts if prof.functional_checks else []
+        if not prof.functional_checks:
+            update |= {"questions": [], "cause_groups": []}
         reason = "tipo_fora_do_escopo"
         update |= {
             "criterion_decisions": [

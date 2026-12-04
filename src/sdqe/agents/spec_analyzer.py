@@ -57,6 +57,7 @@ from sdqe.semantica import (
     decide,
 )
 from sdqe.semantica.motor import not_applicable_alerts
+from sdqe.semantica.perguntas import build_questions
 from sdqe.spec.parser import ParseIssue, ParseResult
 
 _ISSUE_SEVERITY: dict[str, Severity] = {
@@ -298,6 +299,27 @@ SUBJECTIVE_MARKERS = re.compile(
 )
 
 
+# 0.2.0 (REQ-12.5, SEM-006): a rejeição já tem sinal observável escrito no critério; não se
+# pede outro. Sem nenhum desses, o detalhe do sinal da rejeição continua.
+OBSERVABLE_SIGNAL = re.compile(
+    r"\b(n[ãa]o\s+(deve|devem|pode|podem|é|são|será|serão)\s+(ser\s+)?"
+    r"(gravad|salv|persistid|criad|registrad|alterad|enviad|cobrad|aceit)\w*"
+    r"|http\s*\d{3}|status\s*(code\s*)?\d{3}|código\s+(de\s+)?(erro|retorno|status)"
+    r"|(status|estado|situação|state)\b[^.;]{0,40}\b[A-Z][A-Z0-9_]{2,}\b"
+    r"|fica(r|m)?\s+[A-Z][A-Z0-9_]{2,}\b"
+    r"|desabilitad\w*|bloquead\w*|indispon[íi]ve\w*|ocult[oa]s?"
+    r"|mensagem|aviso|alerta|evento|log\b|auditoria"
+    r"|permanece\w*|continua\w*\s+(inalterad|igual|com)\w*"
+    r"|not\s+(be\s+)?(saved|persisted|created|stored|charged)|error message|message"
+    r"|disabled|event\b|status code)",
+    re.IGNORECASE,
+)
+
+
+def has_observable_signal(text: str) -> bool:
+    return OBSERVABLE_SIGNAL.search(text) is not None
+
+
 def is_subjective(term: str) -> bool:
     return SUBJECTIVE_MARKERS.search(term) is not None
 
@@ -434,7 +456,7 @@ def _checks_to_findings(
                     **base,
                 )
             )
-        if chk.rejection_signal == "nao_fixado":
+        if chk.rejection_signal == "nao_fixado" and not has_observable_signal(crit.text):
             out.append(
                 SemanticFinding(
                     category="detalhe_em_aberto",
@@ -1123,7 +1145,11 @@ def analyze(
         semantic_ran=semantic == "executada",
     )
     blocked, blocked_criteria = _apply_decisions(doc, numbered, decisions)
+    causes, questions, summary = build_questions(doc, numbered, decisions)
     return AnalysisReport(
+        questions=questions,
+        cause_groups=causes,
+        semantic_summary=summary,
         schema_version="1.2",
         obligations=decisions.obligations,
         criterion_decisions=decisions.criteria,

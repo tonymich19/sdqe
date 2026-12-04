@@ -78,6 +78,192 @@
       "title": "Alert",
       "type": "object"
     },
+    "CauseGroup": {
+      "additionalProperties": false,
+      "description": "Achados com a mesma causa (REQ-11). Agrupar não muda nenhuma decisão.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Criteria",
+          "type": "array"
+        },
+        "obligations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Obligations",
+          "type": "array"
+        },
+        "alert_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Alert Ids",
+          "type": "array"
+        },
+        "problem_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Problem Codes",
+          "type": "array"
+        },
+        "terms": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Terms",
+          "type": "array"
+        },
+        "question_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Id"
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "code",
+        "criteria",
+        "obligations"
+      ],
+      "title": "CauseGroup",
+      "type": "object"
+    },
+    "ClarificationQuestion": {
+      "additionalProperties": false,
+      "description": "Pergunta específica para a pessoa (REQ-12). Nunca afirma valor como regra.",
+      "properties": {
+        "id": {
+          "description": "QS-<hash8 da causa>; estável enquanto a causa for a mesma",
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "description": "Muda quando a pergunta muda; resposta antiga não vale",
+          "title": "Version",
+          "type": "string"
+        },
+        "group_key": {
+          "title": "Group Key",
+          "type": "string"
+        },
+        "missing": {
+          "description": "O que está indefinido",
+          "title": "Missing",
+          "type": "string"
+        },
+        "why": {
+          "description": "Por que impede a validação",
+          "title": "Why",
+          "type": "string"
+        },
+        "decision_needed": {
+          "title": "Decision Needed",
+          "type": "string"
+        },
+        "criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Criteria",
+          "type": "array"
+        },
+        "obligations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Obligations",
+          "type": "array"
+        },
+        "alert_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Alert Ids",
+          "type": "array"
+        },
+        "problem_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Problem Codes",
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/$defs/QuestionSource"
+        },
+        "hypotheses": {
+          "default": [],
+          "description": "Textos da IA, sempre marcados como hipótese, nunca como regra",
+          "items": {
+            "type": "string"
+          },
+          "title": "Hypotheses",
+          "type": "array"
+        },
+        "status": {
+          "default": "aberta",
+          "enum": [
+            "aberta",
+            "respondida"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "group_key",
+        "missing",
+        "why",
+        "decision_needed",
+        "criteria",
+        "obligations",
+        "source"
+      ],
+      "title": "ClarificationQuestion",
+      "type": "object"
+    },
     "CriterionDecision": {
       "additionalProperties": false,
       "properties": {
@@ -682,6 +868,38 @@
       "title": "PrdReference",
       "type": "object"
     },
+    "QuestionSource": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "excerpt"
+      ],
+      "title": "QuestionSource",
+      "type": "object"
+    },
     "SemanticProblem": {
       "additionalProperties": false,
       "description": "Validação determinística que não passou (REQ-08): sempre visível, nunca libera.",
@@ -717,6 +935,40 @@
         "message"
       ],
       "title": "SemanticProblem",
+      "type": "object"
+    },
+    "SemanticSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "raw_alerts": {
+          "title": "Raw Alerts",
+          "type": "integer"
+        },
+        "unique_causes": {
+          "title": "Unique Causes",
+          "type": "integer"
+        },
+        "affected_criteria": {
+          "title": "Affected Criteria",
+          "type": "integer"
+        },
+        "blocked_obligations": {
+          "title": "Blocked Obligations",
+          "type": "integer"
+        },
+        "pending_obligations": {
+          "title": "Pending Obligations",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "raw_alerts",
+        "unique_causes",
+        "affected_criteria",
+        "blocked_obligations",
+        "pending_obligations"
+      ],
+      "title": "SemanticSummary",
       "type": "object"
     },
     "Severity": {
@@ -1014,6 +1266,33 @@
       ],
       "default": null,
       "title": "Decision Rules Version"
+    },
+    "questions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ClarificationQuestion"
+      },
+      "title": "Questions",
+      "type": "array"
+    },
+    "cause_groups": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CauseGroup"
+      },
+      "title": "Cause Groups",
+      "type": "array"
+    },
+    "semantic_summary": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SemanticSummary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

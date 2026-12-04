@@ -26,6 +26,7 @@ _H1_H2 = re.compile(r"^#{1,2}\s")
 _FIELD = re.compile(r"^\s*[-*]\s*(?P<key>[^:]+):\s*(?P<value>.*)$")
 _QID = re.compile(r"\bPQ-RN-\d+-\d+\b")
 _RID = re.compile(r"\bRN-\d+\b")
+_QUOTE = re.compile(r"^(?:>\s?)+")
 
 
 @dataclass
@@ -88,7 +89,10 @@ def parse_prd(text: str, path: str) -> PrdDocument:
             current = None
             continue
         if current is not None and raw.strip():
-            current.lines.append((lineno, raw.strip()))
+            # Citações Markdown ("> nota do PO") fazem parte da regra; o marcador não.
+            text = _QUOTE.sub("", raw.strip())
+            if text:
+                current.lines.append((lineno, text))
     sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
     return PrdDocument(path=path, sha256=sha, rules=tuple(rules))
 

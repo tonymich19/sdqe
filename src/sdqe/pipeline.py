@@ -314,7 +314,12 @@ def run_cycle(  # noqa: PLR0915
         ctx.skip("generation")
 
     execution: ExecutionReport | None = None
-    if execute:
+    nothing_to_run = (
+        generation is not None
+        and not generation.files
+        and not any(project.inside(t).exists() for t in project.test_paths)
+    )
+    if execute and not nothing_to_run:
         execution = ctx.step("execution", lambda: test_executor.execute(project, adapter))
     else:
         ctx.skip("execution")

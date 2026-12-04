@@ -10,8 +10,10 @@ Fronteira (escolha de implementação):
   -> ``Warning``; sugestão de clareza -> ``Info``.
 * Alertas do modelo que citem requisitos ou critérios inexistentes são descartados e
   contados em ``errors``; a localização (linha) é sempre calculada pelo SDQE.
-* Um ``Critical`` bloqueia só o critério afetado; um ``Critical`` do requisito inteiro
-  (sem critérios, ID repetido, origem pendente no PRD) bloqueia todos os critérios dele.
+* Um ``Critical`` bloqueia só o critério afetado; um ``Critical`` estrutural do requisito
+  inteiro (sem critérios, ID repetido, origem pendente no PRD) bloqueia todos os critérios
+  dele. Uma lacuna semântica que não aponta critério vai para esclarecimento sem bloquear
+  os critérios existentes.
   Os demais critérios seguem (D08 redefinida pelo Tony em 04/12/2026).
 * Com PRD configurado, a spec também é comparada com o PRD (etapa 4): verificações
   programadas de origem e uma comparação feita pelo Claude Code CLI que aponta omissões,
@@ -498,8 +500,11 @@ def blocked_sets(doc: SpecDocument, alerts: list[Alert]) -> tuple[list[str], lis
             continue
         if a.location.criterion_id:
             crit_block.add(a.location.criterion_id)
-        else:
+        elif a.source != "semantica":
+            # Falha do requisito inteiro (sem critérios, ID repetido, origem pendente).
             req_block.add(a.location.requirement_id)
+        # Lacuna semântica sem critério apontado (ex.: "falta um critério para X") vai para
+        # esclarecimento, mas não bloqueia os critérios que já existem (pedido de 04/12).
     blocked_criteria: set[str] = set(crit_block)
     blocked_reqs: list[str] = []
     for r in doc.requirements:

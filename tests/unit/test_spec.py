@@ -193,3 +193,35 @@ def test_bloco_de_codigo_na_descricao_segue_para_a_analise() -> None:
     assert "RF-999" in req.description
     assert [c.id for c in req.criteria] == ["CA-001"]
     assert not res.issues
+
+
+def test_lacuna_semantica_sem_criterio_nao_bloqueia_os_criterios() -> None:
+    from sdqe.agents.spec_analyzer import blocked_sets
+    from sdqe.contracts import Alert, Location, Severity
+    from sdqe.spec.parser import parse_text
+
+    doc = parse_text(
+        "## RF-001 — X\n\n### Descrição\nx\n\n### Critérios de aceite\n- CA-001: a\n- CA-002: b\n"
+    ).document
+
+    def alert(source: str, ca: str | None) -> Alert:
+        return Alert(
+            id="AL-1",
+            severity=Severity.CRITICAL,
+            code="C",
+            message="m",
+            location=Location(requirement_id="RF-001", criterion_id=ca),
+            source=source,  # type: ignore[arg-type]
+        )
+
+    assert blocked_sets(doc, [alert("semantica", None)]) == ([], [])
+    assert blocked_sets(doc, [alert("semantica", "CA-002")]) == ([], ["CA-002"])
+    assert blocked_sets(doc, [alert("comparacao_prd", None)]) == (["RF-001"], ["CA-001", "CA-002"])
+
+
+def test_prd_ignora_marcador_de_citacao() -> None:
+    from sdqe.prd.parser import parse_prd
+
+    prd = parse_prd("## RN-001 — X\n> **Nota.** O preço\n> não muda.\n", "p.md")
+    assert prd.rules[0].text == "**Nota.** O preço\nnão muda."
+    assert prd.rules[0].locate("O preço não muda.") == 2

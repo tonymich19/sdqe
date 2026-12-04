@@ -249,7 +249,12 @@ def render_manual(
         "",
         f"- Requisito: {req.id} — {req.title}",
         f"- Critério: {crit.text}",
-        f"- Classificação proposta: manual — {plan.reason or ''}".rstrip(),
+        (
+            "- Classificação: manual, aprovada por pessoa"
+            if plan.approved_kind == "manual"
+            else f"- Classificação proposta: manual — {plan.reason or ''}".rstrip()
+        ),
+        *([f"- Motivo informado pelo gerador: {plan.reason}"] if plan.approved_kind else []),
         f"- Dependências: {'; '.join(plan.dependencies) or 'nenhuma informada'}",
         "",
         "## Condições iniciais",

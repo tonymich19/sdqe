@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sdqe"
-version = "0.1.2"
+version = "0.1.3"
 description = "SDQE: detector de problemas na especificação e na qualidade dos testes, para ciclos curtos de SDD."
 requires-python = ">=3.11"
 dependencies = ["pydantic>=2.7,<3"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.10"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.10", "jsonschema>=4"]
 
 [project.scripts]
 sdqe = "sdqe.cli:main"

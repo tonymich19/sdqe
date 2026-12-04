@@ -1,0 +1,342 @@
+{
+  "$defs": {
+    "Answers": {
+      "additionalProperties": false,
+      "description": "Respostas da IA às perguntas fixas, para um critério.",
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "result_excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Q1: trecho literal do resultado, ou null",
+          "title": "Result Excerpt"
+        },
+        "observable": {
+          "description": "Q2",
+          "enum": [
+            "sim",
+            "nao",
+            "parcial"
+          ],
+          "title": "Observable",
+          "type": "string"
+        },
+        "interface": {
+          "description": "Q3: interface principal",
+          "enum": [
+            "api",
+            "funcao",
+            "arquivo",
+            "ui_web",
+            "visual_ou_fisico",
+            "outro"
+          ],
+          "title": "Interface",
+          "type": "string"
+        },
+        "human_judgment": {
+          "description": "Q5",
+          "title": "Human Judgment",
+          "type": "boolean"
+        },
+        "human_judgment_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Human Judgment Reason"
+        },
+        "external_dependencies": {
+          "default": [],
+          "description": "Q6",
+          "items": {
+            "type": "string"
+          },
+          "title": "External Dependencies",
+          "type": "array"
+        },
+        "parts": {
+          "default": [],
+          "description": "Q7: partes, quando o critério mistura",
+          "items": {
+            "$ref": "#/$defs/Part"
+          },
+          "title": "Parts",
+          "type": "array"
+        },
+        "technical_limits": {
+          "default": [],
+          "description": "Q8: só limites de ambiente",
+          "items": {
+            "type": "string"
+          },
+          "title": "Technical Limits",
+          "type": "array"
+        },
+        "spec_gaps": {
+          "default": [],
+          "description": "informação que a spec não define (não muda a classe)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Spec Gaps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "result_excerpt",
+        "observable",
+        "interface",
+        "human_judgment"
+      ],
+      "title": "Answers",
+      "type": "object"
+    },
+    "Part": {
+      "additionalProperties": false,
+      "properties": {
+        "part": {
+          "description": "trecho do critério",
+          "minLength": 1,
+          "title": "Part",
+          "type": "string"
+        },
+        "observable_by_program": {
+          "title": "Observable By Program",
+          "type": "boolean"
+        },
+        "interface": {
+          "enum": [
+            "api",
+            "funcao",
+            "arquivo",
+            "ui_web",
+            "visual_ou_fisico",
+            "outro"
+          ],
+          "title": "Interface",
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "observable_by_program",
+        "interface"
+      ],
+      "title": "Part",
+      "type": "object"
+    },
+    "PartTrace": {
+      "additionalProperties": false,
+      "properties": {
+        "part": {
+          "title": "Part",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "automatico",
+            "manual"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "kind",
+        "reason"
+      ],
+      "title": "PartTrace",
+      "type": "object"
+    },
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
+      "type": "object"
+    },
+    "TestabilityDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "conceptual": {
+          "enum": [
+            "automatico",
+            "manual",
+            "hibrido",
+            "indeterminado"
+          ],
+          "title": "Conceptual",
+          "type": "string"
+        },
+        "current": {
+          "enum": [
+            "automatico",
+            "manual",
+            "hibrido",
+            "indeterminado"
+          ],
+          "title": "Current",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "adapter_reaches": {
+          "title": "Adapter Reaches",
+          "type": "boolean"
+        },
+        "parts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PartTrace"
+          },
+          "title": "Parts",
+          "type": "array"
+        },
+        "answers": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Answers"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "approved": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approved"
+        },
+        "approval_impact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approval Impact"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "conceptual",
+        "current",
+        "reasons",
+        "adapter_reaches"
+      ],
+      "title": "TestabilityDecision",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "testability",
+      "default": "testability",
+      "title": "Kind",
+      "type": "string"
+    },
+    "questions_version": {
+      "default": "4",
+      "title": "Questions Version",
+      "type": "string"
+    },
+    "adapter": {
+      "title": "Adapter",
+      "type": "string"
+    },
+    "decisions": {
+      "items": {
+        "$ref": "#/$defs/TestabilityDecision"
+      },
+      "title": "Decisions",
+      "type": "array"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StepError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "adapter",
+    "decisions"
+  ],
+  "title": "TestabilityReport",
+  "type": "object",
+  "$id": "sdqe/testability/1.0"
+}

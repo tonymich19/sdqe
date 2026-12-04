@@ -117,10 +117,17 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert exit_code(ctx, manifest) == 1  # há requisito bloqueado
     m = json.loads((ctx.run_dir / "manifest.json").read_text("utf-8"))
     assert m["kind"] == "run"
-    assert m["schema_version"] == "1.0"
+    assert m["schema_version"] == "1.1"  # 0.1.3: manifest com quality_gate (M1)
+    assert m["quality_gate"]["code"] == 1
     assert re.fullmatch(r"[0-9a-f]{64}", m["inputs"]["spec_sha256"])
     assert re.fullmatch(r"[0-9a-f]{64}", m["inputs"]["app_sha256"])
-    assert set(m["artifacts"]) == {"analysis", "generation", "execution", "coverage"}
+    assert set(m["artifacts"]) == {
+        "analysis",
+        "generation",
+        "execution",
+        "coverage",
+        "registros_humanos",
+    }
     assert m["steps"]["impact"] == "nao_aplicavel"  # primeiro ciclo
     text = summarize(ctx, manifest)
     assert "[Critical]" in text

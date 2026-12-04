@@ -1,0 +1,259 @@
+{
+  "$defs": {
+    "CriterionQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "tests": {
+          "title": "Tests",
+          "type": "integer"
+        },
+        "best_level": {
+          "anyOf": [
+            {
+              "enum": [
+                "gerado",
+                "executavel",
+                "passou",
+                "qualificado",
+                "aprovado_humano",
+                "oficial"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Best Level"
+        },
+        "qualified_tests": {
+          "title": "Qualified Tests",
+          "type": "integer"
+        },
+        "detects_violation": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detects Violation"
+        },
+        "partial_coverage": {
+          "title": "Partial Coverage",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "tests",
+        "best_level",
+        "qualified_tests",
+        "detects_violation",
+        "partial_coverage"
+      ],
+      "title": "CriterionQuality",
+      "type": "object"
+    },
+    "TestDefect": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "sem_assercao",
+            "assercao_tautologica",
+            "implementacao_como_oraculo",
+            "mock_do_comportamento_testado",
+            "sem_criterio",
+            "criterio_inexistente",
+            "instavel",
+            "nao_compila"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "detail"
+      ],
+      "title": "TestDefect",
+      "type": "object"
+    },
+    "TestQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "test_id": {
+          "title": "Test Id",
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "File"
+        },
+        "criterion_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Criterion Ids",
+          "type": "array"
+        },
+        "level": {
+          "enum": [
+            "gerado",
+            "executavel",
+            "passou",
+            "qualificado",
+            "aprovado_humano",
+            "oficial"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "defects": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TestDefect"
+          },
+          "title": "Defects",
+          "type": "array"
+        },
+        "runs": {
+          "default": [],
+          "description": "resultado de cada repetição",
+          "items": {
+            "type": "string"
+          },
+          "title": "Runs",
+          "type": "array"
+        },
+        "detects_violation": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None = sem dados de mutação para este teste",
+          "title": "Detects Violation"
+        },
+        "partial_coverage": {
+          "default": false,
+          "title": "Partial Coverage",
+          "type": "boolean"
+        },
+        "static_analysis": {
+          "default": "nao_feita",
+          "enum": [
+            "completa",
+            "heuristica",
+            "nao_feita"
+          ],
+          "title": "Static Analysis",
+          "type": "string"
+        },
+        "file_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "conteúdo qualificado; outro conteúdo perde a qualificação",
+          "title": "File Sha256"
+        }
+      },
+      "required": [
+        "test_id",
+        "file",
+        "criterion_ids",
+        "level"
+      ],
+      "title": "TestQuality",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "test_quality",
+      "default": "test_quality",
+      "title": "Kind",
+      "type": "string"
+    },
+    "repetitions": {
+      "title": "Repetitions",
+      "type": "integer"
+    },
+    "suite": {
+      "enum": [
+        "oficial",
+        "experimental"
+      ],
+      "title": "Suite",
+      "type": "string"
+    },
+    "tests": {
+      "items": {
+        "$ref": "#/$defs/TestQuality"
+      },
+      "title": "Tests",
+      "type": "array"
+    },
+    "criteria": {
+      "items": {
+        "$ref": "#/$defs/CriterionQuality"
+      },
+      "title": "Criteria",
+      "type": "array"
+    },
+    "level_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Level Counts",
+      "type": "object"
+    },
+    "notes": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "repetitions",
+    "suite",
+    "tests",
+    "criteria",
+    "level_counts"
+  ],
+  "title": "TestQualityReport",
+  "type": "object",
+  "$id": "sdqe/test-quality/1.0"
+}

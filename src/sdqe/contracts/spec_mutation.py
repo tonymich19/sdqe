@@ -204,10 +204,18 @@ class TraceEntry(_Strict):
     gaps: dict[str, str] = Field(
         default_factory=dict, description="Por critério: a parte que o teste não verifica"
     )
+    # RF-009 (hardening do M1): o que a pessoa revisou, gravado por ``sdqe rastrear``.
+    test_file: str | None = Field(default=None, description="arquivo do teste, relativo à raiz")
+    test_sha256: str | None = Field(default=None, description="sha256 do arquivo revisado")
+    criteria_sha256: dict[str, str] = Field(
+        default_factory=dict, description="hash de cada critério revisado (o de revisar-falha)"
+    )
 
 
 class TraceabilityFile(_Strict):
-    schema_version: Literal["1.0"] = "1.0"
+    schema_version: Literal["1.0", "1.1"] = Field(
+        default="1.0", description="1.1: entradas com test_file, test_sha256 e criteria_sha256"
+    )
     links: list[TraceEntry] = []
 
 

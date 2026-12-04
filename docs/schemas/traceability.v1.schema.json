@@ -1,0 +1,125 @@
+{
+  "$defs": {
+    "TraceEntry": {
+      "additionalProperties": false,
+      "description": "Liga testes que não têm o ID do critério no nome (ex.: suíte própria do projeto).",
+      "properties": {
+        "test": {
+          "description": "trecho do ID do teste (test_id contém este texto)",
+          "minLength": 3,
+          "title": "Test",
+          "type": "string"
+        },
+        "criteria": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Criteria",
+          "type": "array"
+        },
+        "origin": {
+          "enum": [
+            "pessoa",
+            "inferida"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "author": {
+          "minLength": 1,
+          "title": "Author",
+          "type": "string"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "enum": [
+              "completa",
+              "parcial",
+              "sem_cobertura",
+              "indeterminada"
+            ],
+            "type": "string"
+          },
+          "description": "Por critério: o que as ASSERÇÕES do teste verificam (não o nome do teste nem o código executado). Ausente = indeterminada. 'sem_cobertura' (roda mas não verifica) não conta como teste do critério",
+          "title": "Coverage",
+          "type": "object"
+        },
+        "gaps": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Por critério: a parte que o teste não verifica",
+          "title": "Gaps",
+          "type": "object"
+        },
+        "test_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "arquivo do teste, relativo à raiz",
+          "title": "Test File"
+        },
+        "test_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "sha256 do arquivo revisado",
+          "title": "Test Sha256"
+        },
+        "criteria_sha256": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "hash de cada critério revisado (o de revisar-falha)",
+          "title": "Criteria Sha256",
+          "type": "object"
+        }
+      },
+      "required": [
+        "test",
+        "criteria",
+        "origin",
+        "author"
+      ],
+      "title": "TraceEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "description": "1.1: entradas com test_file, test_sha256 e criteria_sha256",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "links": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TraceEntry"
+      },
+      "title": "Links",
+      "type": "array"
+    }
+  },
+  "title": "TraceabilityFile",
+  "type": "object",
+  "$id": "sdqe/traceability/1.0"
+}

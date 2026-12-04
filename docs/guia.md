@@ -161,6 +161,7 @@ Requisitos `RF-NNN` ou `RNF-NNN`; critérios `CA-NNN`, únicos no arquivo. O for
 - `app_context` diz *como* chamar o código (módulos, funções, rotas). *O que* esperar vem sempre dos critérios.
 - `executable` aponta o Python (ou Node) que tem as dependências da aplicação.
 - `test_paths` define o que roda na execução e nas mutações. Sem ele, vale `generated_tests_dir`.
+- `data_origin` (opcional, 0.1.3): `real` ou `simulado`. Vai para o manifest e para os indicadores. Ausente, fica `nao_declarada`; o SDQE nunca presume `real`. As demos declaram `simulado`.
 
 ### Qualquer outra linguagem: integração `comando`
 
@@ -219,8 +220,12 @@ Todos aceitam `--projeto <pasta>` antes do comando (padrão: pasta atual). Lista
 | `sdqe benchmark --execucoes N --paralelo K` | estabilidade da análise em N execuções independentes |
 | `sdqe normalizar-alertas arquivos...` | agrupa termos equivalentes entre execuções |
 | `sdqe divergencias` | histórico de divergências do motor de decisão |
+| `sdqe revisar-falha CA-001 --origem codigo\|teste\|spec --por "Nome" --motivo "..."` | registra a origem de uma falha confirmada por pessoa; vale enquanto critério, teste e código não mudarem |
+| `sdqe rastrear TESTE --criterio CA-001 --cobertura completa\|parcial\|sem_cobertura --por "Nome"` | registra o que as asserções do teste verificam, com os hashes do teste e dos critérios; vale enquanto eles não mudarem |
+| `sdqe indicadores [--saida ARQ]` | gera o documento `indicators.v1` (`.sdqe/indicadores/indicators.v1.json`) a partir das execuções gravadas |
+| `sdqe indicadores --verificar ARQ` | confere schema, regras do contrato e integridade das evidências de um documento já gravado (0 ok, 1 violação, 2 documento inválido) |
 
-Códigos de saída: 0 sem problemas; 1 problema de qualidade (Critical, teste falhando, critério sem teste, classificação sem aprovação, resultado manual sem evidência e, com `--exigir-oficial`, critério sem teste oficial ou cobertura não medida); 2 execução incompleta (alguma etapa `falhou`, `parcial` ou `bloqueado`, inclusive IA interrompida por isolamento ou versão do CLI, geração toda rejeitada e execução sem nenhum teste). `sdqe diagnosticar`: 0 isolada, 1 violada, inconclusiva ou bloqueada (inclui versão do CLI não validada), 2 CLI ausente ou sem login;
+O código de saída sai do Quality Gate, gravado também no bloco `quality_gate` do `manifest.json` (código, status, perfil e motivos, cada um com `code`, `artifact` e `items`). Códigos de saída: 0 sem problemas; 1 problema de qualidade (Critical, teste falhando, critério sem teste, classificação sem aprovação, resultado manual sem evidência e, com `--exigir-oficial`, critério sem teste oficial ou cobertura não medida); 2 execução incompleta (alguma etapa `falhou`, `parcial` ou `bloqueado`, inclusive IA interrompida por isolamento ou versão do CLI, geração toda rejeitada e execução sem nenhum teste). `sdqe diagnosticar`: 0 isolada, 1 violada, inconclusiva ou bloqueada (inclui versão do CLI não validada), 2 CLI ausente ou sem login;
 
 Estados das etapas no `manifest.json`: `ok` (concluída), `falhou` (tentou e não conseguiu), `parcial` (concluída com parte falha), `bloqueado` (impedida antes de executar: isolamento, versão do CLI ou etapa anterior), `pulado` (desligada pelo comando, por exemplo `--sem-ia`) e `nao_aplicavel` (não se aplica, por exemplo o impacto no primeiro ciclo). A execução fica `incompleta` se alguma etapa estiver `falhou`, `parcial` ou `bloqueado`.
 
@@ -228,7 +233,7 @@ Origem da cobertura: **não medida** (nenhum teste executado), **experimental** 
 
 ## Artefatos
 
-Cada execução grava em `.sdqe/runs/<id>/` um `manifest.json` (hashes da spec, do código e dos testes, commit, estado `completa` ou `incompleta`, build do SDQE, chamadas à IA com modelo efetivo, tokens e custo estimado por etapa, veredito de isolamento da IA com versão do CLI, flags e nomes das variáveis repassadas) e um JSON por etapa (`analysis.json`, `execution.json`, `coverage.json`, `spec_mutation.json`...). Os schemas estão em `docs/schemas/`. Benchmarks ficam em `.sdqe/benchmarks/`. Propostas de testes experimentais ficam em `.sdqe/propostas-testes/` e nunca entram sozinhas na suíte.
+Cada execução grava em `.sdqe/runs/<id>/` um `manifest.json` (hashes da spec, do código e dos testes, commit, estado `completa` ou `incompleta`, build do SDQE, chamadas à IA com modelo efetivo, tokens e custo estimado por etapa, veredito de isolamento da IA com versão do CLI, flags e nomes das variáveis repassadas) e um JSON por etapa (`analysis.json`, `execution.json`, `coverage.json`, `spec_mutation.json`...). Os schemas estão em `docs/schemas/`. Na 0.1.3, `manifest.json` e `mutation.json` passaram a `schema_version` `1.1`; a 0.1.2 não lê esses arquivos (veja `docs/compatibilidade.md`). O ciclo grava também `registros_humanos.json` (revisões de falha com a validade de cada uma e a rastreabilidade como estava na execução). Benchmarks ficam em `.sdqe/benchmarks/`. Propostas de testes experimentais ficam em `.sdqe/propostas-testes/` e nunca entram sozinhas na suíte.
 
 ## Severidades
 
@@ -353,6 +358,9 @@ Abra uma issue no repositório ou envie para o responsável pelo projeto com:
 ## Documentos
 
 - `CHANGELOG.md`: mudanças por versão.
+- `docs/indicadores.md`: camada de indicadores (`sdqe indicadores`, contrato `indicators.v1`, regras e limitações).
+- `docs/compatibilidade.md`: o que a 0.1.3 lê e o que leitores 1.0 rejeitam.
+- `docs/evidencias/encerramento-m1.md`: resultados finais e pendências conhecidas do M1.
 - `docs/mudancas-0.1.2.md`: defeitos corrigidos na 0.1.2, com o teste de regressão de cada um.
 - `docs/evidencias/validacao-0.1.2.md`: validações reais da 0.1.2 (CLI real, demos, ZIP).
 - `docs/fluxo.md`: o fluxo com PRD opcional, etapa por etapa.

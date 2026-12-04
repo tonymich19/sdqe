@@ -17,10 +17,23 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sdqe import alert_normalization, approvals, benchmark, decision_log, golden
+from pydantic import ValidationError
+
+from sdqe import (
+    __version__,
+    alert_normalization,
+    approvals,
+    benchmark,
+    decision_log,
+    failure_reviews,
+    golden,
+    indicadores,
+    rastreabilidade,
+)
 from sdqe.adapters import REGISTRY
 from sdqe.agents import test_quality
 from sdqe.build_info import version_text
+from sdqe.contracts.indicators import IndicatorsDocument, dump, rule_violations
 from sdqe.contracts.spec_mutation import SuiteApproval
 from sdqe.llm import isolamento, registro
 from sdqe.llm.claude_cli import ISOLATION_CODES, ClaudeCLI, diagnose, from_config
@@ -37,11 +50,11 @@ from sdqe.pipeline import (
     run_testability_only,
     summarize,
 )
-from sdqe.project import CONFIG_NAME, ConfigError, LLMConfig, Project
+from sdqe.project import CONFIG_NAME, ConfigError, LLMConfig, Project, input_versions
 from sdqe.spec.parser import parse_file
 
 
-def _parser() -> argparse.ArgumentParser:
+def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     p = argparse.ArgumentParser(prog="sdqe", description=__doc__.splitlines()[0])
     p.add_argument("--version", action="version", version=version_text())
     p.add_argument("--projeto", type=Path, default=Path("."), help="raiz da aplicação avaliada")
@@ -111,6 +124,26 @@ def _parser() -> argparse.ArgumentParser:
         type=Path,
         help="copia o log de depuração da sessão sintética (pode conter dados do ambiente)",
     )
+    rf = sub.add_parser(
+        "revisar-falha", help="registra a origem confirmada por pessoa de uma falha do critério"
+    )
+    rf.add_argument("criterio", help="ID do critério com falha no último ciclo, ex.: CA-001")
+    rf.add_argument("--origem", required=True, choices=["codigo", "teste", "spec"])
+    rf.add_argument("--por", required=True, help="pessoa que revisou")
+    rf.add_argument("--motivo", required=True, help="o que a pessoa verificou")
+    rt = sub.add_parser(
+        "rastrear",
+        help="registra a revisão humana das asserções de um teste, com os hashes revisados",
+    )
+    rt.add_argument("teste", help="ID do teste, ex.: tests/x.py::test_ca_001")
+    rt.add_argument("--criterio", required=True, action="append", help="ID do critério")
+    rt.add_argument("--cobertura", required=True, choices=["completa", "parcial", "sem_cobertura"])
+    rt.add_argument("--por", required=True, help="pessoa que revisou as asserções")
+    ind = sub.add_parser(
+        "indicadores", help="gera o documento indicators.v1 a partir das execuções gravadas"
+    )
+    ind.add_argument("--saida", type=Path, help="arquivo de saída (padrão: .sdqe/indicadores/)")
+    ind.add_argument("--verificar", type=Path, help="verifica um documento já gravado")
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
@@ -160,6 +193,95 @@ def _approve(root: Path, args: argparse.Namespace) -> int:
     for r in records:
         what = f"corrigida de {r.proposed} para {r.decided}" if r.corrected else r.decided
         print(f"{r.criterion_id}: classificação {what}, registrada por {r.approved_by}")
+    return 0
+
+
+def _indicators(root: Path, out: Path | None, check: Path | None) -> int:
+    """Gera (ou verifica) o documento indicators.v1. Códigos: 0 ok; 1 violação de integridade
+    no --verificar; 2 documento inválido ou violação ao gerar (nada é gravado)."""
+    if check is not None:
+        try:
+            data = json.loads(check.read_text(encoding="utf-8"))
+            IndicatorsDocument.model_validate(data)
+        except (OSError, ValueError) as exc:
+            loc = exc.errors()[0]["loc"] if isinstance(exc, ValidationError) else ()
+            msg = exc.errors()[0]["msg"] if isinstance(exc, ValidationError) else str(exc)
+            print(f"documento_invalido /{'/'.join(str(p) for p in loc)}: {msg}")
+            return 2
+        rules = rule_violations(data)
+        for ptr, msg in rules:
+            print(f"documento_invalido {ptr}: {msg}")
+        if rules:
+            return 2
+        bad = indicadores.verificar(data, root.resolve())
+        for v in bad:
+            print(v.line())
+        print("Integridade: " + (f"{len(bad)} violação(ões)" if bad else "sem violações"))
+        return 1 if bad else 0
+    reference: dict[str, str | None] | None = None
+    spec_ids: set[str] | None = None
+    origin: str | None = None
+    try:
+        project = Project.load(root)
+        doc = parse_file(project.spec_path).document
+        inputs = input_versions(project, doc.sha256).model_dump()
+        reference = {k: v for k, v in inputs.items() if k.endswith("_sha256")}
+        spec_ids = {c.id for _, c in doc.all_criteria()} | {r.id for r in doc.requirements}
+        origin = project.config.data_origin
+    except (ConfigError, OSError):
+        print("Aviso: arquivos do projeto inacessíveis; referência = último ciclo gravado")
+    result = indicadores.calcular(
+        root.resolve(), reference=reference, spec_ids=spec_ids, data_origin=origin,
+        generator_version=__version__,
+    )  # fmt: skip
+    data = dump(result)
+    problems = [f"documento_invalido {p}: {m}" for p, m in rule_violations(data)]
+    problems += [v.line() for v in indicadores.verificar(data, root.resolve())]
+    if problems:
+        print("\n".join(problems))
+        print("Documento não gravado: há violação de integridade ou de contrato")
+        return 2
+    path = out or root / ".sdqe" / "indicadores" / "indicators.v1.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(indicadores.canonical_json(result), encoding="utf-8")
+    for i in data["indicators"].values():
+        value = i["metric"]["display"]
+        print(
+            f"{i['label']}: {value} · {i['classification'] or 'sem classificação'} · "
+            f"{i['availability']} · {i['freshness'] or '-'}"
+        )
+    snap = data["snapshot"]
+    print(
+        f"Snapshot: consistente={snap['temporal']['consistent']}, "
+        f"completo={snap['completeness']['complete']}, "
+        f"Critical sem resolução={len(snap['quality']['unresolved_critical'])}"
+    )
+    print(f"Documento: {path}")
+    return 0
+
+
+def _review_failure(root: Path, args: argparse.Namespace) -> int:
+    """Comando humano: confirma a origem de uma falha (código, teste ou spec)."""
+    project = Project.load(root)
+    doc = parse_file(project.spec_path).document
+    recs = failure_reviews.review(project, doc, args.criterio, args.origem, args.por, args.motivo)
+    for r in recs:
+        print(
+            f"{r.criterion_id}: falha de {r.item} revisada por {r.reviewed_by}, origem "
+            f"{r.confirmed_origin}; vale enquanto critério, teste e código não mudarem."
+        )
+    return 0
+
+
+def _trace(root: Path, args: argparse.Namespace) -> int:
+    """Comando humano: registra o que as asserções de um teste verificam (RF-009)."""
+    project = Project.load(root)
+    doc = parse_file(project.spec_path).document
+    e = rastreabilidade.rastrear(project, doc, args.teste, args.criterio, args.cobertura, args.por)
+    print(
+        f"{e.test}: asserções revisadas por {e.author} ({', '.join(e.criteria)}, "
+        f"{args.cobertura}); vale enquanto o teste e os critérios não mudarem."
+    )
     return 0
 
 
@@ -281,6 +403,8 @@ def main(argv: list[str] | None = None) -> int:
         return _diagnose(root, args)
     if args.cmd == "benchmark":
         return _benchmark(root, args.execucoes, args.paralelo)
+    if args.cmd == "indicadores":
+        return _indicators(root, args.saida, args.verificar)
     if args.cmd == "divergencias":
         project = Project.load(root)
         history = decision_log.read(project.state_dir / decision_log.LOG_NAME)
@@ -293,11 +417,17 @@ def main(argv: list[str] | None = None) -> int:
             return _approve_tests(root, args.arquivos, args.por)
         if args.cmd == "aprovar-suite":
             return _approve_suite(root, args.por)
+        if args.cmd == "revisar-falha":
+            return _review_failure(root, args)
+        if args.cmd == "rastrear":
+            return _trace(root, args)
         if args.cmd == "prd":
             ctx = build_context(root, "prd", use_llm=not args.sem_ia)
             manifest = run_prd(ctx)
         elif args.cmd == "ciclo":
-            ctx = build_context(root, "ciclo", use_llm=not args.sem_ia)
+            ctx = build_context(
+                root, "ciclo", use_llm=not args.sem_ia, require_official=args.exigir_oficial
+            )
             manifest = run_cycle(
                 ctx, generate=not args.sem_ia, execute=not args.sem_execucao, mutate=args.mutacao
             )

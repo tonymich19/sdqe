@@ -20,24 +20,23 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from sdqe.adapters.command import CommandConfig
 from sdqe.contracts import InputVersions
+from sdqe.contracts.hashing import (
+    IGNORED_DIRS,
+    file_hashes,
+    iter_files,
+    tree_hash,
+    tree_hash_pairs,
+)
+from sdqe.contracts.models import FileHash
 from sdqe.contracts.spec_mutation import SpecMutationConfig
 from sdqe.llm.isolamento import IsolationConfigError, build_env
 
 CONFIG_NAME = "sdqe.json"
-IGNORED_DIRS = {
-    ".git",
-    ".sdqe",
-    ".venv",
-    "venv",
-    "node_modules",
-    "__pycache__",
-    ".pytest_cache",
-    ".mypy_cache",
-    ".ruff_cache",
-    "dist",
-    "build",
-    ".tox",
-}
+FAILURE_REVIEWS = ".sdqe/revisoes-falhas.json"
+TEST_APPROVALS = ".sdqe/testes-aprovados.json"
+
+
+__all__ = ["IGNORED_DIRS", "iter_files", "tree_hash"]  # reexportados (N-08)
 
 
 class ConfigError(Exception):
@@ -120,6 +119,9 @@ class ProjectConfig(BaseModel):
     # Configuração de execução de um roteiro manual (ex.: papel, navegador), por critério.
     # Vale só para o teste: entra no roteiro, nunca no critério nem na spec.
     manual_settings: dict[str, str] = Field(default_factory=dict)
+    # Origem dos dados do projeto (0.1.3). Ausente = "nao_declarada" no manifest; o SDQE
+    # nunca presume "real" (decisão D-08 do M1).
+    data_origin: Literal["real", "simulado"] | None = None
 
     @model_validator(mode="after")
     def _command_block(self) -> ProjectConfig:
@@ -187,40 +189,6 @@ class Project:
         return self.inside(".sdqe")
 
 
-def _inside_root(p: Path, root: Path) -> bool:
-    """Arquivo comum dentro da raiz: nem link simbólico, nem caminho que resolve para fora."""
-    if p.is_symlink():
-        return False
-    real, base = p.resolve(), root.resolve()
-    return real == base or base in real.parents
-
-
-def iter_files(base: Path, root: Path) -> list[Path]:
-    """Arquivos do projeto; links simbólicos ficam de fora (não são lidos, enviados à IA nem
-    alterados), para que um link não leve o SDQE a ler ou escrever fora da raiz."""
-    if base.is_file():
-        return [base] if _inside_root(base, root) else []
-    out = []
-    for p in sorted(base.rglob("*")):
-        rel = p.relative_to(root).parts
-        if p.is_file() and not any(part in IGNORED_DIRS for part in rel) and _inside_root(p, root):
-            out.append(p)
-    return out
-
-
-def tree_hash(root: Path, rels: list[str]) -> str:
-    h = hashlib.sha256()
-    for rel in rels:
-        base = (root / rel).resolve()
-        if not base.exists():
-            continue
-        for f in iter_files(base, root):
-            h.update(f.relative_to(root).as_posix().encode())
-            h.update(b"\0")
-            h.update(hashlib.sha256(f.read_bytes()).digest())
-    return h.hexdigest()
-
-
 def git_commit(root: Path) -> str | None:
     try:
         res = subprocess.run(
@@ -252,13 +220,39 @@ def _file_sha(project: Project, rel: str) -> str | None:
 
 
 def input_versions(project: Project, spec_sha256: str, label: str | None = None) -> InputVersions:
-    tests_rel = [project.config.generated_tests_dir, *(project.config.test_paths or [])]
+    tests_rel = sorted({project.config.generated_tests_dir, *(project.config.test_paths or [])})
+    test_files = file_hashes(project.root, tests_rel)
     return InputVersions(
         spec_path=project.config.spec,
         spec_sha256=spec_sha256,
         app_sha256=tree_hash(project.root, project.config.source_paths),
-        tests_sha256=tree_hash(project.root, sorted(set(tests_rel))),
+        tests_sha256=tree_hash_pairs(test_files),
+        test_files=[FileHash(path=p, sha256=h) for p, h in test_files],
         git_commit=git_commit(project.root),
         prd_sha256=_file_sha(project, project.config.prd.path) if project.config.prd else None,
         label=label,
+        **record_hashes(project),
     )
+
+
+def record_hashes(project: Project) -> dict[str, str | None]:
+    """Hashes da configuração e dos registros humanos (0.1.3; ``None`` = arquivo ausente)."""
+    cfg = project.config
+    sm = cfg.spec_mutation
+    manual = project.manual_dir
+    decisions = cfg.prd.decisions if cfg.prd else None
+    return {
+        "config_sha256": _file_sha(project, CONFIG_NAME),
+        "approvals_sha256": _file_sha(project, cfg.approval.file) if cfg.approval else None,
+        "test_approvals_sha256": _file_sha(project, TEST_APPROVALS),
+        "suite_approval_sha256": _file_sha(project, sm.suite_approval),
+        "manual_results_sha256": (
+            tree_hash(project.root, [cfg.manual_tests_dir]) if manual.is_dir() else None
+        ),
+        "failure_reviews_sha256": _file_sha(project, FAILURE_REVIEWS),
+        "equivalences_sha256": _file_sha(project, cfg.mutation.equivalences),
+        "spec_equivalences_sha256": _file_sha(project, sm.equivalences),
+        "traceability_sha256": _file_sha(project, sm.traceability),
+        "spec_mutants_sha256": _file_sha(project, sm.implementations),
+        "prd_decisions_sha256": _file_sha(project, decisions) if decisions else None,
+    }

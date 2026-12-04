@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "description": "Registro humano que torna oficial uma suíte congelada (hash dos arquivos de teste).",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "approved_by": {
+      "minLength": 1,
+      "title": "Approved By",
+      "type": "string"
+    },
+    "approved_at": {
+      "minLength": 1,
+      "title": "Approved At",
+      "type": "string"
+    },
+    "tests_sha256": {
+      "maxLength": 64,
+      "minLength": 64,
+      "title": "Tests Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "approved_by",
+    "approved_at",
+    "tests_sha256"
+  ],
+  "title": "SuiteApproval",
+  "type": "object",
+  "$id": "sdqe/suite-approval/1.0"
+}

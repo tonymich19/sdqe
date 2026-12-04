@@ -76,6 +76,62 @@
       "title": "AIIsolation",
       "type": "object"
     },
+    "FileHash": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "FileHash",
+      "type": "object"
+    },
+    "GateReason": {
+      "additionalProperties": false,
+      "description": "Um motivo do Quality Gate: o que fez a execução não ser aprovada.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "artefato da execução de onde vem o motivo",
+          "title": "Artifact"
+        },
+        "items": {
+          "description": "critérios, requisitos, regras, testes ou etapas",
+          "items": {
+            "type": "string"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code",
+        "artifact",
+        "items"
+      ],
+      "title": "GateReason",
+      "type": "object"
+    },
     "InputVersions": {
       "additionalProperties": false,
       "description": "Identificação das entradas usadas (RNF04).",
@@ -147,6 +203,160 @@
           ],
           "default": null,
           "title": "Label"
+        },
+        "config_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Config Sha256"
+        },
+        "approvals_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "approval.file",
+          "title": "Approvals Sha256"
+        },
+        "test_approvals_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "testes-aprovados",
+          "title": "Test Approvals Sha256"
+        },
+        "suite_approval_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suite Approval Sha256"
+        },
+        "manual_results_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "manual_tests_dir",
+          "title": "Manual Results Sha256"
+        },
+        "failure_reviews_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "revisoes-falhas",
+          "title": "Failure Reviews Sha256"
+        },
+        "equivalences_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "mutation.equivalences",
+          "title": "Equivalences Sha256"
+        },
+        "spec_equivalences_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spec Equivalences Sha256"
+        },
+        "traceability_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Traceability Sha256"
+        },
+        "spec_mutants_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "spec_mutation.implementations",
+          "title": "Spec Mutants Sha256"
+        },
+        "prd_decisions_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prd Decisions Sha256"
+        },
+        "test_files": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FileHash"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "RF-009: sha256 de cada arquivo de teste, na ordem do tests_sha256 (que se recalcula a partir desta lista). None = execução anterior ao hardening do M1",
+          "title": "Test Files"
         }
       },
       "required": [
@@ -495,6 +705,53 @@
       "title": "ModelUsageRecord",
       "type": "object"
     },
+    "QualityGate": {
+      "additionalProperties": false,
+      "description": "Gate calculado pelo núcleo, pela mesma função que define o código de saída (N-01).",
+      "properties": {
+        "code": {
+          "enum": [
+            0,
+            1,
+            2
+          ],
+          "title": "Code",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "aprovado",
+            "reprovado",
+            "incompleto"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "profile": {
+          "enum": [
+            "padrao",
+            "oficial"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/GateReason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code",
+        "status",
+        "profile",
+        "reasons"
+      ],
+      "title": "QualityGate",
+      "type": "object"
+    },
     "RunStatus": {
       "enum": [
         "completa",
@@ -562,8 +819,11 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.0",
-      "default": "1.0",
+      "default": "1.1",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
       "title": "Schema Version",
       "type": "string"
     },
@@ -680,6 +940,37 @@
       ],
       "default": null,
       "title": "Finished At"
+    },
+    "quality_gate": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QualityGate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "0.1.3; ausente em manifests anteriores"
+    },
+    "data_origin": {
+      "default": "nao_declarada",
+      "description": "declarada em sdqe.json (data_origin)",
+      "enum": [
+        "real",
+        "simulado",
+        "nao_declarada"
+      ],
+      "title": "Data Origin",
+      "type": "string"
+    },
+    "artifact_sha256": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "RF-009: sha256 dos bytes de cada artefato em artifacts, gravado no fim da execução; vazio em manifests anteriores ao hardening do M1",
+      "title": "Artifact Sha256",
+      "type": "object"
     }
   },
   "required": [

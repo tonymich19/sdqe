@@ -212,6 +212,9 @@ O fluxo completo, com PRD opcional, está em [docs/fluxo.md](docs/fluxo.md).
 | `sdqe golden` | Roda o Golden Dataset |
 | `sdqe divergencias` | Consulta divergências registradas |
 | `sdqe normalizar-alertas` | Agrupa alertas equivalentes entre execuções |
+| `sdqe revisar-falha` | Registra a origem de uma falha confirmada por pessoa |
+| `sdqe rastrear` | Registra a revisão humana das asserções de um teste, com hashes |
+| `sdqe indicadores` | Gera e verifica (`--verificar`) o documento `indicators.v1` |
 
 Opções, códigos de saída e estados das etapas: [guia de uso](docs/guia.md#comandos), `sdqe -h` e `sdqe <comando> -h`.
 

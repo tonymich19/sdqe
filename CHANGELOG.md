@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.1.3 (04/12/2026): camada de indicadores (M1 do dashboard)
+
+Funcionalidade nova, sem frontend. Spec com os critérios CA-001 a CA-109:
+`docs/requisitos-indicadores.md`. Explicação: `docs/indicadores.md`.
+
+- `sdqe indicadores [--saida ARQ]`: documento `indicators.v1` com Specification Quality
+  (Validation Readiness), Requirement Coverage (e Reviewed Coverage), Specification
+  Compliance, Test Pass Rate (e Manual Pass Rate), Code e Specification Mutation Score
+  separados e Quality Gate. Classificação, disponibilidade e atualidade ficam em campos
+  separados; ausência é N/A, nunca 0% ou 100%. JSON canônico e determinístico.
+- `sdqe indicadores --verificar ARQ`: schema, regras do contrato e integridade das evidências
+  (ids, artefatos, execuções, JSON Pointers e hashes).
+- Quality Gate produzido pelo núcleo e gravado no manifest; o código de saída sai da mesma
+  função (equivalência com a 0.1.2 testada).
+- `sdqe revisar-falha`: origem confirmada por pessoa, presa aos hashes do critério, do teste e
+  do código. O ciclo grava `registros_humanos.json`.
+- Manifest com hashes da configuração e dos registros humanos e `data_origin`
+  (`real`, `simulado` ou `nao_declarada`); `mutation.json` com suíte e hashes.
+- `manifest.json` e `mutation.json` em `schema_version` `1.1`. A compatibilidade é só para
+  frente: veja `docs/compatibilidade.md`.
+- Schemas publicados para `test_quality`, `spec_mutation`, `testability`, registros humanos,
+  rastreabilidade, aprovações e `indicators`.
+- Hardening (RF-009): manifest com `inputs.test_files` e `artifact_sha256`; artefato alterado
+  depois da execução fica inválido (`artefato_adulterado`); o `file_sha256` de `qualificar` é
+  conferido com o arquivo da fonte primária; `sdqe rastrear` grava a revisão das asserções com
+  os hashes do teste e dos critérios, e `conforme` só vale com evidência verificável.
+  Análise dos mutantes sobreviventes: `docs/evidencias/hardening-m1.md`.
+
 ## 0.1.2 (04/12/2026): estabilização e distribuição
 
 Correções, sem funcionalidade nova. Defeito por defeito, com o teste de regressão de cada um:

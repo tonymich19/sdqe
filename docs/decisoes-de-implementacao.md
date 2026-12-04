@@ -272,6 +272,11 @@ mutação de código, que pergunta o mesmo sobre o código.
 - Metas (30 execuções, concordância ≥95%, 100% dos Critical conhecidos, 100% de JSON válido,
   zero alterações) são sugestões de leitura, não critérios aprovados.
 - O relatório é salvo em `.sdqe/benchmarks/<data>.json`.
+- Primeiro resultado real (30 execuções): o bloqueio oscilava em 3 critérios, e a causa era
+  sempre a mesma: a IA alternava o mesmo termo entre "termo sem definição" (Critical) e
+  "fronteira aberta" (Warning). Correção no motor de decisão: a IA passa a escrever, para o
+  termo, um caso certamente dentro e um certamente fora; com os dois casos, o Python decide
+  fronteira aberta. Medido em 10 execuções antes e 10 depois; resultado no relatório da sessão.
 
 ### 6.7 Normalização semântica dos alertas (`sdqe normalizar-alertas`) [Implementação 04/12]
 

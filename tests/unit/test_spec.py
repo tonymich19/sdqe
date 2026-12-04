@@ -440,3 +440,28 @@ def test_sinal_da_rejeicao_e_pergunta_fixa_com_termo_estavel(fake_llm) -> None: 
     got = [(a.code, a.severity.value, a.location.criterion_id, a.term) for a in rep.alerts]
     assert got == [("DETALHE_EM_ABERTO", "Warning", "CA-004", "sinal da rejeição")]
     assert rep.blocked_criteria == []
+
+
+def test_termo_indefinido_com_casos_dentro_e_fora_vira_fronteira_aberta(fake_llm) -> None:  # type: ignore[no-untyped-def]
+    """[04/12, benchmark] A IA alternava o mesmo termo entre termo indefinido (Critical) e
+    fronteira aberta (Warning). Regra fixa: com um caso certamente dentro e um certamente fora,
+    o Python decide fronteira aberta; sem os dois casos, continua termo indefinido."""
+    review = {
+        "criteria": [
+            {
+                "criterion_id": "CA-001",
+                "result_excerpt": "o resultado deve ser Y",
+                "undefined_terms": [
+                    {"term": "Y", "why": "w", "inside_case": "Y igual a 1", "outside_case": "-1"},
+                    {"term": "deve", "why": "w", "inside_case": "x", "outside_case": None},
+                ],
+                "contradicts": [],
+            }
+        ],
+        "findings": [],
+    }
+    rep = analyze(parse_text(MODELO), fake_llm({"analise_semantica": review}))
+    got = sorted((a.code, a.severity.value, a.term) for a in rep.alerts if a.term)
+    assert ("FRONTEIRA_ABERTA", "Warning", "Y") in got
+    assert ("TERMO_SEM_DEFINICAO", "Critical", "deve") in got
+    assert "CA-001" in rep.blocked_criteria

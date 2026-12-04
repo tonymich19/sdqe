@@ -115,6 +115,16 @@ class UndefinedTerm(BaseModel):
     model_config = ConfigDict(extra="forbid")
     term: str = Field(description="Termo copiado LITERALMENTE do critério")
     why: str = Field(description="O que o teste precisa saber desse termo e a spec não diz")
+    inside_case: str | None = Field(
+        default=None,
+        description="Um caso que certamente está dentro do termo sob qualquer definição "
+        "razoável, ou null se não houver",
+    )
+    outside_case: str | None = Field(
+        default=None,
+        description="Um caso que certamente está fora do termo sob qualquer definição "
+        "razoável, ou null se não houver",
+    )
 
 
 class WrittenTerm(BaseModel):
@@ -193,7 +203,9 @@ b) Termos de conjunto, lista, limite ou formato da condição ou do resultado ("
       proíbe algo) ou que qualquer definição razoável aceita (ex.: "ana@" não é um e-mail
       válido). Escreva esses casos em clear_cases e a dúvida da fronteira em open_question.
    3. undefined_terms: nem a spec escreve, nem há caso inequívoco; o teste teria de
-      adivinhar. Explique em why.
+      adivinhar. Explique em why. Preencha também inside_case e outside_case quando
+      conseguir um caso certamente dentro e um certamente fora (senão null): com os dois
+      casos, o SDQE trata o termo como fronteira aberta.
    Nunca invente a regra que a spec não escreve. NÃO inclua:
    - termos que o teste satisfaz sem conhecer o conteúdo (ex.: banco vazio já satisfaz
      "nenhum cliente igual existe");
@@ -331,6 +343,21 @@ def _checks_to_findings(
                 )
             )
         for t in chk.undefined_terms:
+            if (t.inside_case or "").strip() and (t.outside_case or "").strip():
+                # Regra fixa: com um caso certamente dentro e um certamente fora, o teste não
+                # precisa adivinhar a regra; o termo é fronteira aberta, não termo indefinido.
+                out.append(
+                    SemanticFinding(
+                        category="fronteira_aberta",
+                        message=f'Fronteira de "{t.term}" não escrita na spec: {t.why} '
+                        f"Casos inequívocos usados no teste: dentro: {t.inside_case}; "
+                        f"fora: {t.outside_case}",
+                        suggestion=f'O que exatamente "{t.term}" inclui?',
+                        term=t.term,
+                        **base,
+                    )
+                )
+                continue
             out.append(
                 SemanticFinding(
                     category="termo_sem_definicao",

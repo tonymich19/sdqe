@@ -458,6 +458,15 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
         m.reasons.append(
             reason("falha_em_investigacao", "falha sem revisão humana válida", investig)
         )
+    pending = [
+        i.id
+        for i in m.items
+        if i.state not in ("conforme", "nao_conforme_confirmado", "falha_em_investigacao")
+    ]
+    if pending:
+        m.reasons.append(
+            reason("conformidade_nao_comprovada", "critério sem conformidade comprovada", pending)
+        )
     m.critical_items = confirmed_ids
     if "rastreabilidade_sem_hash" in {lim for i in m.items for lim in i.limitations}:
         m.limitations.append("rastreabilidade_sem_hash")

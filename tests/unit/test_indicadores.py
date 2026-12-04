@@ -351,6 +351,8 @@ def test_ca_020_conformidade_comprovada_zero(runs: Runs) -> None:
     assert states.count("indicio_conformidade") == 5
     assert states.count("nao_verificado") == 1
     assert sc["classification"] == "atencao"
+    r = next(r for r in sc["reasons"] if r["code"] == "conformidade_nao_comprovada")
+    assert len(r["items"]) == 6
 
 
 def test_ca_021_id_no_nome_nao_prova(runs: Runs) -> None:

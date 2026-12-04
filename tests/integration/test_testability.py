@@ -38,12 +38,19 @@ def _a(cid: str, excerpt: str | None, observable: str, interface: str, **kw: obj
         "parts": kw.get("parts", []),
         "external_dependencies": [],
         "technical_limits": kw.get("limits", []),
+        "spec_gaps": kw.get("gaps", []),
     }
 
 
 ANSWERS = {
     "criteria": [
-        _a("CA-001", "responde 200 com o nome salvo", "sim", "api"),
+        _a(
+            "CA-001",
+            "responde 200 com o nome salvo",
+            "sim",
+            "api",
+            gaps=["a spec não define o formato do nome"],
+        ),
         _a("CA-002", "o nome e o e-mail de cada pessoa aparecem", "sim", "ui_web"),
         _a(
             "CA-003",
@@ -89,6 +96,8 @@ def test_conceitual_separado_da_capacidade_atual_e_hibrido_com_partes(
     rep = testability.classify(doc, project, ctx.adapter, ctx.llm)  # type: ignore[arg-type]
     d = {x.criterion_id: x for x in rep.decisions}
     assert (d["CA-001"].conceptual, d["CA-001"].current) == ("automatico", "automatico")
+    # Lacuna da spec é registrada, mas não rebaixa a classificação.
+    assert any("lacunas da spec" in r for r in d["CA-001"].reasons)
     # Lista na interface web: testável em tese, mas a integração não alcança a UI.
     assert (d["CA-002"].conceptual, d["CA-002"].current) == ("automatico", "manual")
     assert any("não alcança a interface 'ui_web'" in r for r in d["CA-002"].reasons)

@@ -246,6 +246,27 @@ mutação de código, que pergunta o mesmo sobre o código.
   e diz que a aprovação continua valendo até uma pessoa revisar.
 - Ainda não ligado à geração de testes: hoje é um relatório; a geração continua usando a
   classificação aprovada.
+- Perguntas v2: a primeira execução real mostrou a IA registrando lacunas da spec
+  ("não define o formato da rejeição") como limite técnico, o que rebaixava critérios de API
+  para manual. Lacunas agora vão num campo próprio (`spec_gaps`), aparecem nos motivos e não
+  mudam a classe; limite técnico é só de ambiente (diálogo do sistema, impressora, dispositivo).
+
+### 6.6 Benchmark de estabilidade (`sdqe benchmark --execucoes N --paralelo K`) [Implementação 04/12]
+
+- Cada execução roda a análise da spec numa cópia temporária nova do projeto, sem cache e sem
+  estado de execução anterior. As execuções são independentes e o paralelismo é limitado
+  por `--paralelo`.
+- Nada é votado. O relatório lista cada execução e, por critério, quantas vezes bloqueou, a
+  severidade máxima e os conjuntos de Warnings; um critério com mais de um valor "oscila".
+- Concordância, precisão e revocação de Critical só são medidas com uma referência escrita por
+  uma pessoa em `.sdqe/referencia-benchmark.json`, presa ao hash da spec. Sem ela, o relatório
+  diz "não medido"; o SDQE não cria referência a partir das próprias respostas.
+- Também medidos: JSON inválido por chamada, erros, tempo, custo informado pelo CLI,
+  alterações no projeto (hash antes e depois, na cópia e no original) e se o arquivo de
+  aprovações mudou. Tokens não são medidos porque o CLI informa custo, não tokens.
+- Metas (30 execuções, concordância ≥95%, 100% dos Critical conhecidos, 100% de JSON válido,
+  zero alterações) são sugestões de leitura, não critérios aprovados.
+- O relatório é salvo em `.sdqe/benchmarks/<data>.json`.
 
 ## 7. Segurança, integridade e falhas
 

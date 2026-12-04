@@ -36,7 +36,7 @@ from sdqe.redaction import redact
 
 Interface = Literal["api", "funcao", "arquivo", "ui_web", "visual_ou_fisico", "outro"]
 Kind = Literal["automatico", "manual", "hibrido", "indeterminado"]
-QUESTIONS_VERSION = "1"
+QUESTIONS_VERSION = "2"
 
 # Interfaces que as integrações de teste do SDQE alcançam hoje (executores de teste de
 # código). UI web exige automação de navegador, que nenhuma integração configura.
@@ -64,7 +64,10 @@ class Answers(_Strict):
     human_judgment_reason: str | None = None
     external_dependencies: list[str] = Field(default=[], description="Q6")
     parts: list[Part] = Field(default=[], description="Q7: partes, quando o critério mistura")
-    technical_limits: list[str] = Field(default=[], description="Q8")
+    technical_limits: list[str] = Field(default=[], description="Q8: só limites de ambiente")
+    spec_gaps: list[str] = Field(
+        default=[], description="informação que a spec não define (não muda a classe)"
+    )
 
 
 class AnswerList(_Strict):
@@ -110,7 +113,10 @@ Q5 human_judgment: a conferência exige julgamento humano (aparência, legibilid
 Q6 external_dependencies: serviços, hardware ou pessoas de que o teste depende.
 Q7 parts: se o critério mistura partes observáveis por programa e partes que não são,
    liste cada parte (trecho do critério), se é observável por programa e sua interface.
-Q8 technical_limits: limites de ambiente (diálogo do sistema, impressora, dispositivo).
+Q8 technical_limits: SÓ limites de ambiente que impedem um programa de observar o resultado
+   (diálogo do sistema, impressora, dispositivo físico). Informação que a especificação
+   não define (formato, mensagem, arredondamento) NÃO é limite técnico: vai em spec_gaps.
+spec_gaps: o que a especificação deixa indefinido e o teste precisaria saber.
 ESPECIFICAÇÃO:
 {spec}"""
 
@@ -165,6 +171,8 @@ def _decide(ans: Answers, crit_text: str, adapter_reaches_ui: bool) -> Testabili
     else:
         conceptual = "automatico"
     reaches = ans.interface in reach
+    if ans.spec_gaps:
+        reasons.append("lacunas da spec (não mudam a classe): " + "; ".join(ans.spec_gaps))
     blocking = list(ans.technical_limits) + list(ans.external_dependencies)
     current: Kind = conceptual
     if conceptual == "automatico" and (not reaches or blocking):

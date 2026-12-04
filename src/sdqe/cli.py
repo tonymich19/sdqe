@@ -15,7 +15,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sdqe import __version__, approvals, decision_log, golden
+from sdqe import __version__, approvals, benchmark, decision_log, golden
 from sdqe.adapters import REGISTRY
 from sdqe.contracts.spec_mutation import SuiteApproval
 from sdqe.llm.claude_cli import ClaudeCLI
@@ -68,6 +68,9 @@ def _parser() -> argparse.ArgumentParser:
     qa.add_argument("--repeticoes", type=int, default=3, help="execuções para medir estabilidade")
     sub.add_parser("testabilidade", help="perguntas fixas de testabilidade por critério")
     sub.add_parser("divergencias", help="decisões por critério ao longo das execuções")
+    bm = sub.add_parser("benchmark", help="benchmark de estabilidade da análise da spec")
+    bm.add_argument("--execucoes", type=int, default=30)
+    bm.add_argument("--paralelo", type=int, default=1)
     g = sub.add_parser("golden", help="avalia os agentes do SDQE com o Golden Dataset")
     g.add_argument("--arquivo", type=Path, default=Path("golden/casos.json"))
     g.add_argument("--com-ia", action="store_true", help="roda também os casos que usam IA")
@@ -149,6 +152,21 @@ def _golden(args: argparse.Namespace) -> int:
     return 0 if report.scored_passed == report.scored_total else 1
 
 
+def _benchmark(root: Path, runs: int, parallel: int) -> int:
+    if runs < 1 or parallel < 1:
+        print("execuções e paralelo devem ser pelo menos 1", file=sys.stderr)
+        return 2
+    project = Project.load(root)
+    rep = benchmark.run_benchmark(project, runs, parallel)
+    out = project.state_dir / "benchmarks"
+    out.mkdir(parents=True, exist_ok=True)
+    name = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + ".json"
+    (out / name).write_text(rep.model_dump_json(indent=2), encoding="utf-8")
+    print(benchmark.summarize(rep))
+    print(f"Relatório: .sdqe/benchmarks/{name}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     root: Path = args.projeto
@@ -156,6 +174,8 @@ def main(argv: list[str] | None = None) -> int:
         return _init(root, args.integracao)
     if args.cmd == "golden":
         return _golden(args)
+    if args.cmd == "benchmark":
+        return _benchmark(root, args.execucoes, args.paralelo)
     if args.cmd == "divergencias":
         project = Project.load(root)
         history = decision_log.read(project.state_dir / decision_log.LOG_NAME)

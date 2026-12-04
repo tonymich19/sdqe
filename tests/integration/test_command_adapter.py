@@ -216,7 +216,7 @@ def _cfg(script: str) -> CommandConfig:
 
 
 def test_relatorio_do_mesmo_segundo_de_outra_chamada_nao_conta(tmp_path: Path) -> None:
-    """Bug achado no specdd/benchmark: o relatório da coleta anterior, gravado menos de 1 s
+    """Bug achado num projeto Node de ensaio: o relatório da coleta anterior, gravado menos de 1 s
     antes, era lido como resultado da execução seguinte, que não rodou nada."""
     (tmp_path / "out").mkdir()
     (tmp_path / "out" / "r.xml").write_text(

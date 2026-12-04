@@ -277,6 +277,14 @@ mutação de código, que pergunta o mesmo sobre o código.
   "fronteira aberta" (Warning). Correção no motor de decisão: a IA passa a escrever, para o
   termo, um caso certamente dentro e um certamente fora; com os dois casos, o Python decide
   fronteira aberta. Medido em 10 execuções antes e 10 depois; resultado no relatório da sessão.
+  **Substituída em 04/12 (14:03 UTC)** pela política de fronteira aberta da seção 6.8: casos
+  escolhidos pela IA não tiram um termo do Critical.
+- [Decisão humana 04/12] A referência pode marcar um critério como `pendente` (fica fora das
+  medidas) e registrar a severidade esperada. O relatório mostra a matriz TP/TN/FP/FN por
+  critério × execução, a taxa de bloqueio falso positivo FP/(FP+TN), a concordância de
+  severidade e a divergência por critério. Sem Critical confirmado na referência, a revocação
+  fica "não medida", nunca 100%. O campo `review` diz como a referência foi feita (por exemplo,
+  "revisada e aprovada por humano com assistência de IA"), que não é avaliação independente.
 
 ### 6.7 Normalização semântica dos alertas (`sdqe normalizar-alertas`) [Implementação 04/12]
 
@@ -293,13 +301,54 @@ mutação de código, que pergunta o mesmo sobre o código.
 - Limite: alertas sem termo (caso não coberto, detalhe em aberto, omissão) só se comparam pela
   mensagem livre, e isso exigiria comparação semântica por IA, não feita aqui.
 
+### 6.8 Políticas aprovadas em 04/12/2026 (decisão humana, 14:03 UTC) [Redefinida]
+
+Política geral de fronteira aberta (a IA interpreta, o Python aplica a política; sem listas
+de exceção por projeto):
+
+| Situação | Severidade | Validação |
+| --- | --- | --- |
+| Termo explicitamente definido na documentação | sem alerta | liberada |
+| Termo técnico ou matemático inequívoco ("não positivo", "HTTP 200") | sem alerta | liberada |
+| Casos verificáveis com fronteira indefinida | Warning | parcial |
+| Resultado subjetivo sem definição verificável | Critical | bloqueada |
+| Contradição comprovada | Critical | bloqueada nos critérios envolvidos |
+| Parâmetros de ambiente não especificados | Warning | liberada |
+
+- Resultado subjetivo: a IA não pode inventar valores ou exemplos para trocar o Critical por
+  Warning. O Python reforça: um termo marcado como fronteira aberta que contém um marcador
+  genérico de juízo subjetivo (`SUBJECTIVE_MARKERS`: rápido, fácil, intuitivo, agradável,
+  adequado, legível...) volta a Critical. Os campos de casos dentro/fora do termo indefinido
+  (commit c618b9c) foram removidos.
+- Fronteira aberta: a mensagem do alerta diz "cobertura parcial" e cita só os casos
+  inequívocos, que vêm da spec ou de um sentido técnico objetivo. Quando o critério exige algo
+  observável (mensagem, aviso) sem fixar o texto, o teste confere a presença e o que o critério
+  exclui.
+- Contradição: o Critical conferido no texto bloqueia os dois critérios, uma vez por par. O
+  SDQE não escolhe qual regra vale; o esclarecimento pede a decisão humana.
+- Mutação (GD-015): proibições também são mutáveis (`must not` → `must`, `não deve` → `deve`),
+  sem dupla negação.
+- Falha só fora do critério mutado: nunca Killed e nunca Invalid automático. O mutante fica sem
+  classificação, fora do score, com `out_of_criterion` (por teste: critérios ligados e a
+  hipótese `associacao_ausente` ou `dependencia_ou_alteracao_indevida`) e
+  `needs_human_review`. Invalid só com justificativa humana compatível com a política.
+- Cobertura por critério (rastreabilidade): vem do que as asserções verificam, não do nome do
+  teste nem do código executado. Classes: `completa`, `parcial`, `sem_cobertura` (roda mas não
+  verifica; não conta como teste do critério) e `indeterminada` (não declarada). Completa não
+  prova ausência de defeitos. Testes que vão além da spec não viram requisito oficial.
+- Golden: a aprovação guarda `approved_version`; se o caso muda de versão, ela não vale e o
+  caso volta a pendente.
+
 ## 7. Segurança, integridade e falhas
 
 - [Redefinida 03/12] RNF02: alterações e comandos ficam limitados ao projeto indicado, e segredos são mascarados nos resultados.
 - [Implementação] RNF02: todo caminho do `sdqe.json` é resolvido e precisa ficar dentro da raiz do projeto. Subprocessos rodam sem shell e com lista de argumentos. Os segredos são mascarados em todo JSON gravado e em todo prompt enviado ao CLI. O mascaramento cobre padrões de chaves conhecidos, atribuições `senha=…` e valores de variáveis de ambiente com nomes de segredo. É defesa em profundidade, não garantia.
 - [Implementação] RNF04: cada execução registra o SHA-256 da especificação, do código (`source_paths`) e dos testes, além do commit git (com `+alteracoes` quando há mudanças não commitadas).
 - [Implementação] RNF07: cada etapa roda isolada. Uma exceção vira `falhou` com motivo, os JSON já gravados ficam preservados e o manifesto registra `incompleta`. Falha da IA não apaga os alertas estruturais.
-- [Implementação] RNF05/RNF06: `scripts/verificar.sh` e `.github/workflows/ci.yml` rodam ruff (lint e formato), mypy em modo strict e pytest com cobertura mínima de 85% no próprio SDQE.
+- [Implementação] RNF05/RNF06: `scripts/verificar.sh` e `.github/workflows/ci.yml` rodam ruff (lint e formato), mypy em modo strict e pytest com cobertura mínima de 90% no próprio SDQE.
+- [Implementação 04/12] Links simbólicos não são lidos, enviados à IA nem alterados; a
+  implementação mutante só escreve dentro da cópia isolada. Revisão de segurança completa e
+  riscos residuais no README, seção "Segurança".
 
 ## 8. Integrações por tecnologia
 

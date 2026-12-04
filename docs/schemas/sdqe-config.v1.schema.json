@@ -170,6 +170,9 @@
           "title": "Executable",
           "type": "string"
         },
+        "revisao": {
+          "$ref": "#/$defs/ReviewConfig"
+        },
         "env_extra": {
           "description": "variáveis de autenticação ou rede repassadas ao Claude CLI (só nomes aceitos pelo isolamento, ex.: ANTHROPIC_BASE_URL)",
           "items": {
@@ -246,6 +249,26 @@
         "path"
       ],
       "title": "PrdConfig",
+      "type": "object"
+    },
+    "ReviewConfig": {
+      "additionalProperties": false,
+      "description": "Revisor independente das decisões sensíveis (0.2.0, HUM-013).",
+      "properties": {
+        "ativa": {
+          "default": true,
+          "title": "Ativa",
+          "type": "boolean"
+        },
+        "max_chamadas": {
+          "default": 20,
+          "maximum": 200,
+          "minimum": 0,
+          "title": "Max Chamadas",
+          "type": "integer"
+        }
+      },
+      "title": "ReviewConfig",
       "type": "object"
     },
     "SourceDecl": {
@@ -466,6 +489,10 @@
         "model": null,
         "timeout_s": 300.0,
         "executable": "claude",
+        "revisao": {
+          "ativa": true,
+          "max_chamadas": 20
+        },
         "env_extra": []
       }
     },

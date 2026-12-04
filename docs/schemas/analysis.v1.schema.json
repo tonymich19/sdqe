@@ -900,6 +900,215 @@
       "title": "QuestionSource",
       "type": "object"
     },
+    "ReviewEvaluation": {
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "enum": [
+            "liberado",
+            "liberado_parcialmente",
+            "bloqueado",
+            "pendente_revisao",
+            "nao_aplicavel"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "testability": {
+          "enum": [
+            "total",
+            "parcial",
+            "impossivel",
+            "indeterminada",
+            "nao_aplicavel"
+          ],
+          "title": "Testability",
+          "type": "string"
+        },
+        "obligations": {
+          "items": {
+            "$ref": "#/$defs/ReviewedObligation"
+          },
+          "title": "Obligations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "decision",
+        "testability",
+        "obligations"
+      ],
+      "title": "ReviewEvaluation",
+      "type": "object"
+    },
+    "ReviewRecord": {
+      "additionalProperties": false,
+      "description": "Revisão independente de uma decisão sensível (REQ-10, HUM-013).\n\nConcordância entre a análise e o revisor não é aprovação humana: nada aqui oficializa.",
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "triggers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Triggers",
+          "type": "array"
+        },
+        "outcome": {
+          "enum": [
+            "mantida",
+            "pendente_revisao",
+            "nao_revisada_teto",
+            "falhou"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "divergent": {
+          "default": false,
+          "title": "Divergent",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "initial": {
+          "$ref": "#/$defs/ReviewEvaluation"
+        },
+        "reviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewEvaluation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "model_effective": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Effective"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Tokens"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "latency_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latency S"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "triggers",
+        "outcome",
+        "initial"
+      ],
+      "title": "ReviewRecord",
+      "type": "object"
+    },
+    "ReviewedObligation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "liberado",
+            "bloqueado",
+            "pendente_revisao",
+            "nao_aplicavel"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "testability": {
+          "enum": [
+            "total",
+            "parcial",
+            "impossivel",
+            "indeterminada",
+            "nao_aplicavel"
+          ],
+          "title": "Testability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "excerpt",
+        "decision",
+        "testability"
+      ],
+      "title": "ReviewedObligation",
+      "type": "object"
+    },
     "SemanticProblem": {
       "additionalProperties": false,
       "description": "Validação determinística que não passou (REQ-08): sempre visível, nunca libera.",
@@ -1293,6 +1502,14 @@
         }
       ],
       "default": null
+    },
+    "reviews": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReviewRecord"
+      },
+      "title": "Reviews",
+      "type": "array"
     }
   },
   "required": [

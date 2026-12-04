@@ -7,6 +7,7 @@ from sdqe.semantica.motor import (
     gate_message,
     not_applicable_marks,
     obligation_id,
+    reaggregate,
 )
 from sdqe.semantica.proposta import (
     AsyncProposal,
@@ -30,4 +31,5 @@ __all__ = [
     "gate_message",
     "not_applicable_marks",
     "obligation_id",
+    "reaggregate",
 ]

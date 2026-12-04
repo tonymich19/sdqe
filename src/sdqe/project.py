@@ -52,6 +52,14 @@ class MutationConfig(BaseModel):
     equivalences: str = ".sdqe/equivalencias.json"
 
 
+class ReviewConfig(BaseModel):
+    """Revisor independente das decisões sensíveis (0.2.0, HUM-013)."""
+
+    model_config = ConfigDict(extra="forbid")
+    ativa: bool = True
+    max_chamadas: int = Field(default=20, ge=0, le=200)
+
+
 class LLMConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     model: str | None = Field(
@@ -61,6 +69,7 @@ class LLMConfig(BaseModel):
     executable: str = Field(
         default="claude", description="Claude CLI a usar (nome no PATH ou caminho absoluto)"
     )
+    revisao: ReviewConfig = Field(default_factory=ReviewConfig)
     env_extra: list[str] = Field(
         default_factory=list,
         description="variáveis de autenticação ou rede repassadas ao Claude CLI (só nomes "

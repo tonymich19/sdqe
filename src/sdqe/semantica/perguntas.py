@@ -28,7 +28,12 @@ from sdqe.semantica.motor import Decisions
 _ORDER = {Severity.CRITICAL: 0, Severity.WARNING: 1, Severity.INFO: 2}
 _CRIT_ID = re.compile(r"\bCA-\d+\b")
 # Problemas do motor que só uma pessoa resolve (os demais são erro da IA: vão ao revisor).
-QUESTION_PROBLEMS = {"conflito_entre_fontes", "assincrono_incompleto", "resultado_inventado"}
+QUESTION_PROBLEMS = {
+    "conflito_entre_fontes",
+    "assincrono_incompleto",
+    "resultado_inventado",
+    "divergencia_revisor",
+}
 HYPOTHESIS = "Hipótese da IA (não é regra): "
 
 _TEMPLATES: dict[str, tuple[str, str, str]] = {
@@ -58,6 +63,12 @@ _TEMPLATES: dict[str, tuple[str, str, str]] = {
         "O gatilho, a condição de conclusão e a janela de tempo do processo assíncrono.",
         "Sem janela escrita o teste teria de inventar quanto esperar.",
         "Escrever na spec quando o processo começa, como se sabe que terminou e o prazo.",
+    ),
+    "divergencia_revisor": (
+        "Qual leitura do critério vale: duas avaliações independentes chegaram a decisões "
+        "diferentes.",
+        "Sem uma leitura confirmada por pessoa, o teste pode verificar a coisa errada.",
+        "Confirmar a leitura ou reescrever o critério; as duas avaliações estão no relatório.",
     ),
     "resultado_inventado": (
         "Os valores do resultado esperado que nenhuma fonte autorizada escreve.",

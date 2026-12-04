@@ -670,3 +670,29 @@ def gate_message(decisions: Decisions | Sequence[CriterionDecision]) -> str:
         return "Nenhum critério liberado. Critérios " + "; ".join(parts) + "."
     tail = " (os demais seguem)" if ids("liberado") else ""
     return "Critérios " + "; ".join(parts) + tail + "."
+
+
+def reaggregate(doc: SpecDocument, decisions: Decisions) -> Decisions:
+    """Recalcula a decisão dos critérios depois de mudar obrigações (ex.: revisor)."""
+    owner = {c.id: (r, c) for r, c in doc.all_criteria()}
+    criteria: list[CriterionDecision] = []
+    for current in decisions.criteria:
+        if current.decision == "nao_aplicavel" or current.criterion_id not in owner:
+            criteria.append(current)
+            continue
+        req, crit = owner[current.criterion_id]
+        crit_problem = any(
+            p.code in _CRITERION_PROBLEMS and p.criterion_id == crit.id for p in decisions.problems
+        )
+        criteria.append(
+            _aggregate(
+                crit, req, decisions.obligations_of(crit.id), list(current.unresolved), crit_problem
+            )
+        )
+    return Decisions(
+        obligations=decisions.obligations,
+        criteria=criteria,
+        problems=decisions.problems,
+        alerts=decisions.alerts,
+        rules_version=decisions.rules_version,
+    )

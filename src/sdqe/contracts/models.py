@@ -268,6 +268,39 @@ class SemanticSummary(_Strict):
     pending_obligations: int
 
 
+class ReviewedObligation(_Strict):
+    id: str
+    excerpt: str
+    decision: ObligationDecision
+    testability: Testability
+
+
+class ReviewEvaluation(_Strict):
+    decision: CriterionDecisionValue
+    testability: Testability
+    obligations: list[ReviewedObligation]
+
+
+class ReviewRecord(_Strict):
+    """Revisão independente de uma decisão sensível (REQ-10, HUM-013).
+
+    Concordância entre a análise e o revisor não é aprovação humana: nada aqui oficializa.
+    """
+
+    criterion_id: str
+    triggers: list[str]
+    outcome: Literal["mantida", "pendente_revisao", "nao_revisada_teto", "falhou"]
+    divergent: bool = False
+    reason: str | None = None
+    initial: ReviewEvaluation
+    reviewer: ReviewEvaluation | None = None
+    model_effective: str | None = None
+    cost_usd: float | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    latency_s: float | None = None
+
+
 class AnalysisReport(Envelope):
     schema_version: AnalysisSchemaVersion = "1.0"  # type: ignore[assignment]
     kind: Literal["analysis"] = "analysis"
@@ -314,6 +347,7 @@ class AnalysisReport(Envelope):
     questions: list[ClarificationQuestion] = []
     cause_groups: list[CauseGroup] = []
     semantic_summary: SemanticSummary | None = None
+    reviews: list[ReviewRecord] = []
 
 
 # ---------------------------------------------------------------- Agente 1: PRD

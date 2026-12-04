@@ -654,10 +654,8 @@ def _sources_block(registry: SourceRegistry | None) -> tuple[str, list[StepError
     return SOURCES_BLOCK.format(items=json.dumps(items, ensure_ascii=False, indent=1)), errors
 
 
-def _semantic(
-    doc: SpecDocument, llm: StructuredLLM, registry: SourceRegistry | None = None
-) -> tuple[list[Alert], list[StepError], SemanticReview]:
-    payload = [
+def _spec_payload(doc: SpecDocument) -> list[dict[str, object]]:
+    return [
         {
             "id": r.id,
             "titulo": r.title,
@@ -666,17 +664,30 @@ def _semantic(
         }
         for r in doc.requirements
     ]
+
+
+def _semantic(
+    doc: SpecDocument, llm: StructuredLLM, registry: SourceRegistry | None = None
+) -> tuple[list[Alert], list[StepError], SemanticReview]:
+    payload = _spec_payload(doc)
     sources, source_errors = _sources_block(registry)
     review = llm.ask(
         PROMPT.format(spec=json.dumps(payload, ensure_ascii=False, indent=1), sources=sources),
         SemanticReview,
         task="analise_semantica",
     )
+    alerts, errors = review_to_alerts(review, doc, registry)
+    return alerts, source_errors + errors, review
+
+
+def review_to_alerts(
+    review: SemanticReview, doc: SpecDocument, registry: SourceRegistry | None = None
+) -> tuple[list[Alert], list[StepError]]:
+    """Avaliações da IA -> alertas conferidos (mesma regra na análise e no revisor)."""
     alerts: list[Alert] = []
     contradictions: set[frozenset[str]] = set()
     owner = {c.id: (r, c) for r, c in doc.all_criteria()}
     critical, errors = _checks_to_findings(review, doc, registry)
-    errors = source_errors + errors
     all_ids = {c.id for _, c in doc.all_criteria()} | {r.id for r in doc.requirements}
     unknown = [c.criterion_id for c in review.criteria if c.criterion_id not in all_ids]
     for cid in unknown:
@@ -762,7 +773,7 @@ def _semantic(
                     suggestion=f.suggestion,
                 )
             )
-    return alerts, errors, review
+    return alerts, errors
 
 
 # ---------------------------------------------------------------- comparação com o PRD

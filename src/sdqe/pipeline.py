@@ -37,6 +37,7 @@ from sdqe.adapters import TechAdapter, get_adapter
 from sdqe.agents import (
     coverage_impact,
     prd_analysis,
+    revisor,
     spec_analyzer,
     test_executor,
     test_generator,
@@ -344,12 +345,22 @@ def run_cycle(  # noqa: PLR0915
     intake_info, prof, registry = build_intake(project, spec_text)
     llm_a = ctx.llm if prof.functional_checks else None
     prd_a = prd_ctx if prof.functional_checks else None
-    analysis = ctx.step(
-        "analysis",
-        lambda: apply_profile(
-            spec_analyzer.analyze(parsed, llm_a, prd_a, registry), intake_info, prof, doc
-        ),
-    )
+
+    def _analysis() -> AnalysisReport:
+        report = spec_analyzer.analyze(parsed, llm_a, prd_a, registry)
+        rev = project.config.llm.revisao
+        if llm_a is not None and rev.ativa and report.semantic_review == "executada":
+            report = revisor.review_sensitive(
+                doc,
+                report,
+                llm_a,
+                max_calls=rev.max_chamadas,
+                unstable=_unstable_criteria(project),
+                registry=registry,
+            )
+        return apply_profile(report, intake_info, prof, doc)
+
+    analysis = ctx.step("analysis", _analysis)
     _mark_semantic(ctx, analysis)
     if analysis is not None and analysis.semantic_review == "executada":
         _log_decisions(ctx, analysis, doc)
@@ -575,6 +586,18 @@ def _effective_model(ctx: RunContext) -> str:
     if seen:
         return ",".join(seen)
     return str(getattr(ctx.llm, "model", None) or "padrao_da_conta")
+
+
+def _unstable_criteria(project: Project) -> set[str]:
+    """Critérios com decisões diferentes sob a mesma chave no histórico (REQ-10.1)."""
+    path = project.state_dir / decision_log.LOG_NAME
+    if not path.is_file():
+        return set()
+    return {
+        d.criterion_id
+        for d in decision_log.divergences(decision_log.read(path))
+        if d.status == "instavel"
+    }
 
 
 def _log_decisions(ctx: RunContext, analysis: AnalysisReport, doc: SpecDocument) -> None:

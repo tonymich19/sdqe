@@ -49,11 +49,11 @@ O formato da tabela é lido por `scripts/verificar_rastreabilidade.py`: não mud
 | AC-072 | REQ-09 | Com nenhum critério liberado o console não diz "os demais seguem" | U | tests/unit/test_gate_obrigacoes.py::test_bloqueio_total_nao_diz_que_os_demais_seguem; tests/integration/test_ciclo_obrigacoes.py::test_console_diz_a_situacao_real |
 | AC-073 | REQ-09 | `--exigir-oficial` reprova critério com cobertura parcial de obrigações | U | planejado:tests/unit/test_gate_obrigacoes.py::test_gate_oficial_reprova_cobertura_parcial |
 | AC-074 | REQ-09 | A geração recebe só obrigações liberadas | U,M | tests/integration/test_ciclo_obrigacoes.py::test_geracao_so_de_obrigacoes_liberadas; planejado:tests/integration/test_ciclo_obrigacoes.py::test_geracao_parcial_recebe_so_obrigacoes_liberadas |
-| AC-080 | REQ-10 | Só decisões sensíveis vão ao revisor | U | planejado:tests/unit/test_revisor.py::test_selecao_de_decisoes_sensiveis |
-| AC-081 | REQ-10 | O prompt do revisor não contém a decisão inicial | U,M | planejado:tests/unit/test_revisor.py::test_revisor_nao_ve_a_decisao_inicial |
-| AC-082 | REQ-10 | Divergência material registra as duas avaliações e o motivo, preserva obrigações independentes e manda o resto para pessoa | U,M | planejado:tests/unit/test_revisor.py::test_divergencia_vai_para_pessoa |
-| AC-083 | REQ-10 | Concordância entre revisões não vira aprovação humana | U | planejado:tests/unit/test_revisor.py::test_concordancia_nao_e_aprovacao |
-| AC-084 | REQ-10 | Teto de chamadas respeitado, sem laço; custo, tokens e latência no manifest | U,M | planejado:tests/unit/test_revisor.py::test_teto_de_chamadas_e_custo |
+| AC-080 | REQ-10 | Só decisões sensíveis vão ao revisor | U | tests/unit/test_revisor.py::test_selecao_de_decisoes_sensiveis |
+| AC-081 | REQ-10 | O prompt do revisor não contém a decisão inicial | U,M | tests/unit/test_revisor.py::test_revisor_nao_ve_a_decisao_inicial |
+| AC-082 | REQ-10 | Divergência material registra as duas avaliações e o motivo, preserva obrigações independentes e manda o resto para pessoa | U,M | tests/unit/test_revisor.py::test_divergencia_vai_para_pessoa |
+| AC-083 | REQ-10 | Concordância entre revisões não vira aprovação humana | U | tests/unit/test_revisor.py::test_concordancia_nao_e_aprovacao |
+| AC-084 | REQ-10 | Teto de chamadas respeitado, sem laço; custo, tokens e latência no manifest | U,M | tests/unit/test_revisor.py::test_teto_de_chamadas_e_custo |
 | AC-090 | REQ-11 | Achados com a mesma causa formam um grupo que preserva todos os membros | U | tests/unit/test_dedup.py::test_mesma_causa_agrupada |
 | AC-091 | REQ-11 | Problemas distintos com mesma categoria ou palavras parecidas não são fundidos | U | tests/unit/test_dedup.py::test_problemas_distintos_nao_fundidos |
 | AC-092 | REQ-11 | O relatório separa alertas brutos, causas únicas, critérios afetados e obrigações bloqueadas | U | tests/unit/test_dedup.py::test_contagens_separadas |

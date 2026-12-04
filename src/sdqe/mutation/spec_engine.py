@@ -56,7 +56,7 @@ from sdqe.mutation.engine import (
     temporary_copy,
 )
 from sdqe.mutation.spec_operators import candidates_for, mutant_id, spread
-from sdqe.project import Project, tree_hash
+from sdqe.project import Project, iter_files, tree_hash
 from sdqe.redaction import redact
 from sdqe.spec.parser import parse_file, sha256_text
 
@@ -304,6 +304,8 @@ def _apply(copy: Path, edits: list[CodeEdit]) -> list[Path]:
     touched: list[Path] = []
     for e in edits:
         target = copy / e.file
+        if target.is_symlink() or copy.resolve() not in target.resolve().parents:
+            raise ValueError(f"alteração fora da cópia isolada: {e.file}")
         text = target.read_text(encoding="utf-8")
         target.write_text(text.replace(e.old, e.new, 1), encoding="utf-8")
         touched.append(target)
@@ -549,7 +551,10 @@ def _evaluate(
     head["representation"] = representation
     runner = adapter.with_restricted_env().with_timeout(cfg.timeout_s)
     with temporary_copy(project.root, adapter.ignored_dirs()) as copy:
-        (copy / project.config.spec).write_text(mutated_spec, encoding="utf-8")
+        spec_copy = copy / project.config.spec
+        if spec_copy.is_symlink():
+            spec_copy.unlink()  # nunca escrever através de um link para fora da cópia
+        spec_copy.write_text(mutated_spec, encoding="utf-8")
         for target in _apply(copy, edits):
             syntax = adapter.check_syntax(target)
             if syntax is not None:
@@ -599,8 +604,8 @@ def _proposal_prompt(
 
 def _example_test(project: Project) -> str:
     for rel in project.test_paths:
-        for f in sorted(project.inside(rel).rglob("*")) if project.inside(rel).is_dir() else []:
-            if f.is_file() and f.suffix in {".py", ".js", ".ts", ".kt", ".java", ".dart", ".cs"}:
+        for f in iter_files(project.inside(rel), project.root):
+            if f.suffix in {".py", ".js", ".ts", ".kt", ".java", ".dart", ".cs"}:
                 return f.read_text(encoding="utf-8", errors="replace")[:4000]
     return ""
 

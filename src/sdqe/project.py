@@ -168,13 +168,23 @@ class Project:
         return self.inside(".sdqe")
 
 
+def _inside_root(p: Path, root: Path) -> bool:
+    """Arquivo comum dentro da raiz: nem link simbólico, nem caminho que resolve para fora."""
+    if p.is_symlink():
+        return False
+    real, base = p.resolve(), root.resolve()
+    return real == base or base in real.parents
+
+
 def iter_files(base: Path, root: Path) -> list[Path]:
+    """Arquivos do projeto; links simbólicos ficam de fora (não são lidos, enviados à IA nem
+    alterados), para que um link não leve o SDQE a ler ou escrever fora da raiz."""
     if base.is_file():
-        return [base]
+        return [base] if _inside_root(base, root) else []
     out = []
     for p in sorted(base.rglob("*")):
         rel = p.relative_to(root).parts
-        if p.is_file() and not any(part in IGNORED_DIRS for part in rel):
+        if p.is_file() and not any(part in IGNORED_DIRS for part in rel) and _inside_root(p, root):
             out.append(p)
     return out
 

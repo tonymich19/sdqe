@@ -7,7 +7,7 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | Etapa | Estado | Evidência |
 | --- | --- | --- |
 | M0 Contexto e baseline | **concluída** | `BASELINE.md`, `evidence/m0/`, matriz com 99 achados, verificador com testes |
-| M1 Especificação e referência | **em andamento**: especificação, critérios, arquitetura, protocolo e pedido de decisões prontos; Golden v2 não iniciado | `SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`, `DECISIONS.md` |
+| M1 Especificação e referência | **em andamento**: especificação, critérios, arquitetura, protocolo, pedido de decisões e Golden v2 (proposta, 41 casos) prontos; falta a adjudicação humana e as respostas HD-01..06 | `SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`, `DECISIONS.md` |
 | M2..M8 | não iniciadas | — |
 
 ## M0 — feito
@@ -31,6 +31,11 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 - `DECISIONS.md`: HUM-001..009 recuperadas com fonte; HD-01..HD-06 pendentes (pedido único ao
   Tony); DEC-01..07.
 
+- Golden v2 `golden/semantica-v2.json`: 41 casos sintéticos, 29 categorias, todos `proposta_ia` e
+  `nao_aprovado`; `tests/unit/test_golden_020.py` (AC-160, 162, 163) confere estrutura, que todo
+  trecho esperado está no documento de entrada e que nada está aprovado sem registro humano.
+  O runner (AC-161) fica para a M3, quando o motor existir.
+
 ## Arquivos modificados nesta iniciativa
 
 - novos: `docs/releases/0.2.0/*`, `scripts/verificar_rastreabilidade.py`,
@@ -49,5 +54,5 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 ## Pendências
 
 - Decisões HD-01..HD-06 (Tony).
-- Golden v2 (M1), proposta a ser adjudicada.
+- Golden v2: adjudicação humana (HD-05).
 - Verificador em modo `--estrito` falha por desenho até o fim (testes planejados e P0 abertos).

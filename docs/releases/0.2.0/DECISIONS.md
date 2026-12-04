@@ -88,7 +88,7 @@ a depender de dois modelos).
    corporativos); senão, os SEM-* ficam registrados a partir do prompt e corroborados no código.
 2. Corpus do benchmark: só sintético + projetos públicos já usados (invoice-application commit
    `adea49f`, benchmark público, PricePulse se for seu e liberado).
-3. O Golden v2 terá ~60 casos sintéticos escritos pelo Claude como **proposta**; a adjudicação
+3. O Golden v2 (`golden/semantica-v2.json`) tem hoje 41 casos sintéticos escritos pelo Claude como **proposta** (28 de desenvolvimento, 13 reservados), cobrindo as 29 categorias do §21; a adjudicação
    é do Tony (ou de quem ele indicar). Sem adjudicação, as metas de precisão/recall ficam "não
    medidas" e a recomendação final é NO-GO para essas metas.
 4. Metas do §26: as de tolerância zero (liberação indevida, parcial como integral, resultado
@@ -135,4 +135,5 @@ opcionais e `schema_version` 1.2; leitores aceitam 1.0–1.2.
 
 ### DEC-07 — Golden v2 em arquivo próprio
 Os casos novos ficam em `golden/semantica-v2.json`, sem alterar `golden/casos.json`, cujas
-aprovações estão presas à versão de cada caso (HUM-004).
+aprovações estão presas à versão de cada caso (HUM-004). O split reservado usa o nome já
+existente no Golden (`avaliacao`). Casos que dependem de HD-01/HD-03 trazem `depends_on_decision`.

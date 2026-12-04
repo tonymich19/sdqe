@@ -17,10 +17,7 @@
 
 ## Próxima ação concreta
 
-1. **Golden v2** (`golden/semantica-v2.json`, DEC-07): ~60 casos sintéticos cobrindo as 29
-   categorias do §21, com os 9 campos; `origin: proposta_ia`, `approval.state: nao_aprovado`;
-   split desenvolvimento/reservada. Escrever junto `tests/unit/test_golden_020.py` (AC-160..163)
-   e ligar o formato ao `sdqe golden` sem alterar `golden/casos.json`.
+1. Golden v2 feito (41 casos, proposta). Falta adjudicação (HD-05) e o runner (AC-161, M3).
 2. Depois, M2 sem esperar HD-03: classificação documental, normalização, registro de fontes com
    autoridade `contexto`.
 3. Quando o Tony responder: registrar cada resposta como HUM-0xx em `DECISIONS.md`, atualizar

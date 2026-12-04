@@ -151,7 +151,8 @@ _ERROR_PATTERNS: list[tuple[tuple[str, ...], str, str]] = [
             "401",
         ),
         "cli_autenticacao",
-        "falha de autenticação do Claude CLI; rode `claude auth login` (ou `claude` e /login)",
+        "falha de autenticação do Claude CLI; rode `claude auth login` (ou `claude` e /login) "
+        "ou, se o sdqe.json repassa uma chave em `llm.env_extra`, confira essa chave",
     ),
     (
         ("issue with the selected model", "model not found", "not_found_error", "does not exist"),

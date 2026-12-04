@@ -484,6 +484,12 @@ def _mark_semantic(ctx: RunContext, analysis: AnalysisReport | None) -> None:
         ctx.steps["analysis"] = "parcial"
 
 
+def _semantic_label(ctx: RunContext, analysis: AnalysisReport) -> str:
+    if ctx.steps.get("analysis_semantic") == "bloqueado":
+        return "bloqueada (nenhum dado do projeto enviado)"
+    return analysis.semantic_review
+
+
 def _mark_generation(ctx: RunContext, generation: GenerationReport) -> None:
     """Geração toda rejeitada não é sucesso; parte rejeitada é parcial."""
     rejected = [f for f in generation.files if f.status == "rejeitado"]
@@ -603,13 +609,12 @@ def _spec_mutation_lines(m: SpecMutationReport) -> list[str]:
     ]
     for pr in m.survivor_proposals:
         where = f" ({pr.file})" if pr.file else ""
-        lines.append(f"  Sobrevivente {pr.mutant_id}: {pr.status}{where}: {pr.evidence[:160]}")
+        lines.append(f"  Sobrevivente {pr.mutant_id}: {pr.status}{where}: {pr.evidence}")
     for r in m.mutants:
         st = r.status.value if r.status else "sem classificação"
         why = f" ({r.invalid_reason.value})" if r.invalid_reason else ""
         lines.append(
-            f"  {r.mutant.id} [{r.mutant.operator.value}] {st}{why}: "
-            f'"{r.mutant.mutated_text[:120]}"'
+            f'  {r.mutant.id} [{r.mutant.operator.value}] {st}{why}: "{r.mutant.mutated_text}"'
         )
     return lines
 
@@ -642,7 +647,7 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
             f"Especificação: {len(a.requirements_found)} requisitos, {len(a.criteria_found)} "
             f"critérios · alertas Critical {n[Severity.CRITICAL]}, Warning "
             f"{n[Severity.WARNING]}, Info {n[Severity.INFO]} · revisão semântica "
-            f"{a.semantic_review}"
+            f"{_semantic_label(ctx, a)}"
         )
         for al in a.alerts:
             loc = " ".join(
@@ -789,7 +794,7 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
     if not_done:
         lines.append(f"Etapas não concluídas: {', '.join(not_done)}")
     for err in manifest.errors:
-        lines.append(f"! {err.step}/{err.code}: {err.message[:300]}")
+        lines.append(f"! {err.step}/{err.code}: {err.message}")
         first = next((ln.strip() for ln in (err.detail or "").splitlines() if ln.strip()), "")
         if first and not first.startswith("Traceback") and first not in err.message:
             lines.append(f"    detalhe: {first[:300]}")

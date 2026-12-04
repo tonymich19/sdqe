@@ -57,6 +57,8 @@ def test_geracao_toda_bloqueada_nao_e_ok(app_python: Path, tmp_path: Path, capsy
     assert "Execução: 0/0 passaram" not in out
     assert "Critérios sem teste" not in out
     assert "Cobertura: não medida" in out
+    assert "Testes RF-001: rejeitado (" in out  # sem espaço duplo
+    assert "revisão semântica bloqueada" in out
     assert _sent(log) == []
 
 
@@ -317,3 +319,53 @@ def test_agents_md_embutido_sem_confirmar_memoria_desligada_e_inconclusivo() -> 
     bad, unsure = isolamento.inspect_debug(_LOG_BASE)
     assert bad == []
     assert "contexto_de_projeto_nao_confirmado" in [f.code for f in unsure]
+
+
+def test_revisao_semantica_bloqueada_aparece_como_bloqueada(
+    app_python: Path, tmp_path: Path, capsys
+) -> None:  # type: ignore[no-untyped-def]
+    app, _ = _app(app_python, tmp_path, "ok", version="2.1.281")
+    main(["--projeto", str(app), "analisar"])
+    out = capsys.readouterr().out
+    assert "revisão semântica bloqueada (nenhum dado do projeto enviado)" in out
+    assert "revisão semântica falhou" not in out
+
+
+def test_benchmark_nao_conta_bloqueio_preventivo_como_chamada(
+    app_python: Path, tmp_path: Path
+) -> None:
+    from sdqe import benchmark
+    from sdqe.llm.claude_cli import ClaudeCLI
+    from sdqe.project import Project
+
+    exe, _ = _fake(tmp_path, "ok", version="2.1.281")
+    cli = ClaudeCLI(executable=exe, timeout_s=30, parent_env={"PATH": "/usr/bin:/bin"})
+    out = benchmark._one(Project.load(app_python), 0, cli)
+    assert out.llm_calls == 0
+    assert out.invalid_json == 0
+
+
+def test_evidencia_de_sobrevivente_da_mutacao_da_spec_sem_corte() -> None:
+    from types import SimpleNamespace
+
+    from sdqe.pipeline import _spec_mutation_lines
+
+    longa = "a spec original não decide o caso " * 10 + "FIM-DA-EVIDENCIA"
+    m = SimpleNamespace(
+        suite="experimental",
+        score_display="N/A",
+        killed=0,
+        survived=1,
+        invalid=0,
+        equivalent=0,
+        indeterminate=0,
+        not_measured=0,
+        unclassified=0,
+        originals_intact=True,
+        suite_note="nota",
+        survivor_proposals=[
+            SimpleNamespace(mutant_id="SM-1", status="lacuna_na_spec", file=None, evidence=longa)
+        ],
+        mutants=[],
+    )
+    assert any(ln.endswith("FIM-DA-EVIDENCIA") for ln in _spec_mutation_lines(m))  # type: ignore[arg-type]

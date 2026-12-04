@@ -406,10 +406,12 @@ def run_mutation_only(ctx: RunContext) -> RunManifest:
     return ctx.finish(input_versions(ctx.project, doc.sha256))
 
 
-def run_spec_mutation_only(ctx: RunContext) -> RunManifest:
+def run_spec_mutation_only(ctx: RunContext, only: set[str] | None = None) -> RunManifest:
     doc = parse_file(ctx.project.spec_path).document
     cfg = ctx.project.config.spec_mutation
-    ctx.step("spec_mutation", lambda: run_spec_mutations(ctx.project, ctx.adapter, cfg, ctx.llm))
+    ctx.step(
+        "spec_mutation", lambda: run_spec_mutations(ctx.project, ctx.adapter, cfg, ctx.llm, only)
+    )
     return ctx.finish(input_versions(ctx.project, doc.sha256))
 
 

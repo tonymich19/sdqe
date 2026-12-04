@@ -256,3 +256,15 @@ def test_rastreabilidade_liga_testes_sem_id_no_nome_e_avisa_quando_inferida(
     killed = _by_id(report.mutants)["SM-CA-002-0a3e7deb"]
     assert any("test_reserva_do_estoque_inteiro" in t for t in killed.killing_tests)
     assert "sem aprovação humana" in report.traceability_note
+
+
+def test_cli_limita_a_mutacao_aos_criterios_pedidos(app_python: Path, capsys) -> None:
+    from sdqe.cli import main
+
+    _setup(app_python)
+    args = ["--projeto", str(app_python), "mutar-spec", "--sem-ia", "--criterios", "CA-002"]
+    assert main(args) == 0
+    out = capsys.readouterr().out
+    assert "SM-CA-002-0a3e7deb" in out
+    assert "SM-CA-001" not in out
+    assert "SM-CA-004" not in out

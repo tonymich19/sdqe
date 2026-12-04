@@ -555,6 +555,7 @@ def run_spec_mutations(
     adapter: TechAdapter,
     cfg: SpecMutationConfig,
     llm: StructuredLLM | None,
+    only: set[str] | None = None,
 ) -> SpecMutationReport:
     errors: list[StepError] = []
     spec_path = project.spec_path
@@ -588,6 +589,16 @@ def run_spec_mutations(
         if _outcomes(baseline).get(t) is TestOutcome.PASSED
         for c in cids
     }
+    if only:
+        doc = doc.model_copy(
+            update={
+                "requirements": tuple(
+                    r.model_copy(update={"criteria": tuple(c for c in r.criteria if c.id in only)})
+                    for r in doc.requirements
+                    if any(c.id in only for c in r.criteria)
+                )
+            }
+        )
     mutants, sel_errors = select_mutants(doc, cfg, llm, measurable)
     errors += sel_errors
     for m in mutants:

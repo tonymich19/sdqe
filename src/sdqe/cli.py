@@ -58,6 +58,7 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("mutar", help="testes de mutação e Mutation Score")
     ms = sub.add_parser("mutar-spec", help="mutação da especificação (testes de referência)")
     ms.add_argument("--sem-ia", action="store_true", help="só operadores determinísticos")
+    ms.add_argument("--criterios", nargs="+", help="limita a mutação a estes critérios")
     sp = sub.add_parser(
         "aprovar-suite", help="registra que uma pessoa aprovou a suíte atual como oficial"
     )
@@ -176,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
             manifest = run_quality_only(ctx, max(1, args.repeticoes))
         elif args.cmd == "mutar-spec":
             ctx = build_context(root, "mutar-spec", use_llm=not args.sem_ia)
-            manifest = run_spec_mutation_only(ctx)
+            manifest = run_spec_mutation_only(ctx, set(args.criterios or []) or None)
         else:
             ctx = build_context(root, "mutar", use_llm=False)
             manifest = run_mutation_only(ctx)

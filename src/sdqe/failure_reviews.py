@@ -127,7 +127,12 @@ def review(
 def _item_sha_now(project: Project, cov: CoverageReport | None, r: FailureReview) -> str | None:
     if cov is not None:
         f = FailureTriage(
-            criterion_id=r.criterion_id, kind=r.kind, item=r.item, origin="teste", basis="", recheck=[]
+            criterion_id=r.criterion_id,
+            kind=r.kind,
+            item=r.item,
+            origin="teste",
+            basis="",
+            recheck=[],
         )
         path = _item_path(project, cov, f)
         if path is not None:

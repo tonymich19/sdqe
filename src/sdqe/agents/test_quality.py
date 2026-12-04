@@ -30,16 +30,10 @@ import re
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from sdqe.adapters.base import TechAdapter, criterion_ids_in
 from sdqe.contracts import ExecutionReport, MutationStatus, TestOutcome
 from sdqe.contracts.spec import SpecDocument
 from sdqe.contracts.spec_mutation import SpecMutationReport
-from sdqe.mutation.engine import temporary_copy
-from sdqe.mutation.spec_engine import suite_status
-from sdqe.project import Project, iter_files, tree_hash
-
 from sdqe.contracts.test_quality import (
     LEVELS,
     CriterionQuality,
@@ -51,6 +45,9 @@ from sdqe.contracts.test_quality import (
     TestQuality,
     TestQualityReport,
 )
+from sdqe.mutation.engine import temporary_copy
+from sdqe.mutation.spec_engine import suite_status
+from sdqe.project import Project, iter_files, tree_hash
 
 QUALIFIED = 3
 TAUT_CONST = "assert com constante verdadeira"

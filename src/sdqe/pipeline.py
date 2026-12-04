@@ -425,9 +425,7 @@ def run_cycle(  # noqa: PLR0915
             )
 
         coverage = ctx.step("coverage", cover)
-        ctx.step(
-            "registros_humanos", lambda: failure_reviews.human_records(project, doc, coverage)
-        )
+        ctx.step("registros_humanos", lambda: failure_reviews.human_records(project, doc, coverage))
     else:
         ctx.skip("coverage")
 
@@ -858,7 +856,9 @@ def _quality_reasons(ctx: RunContext) -> list[GateReason]:
     c = ctx.reports.get("coverage")
     if isinstance(a, AnalysisReport) and (a.blocked_requirements or a.blocked_criteria):
         out.append(
-            _reason("critical_bloqueio", "analysis.json", a.blocked_criteria + a.blocked_requirements)
+            _reason(
+                "critical_bloqueio", "analysis.json", a.blocked_criteria + a.blocked_requirements
+            )
         )
     pr = ctx.reports.get("prd_analysis")
     if isinstance(pr, PrdAnalysisReport):
@@ -915,9 +915,7 @@ def evaluate_gate(
         reasons += _official_reasons(ctx.reports.get("coverage"))
     reasons += _quality_reasons(ctx)
     reasons.sort(key=lambda r: (r.code, r.items))
-    code: Literal[0, 1, 2] = (
-        2 if status is RunStatus.INCOMPLETE else 1 if reasons else 0
-    )
+    code: Literal[0, 1, 2] = 2 if status is RunStatus.INCOMPLETE else 1 if reasons else 0
     return QualityGate(
         code=code,
         status=("aprovado", "reprovado", "incompleto")[code],
@@ -932,9 +930,10 @@ def exit_code(ctx: RunContext, manifest: RunManifest, *, require_official: bool 
     O código vem do Quality Gate (``evaluate_gate``), a mesma função que grava o bloco
     ``quality_gate`` no manifest.
     """
-    if (
-        manifest.quality_gate is not None
-        and manifest.quality_gate.profile == ("oficial" if require_official else "padrao")
+    if manifest.quality_gate is not None and manifest.quality_gate.profile == (
+        "oficial" if require_official else "padrao"
     ):
         return manifest.quality_gate.code
-    return evaluate_gate(ctx, manifest.status, manifest.steps, require_official=require_official).code
+    return evaluate_gate(
+        ctx, manifest.status, manifest.steps, require_official=require_official
+    ).code

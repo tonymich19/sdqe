@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "TestApproval": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "sha256": {
+          "maxLength": 64,
+          "minLength": 64,
+          "title": "Sha256",
+          "type": "string"
+        },
+        "approved_by": {
+          "minLength": 1,
+          "title": "Approved By",
+          "type": "string"
+        },
+        "approved_at": {
+          "minLength": 1,
+          "title": "Approved At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "sha256",
+        "approved_by",
+        "approved_at"
+      ],
+      "title": "TestApproval",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "approvals": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TestApproval"
+      },
+      "title": "Approvals",
+      "type": "array"
+    }
+  },
+  "title": "TestApprovalsFile",
+  "type": "object",
+  "$id": "sdqe/test-approvals/1.0"
+}

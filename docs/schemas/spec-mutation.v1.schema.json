@@ -1,0 +1,573 @@
+{
+  "$defs": {
+    "CodeEdit": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "caminho relativo à raiz da aplicação",
+          "title": "File",
+          "type": "string"
+        },
+        "old": {
+          "description": "trecho exato, presente uma única vez",
+          "minLength": 1,
+          "title": "Old",
+          "type": "string"
+        },
+        "new": {
+          "title": "New",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "old",
+        "new"
+      ],
+      "title": "CodeEdit",
+      "type": "object"
+    },
+    "InvalidReason": {
+      "enum": [
+        "implementacao_invalida",
+        "sem_implementacao",
+        "nao_representa_a_regra_mutada",
+        "nao_compila",
+        "bloqueada_por_falha_preexistente",
+        "sem_teste_ligado_ao_criterio",
+        "testes_nao_executaram",
+        "falha_fora_do_criterio"
+      ],
+      "title": "InvalidReason",
+      "type": "string"
+    },
+    "MutationStatus": {
+      "enum": [
+        "Killed",
+        "Survived",
+        "Invalid",
+        "Equivalent",
+        "Indeterminado",
+        "Não medido"
+      ],
+      "title": "MutationStatus",
+      "type": "string"
+    },
+    "OutOfCriterionFailure": {
+      "additionalProperties": false,
+      "description": "Teste de fora do critério que passou a falhar com o mutante (nunca vira Killed).\n\nO diagnóstico é só a hipótese que a rastreabilidade permite; quem decide é uma pessoa:\nassociação ausente, dependência legítima entre requisitos, alteração indevida feita pela\nimplementação mutante ou evidência insuficiente (decisão humana de 04/12/2026).",
+      "properties": {
+        "test": {
+          "title": "Test",
+          "type": "string"
+        },
+        "linked_criteria": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Linked Criteria",
+          "type": "array"
+        },
+        "diagnosis": {
+          "enum": [
+            "associacao_ausente",
+            "dependencia_ou_alteracao_indevida"
+          ],
+          "title": "Diagnosis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "test",
+        "diagnosis"
+      ],
+      "title": "OutOfCriterionFailure",
+      "type": "object"
+    },
+    "SpecMutant": {
+      "additionalProperties": false,
+      "description": "Mudança semântica em um critério; nunca toca a spec original.",
+      "properties": {
+        "id": {
+          "description": "SM-<CA>-<hash curto do texto mutado>; estável entre execuções",
+          "title": "Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "operator": {
+          "$ref": "#/$defs/SpecOperator"
+        },
+        "original_text": {
+          "title": "Original Text",
+          "type": "string"
+        },
+        "mutated_text": {
+          "title": "Mutated Text",
+          "type": "string"
+        },
+        "rationale": {
+          "default": "",
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "requirement_id",
+        "criterion_id",
+        "operator",
+        "original_text",
+        "mutated_text"
+      ],
+      "title": "SpecMutant",
+      "type": "object"
+    },
+    "SpecMutantResult": {
+      "additionalProperties": false,
+      "properties": {
+        "mutant": {
+          "$ref": "#/$defs/SpecMutant"
+        },
+        "mutated_spec_sha256": {
+          "title": "Mutated Spec Sha256",
+          "type": "string"
+        },
+        "implementation_origin": {
+          "enum": [
+            "ia",
+            "arquivo",
+            "nenhuma"
+          ],
+          "title": "Implementation Origin",
+          "type": "string"
+        },
+        "implementation_note": {
+          "default": "",
+          "description": "'fixture' ou 'pessoa' para implementações vindas de arquivo",
+          "title": "Implementation Note",
+          "type": "string"
+        },
+        "edits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CodeEdit"
+          },
+          "title": "Edits",
+          "type": "array"
+        },
+        "representation": {
+          "default": "nao_verificada",
+          "enum": [
+            "nao_verificada",
+            "revisada_por_ia",
+            "rejeitada_pela_ia",
+            "declarada_em_arquivo"
+          ],
+          "title": "Representation",
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MutationStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "invalid_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InvalidReason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "evidence": {
+          "title": "Evidence",
+          "type": "string"
+        },
+        "relevant_tests": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Relevant Tests",
+          "type": "array"
+        },
+        "killing_tests": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Killing Tests",
+          "type": "array"
+        },
+        "other_failures": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Other Failures",
+          "type": "array"
+        },
+        "out_of_criterion": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/OutOfCriterionFailure"
+          },
+          "title": "Out Of Criterion",
+          "type": "array"
+        },
+        "needs_human_review": {
+          "default": false,
+          "title": "Needs Human Review",
+          "type": "boolean"
+        },
+        "equivalence_justification": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equivalence Justification"
+        },
+        "ai_equivalence_claim": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ai Equivalence Claim"
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration S"
+        }
+      },
+      "required": [
+        "mutant",
+        "mutated_spec_sha256",
+        "implementation_origin",
+        "status",
+        "evidence"
+      ],
+      "title": "SpecMutantResult",
+      "type": "object"
+    },
+    "SpecOperator": {
+      "enum": [
+        "relacional",
+        "limite",
+        "inversao_booleana",
+        "remocao_condicao",
+        "valor_esperado",
+        "transicao",
+        "proposta_ia"
+      ],
+      "title": "SpecOperator",
+      "type": "string"
+    },
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
+      "type": "object"
+    },
+    "SurvivorProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "mutant_id": {
+          "title": "Mutant Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "teste_valido",
+            "teste_rejeitado",
+            "lacuna_na_spec",
+            "nao_gerado"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "evidence": {
+          "title": "Evidence",
+          "type": "string"
+        },
+        "promoted": {
+          "const": false,
+          "default": false,
+          "description": "Proposta experimental: nunca entra sozinha na suíte",
+          "title": "Promoted",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mutant_id",
+        "status",
+        "evidence"
+      ],
+      "title": "SurvivorProposal",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "spec_mutation",
+      "default": "spec_mutation",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "spec_sha256": {
+      "title": "Spec Sha256",
+      "type": "string"
+    },
+    "tests_sha256": {
+      "title": "Tests Sha256",
+      "type": "string"
+    },
+    "source_sha256": {
+      "title": "Source Sha256",
+      "type": "string"
+    },
+    "suite": {
+      "enum": [
+        "oficial",
+        "experimental"
+      ],
+      "title": "Suite",
+      "type": "string"
+    },
+    "suite_note": {
+      "title": "Suite Note",
+      "type": "string"
+    },
+    "traceability_note": {
+      "default": "pelo ID do critério no nome do teste",
+      "title": "Traceability Note",
+      "type": "string"
+    },
+    "criterion_coverage": {
+      "additionalProperties": {
+        "enum": [
+          "completa",
+          "parcial",
+          "sem_cobertura",
+          "indeterminada"
+        ],
+        "type": "string"
+      },
+      "description": "Melhor cobertura declarada por critério; completa não prova ausência de defeitos",
+      "title": "Criterion Coverage",
+      "type": "object"
+    },
+    "max_per_requirement": {
+      "title": "Max Per Requirement",
+      "type": "integer"
+    },
+    "baseline_passed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Baseline Passed",
+      "type": "array"
+    },
+    "baseline_not_passed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Baseline Not Passed",
+      "type": "array"
+    },
+    "mutants": {
+      "items": {
+        "$ref": "#/$defs/SpecMutantResult"
+      },
+      "title": "Mutants",
+      "type": "array"
+    },
+    "killed": {
+      "title": "Killed",
+      "type": "integer"
+    },
+    "survived": {
+      "title": "Survived",
+      "type": "integer"
+    },
+    "invalid": {
+      "title": "Invalid",
+      "type": "integer"
+    },
+    "equivalent": {
+      "title": "Equivalent",
+      "type": "integer"
+    },
+    "indeterminate": {
+      "default": 0,
+      "title": "Indeterminate",
+      "type": "integer"
+    },
+    "not_measured": {
+      "default": 0,
+      "title": "Not Measured",
+      "type": "integer"
+    },
+    "unclassified": {
+      "title": "Unclassified",
+      "type": "integer"
+    },
+    "score": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Score"
+    },
+    "score_display": {
+      "title": "Score Display",
+      "type": "string"
+    },
+    "originals_intact": {
+      "title": "Originals Intact",
+      "type": "boolean"
+    },
+    "survivor_proposals": {
+      "items": {
+        "$ref": "#/$defs/SurvivorProposal"
+      },
+      "title": "Survivor Proposals",
+      "type": "array"
+    },
+    "by_operator": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "type": "object"
+      },
+      "description": "Estados por operador, para medir quais operadores geram mutantes úteis",
+      "title": "By Operator",
+      "type": "object"
+    },
+    "errors": {
+      "items": {
+        "$ref": "#/$defs/StepError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "spec_sha256",
+    "tests_sha256",
+    "source_sha256",
+    "suite",
+    "suite_note",
+    "max_per_requirement",
+    "baseline_passed",
+    "baseline_not_passed",
+    "mutants",
+    "killed",
+    "survived",
+    "invalid",
+    "equivalent",
+    "unclassified",
+    "score",
+    "score_display",
+    "originals_intact"
+  ],
+  "title": "SpecMutationReport",
+  "type": "object",
+  "$id": "sdqe/spec-mutation/1.0"
+}

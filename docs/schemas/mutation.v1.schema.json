@@ -151,8 +151,11 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.0",
-      "default": "1.0",
+      "default": "1.1",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
       "title": "Schema Version",
       "type": "string"
     },
@@ -243,6 +246,49 @@
       },
       "title": "Errors",
       "type": "array"
+    },
+    "suite": {
+      "anyOf": [
+        {
+          "enum": [
+            "oficial",
+            "experimental"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "estado da suíte usada (0.1.3); None em relatórios 1.0",
+      "title": "Suite"
+    },
+    "tests_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "hash dos testes usados (0.1.3)",
+      "title": "Tests Sha256"
+    },
+    "source_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "hash do código mutado (0.1.3)",
+      "title": "Source Sha256"
     }
   },
   "required": [

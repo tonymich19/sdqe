@@ -16,5 +16,6 @@
   },
   "llm": {
     "model": "opus"
-  }
+  },
+  "data_origin": "simulado"
 }

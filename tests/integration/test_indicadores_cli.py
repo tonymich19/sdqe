@@ -91,7 +91,7 @@ def test_ca_078_hash_divergente(copy: Path, capsys: pytest.CaptureFixture[str]) 
     path.write_text(path.read_text() + " ", encoding="utf-8")
     code, out = _verify(copy, copy / OUT, capsys)
     assert code == 1
-    assert f"hash_divergente evidence=" in out
+    assert "hash_divergente evidence=" in out
     assert f"artifact={art['id']}" in out
 
 
@@ -121,7 +121,9 @@ def test_ca_081_id_inexistente(copy: Path, capsys: pytest.CaptureFixture[str]) -
     assert "id_inexistente" in out
 
 
-def test_ca_096_evidencia_e_artefato_inexistentes(copy: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_ca_096_evidencia_e_artefato_inexistentes(
+    copy: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     doc = _doc(copy)
     doc["indicators"]["requirement_coverage"]["items"][0]["evidence"] = ["ev-000000000000"]
     code, out = _verify(copy, _save(copy, doc), capsys)

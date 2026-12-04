@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "FailureReview": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "item": {
+          "description": "test_id do teste ou caminho do roteiro manual que falhou",
+          "title": "Item",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "automatico",
+            "manual"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "confirmed_origin": {
+          "enum": [
+            "codigo",
+            "teste",
+            "spec"
+          ],
+          "title": "Confirmed Origin",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "reviewed_by": {
+          "minLength": 1,
+          "title": "Reviewed By",
+          "type": "string"
+        },
+        "reviewed_at": {
+          "minLength": 1,
+          "title": "Reviewed At",
+          "type": "string"
+        },
+        "criterion_sha256": {
+          "title": "Criterion Sha256",
+          "type": "string"
+        },
+        "item_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "arquivo do teste ou do roteiro; None = ausente",
+          "title": "Item Sha256"
+        },
+        "app_sha256": {
+          "title": "App Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "item",
+        "kind",
+        "confirmed_origin",
+        "reason",
+        "reviewed_by",
+        "reviewed_at",
+        "criterion_sha256",
+        "item_sha256",
+        "app_sha256"
+      ],
+      "title": "FailureReview",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "reviews": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FailureReview"
+      },
+      "title": "Reviews",
+      "type": "array"
+    }
+  },
+  "title": "FailureReviewsFile",
+  "type": "object",
+  "$id": "sdqe/failure-reviews/1.0"
+}

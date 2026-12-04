@@ -451,6 +451,22 @@
       },
       "title": "Manual Settings",
       "type": "object"
+    },
+    "data_origin": {
+      "anyOf": [
+        {
+          "enum": [
+            "real",
+            "simulado"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data Origin"
     }
   },
   "required": [

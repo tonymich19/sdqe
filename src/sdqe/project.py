@@ -20,26 +20,16 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from sdqe.adapters.command import CommandConfig
 from sdqe.contracts import InputVersions
+from sdqe.contracts.hashing import IGNORED_DIRS, iter_files, tree_hash
 from sdqe.contracts.spec_mutation import SpecMutationConfig
 from sdqe.llm.isolamento import IsolationConfigError, build_env
 
 CONFIG_NAME = "sdqe.json"
 FAILURE_REVIEWS = ".sdqe/revisoes-falhas.json"
 TEST_APPROVALS = ".sdqe/testes-aprovados.json"
-IGNORED_DIRS = {
-    ".git",
-    ".sdqe",
-    ".venv",
-    "venv",
-    "node_modules",
-    "__pycache__",
-    ".pytest_cache",
-    ".mypy_cache",
-    ".ruff_cache",
-    "dist",
-    "build",
-    ".tox",
-}
+
+
+__all__ = ["IGNORED_DIRS", "iter_files", "tree_hash"]  # reexportados (N-08)
 
 
 class ConfigError(Exception):
@@ -190,40 +180,6 @@ class Project:
     @property
     def state_dir(self) -> Path:
         return self.inside(".sdqe")
-
-
-def _inside_root(p: Path, root: Path) -> bool:
-    """Arquivo comum dentro da raiz: nem link simbólico, nem caminho que resolve para fora."""
-    if p.is_symlink():
-        return False
-    real, base = p.resolve(), root.resolve()
-    return real == base or base in real.parents
-
-
-def iter_files(base: Path, root: Path) -> list[Path]:
-    """Arquivos do projeto; links simbólicos ficam de fora (não são lidos, enviados à IA nem
-    alterados), para que um link não leve o SDQE a ler ou escrever fora da raiz."""
-    if base.is_file():
-        return [base] if _inside_root(base, root) else []
-    out = []
-    for p in sorted(base.rglob("*")):
-        rel = p.relative_to(root).parts
-        if p.is_file() and not any(part in IGNORED_DIRS for part in rel) and _inside_root(p, root):
-            out.append(p)
-    return out
-
-
-def tree_hash(root: Path, rels: list[str]) -> str:
-    h = hashlib.sha256()
-    for rel in rels:
-        base = (root / rel).resolve()
-        if not base.exists():
-            continue
-        for f in iter_files(base, root):
-            h.update(f.relative_to(root).as_posix().encode())
-            h.update(b"\0")
-            h.update(hashlib.sha256(f.read_bytes()).digest())
-    return h.hexdigest()
 
 
 def git_commit(root: Path) -> str | None:

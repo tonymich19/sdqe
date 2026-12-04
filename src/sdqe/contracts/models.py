@@ -559,7 +559,9 @@ class InputVersions(_Strict):
     equivalences_sha256: str | None = Field(default=None, description="mutation.equivalences")
     spec_equivalences_sha256: str | None = None
     traceability_sha256: str | None = None
-    spec_mutants_sha256: str | None = Field(default=None, description="spec_mutation.implementations")
+    spec_mutants_sha256: str | None = Field(
+        default=None, description="spec_mutation.implementations"
+    )
     prd_decisions_sha256: str | None = None
 
 

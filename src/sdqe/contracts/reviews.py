@@ -50,8 +50,8 @@ class CheckedFailureReview(FailureReview):
 
 class HumanRecordsReport(Envelope):
     kind: Literal["human_records"] = "human_records"
-    failure_reviews: list[CheckedFailureReview] = []
+    failure_reviews: list[CheckedFailureReview] = Field(default_factory=list)
     failure_reviews_sha256: str | None = None
-    traceability: list[TraceEntry] = []
+    traceability: list[TraceEntry] = Field(default_factory=list)
     traceability_sha256: str | None = None
-    errors: list[StepError] = []
+    errors: list[StepError] = Field(default_factory=list)

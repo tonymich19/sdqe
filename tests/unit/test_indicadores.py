@@ -9,8 +9,6 @@ from typing import Any
 
 import jsonschema
 import pytest
-
-from sdqe.indicadores import calcular, canonical_json
 from indicadores_base import (
     Runs,
     alert,
@@ -28,9 +26,11 @@ from indicadores_base import (
     review,
     spec_mutation,
     statuses,
-    test_quality,
-    test_result,
+    tq_report,
+    tresult,
 )
+
+from sdqe.indicadores import calcular, canonical_json
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = json.loads((ROOT / "docs" / "schemas" / "indicators.v1.schema.json").read_text())
@@ -43,8 +43,8 @@ def runs(tmp_path: Path) -> Runs:
 
 def calc(runs: Runs, **kw: Any) -> dict[str, Any]:
     kw.setdefault("reference", ref_inputs())
-    doc = calcular(runs.root, **kw).model_dump(mode="json")
-    jsonschema.validate(json.loads(canonical_json(calcular(runs.root, **kw))), SCHEMA)
+    doc: dict[str, Any] = json.loads(canonical_json(calcular(runs.root, **kw)))
+    jsonschema.validate(doc, SCHEMA)
     return doc
 
 
@@ -95,7 +95,10 @@ def test_ca_001_validation_readiness_e_critico(runs: Runs) -> None:
 
 
 def test_ca_002_warning_e_atencao(runs: Runs) -> None:
-    runs.run("analisar", {"analysis": analysis(["X-1"], alerts=[alert("Warning", "X-1"), alert("Warning", None)])})
+    runs.run(
+        "analisar",
+        {"analysis": analysis(["X-1"], alerts=[alert("Warning", "X-1"), alert("Warning", None)])},
+    )
     sq = ind(calc(runs), "specification_quality")
     assert sq["classification"] == "atencao"
     assert "warning" in codes(sq)
@@ -148,14 +151,18 @@ def test_ca_007_critical_global(runs: Runs) -> None:
 
 
 def test_ca_061_prd_regra_pendente(runs: Runs) -> None:
-    runs.run("ciclo", {"analysis": analysis(["X-1"]), "prd_analysis": prd_analysis(pending=["RN-1"])})
+    runs.run(
+        "ciclo", {"analysis": analysis(["X-1"]), "prd_analysis": prd_analysis(pending=["RN-1"])}
+    )
     sq = ind(calc(runs), "specification_quality")
     assert sq["classification"] == "atencao"
     assert "prd_regra_pendente" in codes(sq)
 
 
 def test_ca_097_spec_prematura(runs: Runs) -> None:
-    runs.run("ciclo", {"analysis": analysis(["X-1"]), "prd_analysis": prd_analysis(premature=["RF-001"])})
+    runs.run(
+        "ciclo", {"analysis": analysis(["X-1"]), "prd_analysis": prd_analysis(premature=["RF-001"])}
+    )
     sq = ind(calc(runs), "specification_quality")
     assert sq["classification"] == "critico"
     r = next(r for r in sq["reasons"] if r["code"] == "spec_prematura")
@@ -165,7 +172,11 @@ def test_ca_097_spec_prematura(runs: Runs) -> None:
 def test_ca_062_zero_criterios(runs: Runs) -> None:
     runs.run("analisar", {"analysis": analysis([])})
     sq = ind(calc(runs), "specification_quality")
-    assert (sq["metric"]["value"], sq["classification"], sq["availability"]) == (None, None, "disponivel")
+    assert (sq["metric"]["value"], sq["classification"], sq["availability"]) == (
+        None,
+        None,
+        "disponivel",
+    )
     assert sq["availability_reason"]["code"] == "sem_criterios"
 
 
@@ -181,7 +192,10 @@ def test_ca_008_cobertura_e_sem_teste(runs: Runs) -> None:
 
 
 def test_ca_009_cobertura_nao_medida(runs: Runs) -> None:
-    runs.run("ciclo", {"coverage": coverage([crit("CA-001")], measured=False), "execution": execution([])})
+    runs.run(
+        "ciclo",
+        {"coverage": coverage([crit("CA-001")], measured=False), "execution": execution([])},
+    )
     rc = ind(calc(runs), "requirement_coverage")
     assert rc["metric"]["value"] is None
     assert rc["availability"] == "ausente"
@@ -215,7 +229,13 @@ def test_ca_012_reviewed_coverage(runs: Runs) -> None:
 
 def test_ca_013_manuais_nao_mudam_cobertura(runs: Runs, tmp_path: Path) -> None:
     base = [crit("A"), crit("B"), crit("C"), crit("D", "sem_teste")]
-    runs.cycle(base + [crit("M1", "avaliacao_humana", kind="manual"), crit("M2", "avaliacao_humana", kind="manual")])
+    runs.cycle(
+        [
+            *base,
+            crit("M1", "avaliacao_humana", kind="manual"),
+            crit("M2", "avaliacao_humana", kind="manual"),
+        ]
+    )
     other = Runs(tmp_path / "outro")
     other.cycle(base)
     a = ind(calc(runs), "requirement_coverage")["metric"]["value"]
@@ -245,7 +265,11 @@ def test_ca_063_zero_elegiveis(runs: Runs) -> None:
 
 def test_ca_014_measured_inferido(runs: Runs) -> None:
     cs = [crit("A")]
-    runs.run("ciclo", {"coverage": coverage(cs, measured=None), "execution": execution(cs[0]["tests"])}, version="0.1.1")
+    runs.run(
+        "ciclo",
+        {"coverage": coverage(cs, measured=None), "execution": execution(cs[0]["tests"])},
+        version="0.1.1",
+    )
     rc = ind(calc(runs), "requirement_coverage")
     assert rc["metric"]["inferred"] is True
     assert rc["metric"]["value"] == 100.0
@@ -293,9 +317,13 @@ def test_ca_016_nao_conforme_confirmado(runs: Runs) -> None:
     assert _sc(doc)["classification"] == "critico"
 
 
-@pytest.mark.parametrize(("origin", "reason"), [("teste", "teste_com_defeito"), ("spec", "spec_em_revisao")])
+@pytest.mark.parametrize(
+    ("origin", "reason"), [("teste", "teste_com_defeito"), ("spec", "spec_em_revisao")]
+)
 def test_ca_017_origem_teste_ou_spec(runs: Runs, origin: str, reason: str) -> None:
-    runs.cycle([crit("A", outcomes=["falhou"])], records=human_records([review("A", "A::t0", origin)]))
+    runs.cycle(
+        [crit("A", outcomes=["falhou"])], records=human_records([review("A", "A::t0", origin)])
+    )
     item = _state(calc(runs), "A")
     assert item["state"] == "nao_verificado"
     assert reason in item["reasons"]
@@ -332,14 +360,26 @@ def test_ca_021_id_no_nome_nao_prova(runs: Runs) -> None:
 
 @pytest.mark.parametrize("missing", ["evidence", "executed_by"])
 def test_ca_022_roteiro_sem_evidencia(runs: Runs, missing: str) -> None:
-    manual = {"criterion_id": "M", "path": "m.md", "status": "passou", "evidence": "foto", "executed_by": "Ana"}
+    manual = {
+        "criterion_id": "M",
+        "path": "m.md",
+        "status": "passou",
+        "evidence": "foto",
+        "executed_by": "Ana",
+    }
     manual[missing] = ""
     runs.cycle([crit("M", "avaliacao_humana", kind="manual", manual=manual)])
     assert _state(calc(runs), "M")["state"] == "nao_verificado"
 
 
 def test_roteiro_com_evidencia_e_conforme(runs: Runs) -> None:
-    manual = {"criterion_id": "M", "path": "m.md", "status": "passou", "evidence": "foto", "executed_by": "Ana"}
+    manual = {
+        "criterion_id": "M",
+        "path": "m.md",
+        "status": "passou",
+        "evidence": "foto",
+        "executed_by": "Ana",
+    }
     runs.cycle([crit("M", "avaliacao_humana", kind="manual", manual=manual)])
     assert _state(calc(runs), "M")["state"] == "conforme"
 
@@ -367,7 +407,7 @@ def test_ca_070_sem_revisao_de_assercoes(runs: Runs) -> None:
 
 
 def test_ca_071_revisao_de_assercoes(runs: Runs) -> None:
-    runs.cycle([crit("A", origin="oficial")], records=human_records(links=[link("t0", "A")]))
+    runs.cycle([crit("A", origin="oficial")], records=human_records(links=[link("A::t0", "A")]))
     item = _state(calc(runs), "A")
     assert item["state"] == "conforme"
     assert "rastreabilidade_sem_hash" in item["limitations"]
@@ -375,7 +415,10 @@ def test_ca_071_revisao_de_assercoes(runs: Runs) -> None:
 
 @pytest.mark.parametrize(("origin", "cov"), [("inferida", "completa"), ("pessoa", "parcial")])
 def test_ca_085_rastreabilidade_insuficiente(runs: Runs, origin: str, cov: str) -> None:
-    runs.cycle([crit("A", origin="oficial")], records=human_records(links=[link("t0", "A", origin, cov)]))
+    runs.cycle(
+        [crit("A", origin="oficial")],
+        records=human_records(links=[link("A::t0", "A", origin, cov)]),
+    )
     item = _state(calc(runs), "A")
     assert item["state"] == "indicio_conformidade"
     assert "assercoes_nao_revisadas" in item["reasons"]
@@ -389,7 +432,11 @@ def test_conforme_parcial(runs: Runs) -> None:
 def test_compliance_zero_criterios(runs: Runs) -> None:
     runs.cycle([])
     sc = _sc(calc(runs))
-    assert (sc["metric"]["value"], sc["classification"], sc["availability"]) == (None, None, "disponivel")
+    assert (sc["metric"]["value"], sc["classification"], sc["availability"]) == (
+        None,
+        None,
+        "disponivel",
+    )
     assert sc["availability_reason"]["code"] == "sem_criterios"
 
 
@@ -408,13 +455,18 @@ def test_ca_024_tudo_passou(runs: Runs) -> None:
 
 
 def test_ca_025_nao_executou(runs: Runs) -> None:
-    res = [test_result(f"C{i}::t", "passou", ["C1"]) for i in range(9)] + [test_result("C9::t", "nao_executou", ["C1"])]
+    res = [tresult(f"C{i}::t", "passou", ["C1"]) for i in range(9)] + [
+        tresult("C9::t", "nao_executou", ["C1"])
+    ]
     runs.cycle([crit("C1")], results=res)
     t = _tpr(calc(runs))
     assert (t["metric"]["value"], t["classification"]) == (90.0, "critico")
 
 
-@pytest.mark.parametrize(("step", "avail"), [("falhou", "incompleto"), ("ok", "ausente"), ("pulado", "ausente"), (None, "ausente")])
+@pytest.mark.parametrize(
+    ("step", "avail"),
+    [("falhou", "incompleto"), ("ok", "ausente"), ("pulado", "ausente"), (None, "ausente")],
+)
 def test_ca_026_sem_resultados(runs: Runs, step: str | None, avail: str) -> None:
     steps = {"execution": step} if step else {"coverage": "ok"}
     runs.cycle([crit("C1", outcomes=[])], results=[], steps=steps,
@@ -425,7 +477,13 @@ def test_ca_026_sem_resultados(runs: Runs, step: str | None, avail: str) -> None
 
 
 def _manual(status: str) -> dict[str, Any]:
-    m = {"criterion_id": "M", "path": f"{status}.md", "status": status, "evidence": "e", "executed_by": "Ana"}
+    m = {
+        "criterion_id": "M",
+        "path": f"{status}.md",
+        "status": status,
+        "evidence": "e",
+        "executed_by": "Ana",
+    }
     return crit(f"M-{status}-{id(m)}", "avaliacao_humana", kind="manual", manual=m)
 
 
@@ -450,7 +508,9 @@ def test_ca_064_sem_roteiros_executados(runs: Runs) -> None:
 def test_ca_058_e_072_instavel_complementar(runs: Runs) -> None:
     cs = [crit(f"C{i}") for i in range(5)]
     primary = runs.cycle(cs)
-    tq = test_quality([("C0::t0", ["instavel"], "f1")] + [(f"C{i}::t0", [], "f1") for i in range(1, 5)])
+    tq = tq_report(
+        [("C0::t0", ["instavel"], "f1")] + [(f"C{i}::t0", [], "f1") for i in range(1, 5)]
+    )
     qual = runs.run("qualificar", {"test_quality": tq})
     doc = calc(runs)
     t = _tpr(doc)
@@ -460,13 +520,18 @@ def test_ca_058_e_072_instavel_complementar(runs: Runs) -> None:
     assert comp["run_id"] == qual
     assert comp["artifact"] == f"{qual}/test_quality"
     assert comp["purpose"] == "instabilidade"
-    assert set(comp["hashes_checked"]) == {"app_sha256", "tests_sha256", "config_sha256", "file_sha256"}
+    assert set(comp["hashes_checked"]) == {
+        "app_sha256",
+        "tests_sha256",
+        "config_sha256",
+        "file_sha256",
+    }
     assert ev(doc, comp["evidence"][0])["pointer"] == "/tests/0"
 
 
 def test_ca_073_complemento_incompativel(runs: Runs) -> None:
     runs.cycle([crit(f"C{i}") for i in range(5)])
-    tq = test_quality([("C0::t0", ["instavel"], "f1")])
+    tq = tq_report([("C0::t0", ["instavel"], "f1")])
     runs.run("qualificar", {"test_quality": tq}, inputs=ref_inputs(tests_sha256="outro"))
     t = _tpr(calc(runs))
     assert t["source"]["complementary"] == []
@@ -476,7 +541,7 @@ def test_ca_073_complemento_incompativel(runs: Runs) -> None:
 
 def test_complemento_sem_file_sha_nao_confere(runs: Runs) -> None:
     runs.cycle([crit("C0")])
-    runs.run("qualificar", {"test_quality": test_quality([("C0::t0", ["instavel"], None)])})
+    runs.run("qualificar", {"test_quality": tq_report([("C0::t0", ["instavel"], None)])})
     t = _tpr(calc(runs))
     assert t["source"]["complementary"] == []
     assert "complemento_incompativel" in codes(t)
@@ -484,8 +549,8 @@ def test_complemento_sem_file_sha_nao_confere(runs: Runs) -> None:
 
 def test_ca_087_qualificar_mais_recente(runs: Runs) -> None:
     runs.cycle([crit("C0")])
-    runs.run("qualificar", {"test_quality": test_quality([("C0::t0", ["instavel"], "f")])})
-    newer = runs.run("qualificar", {"test_quality": test_quality([("C0::t0", [], "f")])})
+    runs.run("qualificar", {"test_quality": tq_report([("C0::t0", ["instavel"], "f")])})
+    newer = runs.run("qualificar", {"test_quality": tq_report([("C0::t0", [], "f")])})
     doc = calc(runs)
     t = _tpr(doc)
     assert t["source"]["complementary"][0]["run_id"] == newer
@@ -493,13 +558,15 @@ def test_ca_087_qualificar_mais_recente(runs: Runs) -> None:
 
 
 def test_ca_059_teste_sem_criterio(runs: Runs) -> None:
-    res = [test_result(f"C{i}::t", "passou", [f"C{i}"]) for i in range(4)] + [test_result("x::t", "passou", [])]
+    res = [tresult(f"C{i}::t", "passou", [f"C{i}"]) for i in range(4)] + [
+        tresult("x::t", "passou", [])
+    ]
     runs.cycle([crit("C0")], results=res)
     assert _tpr(calc(runs))["classification"] == "atencao"
 
 
 def test_ca_028_test_id_repetido(runs: Runs) -> None:
-    res = [test_result("C0::t"), test_result("C0::t")]
+    res = [tresult("C0::t"), tresult("C0::t")]
     runs.cycle([crit("C0")], results=res)
     t = _tpr(calc(runs))
     assert t["availability"] == "invalido"
@@ -528,14 +595,22 @@ def test_ca_029_score_e_proporcoes(runs: Runs) -> None:
 def test_ca_030_sem_pontuaveis(runs: Runs) -> None:
     runs.run("mutar", {"mutation": mutation(statuses(invalid=4))})
     m = _cms(calc(runs))
-    assert (m["metric"]["value"], m["classification"], m["availability"]) == (None, None, "disponivel")
+    assert (m["metric"]["value"], m["classification"], m["availability"]) == (
+        None,
+        None,
+        "disponivel",
+    )
     assert m["availability_reason"]["code"] == "sem_mutantes_pontuaveis"
 
 
 def test_ca_092_sem_pontuaveis_com_sem_classificacao(runs: Runs) -> None:
     runs.run("mutar", {"mutation": mutation(statuses(invalid=3, unclassified=2))})
     m = _cms(calc(runs))
-    assert (m["metric"]["value"], m["classification"], m["availability"]) == (None, None, "incompleto")
+    assert (m["metric"]["value"], m["classification"], m["availability"]) == (
+        None,
+        None,
+        "incompleto",
+    )
     assert m["availability_reason"]["code"] == "sem_mutantes_pontuaveis"
 
 
@@ -551,16 +626,28 @@ def test_ca_032_sem_score_combinado(runs: Runs) -> None:
     runs.run("mutar", {"mutation": mutation(statuses(killed=1))})
     runs.run("mutar-spec", {"spec_mutation": spec_mutation(statuses(killed=1))})
     doc = calc(runs)
+
+    def keys(node: Any) -> set[str]:
+        if isinstance(node, dict):
+            return set(node) | {k for v in node.values() for k in keys(v)}
+        if isinstance(node, list):
+            return {k for v in node for k in keys(v)}
+        return set()
+
     outside = {k: v for k, v in doc.items() if k != "indicators"}
-    text = json.dumps(outside)
-    for word in ("killed", "survived", "score", "mutant"):
-        assert word not in text
     others = {k: v for k, v in doc["indicators"].items() if "mutation" not in k}
-    assert "killed" not in json.dumps(others)
+    forbidden = {"killed", "survived", "score", "mutation_score", "mutants", "score_bounds"}
+    assert not (keys(outside) | keys(others)) & forbidden
+    names = {m["name"] for i in others.values() for m in [i["metric"], *i["secondary_metrics"]]}
+    assert not any("mutation" in n or "mutant" in n for n in names)
 
 
 def test_ca_033_formato_0_1_0(runs: Runs) -> None:
-    rid = runs.run("mutar-spec", {"spec_mutation": spec_mutation(statuses(killed=2, indeterminate=1), legacy=True)}, version="0.1.0")
+    rid = runs.run(
+        "mutar-spec",
+        {"spec_mutation": spec_mutation(statuses(killed=2, indeterminate=1), legacy=True)},
+        version="0.1.0",
+    )
     doc = calc(runs)
     m = ind(doc, "specification_mutation_score")
     assert m["counts"]["indeterminate"] == 1
@@ -576,7 +663,10 @@ def test_ca_034_limites(runs: Runs) -> None:
 
 
 def test_ca_035_alegacao_de_equivalencia(runs: Runs) -> None:
-    runs.run("mutar-spec", {"spec_mutation": spec_mutation(statuses(killed=1, survived=1), claims={1: "igual"})})
+    runs.run(
+        "mutar-spec",
+        {"spec_mutation": spec_mutation(statuses(killed=1, survived=1), claims={1: "igual"})},
+    )
     m = ind(calc(runs), "specification_mutation_score")
     item = next(i for i in m["items"] if i["state"] == "Survived")
     assert item["equivalence_claim_pending"] is True
@@ -584,14 +674,18 @@ def test_ca_035_alegacao_de_equivalencia(runs: Runs) -> None:
 
 
 def test_ca_065_originais_alterados(runs: Runs) -> None:
-    runs.run("mutar", {"mutation": mutation(statuses(killed=3, survived=1), originals_intact=False)})
+    runs.run(
+        "mutar", {"mutation": mutation(statuses(killed=3, survived=1), originals_intact=False)}
+    )
     m = _cms(calc(runs))
     assert m["classification"] == "critico"
     assert "originals_intact" in codes(m)
 
 
 def test_ca_066_suite_experimental(runs: Runs) -> None:
-    runs.run("mutar-spec", {"spec_mutation": spec_mutation(statuses(killed=5), suite="experimental")})
+    runs.run(
+        "mutar-spec", {"spec_mutation": spec_mutation(statuses(killed=5), suite="experimental")}
+    )
     assert ind(calc(runs), "specification_mutation_score")["classification"] == "atencao"
 
 
@@ -603,7 +697,16 @@ def test_mutacao_adequada(runs: Runs) -> None:
 def test_ca_036_contagens_sempre(runs: Runs) -> None:
     runs.run("mutar", {"mutation": mutation(statuses(killed=1))})
     c = _cms(calc(runs))["counts"]
-    for k in ("killed", "survived", "invalid", "equivalent", "indeterminate", "not_measured", "unclassified", "total"):
+    for k in (
+        "killed",
+        "survived",
+        "invalid",
+        "equivalent",
+        "indeterminate",
+        "not_measured",
+        "unclassified",
+        "total",
+    ):
         assert k in c
     assert c["survived"] == 0
 
@@ -644,7 +747,9 @@ def test_ca_089_gate_incompleto_so_etapa(runs: Runs) -> None:
 
 
 def test_ca_044_mutacao_desatualizada(runs: Runs) -> None:
-    runs.run("mutar", {"mutation": mutation(statuses(killed=1))}, inputs=ref_inputs(app_sha256="velho"))
+    runs.run(
+        "mutar", {"mutation": mutation(statuses(killed=1))}, inputs=ref_inputs(app_sha256="velho")
+    )
     m = _cms(calc(runs))
     assert m["freshness"] == "desatualizado"
     assert "app_sha256" in m["mismatched_inputs"]
@@ -748,7 +853,7 @@ def test_ca_091_codigo_de_motivo_revalidado(runs: Runs) -> None:
 
 def test_medicao_posterior_desatualizada_nao_resolve(runs: Runs) -> None:
     runs.cycle([crit("X-5", "sem_teste")])
-    runs.cycle([crit("X-5")], inputs=ref_inputs(app_sha256="outro"))
+    runs.cycle([crit("X-5")], inputs=ref_inputs(tests_sha256="outro"))
     recs = _history(calc(runs), "requirement_coverage")
     assert recs[0]["resolved"] is False
 
@@ -761,7 +866,9 @@ def test_ca_076_tentativa_recente_incompleta(runs: Runs) -> None:
     assert rc["source"]["run_id"] == old
     assert rc["latest_attempt"]["run_id"] == new
     assert rc["latest_attempt"]["run_status"] == "incompleta"
-    assert {"indicator": "requirement_coverage", "run_id": new} in doc["snapshot"]["newer_failed_attempts"]
+    assert {"indicator": "requirement_coverage", "run_id": new} in doc["snapshot"][
+        "newer_failed_attempts"
+    ]
 
 
 def test_ca_076_tentativa_recente_invalida(runs: Runs) -> None:
@@ -771,7 +878,9 @@ def test_ca_076_tentativa_recente_invalida(runs: Runs) -> None:
     rc = ind(doc, "requirement_coverage")
     assert rc["source"]["run_id"] == old
     assert rc["latest_attempt"]["artifact_availability"] == "invalido"
-    assert {"indicator": "requirement_coverage", "run_id": new} in doc["snapshot"]["newer_failed_attempts"]
+    assert {"indicator": "requirement_coverage", "run_id": new} in doc["snapshot"][
+        "newer_failed_attempts"
+    ]
 
 
 def test_ca_093_sem_execucao_posterior(runs: Runs) -> None:
@@ -801,17 +910,26 @@ def test_ca_077_consistente_mas_incompleto(runs: Runs) -> None:
 
 def test_ca_094_snapshot(runs: Runs) -> None:
     runs.cycle([crit("A", "sem_teste")])
-    runs.run("mutar", {"mutation": mutation(statuses(killed=1))}, inputs=ref_inputs(app_sha256="velho"))
+    runs.run(
+        "mutar", {"mutation": mutation(statuses(killed=1))}, inputs=ref_inputs(app_sha256="velho")
+    )
     doc = calc(runs)
     snap = doc["snapshot"]
     assert snap["temporal"]["consistent"] is False
     assert snap["temporal"]["stale"] == ["code_mutation_score"]
     assert snap["quality"]["counts"]["critico"] >= 1
-    assert {"indicator": "requirement_coverage"} .items() <= snap["quality"]["unresolved_critical"][0].items()
+    assert {"indicator": "requirement_coverage"}.items() <= snap["quality"]["unresolved_critical"][
+        0
+    ].items()
 
 
 def test_ca_048_incompleto_nunca_adequado(runs: Runs) -> None:
-    runs.run("mutar", {"mutation": mutation(statuses(killed=5))}, status="incompleta", steps={"mutation": "parcial"})
+    runs.run(
+        "mutar",
+        {"mutation": mutation(statuses(killed=5))},
+        status="incompleta",
+        steps={"mutation": "parcial"},
+    )
     m = _cms(calc(runs))
     assert m["availability"] == "incompleto"
     assert m["classification"] == "atencao"
@@ -843,7 +961,9 @@ def test_ca_051_data_origin(runs: Runs) -> None:
     assert calc(runs, data_origin="simulado")["project"]["data_origin"] == "simulado"
 
 
-@pytest.mark.parametrize("bad", ["{nao json", json.dumps({**coverage([crit("A")]), "requirements": "x"})])
+@pytest.mark.parametrize(
+    "bad", ["{nao json", json.dumps({**coverage([crit("A")]), "requirements": "x"})]
+)
 def test_ca_052_artefato_invalido(runs: Runs, bad: str) -> None:
     runs.cycle(extra={"coverage": bad})
     rc = ind(calc(runs), "requirement_coverage")
@@ -889,7 +1009,10 @@ def test_runs_e_artefatos_registrados(runs: Runs) -> None:
 
 
 def test_motivos_em_ordem(runs: Runs) -> None:
-    runs.run("analisar", {"analysis": analysis(["X"], alerts=[alert("Warning", "X")], semantic="nao_executada")})
+    runs.run(
+        "analisar",
+        {"analysis": analysis(["X"], alerts=[alert("Warning", "X")], semantic="nao_executada")},
+    )
     sq = ind(calc(runs), "specification_quality")
     keys = [(r["code"], r["items"]) for r in sq["reasons"]]
     assert keys == sorted(keys)

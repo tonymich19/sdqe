@@ -28,9 +28,7 @@ NULLABLE = {"prd_sha256", "prd_decisions_sha256"}
 
 
 def ref_inputs(**over: str | None) -> dict[str, str | None]:
-    base: dict[str, str | None] = {
-        h: (None if h in NULLABLE else f"{h[:-7]}-v1") for h in HASHES
-    }
+    base: dict[str, str | None] = {h: (None if h in NULLABLE else f"{h[:-7]}-v1") for h in HASHES}
     base.update(over)
     return base
 
@@ -76,7 +74,9 @@ def alert(
     }
 
 
-def prd_analysis(pending: list[str] | None = None, premature: list[str] | None = None) -> dict[str, Any]:
+def prd_analysis(
+    pending: list[str] | None = None, premature: list[str] | None = None
+) -> dict[str, Any]:
     return {
         **_env("prd_analysis"),
         "prd_path": "prd.md",
@@ -91,14 +91,14 @@ def prd_analysis(pending: list[str] | None = None, premature: list[str] | None =
     }
 
 
-def test_result(tid: str, outcome: str = "passou", crit: list[str] | None = None) -> dict[str, Any]:
+def tresult(tid: str, outcome: str = "passou", crit: list[str] | None = None) -> dict[str, Any]:
     return {
         "test_id": tid,
         "name": tid,
         "file": None,
         "outcome": outcome,
         "message": None if outcome == "passou" else "falhou",
-        "criterion_ids": crit if crit is not None else [tid.split("::")[0]],
+        "criterion_ids": crit if crit is not None else [tid.split("::", maxsplit=1)[0]],
     }
 
 
@@ -123,12 +123,14 @@ def crit(
     kind: str = "automatico",
     manual: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    outs = outcomes if outcomes is not None else (["passou"] if status.startswith("coberto") else [])
+    outs = (
+        outcomes if outcomes is not None else (["passou"] if status.startswith("coberto") else [])
+    )
     return {
         "criterion_id": cid,
         "text": f"texto {cid}",
         "status": status,
-        "tests": [test_result(f"{cid}::t{i}", o, [cid]) for i, o in enumerate(outs)],
+        "tests": [tresult(f"{cid}::t{i}", o, [cid]) for i, o in enumerate(outs)],
         "kind": kind,
         "origin": origin if outs else None,
         "manual_result": manual,
@@ -160,8 +162,17 @@ def coverage(
     return data
 
 
-def failure(cid: str, item: str, origin: str = "codigo", kind: str = "automatico") -> dict[str, Any]:
-    return {"criterion_id": cid, "kind": kind, "item": item, "origin": origin, "basis": "b", "recheck": []}
+def failure(
+    cid: str, item: str, origin: str = "codigo", kind: str = "automatico"
+) -> dict[str, Any]:
+    return {
+        "criterion_id": cid,
+        "kind": kind,
+        "item": item,
+        "origin": origin,
+        "basis": "b",
+        "recheck": [],
+    }
 
 
 def human_records(
@@ -194,7 +205,13 @@ def review(cid: str, item: str, origin: str, *, valid: bool = True) -> dict[str,
 
 
 def link(test: str, cid: str, origin: str = "pessoa", cov: str = "completa") -> dict[str, Any]:
-    return {"test": test, "criteria": [cid], "origin": origin, "author": "Tony", "coverage": {cid: cov}}
+    return {
+        "test": test,
+        "criteria": [cid],
+        "origin": origin,
+        "author": "Tony",
+        "coverage": {cid: cov},
+    }
 
 
 def _mutant(i: int, status: str | None) -> dict[str, Any]:
@@ -234,7 +251,7 @@ def mutation(
     *,
     originals_intact: bool = True,
     suite: str | None = "oficial",
-    score: float | None | str = "auto",
+    score: float | str | None = "auto",
     version: str = "1.1",
 ) -> dict[str, Any]:
     k = sts.count("Killed")
@@ -273,7 +290,7 @@ def spec_mutation(
                     "id": f"SM-CA-001-{i:04d}",
                     "requirement_id": "RF-001",
                     "criterion_id": "CA-001",
-                    "operator": "inverter_resultado",
+                    "operator": "relacional",
                     "original_text": "a",
                     "mutated_text": f"b{i}",
                 },
@@ -316,7 +333,7 @@ def spec_mutation(
     return data
 
 
-def test_quality(tests: list[tuple[str, list[str], str | None]]) -> dict[str, Any]:
+def tq_report(tests: list[tuple[str, list[str], str | None]]) -> dict[str, Any]:
     return {
         "kind": "test_quality",
         "repetitions": 2,
@@ -367,7 +384,7 @@ class Runs:
         inputs: dict[str, str | None] | None = None,
         steps: dict[str, str] | None = None,
         version: str = "0.1.3",
-        gate: dict[str, Any] | None | str = "auto",
+        gate: dict[str, Any] | str | None = "auto",
         data_origin: str | None = "simulado",
     ) -> str:
         self.n += 1
@@ -379,7 +396,11 @@ class Runs:
             (d / f"{name}.json").write_text(text, encoding="utf-8")
         inp = {"spec_path": "spec/requisitos.md", **(inputs or ref_inputs())}
         if version != "0.1.3":
-            inp = {k: v for k, v in inp.items() if k in {"spec_path", "spec_sha256", "app_sha256", "tests_sha256", "prd_sha256"}}
+            inp = {
+                k: v
+                for k, v in inp.items()
+                if k in {"spec_path", "spec_sha256", "app_sha256", "tests_sha256", "prd_sha256"}
+            }
         manifest: dict[str, Any] = {
             **_env("run", "1.1" if version == "0.1.3" else "1.0"),
             "run_id": run_id,
@@ -400,7 +421,13 @@ class Runs:
                     "status": "incompleto" if incomplete else "aprovado",
                     "profile": "padrao",
                     "reasons": (
-                        [{"code": "etapa_incompleta", "artifact": "manifest.json", "items": ["execution"]}]
+                        [
+                            {
+                                "code": "etapa_incompleta",
+                                "artifact": "manifest.json",
+                                "items": ["execution"],
+                            }
+                        ]
                         if incomplete
                         else []
                     ),

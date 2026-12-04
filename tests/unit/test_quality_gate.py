@@ -126,7 +126,9 @@ def _coverage(
     )
     return CoverageReport.model_construct(
         spec_sha256="x",
-        requirements=[RequirementCoverage.model_construct(requirement_id="RF-001", title="t", criteria=[crit])],
+        requirements=[
+            RequirementCoverage.model_construct(requirement_id="RF-001", title="t", criteria=[crit])
+        ],
         uncovered_criteria=uncovered or [],
         measured=measured,
         pending_approval=pending or [],
@@ -134,7 +136,9 @@ def _coverage(
 
 
 def _prd(pending: list[str] | None = None, premature: list[str] | None = None) -> PrdAnalysisReport:
-    return PrdAnalysisReport.model_construct(pending_rules=pending or [], premature_spec=premature or [])
+    return PrdAnalysisReport.model_construct(
+        pending_rules=pending or [], premature_spec=premature or []
+    )
 
 
 def _manual(status: str) -> ManualExecutionReport:
@@ -226,7 +230,9 @@ def test_ca_039_critical_e_o_unico_motivo(ctx: RunContext) -> None:
 
 def test_ca_040_incompleta_mantem_motivos_de_qualidade(ctx: RunContext) -> None:
     _load(ctx, "falhou")
-    gate = evaluate_gate(ctx, RunStatus.INCOMPLETE, {"execution": "parcial"}, require_official=False)
+    gate = evaluate_gate(
+        ctx, RunStatus.INCOMPLETE, {"execution": "parcial"}, require_official=False
+    )
     assert gate.code == 2
     assert gate.status == "incompleto"
     assert {"etapa_incompleta", "testes_falharam"} <= {r.code for r in gate.reasons}

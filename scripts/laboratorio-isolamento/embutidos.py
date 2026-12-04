@@ -171,9 +171,7 @@ def run(name: str, cwd: Path, out: Path, prompt: str, *, profile: bool) -> dict[
         "hooks_de_configuracao": re.findall(r"Registered (\d+) hooks from", log),
         "skills_log": SKILLS.findall(log)[-1:] or [],
         "skills_carregadas_log": re.findall(r"Loaded (\d+) unique skills", log),
-        "memoria_projeto_log": sorted(
-            set(re.findall(r"project memory is [^\n]*", log))
-        ),
+        "memoria_projeto_log": sorted(set(re.findall(r"project memory is [^\n]*", log))),
         "arquivos_alterados_em_home_claude": changed,
     }
 

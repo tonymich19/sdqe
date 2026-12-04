@@ -1,0 +1,273 @@
+{
+  "$defs": {
+    "CheckedFailureReview": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "item": {
+          "description": "test_id do teste ou caminho do roteiro manual que falhou",
+          "title": "Item",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "automatico",
+            "manual"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "confirmed_origin": {
+          "enum": [
+            "codigo",
+            "teste",
+            "spec"
+          ],
+          "title": "Confirmed Origin",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "reviewed_by": {
+          "minLength": 1,
+          "title": "Reviewed By",
+          "type": "string"
+        },
+        "reviewed_at": {
+          "minLength": 1,
+          "title": "Reviewed At",
+          "type": "string"
+        },
+        "criterion_sha256": {
+          "title": "Criterion Sha256",
+          "type": "string"
+        },
+        "item_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "arquivo do teste ou do roteiro; None = ausente",
+          "title": "Item Sha256"
+        },
+        "app_sha256": {
+          "title": "App Sha256",
+          "type": "string"
+        },
+        "valid": {
+          "title": "Valid",
+          "type": "boolean"
+        },
+        "invalid_reasons": {
+          "default": [],
+          "items": {
+            "enum": [
+              "criterio_alterado",
+              "teste_alterado",
+              "codigo_alterado"
+            ],
+            "type": "string"
+          },
+          "title": "Invalid Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "item",
+        "kind",
+        "confirmed_origin",
+        "reason",
+        "reviewed_by",
+        "reviewed_at",
+        "criterion_sha256",
+        "item_sha256",
+        "app_sha256",
+        "valid"
+      ],
+      "title": "CheckedFailureReview",
+      "type": "object"
+    },
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
+      "type": "object"
+    },
+    "TraceEntry": {
+      "additionalProperties": false,
+      "description": "Liga testes que não têm o ID do critério no nome (ex.: suíte própria do projeto).",
+      "properties": {
+        "test": {
+          "description": "trecho do ID do teste (test_id contém este texto)",
+          "minLength": 3,
+          "title": "Test",
+          "type": "string"
+        },
+        "criteria": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Criteria",
+          "type": "array"
+        },
+        "origin": {
+          "enum": [
+            "pessoa",
+            "inferida"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "author": {
+          "minLength": 1,
+          "title": "Author",
+          "type": "string"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "enum": [
+              "completa",
+              "parcial",
+              "sem_cobertura",
+              "indeterminada"
+            ],
+            "type": "string"
+          },
+          "description": "Por critério: o que as ASSERÇÕES do teste verificam (não o nome do teste nem o código executado). Ausente = indeterminada. 'sem_cobertura' (roda mas não verifica) não conta como teste do critério",
+          "title": "Coverage",
+          "type": "object"
+        },
+        "gaps": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Por critério: a parte que o teste não verifica",
+          "title": "Gaps",
+          "type": "object"
+        }
+      },
+      "required": [
+        "test",
+        "criteria",
+        "origin",
+        "author"
+      ],
+      "title": "TraceEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "human_records",
+      "default": "human_records",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "failure_reviews": {
+      "items": {
+        "$ref": "#/$defs/CheckedFailureReview"
+      },
+      "title": "Failure Reviews",
+      "type": "array"
+    },
+    "failure_reviews_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Failure Reviews Sha256"
+    },
+    "traceability": {
+      "items": {
+        "$ref": "#/$defs/TraceEntry"
+      },
+      "title": "Traceability",
+      "type": "array"
+    },
+    "traceability_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Traceability Sha256"
+    },
+    "errors": {
+      "items": {
+        "$ref": "#/$defs/StepError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "title": "HumanRecordsReport",
+  "type": "object",
+  "$id": "sdqe/human-records/1.0"
+}

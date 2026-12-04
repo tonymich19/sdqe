@@ -370,8 +370,13 @@ class CriterionCoverage(_Strict):
     criterion_id: str
     text: str
     status: Literal[
-        "coberto", "coberto_parcial", "sem_teste", "avaliacao_humana", "bloqueado_critical"
-    ]
+        "coberto",
+        "coberto_parcial",
+        "sem_teste",
+        "avaliacao_humana",
+        "bloqueado_critical",
+        "nao_medido",
+    ] = Field(description="nao_medido: nenhum teste foi executado nesta execução")
     tests: list[TestResult] = []
     open_parts: list[str] = Field(
         default=[],
@@ -382,10 +387,12 @@ class CriterionCoverage(_Strict):
     kind: TestKind | None = None
     approval: Literal["aprovada", "pendente", "nao_exigida"] = "nao_exigida"
     manual_result: ManualResult | None = None
-    origin: Literal["experimental", "aprovado_humano", "oficial"] | None = Field(
+    origin: Literal["experimental", "qualificada", "aprovado_humano", "oficial"] | None = Field(
         default=None,
         description="melhor origem entre os testes do critério: experimental (gerado, sem "
-        "aprovação), aprovado_humano (arquivo aprovado por pessoa) ou oficial (suíte aprovada)",
+        "aprovação), qualificada (passou na qualificação automática do SDQE com o conteúdo "
+        "atual; não é aprovação), aprovado_humano (arquivo aprovado por pessoa) ou oficial "
+        "(suíte aprovada)",
     )
 
 
@@ -403,7 +410,12 @@ class CoverageReport(Envelope):
     automatable_with_test: int
     human_review: int
     blocked: int
-    uncovered_criteria: list[str]
+    uncovered_criteria: list[str] = Field(
+        description="só quando a cobertura foi medida (houve testes executados)"
+    )
+    measured: bool = Field(
+        default=True, description="False quando nenhum teste foi executado: cobertura não medida"
+    )
     partial_criteria: list[str] = Field(
         default=[], description="Critérios com teste, mas só nos casos inequívocos"
     )
@@ -558,14 +570,28 @@ class LLMCall(_Strict):
     )
     isolation_findings: list[dict[str, str]] = []
     cli_version: str | None = None
+    request: int = 0
+    preventive: bool = False
+    session_opened: bool = False
+    probe_sent: bool = False
+    prompt_sent: bool = False
 
 
 class LLMUsageSummary(_Strict):
-    """Modelo efetivo, tokens e custo estimado da execução (P-05, P-09)."""
+    """Modelo efetivo, tokens e custo estimado da execução (P-05, P-09).
 
-    calls: int = Field(description="chamadas pedidas pelas etapas")
-    attempts: int = Field(description="sessões do CLI abertas, incluindo novas tentativas")
-    failures: int
+    Contagens separadas (0.1.2): uma solicitação pode virar um bloqueio preventivo (nenhuma
+    sessão aberta) ou tentativas reais; cada tentativa pode abrir uma sessão, enviar a sonda
+    sintética e, se o isolamento for confirmado, enviar o texto do projeto (chamada).
+    """
+
+    requests: int = Field(description="operações de IA pedidas pelas etapas")
+    preventive_blocks: int = Field(description="solicitações barradas antes de abrir sessão")
+    attempts: int = Field(description="tentativas reais (inclui novas tentativas)")
+    sessions_opened: int = Field(description="sessões do CLI efetivamente abertas")
+    probes: int = Field(description="sondas sintéticas enviadas")
+    calls_made: int = Field(description="chamadas com texto do projeto enviadas ao modelo")
+    failures: int = Field(description="tentativas reais que terminaram em erro")
     duration_s: float
     model_requested: str = Field(
         description="valor de llm.model, ou 'padrao_da_conta' quando ausente"
@@ -616,7 +642,14 @@ class RunManifest(Envelope):
     command: str
     status: RunStatus
     inputs: InputVersions
-    steps: dict[str, Literal["ok", "falhou", "pulado", "parcial"]]
+    steps: dict[str, Literal["ok", "falhou", "parcial", "bloqueado", "pulado", "nao_aplicavel"]] = (
+        Field(
+            description="ok: concluída; falhou: tentou e não conseguiu; parcial: concluída com "
+            "parte falha; bloqueado: impedida antes de executar (isolamento, versão do CLI, etapa "
+            "anterior); pulado: desligada pelo comando ou configuração; nao_aplicavel: não se "
+            "aplica nesta execução (ex.: impacto no primeiro ciclo)"
+        )
+    )
     artifacts: dict[str, str]
     errors: list[StepError] = []
     llm: LLMUsageSummary | None = None

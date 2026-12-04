@@ -13,5 +13,8 @@
   "approval": {
     "file": "sdqe-aprovacoes.json",
     "approvers": []
+  },
+  "llm": {
+    "model": "opus"
   }
 }

@@ -84,6 +84,9 @@ class TestQuality(_Strict):
     )
     partial_coverage: bool = False
     static_analysis: Literal["completa", "heuristica", "nao_feita"] = "nao_feita"
+    file_sha256: str | None = Field(
+        default=None, description="conteúdo qualificado; outro conteúdo perde a qualificação"
+    )
 
 
 class CriterionQuality(_Strict):
@@ -335,6 +338,29 @@ def _approved_files(project: Project) -> dict[str, str]:
 APPROVED_TESTS = "testes-aprovados.json"
 
 
+def _qualified_tests(project: Project) -> dict[str, str]:
+    """teste -> sha256 do arquivo, para os testes ``qualificado`` (ou acima) da última
+    qualificação gravada."""
+    runs = project.state_dir / "runs"
+    if not runs.is_dir():
+        return {}
+    for d in sorted(runs.iterdir(), reverse=True):
+        path = d / "test_quality.json"
+        if not path.is_file():
+            continue
+        try:
+            rep = TestQualityReport.model_validate_json(path.read_text(encoding="utf-8"))
+        except ValueError:
+            return {}
+        top = LEVELS.index("qualificado")
+        return {
+            t.test_id: t.file_sha256
+            for t in rep.tests
+            if t.file_sha256 and LEVELS.index(t.level) >= top
+        }
+    return {}
+
+
 def approve_test_files(
     project: Project, files: list[str], by: str, when: str
 ) -> list[TestApproval]:
@@ -367,8 +393,10 @@ def test_origins(
 ) -> tuple[dict[str, str], Literal["oficial", "experimental"]]:
     """Origem de cada teste para a cobertura (P-04), com a mesma regra da escada de níveis.
 
-    experimental: gerado e sem aprovação; aprovado_humano: arquivo aprovado por pessoa com o
-    conteúdo atual; oficial: além disso, a suíte inteira aprovada (``aprovar-suite``).
+    experimental: gerado e sem aprovação; qualificada: nível ``qualificado`` na última
+    ``sdqe qualificar`` com o conteúdo atual do arquivo (decisão automática, não é aprovação);
+    aprovado_humano: arquivo aprovado por pessoa com o conteúdo atual; oficial: além disso, a
+    suíte inteira aprovada (``aprovar-suite``). Só ``oficial`` vale para ``--exigir-oficial``.
     """
     suite_raw, _ = suite_status(
         project, project.config.spec_mutation, tree_hash(project.root, list(project.test_paths))
@@ -377,6 +405,7 @@ def test_origins(
         "oficial" if suite_raw == "oficial" else "experimental"
     )
     approved = _approved_files(project)
+    qualified = _qualified_tests(project)
     out: dict[str, str] = {}
     table: dict[str, tuple[str, list[TestDefect], str]] | None = None
     for tid in test_ids:
@@ -387,8 +416,11 @@ def test_origins(
             key = _match(tid, table)
             file = table[key][0] if key else None
         origin = "experimental"
-        if file and approved.get(file) == _file_sha(project.root / file):
+        sha = _file_sha(project.root / file) if file and (project.root / file).is_file() else None
+        if sha and approved.get(file or "") == sha:
             origin = "oficial" if suite == "oficial" else "aprovado_humano"
+        elif sha and qualified.get(tid) == sha:
+            origin = "qualificada"
         out[tid] = origin
     return out, suite
 
@@ -446,10 +478,12 @@ def qualify(
                         level = "aprovado_humano"
                         if suite == "oficial":
                             level = "oficial"
+        path = project.root / file if file else None
         tests.append(
             TestQuality(
                 test_id=tid,
                 file=file,
+                file_sha256=_file_sha(path) if path and path.is_file() else None,
                 criterion_ids=crit,
                 level=level,
                 defects=defects,

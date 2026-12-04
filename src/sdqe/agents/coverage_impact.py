@@ -124,6 +124,8 @@ def coverage(  # noqa: PLR0915
     test_origins: dict[str, str] | None = None,
     suite: Literal["oficial", "experimental"] = "experimental",
 ) -> CoverageReport:
+    # Sem testes executados não há cobertura medida (P-11): nenhum critério vira "sem teste".
+    measured = execution is not None and bool(execution.results)
     by_crit: dict[str, list[TestResult]] = {}
     orphan: list[str] = []
     known = {c.id for _, c in doc.all_criteria()}
@@ -163,7 +165,7 @@ def coverage(  # noqa: PLR0915
                 parts.append(a.term)
     stale = stale or set()
     origins = test_origins or {}
-    rank = {"experimental": 0, "aprovado_humano": 1, "oficial": 2}
+    rank = {"experimental": 0, "qualificada": 1, "aprovado_humano": 2, "oficial": 3}
     origin_counts = dict.fromkeys(rank, 0)
     experimental_only: list[str] = []
 
@@ -178,7 +180,12 @@ def coverage(  # noqa: PLR0915
         items: list[CriterionCoverage] = []
         for c in req.criteria:
             status: Literal[
-                "coberto", "coberto_parcial", "sem_teste", "avaliacao_humana", "bloqueado_critical"
+                "coberto",
+                "coberto_parcial",
+                "sem_teste",
+                "avaliacao_humana",
+                "bloqueado_critical",
+                "nao_medido",
             ]
             note: str | None
             tests = by_crit.get(c.id, [])
@@ -223,8 +230,11 @@ def coverage(  # noqa: PLR0915
                 auto_ok += 1
                 best = max(rank[origins.get(t.test_id, "experimental")] for t in tests)
                 origin_counts[list(rank)[best]] += 1
-                if best == 0:
+                if best < rank["aprovado_humano"]:
                     experimental_only.append(c.id)
+            elif not measured:
+                status, note = "nao_medido", "nenhum teste executado nesta execução"
+                auto_total += 1
             else:
                 status, note = "sem_teste", None
                 auto_total += 1
@@ -259,8 +269,11 @@ def coverage(  # noqa: PLR0915
                 )
             )
         reqs.append(RequirementCoverage(requirement_id=req.id, title=req.title, criteria=items))
-    summary = f"{auto_ok} de {auto_total} automatizáveis completamente cobertos"
-    summary += _origin_clause(auto_ok, origin_counts, suite)
+    if measured:
+        summary = f"{auto_ok} de {auto_total} automatizáveis completamente cobertos"
+        summary += _origin_clause(auto_ok, origin_counts, suite)
+    else:
+        summary = f"não medida: nenhum teste executado ({auto_total} automatizáveis)"
     if partial:
         summary += f"; {len(partial)} com teste parcial"
     summary += f"; {human} para avaliação humana"
@@ -284,6 +297,7 @@ def coverage(  # noqa: PLR0915
         human_review=human,
         blocked=n_blocked,
         uncovered_criteria=uncovered,
+        measured=measured,
         partial_criteria=partial,
         tests_without_criterion=orphan,
         summary=summary,
@@ -298,9 +312,9 @@ def coverage(  # noqa: PLR0915
 
 def _best_origin(
     tests: list[TestResult], origins: dict[str, str], rank: dict[str, int]
-) -> Literal["experimental", "aprovado_humano", "oficial"]:
+) -> Literal["experimental", "qualificada", "aprovado_humano", "oficial"]:
     best = max(rank[origins.get(t.test_id, "experimental")] for t in tests)
-    return ("experimental", "aprovado_humano", "oficial")[best]
+    return ("experimental", "qualificada", "aprovado_humano", "oficial")[best]
 
 
 def _origin_clause(covered: int, counts: dict[str, int], suite: str) -> str:
@@ -312,9 +326,12 @@ def _origin_clause(covered: int, counts: dict[str, int], suite: str) -> str:
     if suite != "oficial" and counts["aprovado_humano"] == covered:
         return " por testes aprovados por pessoa (suíte não oficial)"
     if suite != "oficial":
+        qual = (
+            f"{counts['qualificada']} qualificados pelo SDQE, " if counts.get("qualificada") else ""
+        )
         return (
-            f" por testes experimentais ({counts['aprovado_humano']} com teste aprovado por "
-            "pessoa; suíte não oficial)"
+            f" por testes experimentais ({qual}{counts['aprovado_humano']} com teste aprovado "
+            "por pessoa; suíte não oficial)"
         )
     return (
         f" ({counts['oficial']} por testes oficiais, "

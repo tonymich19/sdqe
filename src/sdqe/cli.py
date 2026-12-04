@@ -23,7 +23,7 @@ from sdqe.agents import test_quality
 from sdqe.build_info import version_text
 from sdqe.contracts.spec_mutation import SuiteApproval
 from sdqe.llm import isolamento, registro
-from sdqe.llm.claude_cli import ClaudeCLI, diagnose, from_config
+from sdqe.llm.claude_cli import ISOLATION_CODES, ClaudeCLI, diagnose, from_config
 from sdqe.mutation.spec_engine import suite_fingerprint
 from sdqe.pipeline import (
     build_context,
@@ -224,9 +224,10 @@ def _diagnose(root: Path, args: argparse.Namespace) -> int:
     )
     print(f"Variáveis repassadas (só nomes): {', '.join(cli.last_env_names) or 'nenhuma'}")
     print(f"Resultado: {iso.verdict}")
+    codes = {f.get("code") for f in iso.findings}
     for f in iso.findings:
-        print(f"  {f.get('code')}: {f.get('detail', '')[:300]}")
-    if err is not None:
+        print(f"  {f.get('code')}: {f.get('detail', '')}")
+    if err is not None and err.code not in codes:
         print(f"  {err.code}: {err.message}")
     if args.guardar_log:
         print(
@@ -242,7 +243,12 @@ def _diagnose(root: Path, args: argparse.Namespace) -> int:
             "do projeto enquanto o isolamento falhar."
         )
         return 0
-    return 2 if err is not None and err.code.startswith("cli_") else 1
+    # 1: isolamento não confirmado (inclui versão não validada); 2: o CLI não pôde ser usado.
+    return (
+        2
+        if err is not None and err.code.startswith("cli_") and err.code not in ISOLATION_CODES
+        else 1
+    )
 
 
 def _benchmark(root: Path, runs: int, parallel: int) -> int:

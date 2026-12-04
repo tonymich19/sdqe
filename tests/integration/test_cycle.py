@@ -121,7 +121,7 @@ def test_fluxo_completo_e_reacao_a_mudanca_na_especificacao(app_python: Path, fa
     assert re.fullmatch(r"[0-9a-f]{64}", m["inputs"]["spec_sha256"])
     assert re.fullmatch(r"[0-9a-f]{64}", m["inputs"]["app_sha256"])
     assert set(m["artifacts"]) == {"analysis", "generation", "execution", "coverage"}
-    assert m["steps"]["impact"] == "pulado"
+    assert m["steps"]["impact"] == "nao_aplicavel"  # primeiro ciclo
     text = summarize(ctx, manifest)
     assert "[Critical]" in text
     assert "Cobertura automática: 4 de 4" in text

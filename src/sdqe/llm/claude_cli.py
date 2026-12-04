@@ -101,10 +101,20 @@ class CallRecord:
     isolation: str | None = None
     isolation_findings: list[dict[str, str]] = field(default_factory=list)
     cli_version: str | None = None
+    request: int = 0  # número da solicitação (uma por ``ask``)
+    preventive: bool = False  # bloqueada antes de abrir sessão do CLI
+    session_opened: bool = False
+    probe_sent: bool = False
+    prompt_sent: bool = False  # texto do projeto enviado ao modelo
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "task": self.task,
+            "request": self.request,
+            "preventive": self.preventive,
+            "session_opened": self.session_opened,
+            "probe_sent": self.probe_sent,
+            "prompt_sent": self.prompt_sent,
             "attempt": self.attempt,
             "ok": self.ok,
             "error_code": self.error_code,
@@ -360,6 +370,7 @@ class ClaudeCLI:
     blocked: LLMError | None = None
     last_cli_version: str | None = None
     last_env_names: list[str] = field(default_factory=list)
+    requests: int = 0
     debug_copy: Path | None = None  # só para `sdqe diagnosticar`: o log pode ser sensível
 
     def command(self, schema: dict[str, object], debug_file: str = "<debug>") -> list[str]:
@@ -373,14 +384,33 @@ class ClaudeCLI:
         ]
 
     def ask(self, prompt: str, response_model: type[T], *, task: str) -> T:
+        self.requests += 1
         if self.blocked is not None:
             # Isolamento já falhou nesta execução: nenhuma chamada nova à IA.
-            self.calls.append(CallRecord(task, 0.0, False, self.blocked.code, attempt=0))
+            self.calls.append(
+                CallRecord(
+                    task,
+                    0.0,
+                    False,
+                    self.blocked.code,
+                    attempt=0,
+                    request=self.requests,
+                    preventive=True,
+                    cli_version=self.last_cli_version,
+                )
+            )
             raise self.blocked
         last: LLMError | None = None
         for attempt in range(1, self.retries + 2):
             start = time.monotonic()
-            rec = CallRecord(task, 0.0, False, attempt=attempt, model_requested=self.model)
+            rec = CallRecord(
+                task,
+                0.0,
+                False,
+                attempt=attempt,
+                model_requested=self.model,
+                request=self.requests,
+            )
             try:
                 out = self._once(prompt, response_model, rec)
             except LLMError as exc:
@@ -436,7 +466,11 @@ class ClaudeCLI:
         return exe, env
 
     def _once(self, prompt: str, response_model: type[T], rec: CallRecord) -> _Outcome:
-        exe, env = self._prepare(rec)
+        try:
+            exe, env = self._prepare(rec)
+        except LLMError:
+            rec.preventive = True  # nada foi aberto: versão, configuração ou CLI ausente
+            raise
         schema = json.dumps(response_model.model_json_schema(), ensure_ascii=False)
         with tempfile.TemporaryDirectory(prefix="sdqe-llm-") as tmp:
             base = Path(tmp)
@@ -455,6 +489,7 @@ class ClaudeCLI:
                 sess = _Session(cmd, cwd, env, deadline)
             except OSError as exc:
                 raise LLMError("cli_falhou", f"não foi possível iniciar o CLI: {exc}") from exc
+            rec.session_opened = True
             try:
                 return self._converse(sess, debug, prompt, response_model, rec)
             except subprocess.TimeoutExpired as exc:
@@ -477,11 +512,9 @@ class ClaudeCLI:
                 "detectado depois do envio desta chamada; a resposta foi descartada e nenhuma "
                 "outra chamada à IA será feita nesta execução"
             )
+        verdict = "violado" if check.verdict == "violada" else "inconclusivo"
         return LLMError(
-            code,
-            f"isolamento do Claude CLI {check.verdict} na {stage}: {what}. "
-            "Rode `sdqe diagnosticar` para ver o detalhe.",
-            check.describe(),
+            code, f"isolamento do Claude CLI {verdict} na {stage}: {what}.", check.describe()
         )
 
     def _converse(
@@ -494,10 +527,14 @@ class ClaudeCLI:
     ) -> _Outcome:
         # 1) sonda sintética
         sess.send(isolamento.PROBE_PROMPT)
+        rec.probe_sent = True
         init1, res1 = sess.turn()
         if res1 is None:
             code = sess.close()
             if isolamento.policy_refusal(sess.stderr):
+                # O CLI recusou o perfil ao iniciar: nenhuma sessão efetiva, nada lido.
+                rec.session_opened = rec.probe_sent = False
+                rec.preventive = True
                 raise LLMError(
                     "isolamento_politica_organizacao",
                     "a política da organização impõe servidores MCP e o CLI recusa o modo "
@@ -525,6 +562,7 @@ class ClaudeCLI:
             raise self._isolation_error(check1, "sonda")
         # 2) prompt real, na mesma sessão
         sess.send(redact(prompt))
+        rec.prompt_sent = True
         init2, res2 = sess.turn()
         code = sess.close()
         if res2 is None:

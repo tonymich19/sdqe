@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">SDQE</title>
+<desc id="desc">Logotipo do SDQE: hexágono com check integrado e nós de rastreabilidade</desc>
+<style>
+.t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#F8FAFC}
+.s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#94A3B8}
+.m{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;fill:#38BDF8}
+.g{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#16A34A}
+.mg{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;fill:#16A34A}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94A3B8"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#38BDF8"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#16A34A"/></marker>
+</defs>
+
+<polygon points="64.00,19.20 102.80,41.60 102.80,86.40 64.00,108.80 25.20,86.40 25.20,41.60" fill="#38BDF8" fill-opacity="0.07" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1.62"/>
+<polygon points="64.00,8.00 112.50,36.00 112.50,92.00 64.00,120.00 15.50,92.00 15.50,36.00" fill="none" stroke="#38BDF8" stroke-width="3.60" stroke-linejoin="round"/>
+<line x1="88.64" y1="47.20" x2="112.50" y2="36.00" stroke="#38BDF8" stroke-width="1.62" stroke-dasharray="2.16 3.24" stroke-linecap="round" stroke-opacity="0.8"/>
+<polyline points="40.48,65.12 57.28,81.92 88.64,47.20" fill="none" stroke="#38BDF8" stroke-width="6.12" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="64.00" cy="8.00" r="4.50" fill="#38BDF8"/>
+<circle cx="112.50" cy="92.00" r="4.50" fill="#38BDF8"/>
+<circle cx="15.50" cy="92.00" r="4.50" fill="#38BDF8"/>
+<circle cx="112.50" cy="36.00" r="4.50" fill="#16A34A"/>
+</svg>

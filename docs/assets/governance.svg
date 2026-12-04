@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+<title id="title">Ciclo de maturidade dos testes</title>
+<desc id="desc">Experimental, Qualificado, Aprovado e Oficial. Qualificado é decisão automática; Aprovado e Oficial exigem uma pessoa. Se o arquivo muda, o teste volta a experimental.</desc>
+<style>
+.t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#F8FAFC}
+.s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#94A3B8}
+.m{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;fill:#38BDF8}
+.g{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#16A34A}
+.mg{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;fill:#16A34A}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94A3B8"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#38BDF8"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#16A34A"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="1199" height="429" rx="14" fill="#0D1117" stroke="#30363D"/>
+<text x="40" y="46" class="t" font-size="20" text-anchor="start" font-weight="600" >Ciclo de maturidade dos testes</text>
+<text x="40" y="70" class="s" font-size="13" text-anchor="start" font-weight="400" >A IA produz evidência; a autoridade de aprovação é humana</text>
+<rect x="60" y="132" width="240" height="160" rx="10" fill="#161B22" stroke="#30363D" stroke-width="1.2"/>
+<path d="M60.6 143 A10.4 10.4 0 0 1 71 132.6 H289 A10.4 10.4 0 0 1 299.4 143" fill="none" stroke="#30363D" stroke-width="3.2"/>
+<text x="80" y="166" class="s" font-size="11" text-anchor="start" font-weight="600" letter-spacing="1.5">NÍVEL 1</text>
+<text x="80" y="196" class="t" font-size="19" text-anchor="start" font-weight="600" >Experimental</text>
+<text x="80" y="224" class="s" font-size="13" text-anchor="start" font-weight="400" >gerado pela IA</text>
+<text x="80" y="242" class="s" font-size="13" text-anchor="start" font-weight="400" >sem revisão</text>
+<text x="80" y="272" class="m" font-size="12" text-anchor="start" font-weight="400" >sdqe ciclo</text>
+<line x1="304" y1="212.0" x2="342" y2="212.0" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="346" y="132" width="240" height="160" rx="10" fill="#161B22" stroke="#30363D" stroke-width="1.2"/>
+<path d="M346.6 143 A10.4 10.4 0 0 1 357 132.6 H575 A10.4 10.4 0 0 1 585.4 143" fill="none" stroke="#30363D" stroke-width="3.2"/>
+<text x="366" y="166" class="s" font-size="11" text-anchor="start" font-weight="600" letter-spacing="1.5">NÍVEL 2</text>
+<text x="366" y="196" class="t" font-size="19" text-anchor="start" font-weight="600" >Qualificado</text>
+<text x="366" y="224" class="s" font-size="13" text-anchor="start" font-weight="400" >estável e sem defeito</text>
+<text x="366" y="242" class="s" font-size="13" text-anchor="start" font-weight="400" >estático (automático)</text>
+<text x="366" y="272" class="m" font-size="12" text-anchor="start" font-weight="400" >sdqe qualificar</text>
+<line x1="590" y1="212.0" x2="628" y2="212.0" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="632" y="132" width="240" height="160" rx="10" fill="#161B22" stroke="#38BDF8" stroke-width="1.2"/>
+<path d="M632.6 143 A10.4 10.4 0 0 1 643 132.6 H861 A10.4 10.4 0 0 1 871.4 143" fill="none" stroke="#38BDF8" stroke-width="3.2"/>
+<text x="652" y="166" class="s" font-size="11" text-anchor="start" font-weight="600" letter-spacing="1.5">NÍVEL 3</text>
+<text x="652" y="196" class="t" font-size="19" text-anchor="start" font-weight="600" >Aprovado</text>
+<text x="652" y="224" class="s" font-size="13" text-anchor="start" font-weight="400" >revisado por uma</text>
+<text x="652" y="242" class="s" font-size="13" text-anchor="start" font-weight="400" >pessoa identificada</text>
+<text x="652" y="272" class="m" font-size="12" text-anchor="start" font-weight="400" >sdqe aprovar-testes</text>
+<line x1="876" y1="212.0" x2="914" y2="212.0" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="918" y="132" width="240" height="160" rx="10" fill="#161B22" stroke="#16A34A" stroke-width="1.2"/>
+<path d="M918.6 143 A10.4 10.4 0 0 1 929 132.6 H1147 A10.4 10.4 0 0 1 1157.4 143" fill="none" stroke="#16A34A" stroke-width="3.2"/>
+<text x="938" y="166" class="s" font-size="11" text-anchor="start" font-weight="600" letter-spacing="1.5">NÍVEL 4</text>
+<text x="938" y="196" class="t" font-size="19" text-anchor="start" font-weight="600" >Oficial</text>
+<text x="938" y="224" class="s" font-size="13" text-anchor="start" font-weight="400" >suíte aprovada</text>
+<text x="938" y="242" class="s" font-size="13" text-anchor="start" font-weight="400" >por uma pessoa</text>
+<text x="938" y="272" class="mg" font-size="12" text-anchor="start" font-weight="400" >sdqe aprovar-suite</text>
+<line x1="609.0" y1="118" x2="609.0" y2="306" stroke="#30363D" stroke-width="1.2" stroke-dasharray="3 5"/>
+<text x="323.0" y="110" class="s" font-size="12" text-anchor="middle" font-weight="400" >decisão automática do SDQE</text>
+<text x="895.0" y="110" class="g" font-size="12" text-anchor="middle" font-weight="400" >decisão de uma pessoa</text>
+<path d="M1038.0 296 V342 H180.0 V300" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#ab)"/>
+<rect x="350.0" y="327" width="500" height="30" rx="15" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.6"/>
+<text x="600.0" y="347" class="t" font-size="13" text-anchor="middle" font-weight="400" >arquivo mudou (SHA-256 diferente) → volta a experimental</text>
+<text x="600.0" y="394" class="s" font-size="13" text-anchor="middle">Só a suíte oficial passa no gate de CI: <tspan class="m">sdqe ciclo --exigir-oficial</tspan></text>
+</svg>

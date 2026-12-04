@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
+<title id="title">SDQE — Spec-Driven Quality Engineering</title>
+<desc id="desc">Quality starts with the specification. Analyze. Validate. Qualify. Govern.</desc>
+<style>
+.t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#F8FAFC}
+.s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#94A3B8}
+.m{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;fill:#38BDF8}
+.g{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#16A34A}
+.mg{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;fill:#16A34A}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94A3B8"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#38BDF8"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#16A34A"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="1199" height="399" rx="14" fill="#0D1117" stroke="#30363D"/>
+<line x1="210.0" y1="120" x2="10.0" y2="120" stroke="#30363D" stroke-width="1.4" stroke-dasharray="2 6"/>
+<circle cx="210.0" cy="120" r="3" fill="#30363D"/>
+<circle cx="10.0" cy="120" r="3.5" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+<line x1="170.0" y1="175" x2="-20.0" y2="175" stroke="#30363D" stroke-width="1.4" stroke-dasharray="2 6"/>
+<circle cx="170.0" cy="175" r="3" fill="#30363D"/>
+<circle cx="-20.0" cy="175" r="3.5" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+<line x1="210.0" y1="230" x2="40.0" y2="230" stroke="#30363D" stroke-width="1.4" stroke-dasharray="2 6"/>
+<circle cx="210.0" cy="230" r="3" fill="#30363D"/>
+<circle cx="40.0" cy="230" r="3.5" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+<line x1="170.0" y1="285" x2="10.0" y2="285" stroke="#30363D" stroke-width="1.4" stroke-dasharray="2 6"/>
+<circle cx="170.0" cy="285" r="3" fill="#30363D"/>
+<circle cx="10.0" cy="285" r="3.5" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+<line x1="990.0" y1="120" x2="1190.0" y2="120" stroke="#30363D" stroke-width="1.4" stroke-dasharray="2 6"/>
+<circle cx="990.0" cy="120" r="3" fill="#30363D"/>
+<circle cx="1190.0" cy="120" r="3.5" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+<line x1="1030.0" y1="175" x2="1220.0" y2="175" stroke="#30363D" stroke-width="1.4" stroke-dasharray="2 6"/>
+<circle cx="1030.0" cy="175" r="3" fill="#30363D"/>
+<circle cx="1220.0" cy="175" r="3.5" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+<line x1="990.0" y1="230" x2="1160.0" y2="230" stroke="#30363D" stroke-width="1.4" stroke-dasharray="2 6"/>
+<circle cx="990.0" cy="230" r="3" fill="#30363D"/>
+<circle cx="1160.0" cy="230" r="3.5" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+<line x1="1030.0" y1="285" x2="1190.0" y2="285" stroke="#30363D" stroke-width="1.4" stroke-dasharray="2 6"/>
+<circle cx="1030.0" cy="285" r="3" fill="#30363D"/>
+<circle cx="1190.0" cy="285" r="3.5" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+<polygon points="600.00,55.20 631.87,73.60 631.87,110.40 600.00,128.80 568.13,110.40 568.13,73.60" fill="#38BDF8" fill-opacity="0.07" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1.30"/>
+<polygon points="600.00,46.00 639.84,69.00 639.84,115.00 600.00,138.00 560.16,115.00 560.16,69.00" fill="none" stroke="#38BDF8" stroke-width="2.90" stroke-linejoin="round"/>
+<line x1="620.24" y1="78.20" x2="639.84" y2="69.00" stroke="#38BDF8" stroke-width="1.30" stroke-dasharray="1.74 2.61" stroke-linecap="round" stroke-opacity="0.8"/>
+<polyline points="580.68,92.92 594.48,106.72 620.24,78.20" fill="none" stroke="#38BDF8" stroke-width="4.93" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="600.00" cy="46.00" r="3.62" fill="#38BDF8"/>
+<circle cx="639.84" cy="115.00" r="3.62" fill="#38BDF8"/>
+<circle cx="560.16" cy="115.00" r="3.62" fill="#38BDF8"/>
+<circle cx="639.84" cy="69.00" r="3.62" fill="#16A34A"/>
+<text x="600.0" y="196" class="t" font-size="54" text-anchor="middle" font-weight="700" letter-spacing="14">SDQE</text>
+<text x="600.0" y="228" class="s" font-size="15" text-anchor="middle" font-weight="400" letter-spacing="2.5">SPEC-DRIVEN QUALITY ENGINEERING</text>
+<line x1="160" y1="256" x2="1040" y2="256" stroke="#30363D" stroke-width="1"/>
+<text x="600.0" y="307" class="t" font-size="34" text-anchor="middle" font-weight="600" >Quality starts with the specification.</text>
+<text x="600.0" y="349" class="s" font-size="17" text-anchor="middle" letter-spacing="0.5"><tspan dx="0">Analyze.</tspan><tspan dx="0" fill="#30363D">  ·  </tspan><tspan>Validate.</tspan><tspan dx="0" fill="#30363D">  ·  </tspan><tspan>Qualify.</tspan><tspan dx="0" fill="#30363D">  ·  </tspan><tspan>Govern.</tspan></text>
+</svg>

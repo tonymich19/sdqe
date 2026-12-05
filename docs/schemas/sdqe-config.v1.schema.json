@@ -271,6 +271,91 @@
       "title": "ReviewConfig",
       "type": "object"
     },
+    "RiskConfig": {
+      "additionalProperties": false,
+      "description": "P2 (D-P2-06): risco declarado por pessoa. O SDQE não sugere nível nem valor.",
+      "properties": {
+        "levels": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Levels",
+          "type": "array"
+        },
+        "requirements": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Requirements",
+          "type": "object"
+        },
+        "policy": {
+          "additionalProperties": {
+            "$ref": "#/$defs/RiskPolicy"
+          },
+          "title": "Policy",
+          "type": "object"
+        }
+      },
+      "required": [
+        "levels"
+      ],
+      "title": "RiskConfig",
+      "type": "object"
+    },
+    "RiskPolicy": {
+      "additionalProperties": false,
+      "description": "P2 (D-P2-07): evidências que um nível de risco exige. Nada ligado por padrão.",
+      "properties": {
+        "testes_passaram": {
+          "default": false,
+          "title": "Testes Passaram",
+          "type": "boolean"
+        },
+        "testes_oficiais": {
+          "default": false,
+          "title": "Testes Oficiais",
+          "type": "boolean"
+        },
+        "sem_excecao_humana": {
+          "default": false,
+          "title": "Sem Excecao Humana",
+          "type": "boolean"
+        },
+        "execucao_manual": {
+          "default": false,
+          "title": "Execucao Manual",
+          "type": "boolean"
+        },
+        "assercoes_revisadas": {
+          "default": false,
+          "title": "Assercoes Revisadas",
+          "type": "boolean"
+        },
+        "mutation_score_min": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mutation Score Min"
+        },
+        "autonomia": {
+          "default": false,
+          "title": "Autonomia",
+          "type": "boolean"
+        }
+      },
+      "title": "RiskPolicy",
+      "type": "object"
+    },
     "SourceDecl": {
       "additionalProperties": false,
       "description": "Fonte como a pessoa declara no ``sdqe.json`` (``sources[]``).",
@@ -609,6 +694,17 @@
       },
       "title": "Sources",
       "type": "array"
+    },
+    "risk": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RiskConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

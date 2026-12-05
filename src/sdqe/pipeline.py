@@ -32,7 +32,7 @@ from typing import Literal, TypeVar
 
 from pydantic import BaseModel
 
-from sdqe import __version__, approvals, decision_log, failure_reviews, test_spec
+from sdqe import __version__, approvals, decision_log, failure_reviews, risco, test_spec
 from sdqe.adapters import TechAdapter, get_adapter
 from sdqe.agents import (
     coverage_impact,
@@ -47,6 +47,7 @@ from sdqe.agents import (
 from sdqe.agents.spec_analyzer import PrdContext
 from sdqe.agents.test_generator import generation_restrictions
 from sdqe.build_info import build_id
+from sdqe.calibracao import reclassificacao
 from sdqe.contracts import (
     AnalysisReport,
     CoverageReport,
@@ -69,7 +70,7 @@ from sdqe.contracts import (
     TestKind,
     TestOutcome,
 )
-from sdqe.contracts.models import GateStatus
+from sdqe.contracts.models import GateStatus, RiskGate
 from sdqe.contracts.spec_mutation import SpecMutationReport
 from sdqe.intake.aplicacao import apply_profile, build_intake, parse_spec_text, read_spec
 from sdqe.llm import registro
@@ -115,6 +116,7 @@ class RunContext:
     reports: dict[str, BaseModel] = field(default_factory=dict)
     llm_steps: dict[int, str] = field(default_factory=dict)
     require_official: bool = False
+    risk_gate: bool = False
 
     def _llm_calls(self) -> int:
         return len(getattr(self.llm, "calls", None) or [])
@@ -211,6 +213,7 @@ class RunContext:
             steps=self.steps,
             artifacts=dict(self.artifacts),
             artifact_sha256=self._artifact_hashes(),
+            risk_gate=risk_assessment(self),
             errors=self.errors,
             llm=registro.usage_summary(self.llm, self.llm_steps),
             ai_isolation=registro.isolation_summary(self.llm),
@@ -368,6 +371,13 @@ def run_cycle(  # noqa: PLR0915
         )
         report = reuso.apply_reuse(
             doc, report, reuso.load_entries(project.state_dir / reuso.LOG_NAME), key_ctx
+        )
+        # P2 (RF-P2-01): reclassificação humana de severidade; só marca, não muda decisão.
+        report = reclassificacao.apply(
+            doc,
+            report,
+            reclassificacao.load_entries(project.state_dir / reclassificacao.LOG_NAME),
+            key_ctx,
         )
         report = report.model_copy(update={"reuse_context": ReuseContext(**key_ctx.__dict__)})
         rev = project.config.llm.revisao
@@ -793,6 +803,7 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
                     "(os demais seguem)"
                 )
         lines += exception_lines(a)
+        lines += reclassificacao.summary_lines(a)
         for cl in a.clarifications:
             where = cl.criterion_id or cl.requirement_id
             lines.append(f"  Esclarecer {where} (linha {cl.line}): {cl.question}")
@@ -927,6 +938,8 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
         if first and not first.startswith("Traceback") and first not in err.message:
             lines.append(f"    detalhe: {first[:300]}")
     lines += gate_lines(manifest.quality_gate)
+    if manifest.risk_gate is not None:
+        lines += risco.lines(manifest.risk_gate)
     lines.append(f"Relatórios: {ctx.run_dir.relative_to(ctx.project.root).as_posix()}/")
     return "\n".join(lines)
 
@@ -1061,6 +1074,14 @@ def _quality_reasons(ctx: RunContext) -> list[GateReason]:
     return out
 
 
+def risk_assessment(ctx: RunContext) -> RiskGate | None:
+    """P2: avaliação por risco, só com ``--gate-risco`` e o bloco ``risk`` no sdqe.json."""
+    cfg = ctx.project.config.risk
+    if not ctx.risk_gate or cfg is None:
+        return None
+    return risco.evaluate(cfg, ctx.reports)
+
+
 def evaluate_gate(
     ctx: RunContext, status: RunStatus, steps: Mapping[str, str], *, require_official: bool
 ) -> QualityGate:
@@ -1081,6 +1102,9 @@ def evaluate_gate(
     if require_official:
         reasons += _official_reasons(ctx.reports.get("coverage"))
     reasons += _quality_reasons(ctx)
+    if (rg := risk_assessment(ctx)) is not None:
+        # P2 (D-P2-08): o risco só acrescenta motivos; nunca remove os demais.
+        reasons += [_reason(code, "manifest.json", items) for code, items in risco.reasons(rg)]
     reasons.sort(key=lambda r: (r.code, r.items))
     # D-HO-07: no perfil padrão, a exceção humana sozinha não reprova, mas a aprovação deixa de
     # ser integral ("aprovado_com_excecoes"). No perfil oficial, ela reprova.

@@ -1,0 +1,5 @@
+    from sdqe.calibracao import reclassificacao as rc
+E   ModuleNotFoundError: No module named 'sdqe.calibracao'
+=========================== short test summary info ============================
+ERROR tests/integration/test_p2_reclassificacao.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!

@@ -65,6 +65,18 @@
           "default": null,
           "description": "Termo do critério a que o alerta se refere, quando houver",
           "title": "Term"
+        },
+        "severity_reclassification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SeverityReclassification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "P2: reclassificação humana efetiva; ``severity`` continua o original"
         }
       },
       "required": [
@@ -938,6 +950,18 @@
           ],
           "default": null,
           "description": "Human Override: liberada por pessoa quando a análise não liberou (exceção)"
+        },
+        "severity_reclassification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SeverityReclassification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "P2: reclassificação humana efetiva; ``severity`` continua o original e a decisão não muda por causa dela"
         }
       },
       "required": [
@@ -1603,6 +1627,68 @@
       "title": "Severity",
       "type": "string"
     },
+    "SeverityReclassification": {
+      "additionalProperties": false,
+      "description": "Reclassificação humana de severidade (P2, D-P2-01..03; Constituição, Art. V).\n\nSó informa: ``severity`` continua o da análise automática, e bloqueio, geração, cobertura e\ngate não mudam por causa dela (Art. VI). ``origin`` descreve o canal do registro e não\nautentica quem decidiu (mesma limitação do Human Override, D-HO-03).",
+      "properties": {
+        "decision_id": {
+          "title": "Decision Id",
+          "type": "string"
+        },
+        "original": {
+          "$ref": "#/$defs/Severity"
+        },
+        "to": {
+          "$ref": "#/$defs/Severity"
+        },
+        "by": {
+          "description": "Quem decidiu, como declarado em --por (texto não autenticado)",
+          "title": "By",
+          "type": "string"
+        },
+        "on": {
+          "format": "date",
+          "title": "On",
+          "type": "string"
+        },
+        "justification": {
+          "title": "Justification",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "terminal_interativo",
+            "nao_interativo"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "confirmed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ID da linha de confirmação, quando confirmada depois",
+          "title": "Confirmed By"
+        }
+      },
+      "required": [
+        "decision_id",
+        "original",
+        "to",
+        "by",
+        "on",
+        "justification",
+        "origin"
+      ],
+      "title": "SeverityReclassification",
+      "type": "object"
+    },
     "SpecClarification": {
       "additionalProperties": false,
       "description": "Lacuna da própria spec encaminhada para esclarecimento, critério por critério.",
@@ -1953,6 +2039,24 @@
         "type": "string"
       },
       "title": "Expired Decisions",
+      "type": "array"
+    },
+    "unconfirmed_reclassifications": {
+      "default": [],
+      "description": "P2: reclassificações de severidade gravadas fora de terminal e ainda não confirmadas (não mudam nada)",
+      "items": {
+        "type": "string"
+      },
+      "title": "Unconfirmed Reclassifications",
+      "type": "array"
+    },
+    "expired_reclassifications": {
+      "default": [],
+      "description": "P2: reclassificações que deixaram de valer porque a chave do critério mudou",
+      "items": {
+        "type": "string"
+      },
+      "title": "Expired Reclassifications",
       "type": "array"
     },
     "findings": {

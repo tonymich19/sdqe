@@ -59,6 +59,26 @@ class Severity(StrEnum):
     INFO = "Info"
 
 
+class SeverityReclassification(_Strict):
+    """Reclassificação humana de severidade (P2, D-P2-01..03; Constituição, Art. V).
+
+    Só informa: ``severity`` continua o da análise automática, e bloqueio, geração, cobertura e
+    gate não mudam por causa dela (Art. VI). ``origin`` descreve o canal do registro e não
+    autentica quem decidiu (mesma limitação do Human Override, D-HO-03).
+    """
+
+    decision_id: str
+    original: Severity
+    to: Severity
+    by: str = Field(description="Quem decidiu, como declarado em --por (texto não autenticado)")
+    on: date
+    justification: str
+    origin: Literal["terminal_interativo", "nao_interativo"]
+    confirmed_by: str | None = Field(
+        default=None, description="ID da linha de confirmação, quando confirmada depois"
+    )
+
+
 class Location(_Strict):
     line: int | None = Field(default=None, ge=1)
     requirement_id: str | None = None
@@ -86,6 +106,10 @@ class Alert(_Strict):
     prd_reference: PrdReference | None = None
     term: str | None = Field(
         default=None, description="Termo do critério a que o alerta se refere, quando houver"
+    )
+    severity_reclassification: SeverityReclassification | None = Field(
+        default=None,
+        description="P2: reclassificação humana efetiva; ``severity`` continua o original",
     )
 
 
@@ -300,6 +324,11 @@ class Obligation(_Strict):
         default=None,
         description="Human Override: liberada por pessoa quando a análise não liberou (exceção)",
     )
+    severity_reclassification: SeverityReclassification | None = Field(
+        default=None,
+        description="P2: reclassificação humana efetiva; ``severity`` continua o original e a "
+        "decisão não muda por causa dela",
+    )
 
 
 class SemanticProblem(_Strict):
@@ -478,6 +507,15 @@ class AnalysisReport(Envelope):
         default=[],
         description="Human Override: decisões confirmadas que deixaram de valer porque a chave "
         "do critério ou a versão da pergunta mudou",
+    )
+    unconfirmed_reclassifications: list[str] = Field(
+        default=[],
+        description="P2: reclassificações de severidade gravadas fora de terminal e ainda não "
+        "confirmadas (não mudam nada)",
+    )
+    expired_reclassifications: list[str] = Field(
+        default=[],
+        description="P2: reclassificações que deixaram de valer porque a chave do critério mudou",
     )
     findings: list[Finding] = Field(
         default=[],
@@ -1137,6 +1175,31 @@ class QualityGate(_Strict):
     reasons: list[GateReason]
 
 
+class RiskRequirement(_Strict):
+    """P2 (D-P2-08/09): evidências exigidas pelo nível de risco declarado e o que o ciclo tem."""
+
+    requirement_id: str
+    level: str | None = Field(description="None = requisito sem nível declarado")
+    required: list[str]
+    met: list[str]
+    missing: list[str]
+    manual_validation: Literal["necessaria", "dispensavel"] = Field(
+        description="dispensavel só com autonomia declarada no nível e nenhuma evidência "
+        "faltante; o SDQE não pula etapa por conta própria"
+    )
+
+
+class RiskGate(_Strict):
+    """P2: avaliação por risco (``sdqe ciclo --gate-risco``). Só acrescenta motivos ao gate."""
+
+    levels: list[str]
+    requirements: list[RiskRequirement]
+    note: str = (
+        "níveis e políticas declarados por pessoa no sdqe.json; o risco nunca remove motivo do "
+        "Quality Gate; mutation_score_min usa o score da execução inteira"
+    )
+
+
 class RunManifest(Envelope):
     schema_version: SchemaVersion = "1.1"
     kind: Literal["run"] = "run"
@@ -1170,6 +1233,9 @@ class RunManifest(Envelope):
         default_factory=dict,
         description="RF-009: sha256 dos bytes de cada artefato em artifacts, gravado no fim da "
         "execução; vazio em manifests anteriores ao hardening do M1",
+    )
+    risk_gate: RiskGate | None = Field(
+        default=None, description="P2: só com --gate-risco e bloco risk no sdqe.json"
     )
 
 

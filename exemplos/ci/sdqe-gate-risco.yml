@@ -1,0 +1,95 @@
+# SDQE com gate por risco (P2, Risk-Based Quality Gates; decisões D-P2-08..10, P2-001).
+#
+# Copie para .github/workflows/ do projeto avaliado (não do repositório do SDQE).
+# Diferente do modelo consultivo (sdqe-consultivo.yml, que continua valendo), este BLOQUEIA:
+# - roda `sdqe ciclo --sem-ia --gate-risco`; o job falha com código 1 (qualidade) ou 2
+#   (incompleto/erro de configuração) e passa só com código 0;
+# - o resumo do job mostra o status do gate e, por requisito, o nível de risco, o que falta e se
+#   a validação manual é necessária ou dispensável;
+# - .sdqe/runs/ é publicado como artefato em toda execução, inclusive quando o job falha.
+# Níveis e políticas vêm do bloco "risk" do sdqe.json, declarados por pessoa
+# (docs/p2/GATE-RISCO.md). Sem esse bloco o SDQE sai com código 2.
+#
+# Ajuste os três pontos marcados com AJUSTE.
+name: sdqe-gate-risco
+on: [push, pull_request]
+
+jobs:
+  sdqe:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # AJUSTE 1: pasta que tem o sdqe.json do projeto avaliado.
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      # Para projetos TS/Node (integração node-test), descomente:
+      # - uses: actions/setup-node@v4
+      #   with: { node-version: "22" }
+      # - run: npm ci
+
+      - name: Instalar o SDQE e o executor de testes
+        # AJUSTE 2: fixe o commit validado do SDQE que tem --gate-risco (o commit do merge do P2).
+        run: |
+          pip install "sdqe @ git+https://github.com/tonymich19/sdqe@COMMIT_VALIDADO" pytest
+
+      - name: SDQE ciclo (gate por risco)
+        id: sdqe
+        # AJUSTE 3: no CI roda sem IA (Artigo X; não há token de CI aprovado).
+        run: |
+          set +e
+          sdqe ciclo --sem-ia --gate-risco 2>&1 | tee sdqe-saida.txt
+          codigo=${PIPESTATUS[0]}
+          set -e
+          python - > sdqe-risco.md <<'PY'
+          import glob, json, os
+          runs = sorted(glob.glob(".sdqe/runs/*/manifest.json"), key=os.path.getmtime)
+          m = json.load(open(runs[-1], encoding="utf-8")) if runs else {}
+          gate = m.get("quality_gate") or {}
+          print(f"Status do gate: {gate.get('status', 'sem gate gravado')}")
+          print()
+          rg = m.get("risk_gate")
+          if not rg:
+              print("Sem avaliação por risco gravada.")
+          else:
+              print("| Requisito | Nível | Falta | Validação manual |")
+              print("|---|---|---|---|")
+              for r in rg["requirements"]:
+                  falta = ", ".join(r["missing"]) or "nada"
+                  print(f"| {r['requirement_id']} | {r['level'] or 'sem nível'} | {falta} | {r['manual_validation']} |")
+          PY
+          case "$codigo" in
+            0) estado="aprovado pelo gate" ;;
+            1) estado="reprovado (problemas de qualidade ou evidência exigida pelo risco faltando)" ;;
+            2) estado="incompleto (execução incompleta ou erro de configuração)" ;;
+            *) estado="código inesperado $codigo" ;;
+          esac
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          {
+            echo "## SDQE com gate por risco"
+            echo
+            echo "**Resultado: $estado (código $codigo).**"
+            echo
+            cat sdqe-risco.md
+            echo
+            echo '```'
+            tail -n 60 sdqe-saida.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$codigo" != "0" ]; then
+            echo "::error title=SDQE gate por risco::$estado (código $codigo). Veja o resumo e o artefato sdqe-evidencias."
+            exit 1
+          fi
+
+      - name: Publicar evidências
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdqe-evidencias
+          # Relativo à raiz do repositório: se mudou o AJUSTE 1, ponha a mesma pasta antes.
+          path: |
+            .sdqe/runs/
+            sdqe-saida.txt
+          if-no-files-found: warn

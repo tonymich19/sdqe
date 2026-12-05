@@ -1,0 +1,30 @@
+$ sdqe ciclo --sem-ia --gate-risco   (fixture app_python, níveis fictícios)
+SDQE 0.1.3 (build git 1f54004454d6-dirty) · execução 20261205T230005Z-14f1a5 · completa
+Especificação: 2 requisitos, 4 critérios · alertas Critical 0, Warning 0, Info 0 · revisão semântica nao_executada
+Comparação com PRD: não aplicável (projeto sem PRD)
+Execução: 4/4 passaram · sucesso global: sim
+Cobertura automática: 4 de 4 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial); 0 para avaliação humana
+  Suíte experimental: revise os testes e registre a aprovação com `sdqe aprovar-suite --por NOME` (ato humano; o SDQE não aprova sozinho)
+Aviso: sem bloco 'approval' no sdqe.json, a classificação automático/manual não passa por aprovação humana
+Gate por risco (níveis e políticas declarados por pessoa no sdqe.json):
+  RF-001 [NIVEL_1] exige: testes_oficiais, testes_passaram; falta: testes_oficiais; validação manual necessaria
+  RF-002 [NIVEL_2] exige: testes_passaram; validação manual dispensavel
+Relatórios: .sdqe/runs/20261205T230005Z-14f1a5/
+código: 1
+
+$ sdqe ciclo --sem-ia
+  Suíte experimental: revise os testes e registre a aprovação com `sdqe aprovar-suite --por NOME` (ato humano; o SDQE não aprova sozinho)
+Aviso: sem bloco 'approval' no sdqe.json, a classificação automático/manual não passa por aprovação humana
+Relatórios: .sdqe/runs/20261205T230006Z-0c7f73/
+código: 0
+
+$ sdqe calibrar
+Calibração (só medida, sem IA; última análise 20261205T230006Z-0c7f73)
+Severidade × testabilidade × decisão (obrigações):
+  sem_severidade | indeterminada | liberado: 4
+  Critical que não bloqueia: 0; bloqueio sem Critical: 0
+Consistência (2 execuções, modelo padrao_da_conta|nao_executada): 4/4 critérios iguais
+Falsos positivos: nenhum confirmado por pessoa (0 Critical na última análise)
+Golden Dataset: não informado (use --golden e --golden-relatorio)
+Relatório: .sdqe/calibracao/calibration-20261205T230007Z-6d5ebe.json
+código: 0

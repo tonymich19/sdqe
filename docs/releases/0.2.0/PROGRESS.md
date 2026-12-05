@@ -12,7 +12,8 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | M3 Motor semântico | **concluída** (com o interino DEC-08.5 até a M5); runner do Golden v2 (AC-161) passa para a M7 | `src/sdqe/semantica/`, `evidence/m3/` |
 | M4 Revisão e estabilidade | **concluída** | `src/sdqe/agents/revisor.py`, `src/sdqe/semantica/perguntas.py`, `src/sdqe/semantica/reuso.py`, `evidence/m4/` |
 | M5 Ciclo de qualidade | **concluída** (DEC-09; interino DEC-08.5 removido) | `src/sdqe/agents/test_generator.py`, `src/sdqe/agents/coverage_impact.py`, `evidence/m5/` |
-| M6..M8 | não iniciadas | — |
+| M6 Segurança e regressões | **concluída, exceto a IA real** (não medida: CLI do container sem login em 05/12) | `src/sdqe/semantica/instrucao.py`, `src/sdqe/instalacao.py`, `evidence/m6/` |
+| M7..M8 | não iniciadas | — |
 
 ## M0 — feito
 
@@ -133,6 +134,25 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 - Risco novo RSK-14: sem OB-id no teste, a verificação é atribuída pelo critério.
 - Fim do M5: 1.076 aprovados, 1 pulado, 93,89% (`evidence/m5/verificar-fim-m5.txt`).
 
+## M6 — feito
+
+- Instrução no documento (AC-150, DEC-10): `INSTRUCAO_NO_DOCUMENTO` (Warning) na spec,
+  comentários HTML e fontes enviadas à IA; não muda decisão; o prompt diz que o documento é
+  dado. Resposta fora do contrato continua recusada (AC-151). Segredos (AC-152): a nota e o
+  autor de `sdqe decidir` passaram a ser mascarados (o teste de ciclo achou o vazamento).
+- AC-002: instalador usa `sdqe.instalacao` (só login e método; nunca e-mail, organização ou
+  chave), teste da dica de `llm.env_extra` (D-16), ZIP reprodutível conferido num clone
+  limpo (AC-190). Instalação limpa, reinstalação e Quickstart sem IA validados a partir do
+  ZIP (`evidence/m6/instalacao-limpa.txt`).
+- IA real (AC-153, HIST-008, AC-150 com modelo): teste escrito
+  (`test_isolamento_real_020_e_sem_residuos`), CLI 2.1.336 instalado em prefixo temporário,
+  mas o CLI do container está sem login para processos filhos: **não medido**
+  (`evidence/m6/ia-real-nao-medido.txt`). Nenhuma credencial foi copiada.
+- TDD: vermelho registrado (`evidence/m6/tdd-vermelho-seguranca.txt`,
+  `tdd-vermelho-regressoes.txt`).
+- Fim do M6: 1.100 aprovados, 2 pulados (testes reais), 93,83%
+  (`evidence/m6/verificar-fim-m6.txt`).
+
 ## Arquivos modificados nesta iniciativa
 
 - novos: `docs/releases/0.2.0/*`, `scripts/verificar_rastreabilidade.py`,
@@ -150,6 +170,7 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | M0 baseline | `scripts/verificar.sh` em `864b61b` | 925 passaram, 1 pulado, 93,53% |
 | M0 TDD | `pytest tests/unit/test_rastreabilidade_020.py` antes da mudança do `verificar.sh` | 25 passaram, 1 falhou (esperado) |
 | M0 fim | `scripts/verificar.sh` na branch | 951 passaram (925 + 26 novos), 1 pulado, 93,53%; verificador sem problemas (`evidence/m0/verificar-fim-m0.txt`) |
+| M6 fim | `scripts/verificar.sh` | 1100 passaram, 2 pulados, 93,83% (`evidence/m6/verificar-fim-m6.txt`) |
 | M5 fim | `scripts/verificar.sh` (inclui pytest) | 1076 passaram, 1 pulado, 93,89% (`evidence/m5/verificar-fim-m5.txt`) |
 | M4 fim | `scripts/verificar.sh` + `pytest` | 1066 passaram, 1 pulado, 93,83% (`evidence/m4/verificar-fim-m4.txt`) |
 | M3 fim | `scripts/verificar.sh` + `pytest` | 1046 passaram, 1 pulado, 93,85% (`evidence/m3/verificar-fim-m3.txt`) |

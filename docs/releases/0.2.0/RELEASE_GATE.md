@@ -37,11 +37,7 @@ Lista mantida em sincronia com a matriz; o verificador reprova se um P0 aberto f
 | SEM-015 | precisão e recall não medidos com referência humana | M7; adjudicação do Golden pendente (HUM-014) |
 | OBS-R4-01 | revalidação instável (mesma causa de SEM-009) | M4 |
 | OBS-R6-05 | aprovações e decisões simuladas no histórico não podem virar referência | M1 (Golden v2) |
-| HIST-008 | resíduos em `~/.claude/projects` sem teste automatizado | M6 (AC-002) |
-| HIST-012 | diagnóstico de autenticação no instalador sem teste | M6 (AC-002) |
-| HIST-013 | Quickstart reproduzível só validado manualmente | M6 (AC-002) |
-| HIST-028 | instalação limpa e reinstalação sem teste | M6 (AC-002) |
-| D-16 | dica de `env_extra` na falha de autenticação sem teste | M6 (AC-002) |
+| HIST-008 | resíduos em `~/.claude/projects`: teste real escrito, não medido em 05/12 (CLI sem login no container) | M6 com IA real |
 | OBS-SEC-01 | instrução no documento: achado e regra no prompt feitos; efeito sobre o modelo real não medido | M6 (IA real) / M7 |
 
 ## Recomendação

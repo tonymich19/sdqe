@@ -1,0 +1,9 @@
+# Verificação ao fim da M6 — 2026-12-05T00:24Z
+# bash scripts/verificar.sh: código 0
+All checks passed!
+133 files already formatted
+Success: no issues found in 67 source files
+Rastreabilidade (padrão): 0 problema(s); 35 achado(s) abertos; 4 teste(s) planejados.
+Required test coverage of 90% reached. Total coverage: 93.83%
+1100 passed, 2 skipped in 107.78s (0:01:47)
+# 2 pulados: o teste real antigo e o novo (test_live_cli, exigem SDQE_LIVE=1).

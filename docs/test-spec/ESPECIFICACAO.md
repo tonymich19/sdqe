@@ -85,3 +85,9 @@ Cada item traz critério, cenário quando houver, motivo e o artefato que o orig
 
 Dashboard e indicadores; cobertura por cenário (os testes continuam ligados por `CA-xxx`);
 execução de testes não funcionais; Golden para a Test Spec.
+
+## Decisão posterior
+
+- **D-TS-06 (Tony, 05/12/2026 23:22 UTC):** a Test Spec continua recebendo só a spec, nunca o
+  `app_context` nem o código. A estratégia sai pela regra do nível mais baixo do prompt
+  `test-spec-2` e a pessoa corrige na revisão.

@@ -180,3 +180,16 @@ def test_cli_detecta_o_formato_v2(tmp_path: Path, capsys: pytest.CaptureFixture[
     assert code == 0  # nada no placar e nada falhou: só não executado
     assert "Golden v2" in capsys.readouterr().out
     assert json.loads(out.read_text("utf-8"))["cases"][0]["outcome"] == "nao_executado"
+
+
+def test_cli_aceita_executavel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, object] = {}
+
+    def fake_run(gf, llm, include_held_out=False):  # type: ignore[no-untyped-def]
+        seen["exe"] = llm.executable
+        return golden_v2.run(gf, None)
+
+    monkeypatch.setattr(golden_v2, "run", fake_run)
+    path = _file(tmp_path, _case("G2-911"))
+    assert main(["golden", "--arquivo", str(path), "--com-ia", "--executavel", "/x/claude"]) == 0
+    assert seen["exe"] == "/x/claude"

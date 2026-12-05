@@ -111,6 +111,9 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     g.add_argument("--arquivo", type=Path, default=Path("golden/casos.json"))
     g.add_argument("--com-ia", action="store_true", help="roda também os casos que usam IA")
     g.add_argument(
+        "--executavel", default="claude", help="Claude CLI validado a usar (padrão: claude)"
+    )
+    g.add_argument(
         "--incluir-reservada", action="store_true", help="roda a divisão reservada (avaliação)"
     )
     g.add_argument("--saida", type=Path, help="grava o relatório JSON neste arquivo")
@@ -382,7 +385,7 @@ def _approve_suite(root: Path, by: str) -> int:
 
 
 def _golden(args: argparse.Namespace) -> int:
-    llm = ClaudeCLI() if args.com_ia else None
+    llm = ClaudeCLI(executable=args.executavel) if args.com_ia else None
     if golden_v2.is_v2(args.arquivo):
         rep2 = golden_v2.run(
             golden_v2.load(args.arquivo), llm, include_held_out=args.incluir_reservada

@@ -1,0 +1,205 @@
+{
+  "$defs": {
+    "CriterionTestSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "criterion_sha256": {
+          "description": "hash do critério quando os cenários foram feitos",
+          "title": "Criterion Sha256",
+          "type": "string"
+        },
+        "scenarios": {
+          "items": {
+            "$ref": "#/$defs/TestScenario"
+          },
+          "title": "Scenarios",
+          "type": "array"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "requirement_id",
+        "criterion_sha256",
+        "scenarios"
+      ],
+      "title": "CriterionTestSpec",
+      "type": "object"
+    },
+    "TestScenario": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "dimension": {
+          "enum": [
+            "funcional",
+            "nao_funcional"
+          ],
+          "title": "Dimension",
+          "type": "string"
+        },
+        "behavior": {
+          "anyOf": [
+            {
+              "enum": [
+                "caminho_feliz",
+                "caminho_alternativo",
+                "negativo",
+                "erro",
+                "valor_limite",
+                "regra_de_negocio",
+                "transicao_de_estado",
+                "nao_classificado"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "só para dimension=funcional",
+          "title": "Behavior"
+        },
+        "quality": {
+          "anyOf": [
+            {
+              "enum": [
+                "desempenho",
+                "seguranca",
+                "usabilidade",
+                "acessibilidade",
+                "confiabilidade",
+                "compatibilidade",
+                "manutenibilidade",
+                "portabilidade",
+                "nao_classificada"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "só para dimension=nao_funcional",
+          "title": "Quality"
+        },
+        "strategy": {
+          "enum": [
+            "manual",
+            "exploratorio",
+            "unitario",
+            "componente",
+            "integracao",
+            "api",
+            "e2e",
+            "nao_definida"
+          ],
+          "title": "Strategy",
+          "type": "string"
+        },
+        "quote": {
+          "description": "trecho literal do critério ou da descrição do requisito",
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "preconditions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preconditions",
+          "type": "array"
+        },
+        "steps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "expected": {
+          "description": "resultado esperado tirado só da spec",
+          "minLength": 1,
+          "title": "Expected",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^CEN-CA-\\d+-\\d{2,}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "ia",
+            "sem_ia",
+            "humano"
+          ],
+          "title": "Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "dimension",
+        "strategy",
+        "quote",
+        "expected",
+        "id",
+        "origin"
+      ],
+      "title": "TestScenario",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "test_spec",
+      "default": "test_spec",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "prompt_version": {
+      "default": "test-spec-1",
+      "title": "Prompt Version",
+      "type": "string"
+    },
+    "criteria": {
+      "items": {
+        "$ref": "#/$defs/CriterionTestSpec"
+      },
+      "title": "Criteria",
+      "type": "array"
+    }
+  },
+  "title": "TestSpecDocument",
+  "type": "object",
+  "$id": "sdqe/test-spec/1.0"
+}

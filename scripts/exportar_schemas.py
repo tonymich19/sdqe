@@ -30,6 +30,8 @@ from sdqe.contracts.reviews import FailureReviewsFile, HumanRecordsReport
 from sdqe.contracts.spec_mutation import SpecMutationReport, SuiteApproval, TraceabilityFile
 from sdqe.contracts.test_quality import TestApprovalsFile, TestQualityReport
 from sdqe.project import ProjectConfig
+from sdqe.test_spec import TestSpecApprovals, TestSpecDocument, TestSpecRunReport
+from sdqe.test_spec.recomendacoes import RecommendationsReport
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "schemas"
 MODELS: dict[str, type[BaseModel]] = {
@@ -53,6 +55,11 @@ MODELS: dict[str, type[BaseModel]] = {
     "traceability": TraceabilityFile,
     "test-approvals": TestApprovalsFile,
     "suite-approval": SuiteApproval,
+    # P1 (Test Specification e recomendações, D-TS-02/03/05).
+    "test-spec": TestSpecDocument,
+    "test-spec-approvals": TestSpecApprovals,
+    "test-spec-run": TestSpecRunReport,
+    "recommendations": RecommendationsReport,
 }
 
 

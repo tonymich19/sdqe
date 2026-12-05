@@ -69,7 +69,9 @@ _IMPLEMENTATION_DETAIL = re.compile(
     r"nome\s+da\s+tabela|tabela\s+de\s+banco|banco\s+de\s+dados|database|coluna\w*|"
     r"c[óo]digo\s+interno|implementa[çc]\w*|implementation|texto\s+(exato\s+)?da\s+mensagem|"
     r"mensagem\s+de\s+erro|texto\s+do\s+erro|error\s+(message|text)|id\s+do\s+elemento|"
-    r"nome\s+do\s+campo\s+no\s+banco|schema\s+do\s+banco|classe\s+css|css)\b",
+    r"nome\s+do\s+campo\s+no\s+banco|schema\s+do\s+banco|classe\s+css|css|"
+    r"sinaliz\w*|forma\s+de\s+consultar|como\s+consultar|meio\s+de\s+(consulta|observa\w*)|"
+    r"corpo\s+da\s+resposta|formato\s+da\s+resposta)\b",
     re.IGNORECASE,
 )
 
@@ -302,6 +304,8 @@ def _decompose(
                 "trecho_nao_conferido", crit.id, f"Parte não resolvida {u!r} não está no critério."
             )
             continue
+        if any(d.span[0] <= span[0] and span[1] <= d.span[1] for d in drafts):
+            continue  # repete uma obrigação já proposta: nada fica sem dono
         unresolved.append(text[span[0] : span[1]])
         covered.append(span)
 

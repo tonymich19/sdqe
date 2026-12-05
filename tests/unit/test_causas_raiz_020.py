@@ -257,3 +257,78 @@ def test_prompt_da_analise_traz_a_taxonomia() -> None:
         "deixe o qualificador FORA do excerpt",
     ):
         assert trecho in PROMPT
+
+
+# ---------------------------------------------------------------- rodada real de 05/12 (gerais)
+
+
+def test_sinal_da_recusa_e_meio_de_consulta_nao_reduzem_testabilidade() -> None:
+    doc = spec("Com a data passada, a confirmação deve ser recusada.")
+    decomp = {
+        "CA-001": _one(
+            "a confirmação deve ser recusada",
+            missing_info=[
+                "Como a recusa é sinalizada (código, mensagem)",
+                "Forma de consultar os clientes existentes não informada",
+            ],
+        )
+    }
+    d = decide(doc, decomp, [])
+    (ob,) = d.obligations_of("CA-001")
+    assert ob.testability == "total"
+    assert "detalhe_de_implementacao_nao_reduz" in ob.reasons
+
+
+def test_participio_coordenado_e_aceito_como_obrigacao() -> None:
+    doc = spec("A segunda reserva deve ser recusada e não gravada.")
+    decomp = {
+        "CA-001": Decomposition(
+            obligations=(
+                ObligationProposal(
+                    excerpt="A segunda reserva deve ser recusada", testability="total"
+                ),
+                ObligationProposal(excerpt="não gravada", testability="total"),
+            )
+        )
+    }
+    d = decide(doc, decomp, [])
+    assert [o.excerpt for o in d.obligations_of("CA-001")] == [
+        "A segunda reserva deve ser recusada",
+        "não gravada",
+    ]
+    assert d.criterion("CA-001").decision == "liberado"
+
+
+def test_parte_nao_resolvida_igual_a_obrigacao_bloqueada_nao_vira_pendencia() -> None:
+    doc = spec("O sistema deve tratar reservas de forma adequada.")
+    decomp = {
+        "CA-001": Decomposition(
+            obligations=(
+                ObligationProposal(
+                    excerpt="O sistema deve tratar reservas de forma adequada",
+                    testability="impossivel",
+                ),
+            ),
+            unresolved=("O sistema deve tratar reservas de forma adequada",),
+        )
+    }
+    d = decide(doc, decomp, [critical("CA-001", term="de forma adequada")])
+    assert d.criterion("CA-001").decision == "bloqueado"
+    # parte não resolvida que não está em obrigação nenhuma continua pendente
+    solto = {
+        "CA-001": Decomposition(
+            obligations=(
+                ObligationProposal(excerpt="O sistema deve tratar reservas", testability="total"),
+            ),
+            unresolved=("de forma adequada",),
+        )
+    }
+    assert decide(doc, solto, []).criterion("CA-001").decision == "pendente_revisao"
+
+
+def test_processamento_em_lote_sem_janela_e_assincrono_incompleto() -> None:
+    doc = spec('O pedido deve passar a "Faturado" quando o processamento noturno rodar.')
+    d = decide(doc, {}, [])
+    (ob,) = d.obligations_of("CA-001")
+    assert "assincrono_incompleto" in ob.reasons
+    assert ob.decision == "liberado"

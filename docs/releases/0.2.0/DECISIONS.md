@@ -321,3 +321,12 @@ caso aprovado, reservada não roda, release gate em NO-GO.
    `test_reuso.py::test_chave_completa` e `test_decidir.py` (RC-03: "adequado" é impossível,
    então a liberação humana deixa o critério `liberado_parcialmente`), fixture fictícia do
    runner ("agradável" impossível), `test_golden_020.py` (origem de proposta humana).
+6. Ajuste único depois da rodada real de 05/12 (~02:45 UTC; 20/8/0), sem ler a reservada e só
+   com regras gerais: sinal da recusa e meio de consulta entram na lista de detalhes que não
+   reduzem a testabilidade (RC-01); particípio coordenado ("deve ser recusada e não gravada")
+   é aceito como obrigação (RC-02); parte "não resolvida" que repete uma obrigação proposta é
+   ignorada (AC-216); processamento noturno/diário/em lote, rotina noturna, batch e cron
+   entram no vocabulário de assíncrono (RC-05). Falhas que dependem da decomposição da IA
+   (parte material sem obrigação), da divergência do revisor (HUM-013) ou da DV-01 ficam como
+   estão. Depois deste ajuste: uma rodada real só e congelamento; nenhum ciclo novo.
+

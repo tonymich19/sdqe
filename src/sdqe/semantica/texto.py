@@ -41,7 +41,8 @@ _NOT_APPLICABLE = re.compile(
 _ASYNC = re.compile(
     r"\b(processo agendado|tarefa agendada|job agendado|rotina agendada|de forma assíncrona|"
     r"assincronamente|em segundo plano|em background|asynchronous(ly)?|background job|"
-    r"scheduled (job|task|process))\b",
+    r"processamento (noturno|di[áa]rio|agendado|em lote)|rotina (noturna|di[áa]ria)|em lote|"
+    r"batch|cron|scheduled (job|task|process))\b",
     _I,
 )
 _WINDOW = re.compile(
@@ -168,7 +169,7 @@ def literal_in(literal: str, corpus: str) -> bool:
 
 
 def coordinated_verb(text: str, start: int, end: int) -> bool:
-    """O trecho começa num infinitivo coordenado a um verbo de obrigação da mesma frase.
+    """O trecho começa num infinitivo ou particípio coordenado a um verbo de obrigação.
 
     Aceita "gravar o registro" em "deve exibir a mensagem e gravar o registro": o verbo de
     obrigação ("deve") vale para os dois. Não serve para cobrir partes sem dono (REQ-06.5).
@@ -177,11 +178,16 @@ def coordinated_verb(text: str, start: int, end: int) -> bool:
     if first is None:
         return False
     word = first.group(1).split()[-1].casefold()
-    if word in _NOT_VERBS or not re.search(r"\w{2,}(ar|er|ir)$", word, _I):
+    infinitive = re.search(r"\w{2,}(ar|er|ir)$", word, _I) is not None
+    participle = re.search(r"\w{2,}(ad|id)[oa]s?$", word, _I) is not None
+    if word in _NOT_VERBS or not (infinitive or participle):
         return False
     before = text[:start]
     sentence = re.split(r"[.;:]", before)[-1]
-    return (
-        _MODAL.search(sentence) is not None
-        and _COORDINATED.search(before + first.group(1)) is not None
-    )
+    if _MODAL.search(sentence) is None:
+        return False
+    if infinitive:
+        return _COORDINATED.search(before + first.group(1)) is not None
+    # "deve ser recusada e não gravada": o particípio herda o "deve ser" da mesma frase
+    joined = re.search(r"(?:\s+e\s+|\s+and\s+|,\s*)$", before) is not None
+    return joined and re.search(r"\b(ser|ficar|estar|be)\b", sentence, _I) is not None

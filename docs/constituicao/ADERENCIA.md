@@ -8,6 +8,10 @@
 > A coluna "Com o PR #7" passou a descrever a `main`; a coluna "`main` (0.1.3)" descreve a base
 > anterior ao merge.
 
+> **Atualização de 05/12/2026 20:26 UTC:** a Constituição 1.0.0 foi aprovada sem mudanças de
+> texto (CONST-001) e a C-1 foi decidida: contestar um Critical muda o bloqueio, não a
+> severidade (CONST-002). Ver `DECISOES.md`.
+
 Este documento é análise. Ele não muda o núcleo, o dashboard nem o texto constitucional.
 Os ajustes de texto da seção 4 são **sugestões** que dependem da aprovação do Tony (Artigo XI).
 

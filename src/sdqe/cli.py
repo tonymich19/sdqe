@@ -393,7 +393,11 @@ def _golden(args: argparse.Namespace) -> int:
         if args.saida:
             args.saida.write_text(rep2.model_dump_json(indent=2) + "\n", encoding="utf-8")
         print(golden_v2.summarize(rep2))
-        failed = any(r.outcome == "falhou" for r in rep2.cases if r.approval == "aprovado")
+        failed = any(
+            r.outcome in ("falhou", "nao_avaliado", "fixture_invalida")
+            for r in rep2.cases
+            if r.approval == "aprovado"
+        )
         return 1 if failed else 0
     report = golden.run_golden(
         golden.load(args.arquivo), llm, include_held_out=args.incluir_reservada

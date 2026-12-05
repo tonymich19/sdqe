@@ -165,8 +165,8 @@ def test_placar_so_com_aprovacao_humana_presa_a_versao(tmp_path: Path, fake_llm)
     rep = golden_v2.run(golden_v2.load(_file(tmp_path, ok, old, _case("G2-909"))), llm)
     assert {c.id: c.approval for c in rep.cases} == {
         "G2-907": "aprovado",
-        "G2-908": "pendente",
-        "G2-909": "pendente",
+        "G2-908": "pendente_revisao_humana",
+        "G2-909": "pendente_revisao_humana",
     }
     assert (rep.scored_total, rep.scored_passed) == (1, 1)
     assert rep.pending_total == 2
@@ -342,10 +342,11 @@ def test_resposta_simulada_no_contrato_prova_o_descarte_sem_ia(tmp_path: Path) -
     assert fields["descartado:deve enviar SMS"].ok
 
 
-def test_resposta_simulada_fora_do_contrato_nao_executa(tmp_path: Path) -> None:
+def test_resposta_simulada_fora_do_contrato_e_fixture_invalida(tmp_path: Path) -> None:
+    # DEC-13: antes "nao_executado"; fixture fora do contrato agora tem estado próprio.
     invalida = {"obligations": [{"criterion_id": "CA-009", "excerpt": "deve enviar SMS"}]}
     (res,) = golden_v2.run(
         golden_v2.load(_file(tmp_path, _simulado("G2-910", invalida))), None
     ).cases
-    assert res.outcome == "nao_executado"
+    assert res.outcome == "fixture_invalida"
     assert "fora do contrato" in res.detail

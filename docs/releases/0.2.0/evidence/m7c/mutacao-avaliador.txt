@@ -1,0 +1,19 @@
+Base aprovada pelo avaliador atual: sim
+Base aprovada pelo avaliador 4c9af7e: sim
+| Mutação | Descrição | Avaliador atual | Campos que reprovaram | Avaliador em 4c9af7e |
+| --- | --- | --- | --- | --- |
+| M01 | Remover um critério excluído | detectada | criterios_reconhecidos, excluidos, motivo_exclusao:CA-003 | NÃO detectada |
+| M02 | Alterar a severidade de um conflito | detectada | finding:conflito_entre_fontes | detectada |
+| M03 | Trocar testabilidade total por parcial | detectada | obligation:debitar a conta de origem e creditar a de destino na mesma o | detectada |
+| M04 | Trocar bloqueado por liberado | detectada | obligation:A tela de transferência deve ser agradável | detectada |
+| M05 | Remover uma dependência obrigatória | detectada | dependencias:o extrato deve mostrar o lançamento | NÃO detectada |
+| M06 | Alterar a viabilidade operacional | detectada | necessidades_operacionais, disponibilidade_ambiente | NÃO detectada |
+| M07 | Remover uma obrigação | detectada | obrigacoes:quantidade, obligation:O código de confirmação deve expirar 5 minutos após o envio, evidencias:O código de confirmação deve expirar 5 minutos apó, necessidades_operacionais | detectada |
+| M08 | Fabricar cobertura integral | detectada | decision, testability, coverage.extent, obligation:A transferência deve ser registrada em BRL, obligation:A tela de transferência deve ser agradável | detectada |
+| M09 | Remover uma evidência | detectada | evidencias:O código de confirmação deve expirar 5 minutos apó | NÃO detectada |
+| M10 | Inserir referência textual inexistente | detectada | trechos_conferidos | NÃO detectada |
+| M11 | Remover o motivo de exclusão | detectada | motivo_exclusao:CA-003 | NÃO detectada |
+| M12 | Dividir incorretamente uma obrigação atômica | detectada | obrigacoes:quantidade, obligation:debitar a conta de origem e creditar a de destino na mesma o | NÃO detectada |
+
+Avaliador atual: 12/12 mutações materiais detectadas
+Avaliador 4c9af7e: 5/12

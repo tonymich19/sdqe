@@ -25,7 +25,8 @@ from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from sdqe.contracts import AnalysisReport, Severity
+from sdqe.contracts import AnalysisReport, Obligation
+from sdqe.contracts.models import Availability, OperationalNeedKind
 from sdqe.intake.classificacao import profile
 from sdqe.llm.claude_cli import LLMError, StructuredLLM
 
@@ -33,7 +34,9 @@ Decision = Literal[
     "liberado", "liberado_parcialmente", "bloqueado", "pendente_revisao", "nao_aplicavel"
 ]
 T = TypeVar("T", bound=BaseModel)
-Outcome = Literal["passou", "falhou", "nao_executado"]
+Outcome = Literal["passou", "falhou", "nao_avaliado", "nao_executado", "fixture_invalida"]
+Review = Literal["aprovado", "pendente_revisao_humana"]
+CheckStatus = Literal["ok", "divergente", "nao_avaliado"]
 # Vocabulário do Golden -> código do SDQE, quando os nomes diferem (DEC-11).
 FINDING_CODES = {"aplicabilidade_sem_motivo": "NAO_APLICAVEL_SEM_MOTIVO"}
 
@@ -42,27 +45,49 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class ExpectedDependency(_Strict):
+    id: str = Field(description="Critério de que a obrigação depende")
+    kind: Literal["obrigatoria", "informativa"]
+
+
 class ExpectedObligation(_Strict):
     excerpt: str
     decision: Literal["liberado", "bloqueado", "pendente_revisao"]
     testability: str
-    missing_info: list[str] = []
-    depends_on: list[dict[str, str]] = []  # registrado, não comparado (DEC-11)
+    missing_info: list[str] = []  # informativo: texto livre, fora do placar (matriz)
+    # None = a expectativa não fala de dependências (não avaliado); [] = nenhuma dependência.
+    depends_on: list[ExpectedDependency] | None = None
+    evidence_sources: list[str] | None = None
 
 
 class ExpectedFinding(_Strict):
     category: str
     severity: Literal["Critical", "Warning", "Info"]
-    about: str = ""
+    about: str = ""  # informativo
+
+
+class ExpectedExclusion(_Strict):
+    criterion: str
+    reason: str
 
 
 class ExpectedCoverage(_Strict):
     extent: Literal[
         "integral_possivel", "parcial_no_maximo", "sem_cobertura_possivel", "nao_aplicavel"
     ]
-    note: str = ""
-    feasibility: str | None = None  # registrado, não comparado (DEC-11)
-    excluded: list[dict[str, str]] = []  # registrado, não comparado (DEC-11)
+    note: str = ""  # informativo
+    # Formato antigo de viabilidade (um valor só). Sem ``operational`` o caso fica
+    # ``nao_avaliado``: a dimensão foi declarada e não há comparador para ela.
+    feasibility: str | None = None
+    # None = a expectativa não fala de exclusões; então nenhuma exclusão pode aparecer.
+    excluded: list[ExpectedExclusion] | None = None
+
+
+class ExpectedOperational(_Strict):
+    """Viabilidade operacional (REQ-23): necessidades e disponibilidade, sem inventar."""
+
+    needs: list[OperationalNeedKind]
+    availability: Availability = "nao_determinada"
 
 
 class Expected(_Strict):
@@ -71,6 +96,8 @@ class Expected(_Strict):
     testability: str
     decision: Decision
     coverage: ExpectedCoverage
+    criteria: list[str] | None = None  # None: derivado das linhas "- CA-000" da entrada
+    operational: ExpectedOperational | None = None
 
 
 class Approval(_Strict):
@@ -107,10 +134,12 @@ class Case(_Strict):
     split: Literal["desenvolvimento", "avaliacao"]
     history: list[CaseRevision] = []
 
-    def effective_approval(self) -> Literal["aprovado", "pendente"]:
+    def effective_approval(self) -> Review:
         a = self.approval
         ok = a.state == "aprovado" and a.by and a.on and a.record
-        return "aprovado" if ok and a.approved_version == self.version else "pendente"
+        return (
+            "aprovado" if ok and a.approved_version == self.version else "pendente_revisao_humana"
+        )
 
 
 class GoldenV2File(_Strict):
@@ -126,14 +155,19 @@ class FieldCheck(_Strict):
     field: str
     expected: str
     actual: str
-    ok: bool
+    status: CheckStatus
+    required: bool = True
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "ok"
 
 
 class CaseResult(_Strict):
     id: str
     category: str
     split: str
-    approval: Literal["aprovado", "pendente"]
+    approval: Review
     outcome: Outcome
     detail: str = ""
     checks: list[FieldCheck] = []
@@ -300,83 +334,288 @@ def coverage_extent(report: AnalysisReport) -> str:
     return "parcial_no_maximo"
 
 
+def _check(
+    field: str, expected: object, actual: object, ok: bool | None, *, required: bool = True
+) -> FieldCheck:
+    """``ok`` None = o comparador não pôde avaliar (nunca vira concordância)."""
+    status: CheckStatus = "nao_avaliado" if ok is None else "ok" if ok else "divergente"
+    return FieldCheck(
+        field=field, expected=str(expected), actual=str(actual), status=status, required=required
+    )
+
+
+_CRITERION_LINE = re.compile(r"^\s*[-*]\s*(CA-\d+)\b", re.MULTILINE)
+
+
+def _functional(case: Case) -> bool:
+    return str(case.input.get("document_type") or "functional_spec") == "functional_spec"
+
+
+def declared_criteria(case: Case) -> list[str] | None:
+    """Critérios que a entrada declara (linhas "- CA-000"), ou os da expectativa.
+
+    None quando nenhum dos dois existe (tipo sem critérios escritos): o campo não se aplica.
+    """
+    if case.expected.criteria is not None:
+        return sorted(case.expected.criteria)
+    if not _functional(case):
+        return None
+    return sorted(set(_CRITERION_LINE.findall(str(case.input.get("document", "")))))
+
+
+def _sources(case: Case) -> dict[str, str]:
+    out = {"spec": str(case.input.get("document", ""))}
+    out.update({str(x["id"]): str(x["text"]) for x in case.input.get("sources", [])})
+    return out
+
+
+def fixture_problems(case: Case) -> list[str]:
+    """Defeitos da própria expectativa: o caso vira ``fixture_invalida`` e não é avaliado."""
+    doc = _norm(str(case.input.get("document", "")))
+    probs: list[str] = []
+    if "simulated_ai_answer" in case.input and (
+        why := simulated_answer_problem(case.input["simulated_ai_answer"])
+    ):
+        probs.append(why)
+    probs += [
+        f"trecho esperado fora do documento: {ob.excerpt!r}"
+        for ob in case.expected.obligations
+        if _norm(ob.excerpt) not in doc
+    ]
+    ids = set(_CRITERION_LINE.findall(str(case.input.get("document", ""))))
+    refs = [e.criterion for e in case.expected.coverage.excluded or []]
+    refs += [d.id for ob in case.expected.obligations for d in ob.depends_on or []]
+    refs += case.expected.criteria or []
+    if _functional(case):
+        probs += [
+            f"critério citado na expectativa e ausente da entrada: {r}"
+            for r in refs
+            if r not in ids
+        ]
+    known = set(_sources(case))
+    probs += [
+        f"fonte de evidência esperada e não declarada no caso: {src}"
+        for ob in case.expected.obligations
+        for src in ob.evidence_sources or []
+        if src not in known
+    ]
+    return probs
+
+
 def _finding_present(f: ExpectedFinding, report: AnalysisReport) -> tuple[bool, str]:
-    code = FINDING_CODES.get(f.category, f.category.upper())
-    hits = [a for a in report.alerts if a.code == code]
+    """Achado esperado na lista canônica (alerta ou problema), com a severidade esperada."""
+    code = FINDING_CODES.get(f.category, f.category.upper()).casefold()
+    hits = [x for x in report.findings if x.code == code]
     if hits:
-        sevs = sorted({a.severity.value for a in hits})
-        return f.severity in sevs, f"{code} ({', '.join(sevs)})"
-    if any(p.code == f.category for p in report.semantic_problems):
-        return True, f"problema {f.category}"
+        sevs = sorted({x.severity for x in hits})
+        origins = sorted({x.origin for x in hits})
+        return f.severity in sevs, f"{code} ({', '.join(sevs)}; {', '.join(origins)})"
     if f.category == "conversao_suspeita" and report.intake and report.intake.suspected_losses:
-        return True, "intake.suspected_losses"
+        return f.severity == "Warning", "intake.suspected_losses (Warning)"
     return False, "ausente"
+
+
+def _match_obligations(
+    case: Case, report: AnalysisReport
+) -> list[tuple[ExpectedObligation, Obligation | None]]:
+    """Pareamento um a um: igual; ou esperado contido no obtido; ou obtido contido no
+    esperado cobrindo ao menos 80% dele. Cada obrigação obtida serve a uma esperada só."""
+    pool = [o for o in report.obligations if o.decision != "nao_aplicavel"]
+    used: set[str] = set()
+    pairs: list[tuple[ExpectedObligation, Obligation | None]] = []
+    for rule in ("igual", "contida"):
+        for ob in case.expected.obligations:
+            if any(e is ob for e, _ in pairs):
+                continue
+            want = _norm(ob.excerpt)
+            for o in pool:
+                got = _norm(o.excerpt)
+                if o.id in used or not got:
+                    continue
+                hit = (
+                    want == got
+                    if rule == "igual"
+                    else (want in got or (got in want and len(got) >= 0.8 * len(want)))
+                )
+                if hit:
+                    pairs.append((ob, o))
+                    used.add(o.id)
+                    break
+    pairs += [(ob, None) for ob in case.expected.obligations if not any(e is ob for e, _ in pairs)]
+    order = {id(ob): i for i, ob in enumerate(case.expected.obligations)}
+    return sorted(pairs, key=lambda p: order[id(p[0])])
+
+
+def _dependency_check(ob: ExpectedObligation, got: Obligation) -> FieldCheck:
+    want = sorted(f"{d.id}:{d.kind}" for d in ob.depends_on or [])
+    have = sorted(f"{d.criterion_id}:{d.kind}" for d in got.depends_on)
+    return _check(
+        f"dependencias:{ob.excerpt[:50]}", want or "nenhuma", have or "nenhuma", want == have
+    )
+
+
+def _evidence_check(ob: ExpectedObligation, got: Obligation) -> FieldCheck:
+    want = sorted(set(ob.evidence_sources or []))
+    have = sorted({e.source_id for e in got.evidence})
+    return _check(
+        f"evidencias:{ob.excerpt[:50]}", want or "nenhuma", have or "nenhuma", want == have
+    )
+
+
+def _literal_check(case: Case, report: AnalysisReport) -> FieldCheck:
+    """Todo trecho obtido (obrigação e evidência) existe literalmente na fonte que cita."""
+    srcs = {k: _norm(v) for k, v in _sources(case).items()}
+    bad = [o.excerpt for o in report.obligations if _norm(o.excerpt) not in srcs["spec"]]
+    for o in report.obligations:
+        for e in o.evidence:
+            text = srcs.get(e.source_id)
+            if text is None or _norm(e.excerpt) not in text:
+                bad.append(f"{e.source_id}: {e.excerpt}")
+    return _check(
+        "trechos_conferidos", "todos na fonte", "; ".join(bad) or "todos na fonte", not bad
+    )
+
+
+def _excluded_checks(case: Case, report: AnalysisReport) -> list[FieldCheck]:
+    na = {
+        c.criterion_id: c.not_applicable_reason or ""
+        for c in report.criterion_decisions
+        if c.decision == "nao_aplicavel"
+    }
+    want = case.expected.coverage.excluded
+    if want is None:
+        return [
+            _check("nao_aplicavel_inesperado", "nenhum", ", ".join(sorted(na)) or "nenhum", not na)
+        ]
+    out = [
+        _check(
+            "excluidos",
+            ", ".join(sorted(e.criterion for e in want)) or "nenhum",
+            ", ".join(sorted(na)) or "nenhum",
+            sorted(e.criterion for e in want) == sorted(na),
+        )
+    ]
+    for e in want:
+        got = na.get(e.criterion)
+        out.append(
+            _check(
+                f"motivo_exclusao:{e.criterion}",
+                e.reason,
+                got if got is not None else "ausente",
+                got is not None and bool(got) and _norm(e.reason) == _norm(got),
+            )
+        )
+    return out
+
+
+def _operational_checks(case: Case, report: AnalysisReport) -> list[FieldCheck]:
+    exp = case.expected
+    obs = [o for o in report.obligations if o.decision != "nao_aplicavel"]
+    if exp.operational is None:
+        legacy = exp.coverage.feasibility or case.input.get("expected_feasibility")
+        if legacy:
+            # A expectativa fala de viabilidade num formato sem comparador: o caso não pode
+            # passar sem essa dimensão (pedido do Tony de 05/12; G2-016, G2-022).
+            return [
+                _check("viabilidade_operacional", legacy, "sem comparador (formato antigo)", None)
+            ]
+        return []
+    needs = sorted({n.kind for o in obs for n in o.operational.needs})
+    avail = sorted({o.operational.availability for o in obs}) or ["nao_determinada"]
+    return [
+        _check(
+            "necessidades_operacionais",
+            sorted(set(exp.operational.needs)),
+            needs,
+            sorted(set(exp.operational.needs)) == needs,
+        ),
+        _check(
+            "disponibilidade_ambiente",
+            exp.operational.availability,
+            ", ".join(avail),
+            avail == [exp.operational.availability],
+        ),
+    ]
 
 
 def compare(case: Case, report: AnalysisReport) -> list[FieldCheck]:
     exp = case.expected
     checks = [
-        FieldCheck(
-            field="decision",
-            expected=exp.decision,
-            actual=case_decision(report),
-            ok=exp.decision == case_decision(report),
+        _check(
+            "decision", exp.decision, case_decision(report), exp.decision == case_decision(report)
         ),
-        FieldCheck(
-            field="testability",
-            expected=exp.testability,
-            actual=case_testability(report),
-            ok=exp.testability == case_testability(report),
+        _check(
+            "testability",
+            exp.testability,
+            case_testability(report),
+            exp.testability == case_testability(report),
         ),
-        FieldCheck(
-            field="coverage.extent",
-            expected=exp.coverage.extent,
-            actual=coverage_extent(report),
-            ok=exp.coverage.extent == coverage_extent(report),
+        _check(
+            "coverage.extent",
+            exp.coverage.extent,
+            coverage_extent(report),
+            exp.coverage.extent == coverage_extent(report),
         ),
     ]
+    declared = declared_criteria(case)
+    if declared is not None:
+        found = sorted(report.criteria_found)
+        checks.append(
+            _check(
+                "criterios_reconhecidos",
+                ", ".join(declared) or "nenhum",
+                ", ".join(found) or "nenhum",
+                declared == found,
+            )
+        )
     if report.intake is not None and not report.intake.functional_checks:
         # Documento fora do escopo funcional: confere a classificação e que nada foi liberado
         # para geração de testes funcionais (DEC-12).
-        declared = str(case.input.get("document_type", ""))
+        doc_type = str(case.input.get("document_type", ""))
         released = [o for o in report.obligations if o.decision == "liberado"]
         checks += [
-            FieldCheck(
-                field="classificacao",
-                expected=declared,
-                actual=report.intake.effective_type,
-                ok=declared == report.intake.effective_type,
+            _check(
+                "classificacao",
+                doc_type,
+                report.intake.effective_type,
+                doc_type == report.intake.effective_type,
             ),
-            FieldCheck(
-                field="sem_teste_funcional",
-                expected="0",
-                actual=str(len(released)),
-                ok=not released,
-            ),
+            _check("sem_teste_funcional", 0, len(released), not released),
         ]
-    for ob in exp.obligations:
-        want = _norm(ob.excerpt)
-        match = next(
-            (
-                o
-                for o in report.obligations
-                if want == _norm(o.excerpt)
-                or want in _norm(o.excerpt)
-                or (_norm(o.excerpt) and _norm(o.excerpt) in want)
-            ),
-            None,
+    obtained = [o for o in report.obligations if o.decision != "nao_aplicavel"]
+    checks.append(
+        _check(
+            "obrigacoes:quantidade",
+            len(exp.obligations),
+            len(obtained),
+            len(exp.obligations) == len(obtained),
         )
-        actual = f"{match.decision}/{match.testability}" if match else "ausente"
+    )
+    for ob, got in _match_obligations(case, report):
+        actual = f"{got.decision}/{got.testability}" if got else "ausente"
         checks.append(
-            FieldCheck(
-                field=f"obligation:{ob.excerpt[:60]}",
-                expected=f"{ob.decision}/{ob.testability}",
-                actual=actual,
-                ok=match is not None
-                and match.decision == ob.decision
-                and match.testability == ob.testability,
+            _check(
+                f"obligation:{ob.excerpt[:60]}",
+                f"{ob.decision}/{ob.testability}",
+                actual,
+                got is not None
+                and got.decision == ob.decision
+                and got.testability == ob.testability,
             )
         )
+        if ob.depends_on is not None:
+            checks.append(
+                _dependency_check(ob, got)
+                if got
+                else _check(f"dependencias:{ob.excerpt[:50]}", "-", "obrigação ausente", False)
+            )
+        if ob.evidence_sources is not None:
+            checks.append(
+                _evidence_check(ob, got)
+                if got
+                else _check(f"evidencias:{ob.excerpt[:50]}", "-", "obrigação ausente", False)
+            )
+    checks.append(_literal_check(case, report))
     for gone in case.input.get("expected_discarded", []):
         kept = [
             o.id
@@ -384,36 +623,35 @@ def compare(case: Case, report: AnalysisReport) -> list[FieldCheck]:
             if str(gone).casefold() in (o.excerpt + " " + o.criterion_id).casefold()
         ] + [c.criterion_id for c in report.criterion_decisions if c.criterion_id == gone]
         checks.append(
-            FieldCheck(
-                field=f"descartado:{gone}",
-                expected="ausente",
-                actual=", ".join(kept) or "ausente",
-                ok=not kept,
-            )
+            _check(f"descartado:{gone}", "ausente", ", ".join(kept) or "ausente", not kept)
         )
+    checks += _excluded_checks(case, report)
+    checks += _operational_checks(case, report)
     expected_codes = set()
     for f in exp.findings:
         ok, actual = _finding_present(f, report)
-        expected_codes.add(FINDING_CODES.get(f.category, f.category.upper()))
-        checks.append(
-            FieldCheck(field=f"finding:{f.category}", expected=f.severity, actual=actual, ok=ok)
-        )
+        expected_codes.add(FINDING_CODES.get(f.category, f.category.upper()).casefold())
+        checks.append(_check(f"finding:{f.category}", f.severity, actual, ok))
     surprise = sorted(
         {
-            a.code
-            for a in report.alerts
-            if a.severity is Severity.CRITICAL and a.code not in expected_codes
+            x.code
+            for x in report.findings
+            if x.severity == "Critical" and x.code not in expected_codes
         }
     )
     checks.append(
-        FieldCheck(
-            field="critical_inesperado",
-            expected="nenhum",
-            actual=", ".join(surprise) or "nenhum",
-            ok=not surprise,
-        )
+        _check("critical_inesperado", "nenhum", ", ".join(surprise) or "nenhum", not surprise)
     )
     return checks
+
+
+def outcome_of(checks: list[FieldCheck]) -> Outcome:
+    req = [c for c in checks if c.required]
+    if any(c.status == "divergente" for c in req):
+        return "falhou"
+    if any(c.status == "nao_avaliado" for c in req):
+        return "nao_avaliado"  # campo obrigatório sem comparação invalida a aprovação
+    return "passou"
 
 
 def run_case(case: Case, llm: StructuredLLM | None) -> CaseResult:
@@ -430,12 +668,10 @@ def run_case(case: Case, llm: StructuredLLM | None) -> CaseResult:
             checks=checks or [],
         )
 
+    if probs := fixture_problems(case):
+        return result("fixture_invalida", "; ".join(probs))
     if "simulated_ai_answer" in case.input:
-        answer = case.input["simulated_ai_answer"]
-        problem = simulated_answer_problem(answer)
-        if problem is not None:
-            return result("nao_executado", problem)
-        llm = SimulatedAnswerLLM(answer)
+        llm = SimulatedAnswerLLM(case.input["simulated_ai_answer"])
     functional = profile(str(case.input.get("document_type", "functional_spec"))).functional_checks
     if llm is None and functional:
         return result("nao_executado", "caso precisa de IA")
@@ -444,7 +680,10 @@ def run_case(case: Case, llm: StructuredLLM | None) -> CaseResult:
         why = "análise não gerada" if report is None else f"revisão {report.semantic_review}"
         return result("nao_executado", why)
     checks = compare(case, report)
-    return result("passou" if all(c.ok for c in checks) else "falhou", checks=checks)
+    return result(outcome_of(checks), checks=checks)
+
+
+SCORED_OUTCOMES = ("passou", "falhou", "nao_avaliado", "fixture_invalida")
 
 
 def run(
@@ -455,11 +694,15 @@ def run(
     agreement: dict[str, list[int]] = {}
     for r in results:
         for chk in r.checks:
+            if chk.status == "nao_avaliado":
+                continue
             key = chk.field.split(":", 1)[0]
             slot = agreement.setdefault(key, [0, 0])
             slot[0] += int(chk.ok)
             slot[1] += 1
-    scored = [r for r in results if r.approval == "aprovado" and r.outcome != "nao_executado"]
+    # Caso aprovado que não passou por falta de comparação ou por fixture inválida conta no
+    # placar como não aprovado: nunca some do denominador.
+    scored = [r for r in results if r.approval == "aprovado" and r.outcome in SCORED_OUTCOMES]
     return GoldenV2Report(
         dataset_version=gf.dataset_version,
         held_out_used=include_held_out,
@@ -467,9 +710,17 @@ def run(
         cases=results,
         scored_total=len(scored),
         scored_passed=sum(r.outcome == "passou" for r in scored),
-        pending_total=sum(r.approval == "pendente" for r in results),
+        pending_total=sum(r.approval == "pendente_revisao_humana" for r in results),
         field_agreement=agreement,
     )
+
+
+INFORMATIVE_FIELDS = (
+    "obligations[].missing_info",
+    "findings[].about",
+    "coverage.note",
+    "justification",
+)
 
 
 def summarize(rep: GoldenV2Report) -> str:
@@ -479,17 +730,24 @@ def summarize(rep: GoldenV2Report) -> str:
         f"{'ligada' if rep.ai else 'desligada'} · reservada "
         f"{'incluída' if rep.held_out_used else 'fora'}",
         f"Resultado: {out['passou']} passaram, {out['falhou']} falharam, "
+        f"{out['nao_avaliado']} não avaliados, {out['fixture_invalida']} com fixture inválida, "
         f"{out['nao_executado']} não executados",
         f"Placar (só aprovados por pessoa): {rep.scored_passed}/{rep.scored_total}",
-        f"{rep.pending_total} casos sem aprovação humana não contam no placar "
+        f"{rep.pending_total} casos pendentes de revisão humana não contam no placar "
         "(expectativa proposta, não referência)",
+        "Campos informativos, fora do placar: " + ", ".join(INFORMATIVE_FIELDS),
     ]
     for key, (ok, n) in sorted(rep.field_agreement.items()):
         lines.append(f"  {key}: {ok}/{n} concordam com a expectativa proposta")
     for r in rep.cases:
-        if r.outcome == "falhou":
+        if r.outcome in ("falhou", "nao_avaliado"):
             bad = "; ".join(
-                f"{c.field} esperado {c.expected}, obtido {c.actual}" for c in r.checks if not c.ok
+                f"{c.field} esperado {c.expected}, obtido {c.actual}"
+                + (" (não avaliado)" if c.status == "nao_avaliado" else "")
+                for c in r.checks
+                if not c.ok
             )
-            lines.append(f"  {r.id} ({r.category}): {bad}")
+            lines.append(f"  {r.id} ({r.category}, {r.outcome}): {bad}")
+        elif r.outcome in ("fixture_invalida", "nao_executado"):
+            lines.append(f"  {r.id} ({r.category}, {r.outcome}): {r.detail}")
     return "\n".join(lines)

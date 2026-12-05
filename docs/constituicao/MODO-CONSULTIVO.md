@@ -51,4 +51,23 @@ Em 05/12/2026 ~20:20 UTC, depois do merge da 0.2.0 na main, o modelo passou a fi
 O mesmo passo foi repetido com o SDQE instalado desse commit, na demo Python: código 1, passo com
 0, aviso e resumo gravados. Ensaio geral completo em `docs/evidencias/ensaio-hackathon-2026-12-05.md`.
 
-O workflow ainda não rodou no GitHub Actions de um projeto real: isso fica para o primeiro uso.
+### Primeira execução no GitHub Actions (05/12/2026 20:18 UTC)
+
+O modelo foi copiado sem outras mudanças para um workflow temporário, só na branch
+`claude/project-thread-ralmjy` (commit `7146f98`, nunca mergeado e removido em seguida), com o
+AJUSTE 1 apontando para `exemplos/demo-estoque-python` e os caminhos do artefato prefixados.
+Execução: https://github.com/tonymich19/sdqe/actions/runs/47564649386
+
+- Job `sdqe`: **sucesso**; todos os passos verdes (o job não barrou).
+- `sdqe ciclo --sem-ia` com o SDQE de `58c5e9a`: execução completa, "Execução: 5/5 passaram",
+  código real **1** (o esperado da demo).
+- Aviso no job: `SDQE consultivo: reprovado (problemas de qualidade) (código 1). Veja o resumo e
+  o artefato sdqe-evidencias.`
+- Artefato `sdqe-evidencias` publicado (6.520 bytes).
+- Resumo do job gravado pelo passo (visível na página da execução).
+
+Observações:
+- O GitHub avisa que `actions/checkout@v4`, `actions/setup-python@v5` e `actions/upload-artifact@v4`
+  usam Node.js 20, já forçado para Node.js 24. Funciona hoje; atualizar as versões depois do evento.
+- Instalado via `git+https`, o SDQE mostra `build desconhecido` em vez do commit (não há arquivo
+  BUILD no pacote). O commit fica registrado no próprio workflow (AJUSTE 2).

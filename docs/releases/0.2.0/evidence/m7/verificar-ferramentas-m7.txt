@@ -1,0 +1,15 @@
+# Verificação da M7 (ferramentas) — 2026-12-05T00:31Z
+# bash scripts/verificar.sh: código 0
+All checks passed!
+136 files already formatted
+Success: no issues found in 68 source files
+Rastreabilidade (padrão): 0 problema(s); 35 achado(s) abertos; 0 teste(s) planejados.
+Required test coverage of 90% reached. Total coverage: 93.59%
+1111 passed, 2 skipped in 108.72s (0:01:48)
+
+# sdqe golden --arquivo golden/semantica-v2.json (sem IA; divisão reservada fora)
+Golden v2 2026-12-04.v2-proposta · 28 casos · IA desligada · reservada fora
+Resultado: 0 passaram, 0 falharam, 28 não executados
+Placar (só aprovados por pessoa): 0/0
+28 casos sem aprovação humana não contam no placar (expectativa proposta, não referência)
+# IA real: NÃO MEDIDO (ver ../m6/ia-real-nao-medido.txt). Nenhum caso reservado foi executado.

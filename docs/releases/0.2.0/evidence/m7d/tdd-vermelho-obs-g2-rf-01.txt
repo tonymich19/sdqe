@@ -1,0 +1,12 @@
+E         
+E         - bloqueado
+E         + pendente_revisao
+
+tests/unit/test_implicita_classificacao.py:66: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_implicita_classificacao.py::test_ausencia_comprovada_bloqueia_a_implicita[O m\xf3dulo deve processar as faturas de forma adequada.-alert0-impossivel]
+FAILED tests/unit/test_implicita_classificacao.py::test_ausencia_comprovada_bloqueia_a_implicita[O painel de frotas deve ser agrad\xe1vel.-alert1-impossivel]
+FAILED tests/unit/test_implicita_classificacao.py::test_ausencia_comprovada_bloqueia_a_implicita[O limite de cr\xe9dito do cliente deve ser respeitado.-alert2-indeterminada]
+FAILED tests/unit/test_implicita_classificacao.py::test_ausencia_comprovada_bloqueia_a_implicita[O sistema deve cuidar das matr\xedculas.-alert3-impossivel]
+FAILED tests/unit/test_implicita_classificacao.py::test_analise_inconclusiva_continua_pendente_e_sem_testabilidade_total
+FAILED tests/unit/test_implicita_classificacao.py::test_contradicao_bloqueia_a_implicita

@@ -78,6 +78,554 @@
       "title": "Alert",
       "type": "object"
     },
+    "CauseGroup": {
+      "additionalProperties": false,
+      "description": "Achados com a mesma causa (REQ-11). Agrupar não muda nenhuma decisão.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Criteria",
+          "type": "array"
+        },
+        "obligations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Obligations",
+          "type": "array"
+        },
+        "alert_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Alert Ids",
+          "type": "array"
+        },
+        "problem_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Problem Codes",
+          "type": "array"
+        },
+        "terms": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Terms",
+          "type": "array"
+        },
+        "question_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Id"
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "code",
+        "criteria",
+        "obligations"
+      ],
+      "title": "CauseGroup",
+      "type": "object"
+    },
+    "ClarificationQuestion": {
+      "additionalProperties": false,
+      "description": "Pergunta específica para a pessoa (REQ-12). Nunca afirma valor como regra.",
+      "properties": {
+        "id": {
+          "description": "QS-<hash8 da causa>; estável enquanto a causa for a mesma",
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "description": "Muda quando a pergunta muda; resposta antiga não vale",
+          "title": "Version",
+          "type": "string"
+        },
+        "group_key": {
+          "title": "Group Key",
+          "type": "string"
+        },
+        "missing": {
+          "description": "O que está indefinido",
+          "title": "Missing",
+          "type": "string"
+        },
+        "why": {
+          "description": "Por que impede a validação",
+          "title": "Why",
+          "type": "string"
+        },
+        "decision_needed": {
+          "title": "Decision Needed",
+          "type": "string"
+        },
+        "criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Criteria",
+          "type": "array"
+        },
+        "obligations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Obligations",
+          "type": "array"
+        },
+        "alert_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Alert Ids",
+          "type": "array"
+        },
+        "problem_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Problem Codes",
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/$defs/QuestionSource"
+        },
+        "hypotheses": {
+          "default": [],
+          "description": "Textos da IA, sempre marcados como hipótese, nunca como regra",
+          "items": {
+            "type": "string"
+          },
+          "title": "Hypotheses",
+          "type": "array"
+        },
+        "status": {
+          "default": "aberta",
+          "enum": [
+            "aberta",
+            "respondida"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "group_key",
+        "missing",
+        "why",
+        "decision_needed",
+        "criteria",
+        "obligations",
+        "source"
+      ],
+      "title": "ClarificationQuestion",
+      "type": "object"
+    },
+    "CriterionDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "liberado",
+            "liberado_parcialmente",
+            "bloqueado",
+            "pendente_revisao",
+            "nao_aplicavel"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "testability": {
+          "enum": [
+            "total",
+            "parcial",
+            "impossivel",
+            "indeterminada",
+            "nao_aplicavel"
+          ],
+          "title": "Testability",
+          "type": "string"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "feasibility": {
+          "default": "nao_determinada",
+          "enum": [
+            "viavel",
+            "manual",
+            "automatizavel",
+            "dependente_de_infraestrutura",
+            "dependente_de_dados",
+            "inviavel",
+            "nao_determinada"
+          ],
+          "title": "Feasibility",
+          "type": "string"
+        },
+        "obligations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Obligations",
+          "type": "array"
+        },
+        "unresolved": {
+          "default": [],
+          "description": "Partes materiais que nenhuma obrigação resolveu",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unresolved",
+          "type": "array"
+        },
+        "not_applicable_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Not Applicable Reason"
+        },
+        "reasons": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "decision_origin": {
+          "default": "nova",
+          "enum": [
+            "nova",
+            "reaproveitada"
+          ],
+          "title": "Decision Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "requirement_id",
+        "decision",
+        "testability"
+      ],
+      "title": "CriterionDecision",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "alerta",
+            "problema"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "ref": {
+          "title": "Ref",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "Critical",
+            "Warning",
+            "Info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "severity_source": {
+          "enum": [
+            "alerta",
+            "tabela",
+            "padrao"
+          ],
+          "title": "Severity Source",
+          "type": "string"
+        },
+        "requirement_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requirement Id"
+        },
+        "criterion_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Criterion Id"
+        },
+        "obligation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Obligation Id"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "origin",
+        "ref",
+        "code",
+        "severity",
+        "severity_source",
+        "message"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "IntakeInfo": {
+      "additionalProperties": false,
+      "description": "Classificação do documento, fontes e perdas de conversão (0.2.0, ``schema_version`` 1.2).",
+      "properties": {
+        "declared_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tipo declarado pela pessoa no sdqe.json",
+          "title": "Declared Type"
+        },
+        "suggested_type": {
+          "description": "Sugestão determinística por marcadores",
+          "title": "Suggested Type",
+          "type": "string"
+        },
+        "effective_type": {
+          "title": "Effective Type",
+          "type": "string"
+        },
+        "markers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Markers",
+          "type": "array"
+        },
+        "functional_checks": {
+          "title": "Functional Checks",
+          "type": "boolean"
+        },
+        "may_release": {
+          "title": "May Release",
+          "type": "boolean"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/IntakeSource"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "suspected_losses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/IntakeLoss"
+          },
+          "title": "Suspected Losses",
+          "type": "array"
+        },
+        "limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "declared_type",
+        "suggested_type",
+        "effective_type",
+        "markers",
+        "functional_checks",
+        "may_release",
+        "sources"
+      ],
+      "title": "IntakeInfo",
+      "type": "object"
+    },
+    "IntakeLoss": {
+      "additionalProperties": false,
+      "description": "Sinal de perda de informação na conversão do documento (REQ-04): não é defeito da spec.",
+      "properties": {
+        "code": {
+          "const": "conversao_suspeita",
+          "default": "conversao_suspeita",
+          "title": "Code",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "line",
+        "reason",
+        "excerpt"
+      ],
+      "title": "IntakeLoss",
+      "type": "object"
+    },
+    "IntakeSource": {
+      "additionalProperties": false,
+      "description": "Fonte registrada para a análise (REQ-05, 0.2.0).",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "purpose": {
+          "title": "Purpose",
+          "type": "string"
+        },
+        "authority": {
+          "enum": [
+            "define_comportamento",
+            "esclarece",
+            "contexto",
+            "localizacao"
+          ],
+          "title": "Authority",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "type",
+        "purpose",
+        "authority",
+        "sha256"
+      ],
+      "title": "IntakeSource",
+      "type": "object"
+    },
     "Location": {
       "additionalProperties": false,
       "properties": {
@@ -122,6 +670,446 @@
       "title": "Location",
       "type": "object"
     },
+    "Obligation": {
+      "additionalProperties": false,
+      "description": "Comportamento verificável de um critério (REQ-06). A decisão é sempre do Python.",
+      "properties": {
+        "id": {
+          "description": "OB-<critério>-<hash8 do trecho normalizado>; estável",
+          "title": "Id",
+          "type": "string"
+        },
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "excerpt": {
+          "description": "Trecho literal do critério, conferido pelo SDQE",
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "condition_excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Condição comum do critério (antes do resultado), nunca partida entre obrigações",
+          "title": "Condition Excerpt"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "implicit": {
+          "default": false,
+          "description": "Sem decomposição válida: o critério inteiro (como na 0.1.3)",
+          "title": "Implicit",
+          "type": "boolean"
+        },
+        "precondition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precondition"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action"
+        },
+        "expected_result": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Result"
+        },
+        "observation": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Observation",
+          "type": "array"
+        },
+        "constraints": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "missing_info": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Info",
+          "type": "array"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ObligationDependency"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ObligationEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "testability": {
+          "enum": [
+            "total",
+            "parcial",
+            "impossivel",
+            "indeterminada",
+            "nao_aplicavel"
+          ],
+          "title": "Testability",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "liberado",
+            "bloqueado",
+            "pendente_revisao",
+            "nao_aplicavel"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "feasibility": {
+          "default": "nao_determinada",
+          "enum": [
+            "viavel",
+            "manual",
+            "automatizavel",
+            "dependente_de_infraestrutura",
+            "dependente_de_dados",
+            "inviavel",
+            "nao_determinada"
+          ],
+          "title": "Feasibility",
+          "type": "string"
+        },
+        "operational": {
+          "$ref": "#/$defs/OperationalProfile"
+        },
+        "condition_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "suficiente",
+                "necessaria",
+                "necessaria_e_suficiente"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Tipo da condição escrita no critério (MUD-06); None = sem condição",
+          "title": "Condition Kind"
+        },
+        "example": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObligationExample"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Linha de Examples desta instância; None = vale para o cenário inteiro"
+        },
+        "reasons": {
+          "default": [],
+          "description": "Códigos que explicam a decisão",
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "alert_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Alert Ids",
+          "type": "array"
+        },
+        "decision_origin": {
+          "default": "nova",
+          "enum": [
+            "nova",
+            "reaproveitada"
+          ],
+          "title": "Decision Origin",
+          "type": "string"
+        },
+        "reused_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ID da decisão humana reaproveitada (REQ-16)",
+          "title": "Reused From"
+        }
+      },
+      "required": [
+        "id",
+        "criterion_id",
+        "requirement_id",
+        "excerpt",
+        "testability",
+        "decision"
+      ],
+      "title": "Obligation",
+      "type": "object"
+    },
+    "ObligationDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "kind": {
+          "description": "obrigatoria (entre obrigações, declarada), informativa, documental (remissão), precondicao, execucao ou resultado_esperado (DV-13)",
+          "enum": [
+            "obrigatoria",
+            "informativa",
+            "documental",
+            "precondicao",
+            "execucao",
+            "resultado_esperado"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "reference_excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Trecho do critério que diz qual parte do alvo é usada (MUD-05); None = a referência não diz",
+          "title": "Reference Excerpt"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "kind"
+      ],
+      "title": "ObligationDependency",
+      "type": "object"
+    },
+    "ObligationEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        }
+      },
+      "required": [
+        "source_id",
+        "excerpt"
+      ],
+      "title": "ObligationEvidence",
+      "type": "object"
+    },
+    "ObligationExample": {
+      "additionalProperties": false,
+      "description": "Instância de um Scenario Outline: a linha de Examples e os parâmetros (DEF-GHK-001).",
+      "properties": {
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "values": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "line",
+        "values"
+      ],
+      "title": "ObligationExample",
+      "type": "object"
+    },
+    "OperationalNeed": {
+      "additionalProperties": false,
+      "description": "O que a execução precisa controlar, com o trecho literal que mostra a necessidade.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "controle_de_relogio",
+            "simulacao_de_eventos",
+            "controle_de_processo_externo",
+            "infraestrutura",
+            "dados"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "origin": {
+          "description": "regra: léxico fixo do SDQE; ia: proposta conferida no critério",
+          "enum": [
+            "regra",
+            "ia"
+          ],
+          "title": "Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "excerpt",
+        "origin"
+      ],
+      "title": "OperationalNeed",
+      "type": "object"
+    },
+    "OperationalProfile": {
+      "additionalProperties": false,
+      "description": "Viabilidade operacional separada da testabilidade semântica (0.2.0, REQ-23).\n\nA necessidade (``needs``) vem do texto. Disponibilidade do ambiente, execução manual e\nautomação só deixam ``nao_determinada`` com declaração do ambiente; o SDQE não inventa\ncapacidade do ambiente de teste.",
+      "properties": {
+        "needs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/OperationalNeed"
+          },
+          "title": "Needs",
+          "type": "array"
+        },
+        "availability": {
+          "default": "nao_determinada",
+          "enum": [
+            "disponivel",
+            "indisponivel",
+            "nao_determinada"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "manual_execution": {
+          "default": "nao_determinada",
+          "enum": [
+            "possivel",
+            "impossivel",
+            "nao_determinada"
+          ],
+          "title": "Manual Execution",
+          "type": "string"
+        },
+        "automation": {
+          "default": "nao_determinada",
+          "enum": [
+            "possivel",
+            "impossivel",
+            "nao_determinada"
+          ],
+          "title": "Automation",
+          "type": "string"
+        }
+      },
+      "title": "OperationalProfile",
+      "type": "object"
+    },
     "PrdReference": {
       "additionalProperties": false,
       "description": "Trecho do PRD (ou decisão vinculada) que motivou uma pergunta ou um alerta.",
@@ -161,6 +1149,351 @@
         "rule_id"
       ],
       "title": "PrdReference",
+      "type": "object"
+    },
+    "QuestionSource": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "excerpt"
+      ],
+      "title": "QuestionSource",
+      "type": "object"
+    },
+    "ReuseContext": {
+      "additionalProperties": false,
+      "description": "Partes da chave de reaproveitamento que vêm da execução (REQ-16).",
+      "properties": {
+        "config_sha256": {
+          "title": "Config Sha256",
+          "type": "string"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "sources_sha256": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Sources Sha256",
+          "type": "object"
+        }
+      },
+      "required": [
+        "config_sha256",
+        "prompt_version",
+        "model"
+      ],
+      "title": "ReuseContext",
+      "type": "object"
+    },
+    "ReviewEvaluation": {
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "enum": [
+            "liberado",
+            "liberado_parcialmente",
+            "bloqueado",
+            "pendente_revisao",
+            "nao_aplicavel"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "testability": {
+          "enum": [
+            "total",
+            "parcial",
+            "impossivel",
+            "indeterminada",
+            "nao_aplicavel"
+          ],
+          "title": "Testability",
+          "type": "string"
+        },
+        "obligations": {
+          "items": {
+            "$ref": "#/$defs/ReviewedObligation"
+          },
+          "title": "Obligations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "decision",
+        "testability",
+        "obligations"
+      ],
+      "title": "ReviewEvaluation",
+      "type": "object"
+    },
+    "ReviewRecord": {
+      "additionalProperties": false,
+      "description": "Revisão independente de uma decisão sensível (REQ-10, HUM-013).\n\nConcordância entre a análise e o revisor não é aprovação humana: nada aqui oficializa.",
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "triggers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Triggers",
+          "type": "array"
+        },
+        "outcome": {
+          "enum": [
+            "mantida",
+            "pendente_revisao",
+            "nao_revisada_teto",
+            "falhou"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "divergent": {
+          "default": false,
+          "title": "Divergent",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "initial": {
+          "$ref": "#/$defs/ReviewEvaluation"
+        },
+        "reviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewEvaluation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "model_effective": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Effective"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Tokens"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "latency_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latency S"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "triggers",
+        "outcome",
+        "initial"
+      ],
+      "title": "ReviewRecord",
+      "type": "object"
+    },
+    "ReviewedObligation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "liberado",
+            "bloqueado",
+            "pendente_revisao",
+            "nao_aplicavel"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "testability": {
+          "enum": [
+            "total",
+            "parcial",
+            "impossivel",
+            "indeterminada",
+            "nao_aplicavel"
+          ],
+          "title": "Testability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "excerpt",
+        "decision",
+        "testability"
+      ],
+      "title": "ReviewedObligation",
+      "type": "object"
+    },
+    "SemanticProblem": {
+      "additionalProperties": false,
+      "description": "Validação determinística que não passou (REQ-08): sempre visível, nunca libera.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "obligation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Obligation Id"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "criterion_id",
+        "message"
+      ],
+      "title": "SemanticProblem",
+      "type": "object"
+    },
+    "SemanticSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "raw_alerts": {
+          "title": "Raw Alerts",
+          "type": "integer"
+        },
+        "unique_causes": {
+          "title": "Unique Causes",
+          "type": "integer"
+        },
+        "affected_criteria": {
+          "title": "Affected Criteria",
+          "type": "integer"
+        },
+        "blocked_obligations": {
+          "title": "Blocked Obligations",
+          "type": "integer"
+        },
+        "pending_obligations": {
+          "title": "Pending Obligations",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "raw_alerts",
+        "unique_causes",
+        "affected_criteria",
+        "blocked_obligations",
+        "pending_obligations"
+      ],
+      "title": "SemanticSummary",
       "type": "object"
     },
     "Severity": {
@@ -273,7 +1606,8 @@
       "default": "1.0",
       "enum": [
         "1.0",
-        "1.1"
+        "1.1",
+        "1.2"
       ],
       "title": "Schema Version",
       "type": "string"
@@ -382,6 +1716,135 @@
         "$ref": "#/$defs/StepError"
       },
       "title": "Errors",
+      "type": "array"
+    },
+    "intake": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IntakeInfo"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "0.2.0: tipo do documento, fontes e perdas de conversão"
+    },
+    "obligations": {
+      "default": [],
+      "description": "0.2.0: obrigações por critério com as quatro dimensões",
+      "items": {
+        "$ref": "#/$defs/Obligation"
+      },
+      "title": "Obligations",
+      "type": "array"
+    },
+    "criterion_decisions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CriterionDecision"
+      },
+      "title": "Criterion Decisions",
+      "type": "array"
+    },
+    "partially_released_criteria": {
+      "default": [],
+      "description": "0.2.0: critérios com obrigação liberada e outra não (ou testabilidade parcial). Até a geração por obrigação (M5) não recebem testes.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Partially Released Criteria",
+      "type": "array"
+    },
+    "pending_review_criteria": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Pending Review Criteria",
+      "type": "array"
+    },
+    "not_applicable_criteria": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Not Applicable Criteria",
+      "type": "array"
+    },
+    "semantic_problems": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SemanticProblem"
+      },
+      "title": "Semantic Problems",
+      "type": "array"
+    },
+    "decision_rules_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decision Rules Version"
+    },
+    "questions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ClarificationQuestion"
+      },
+      "title": "Questions",
+      "type": "array"
+    },
+    "cause_groups": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CauseGroup"
+      },
+      "title": "Cause Groups",
+      "type": "array"
+    },
+    "semantic_summary": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SemanticSummary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "reviews": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReviewRecord"
+      },
+      "title": "Reviews",
+      "type": "array"
+    },
+    "reuse_context": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReuseContext"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "findings": {
+      "default": [],
+      "description": "0.2.0: lista canônica de achados (alertas e problemas, com severidade e origem). Sempre recalculada de ``alerts`` e ``semantic_problems``.",
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
       "type": "array"
     }
   },

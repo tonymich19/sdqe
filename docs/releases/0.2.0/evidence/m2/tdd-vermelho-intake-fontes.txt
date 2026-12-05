@@ -1,0 +1,4 @@
+=========================== short test summary info ============================
+ERROR tests/unit/test_intake.py
+ERROR tests/unit/test_fontes.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!

@@ -38,3 +38,17 @@ A compatibilidade é só para frente: a 0.1.3 lê o que a 0.1.2 gravou, e a 0.1.
 execuções gravadas pela 0.1.3. O teste `tests/unit/test_contratos_013.py` valida um manifest
 e um mutation.json da 0.1.3 contra os schemas congelados da 0.1.2
 (`tests/fixtures/schemas-0.1.2/`) e confere essa rejeição.
+
+## 0.2.0 (em desenvolvimento, branch da iniciativa)
+
+- Só `analysis.json` e `coverage.json` sobem para `schema_version` `1.2`. Os campos novos são
+  aditivos: obrigações, decisões por critério, perguntas, grupos de causa, revisões,
+  `intake`, cobertura por obrigação (`obligations`, `obligation_totals`, `not_applicable`,
+  `extent`, `maturity`). `manifest`, `mutation` e os demais continuam em `1.0`/`1.1`.
+- A 0.2.0 lê os artefatos `1.0` e `1.1` das versões anteriores com a mesma interpretação
+  (`tests/unit/test_compat_020.py`). Como nas versões anteriores, a compatibilidade é só para
+  frente: a 0.1.3 rejeita um `analysis.json` ou `coverage.json` `1.2`.
+- `indicators.v1` não mudou (hash do schema conferido em teste); critério marcado como não
+  aplicável sai do denominador dos indicadores.
+- `sdqe.json` aceita `document_type` e `sources[]` (opcionais). Decisões de pessoa ficam em
+  `.sdqe/decisoes-humanas.jsonl` (nova; gravada por `sdqe decidir`).

@@ -1,0 +1,151 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_______________________ test_metricas_com_denominadores ________________________
+
+app_python = PosixPath('/tmp/pytest-of-root/pytest-70/test_metricas_com_denominadore0/app_python')
+fake_llm = <class 'conftest.FakeLLM'>
+
+    def test_metricas_com_denominadores(app_python: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
+        rep = _run(app_python, fake_llm)
+>       m = rep.metrics_020
+            ^^^^^^^^^^^^^^^
+
+tests/integration/test_benchmark_020.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BenchmarkReport(kind='stability_benchmark', spec_sha256='2b6f36cc709ca407f26dc711bd812544d70bb82c8ddef55921f39b1e31cda...dos pelo CLI nesta execução', 'custo estimado pelo Claude CLI a preço de tabela; com assinatura OAuth não é cobrança'])
+item = 'metrics_020'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'BenchmarkReport' object has no attribute 'metrics_020'
+
+/usr/local/lib/python3.13/site-packages/pydantic/main.py:1042: AttributeError
+___________________________ test_proporcao_pendente ____________________________
+
+app_python = PosixPath('/tmp/pytest-of-root/pytest-70/test_proporcao_pendente0/app_python')
+fake_llm = <class 'conftest.FakeLLM'>
+
+    def test_proporcao_pendente(app_python: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
+        rep = _run(app_python, fake_llm, runs=2)
+>       pend = rep.metrics_020["pendentes_revisao"]
+               ^^^^^^^^^^^^^^^
+
+tests/integration/test_benchmark_020.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BenchmarkReport(kind='stability_benchmark', spec_sha256='2b6f36cc709ca407f26dc711bd812544d70bb82c8ddef55921f39b1e31cda...dos pelo CLI nesta execução', 'custo estimado pelo Claude CLI a preço de tabela; com assinatura OAuth não é cobrança'])
+item = 'metrics_020'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'BenchmarkReport' object has no attribute 'metrics_020'
+
+/usr/local/lib/python3.13/site-packages/pydantic/main.py:1042: AttributeError
+___________________________ test_conversao_separada ____________________________
+
+app_python = PosixPath('/tmp/pytest-of-root/pytest-70/test_conversao_separada0/app_python')
+fake_llm = <class 'conftest.FakeLLM'>
+
+    def test_conversao_separada(app_python: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
+        spec = app_python / "spec" / "requisitos.md"
+        # Item de critério sem identificador: sinal de conversão com perda, contado à parte.
+        spec.write_text(spec.read_text("utf-8") + "\n- critério solto sem ID\n", "utf-8")
+        rep = _run(app_python, fake_llm, runs=2)
+>       conv = rep.metrics_020["problemas_de_conversao"]
+               ^^^^^^^^^^^^^^^
+
+tests/integration/test_benchmark_020.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BenchmarkReport(kind='stability_benchmark', spec_sha256='dad22d04dd05a233acbfad7c857fd1f13f3d80e2f176f39ab2708cc0350f7...dos pelo CLI nesta execução', 'custo estimado pelo Claude CLI a preço de tabela; com assinatura OAuth não é cobrança'])
+item = 'metrics_020'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'BenchmarkReport' object has no attribute 'metrics_020'
+
+/usr/local/lib/python3.13/site-packages/pydantic/main.py:1042: AttributeError
+=========================== short test summary info ============================
+FAILED tests/integration/test_benchmark_020.py::test_metricas_com_denominadores
+FAILED tests/integration/test_benchmark_020.py::test_proporcao_pendente - Att...
+FAILED tests/integration/test_benchmark_020.py::test_conversao_separada - Att...
+3 failed in 0.31s

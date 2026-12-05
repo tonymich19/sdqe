@@ -95,6 +95,20 @@ automatable=false (roteiro manual), sempre com motivo (também quando automátic
 dependências. Critério manual precisa de
 manual_script com condições iniciais, passos e resultado esperado tirado do critério.
 Não invente valores de negócio ausentes.
+Quando um critério trouxer "testar_somente", escreva testes só desses comportamentos e nunca
+dos listados em "nao_testar": eles estão bloqueados ou pendentes de esclarecimento.
+Quando um critério trouxer "execucao_condicionada", a spec não escreve a janela, o gatilho ou a
+conclusão do processo assíncrono: escreva o cenário lógico disparando o processamento de forma
+explícita no teste e verificando o estado final; nunca invente prazo, espera, tolerância ou
+gatilho que a spec não escreve.
+Quando um critério trouxer "propriedade_atomica", os efeitos só valem juntos. Escreva:
+sucesso de os dois efeitos juntos; falha do segundo efeito depois do primeiro;
+falha do primeiro efeito; falha parcial; desfazimento (rollback); e confira nenhuma alteração
+nos dois lados quando a operação falha. Nunca teste um efeito isolado como se bastasse.
+Quando um critério trouxer "tipo_de_condicao": "suficiente" = teste o efeito dentro da
+condição e nunca afirme o complemento (o que acontece fora dela a spec não diz);
+"necessaria" = teste que fora da condição o efeito não acontece e não afirme que a condição,
+sozinha, basta; "necessaria_e_suficiente" = teste os dois lados, dentro e fora.
 {approved}
 {guidance}
 
@@ -108,13 +122,22 @@ CONTEXTO DA APLICAÇÃO (interfaces; use apenas para saber como chamar o código
 {feedback}"""
 
 
-def fingerprint(req: Requirement, approved: dict[str, TestKind] | None = None) -> str:
+def fingerprint(
+    req: Requirement,
+    approved: dict[str, TestKind] | None = None,
+    restrictions: dict[str, dict[str, list[str]]] | None = None,
+) -> str:
     data: dict[str, object] = {
         "id": req.id,
         "title": req.title,
         "description": req.description,
         "criteria": [[c.id, c.text] for c in req.criteria],
     }
+    mine_r = {
+        c.id: restrictions[c.id] for c in req.criteria if restrictions and c.id in restrictions
+    }
+    if mine_r:
+        data["restrictions"] = mine_r
     mine = {c.id: approved[c.id] for c in req.criteria if approved and c.id in approved}
     if mine:
         data["approved"] = mine
@@ -363,6 +386,7 @@ def _generate_one(
     context: str,
     fp: str,
     approved: dict[str, TestKind],
+    restrictions: dict[str, dict[str, list[str]]] | None = None,
 ) -> tuple[GeneratedTestFile, list[StepError]]:
     target = project.generated_dir / adapter.test_file_name(req.id)
     rel = target.relative_to(project.root).as_posix()
@@ -374,7 +398,10 @@ def _generate_one(
             "id": req.id,
             "titulo": req.title,
             "descricao": req.description,
-            "criterios": [{"id": c.id, "texto": c.text} for c in req.criteria],
+            "criterios": [
+                {"id": c.id, "texto": c.text, **(restrictions or {}).get(c.id, {})}
+                for c in req.criteria
+            ],
         },
         ensure_ascii=False,
         indent=1,
@@ -463,11 +490,60 @@ def _generate_one(
     ), errors
 
 
+def generation_restrictions(analysis: AnalysisReport) -> dict[str, dict[str, list[str]]]:
+    """Critérios liberados só em parte: o que testar e o que não testar (REQ-09.1).
+
+    Só entram critérios com obrigação retida (bloqueada ou pendente). O parcial por
+    testabilidade (fronteira aberta) segue como na 0.1.3: casos inequívocos.
+    """
+    out: dict[str, dict[str, list[str]]] = {}
+    for o in analysis.obligations:
+        if o.decision == "liberado" and "propriedade_atomica" in o.reasons:
+            entry = out.setdefault(o.criterion_id, {})
+            entry.setdefault("propriedade_atomica", []).append(o.excerpt)  # G2-039
+        if o.decision == "liberado" and "assincrono_incompleto" in o.reasons:
+            entry = out.setdefault(o.criterion_id, {})
+            entry.setdefault("execucao_condicionada", []).append(o.excerpt)  # RC-05
+    for cid in analysis.partially_released_criteria:
+        obs = [o for o in analysis.obligations if o.criterion_id == cid]
+        held = [o.excerpt for o in obs if o.decision in ("bloqueado", "pendente_revisao")]
+        if held:
+            out.setdefault(cid, {}).update(
+                {
+                    "testar_somente": [o.excerpt for o in obs if o.decision == "liberado"],
+                    "nao_testar": held,
+                }
+            )
+    return out
+
+
+def condition_restrictions(analysis: AnalysisReport) -> dict[str, dict[str, list[str]]]:
+    """Tipo da condição de cada critério com obrigação liberada (MUD-06, DV-14).
+
+    Orienta a geração (o que testar fora da condição) e não é obrigação retida: fica fora de
+    ``generation_restrictions``, que alimenta o gate.
+    """
+    out: dict[str, dict[str, list[str]]] = {}
+    for o in analysis.obligations:
+        if o.decision == "liberado" and o.condition_kind is not None:
+            kinds = out.setdefault(o.criterion_id, {}).setdefault("tipo_de_condicao", [])
+            if o.condition_kind not in kinds:
+                kinds.append(o.condition_kind)
+    return out
+
+
+def _merged_restrictions(analysis: AnalysisReport) -> dict[str, dict[str, list[str]]]:
+    out = generation_restrictions(analysis)
+    for cid, extra in condition_restrictions(analysis).items():
+        out.setdefault(cid, {}).update(extra)
+    return out
+
+
 def validated_requirement(req: Requirement, analysis: AnalysisReport) -> Requirement | None:
     """O requisito só com os critérios liberados pela validação, ou None se nada sobrou."""
     if req.id in analysis.blocked_requirements:
         return None
-    blocked = set(analysis.blocked_criteria)
+    blocked = set(analysis.blocked_criteria) | set(analysis.not_applicable_criteria)
     allowed = tuple(c for c in req.criteria if c.id not in blocked)
     if not allowed:
         return None
@@ -509,6 +585,7 @@ def generate(
     proposals: list[ClassificationProposal] = []
     context: str | None = None
     skipped_criteria: list[str] = []
+    restrictions = _merged_restrictions(analysis)
     for original in doc.requirements:
         req = validated_requirement(original, analysis)
         skipped_criteria += [
@@ -516,7 +593,7 @@ def generate(
         ]
         if req is None:
             continue
-        fp = fingerprint(req, approved)
+        fp = fingerprint(req, approved, restrictions)
         target = project.generated_dir / adapter.test_file_name(req.id)
         rel = target.relative_to(project.root).as_posix()
         header = read_header(target) if target.exists() else None
@@ -551,7 +628,7 @@ def generate(
             continue
         if context is None:
             context = app_context(project, adapter)
-        f, errs = _generate_one(req, project, adapter, llm, context, fp, approved)
+        f, errs = _generate_one(req, project, adapter, llm, context, fp, approved, restrictions)
         files.append(f)
         errors += errs
         proposals += _proposals(req, f.criteria)

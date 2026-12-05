@@ -1,0 +1,14 @@
+Congelamento da candidata 0.2.0 (05/12/2026) — antes da última rodada real de desenvolvimento
+commit 454cfcb2ac43c6fce5a7355ebb0f73f31e1d04cb
+decision_rules_version 0.2.0-m7.1
+PROMPT_VERSION (análise) 65b53ca15322
+prompt da geração sha256 81e56e65429945568cd5e8dac2bc9bb7fa76b478380a3a96ad36dd123055394e
+golden/semantica-v2.json b34b73a74fcf982fc34d3b024116c2019daa74e2ae3129005184658b564c2dca
+src/sdqe/semantica/motor.py 0b34182b7ff06d2e7df79d9b91a55520b8729c9b1ecac9d44e30be3cba34f3c1
+src/sdqe/semantica/texto.py 08134e49246a0a15bbc906ba3b09d94ff481b8ef6d0dbdef4bec29eb151ed0d4
+src/sdqe/agents/spec_analyzer.py 3e7495b1617f61acf9c49516df07b1ad30f7737a6786b352902bae632e28d074
+src/sdqe/agents/test_generator.py 75135beb3a7f8b30a91c98f374ea2fd461021e9ca9258d9db1c0b432e6d45562
+src/sdqe/golden_v2.py 6f5c9c2d56c5a462ef816104acc4ab7bdc3bc5c617a501e0d5a9511673d5f045
+src/sdqe/intake/normalizacao.py 2eb283447bfa1fd8e9a2d7e77016b8676dc25c5cf426266cb249140ac356b5de
+Expectativas: versão atual de cada caso (history preserva as anteriores); nenhuma aprovada (HD-07).
+Reservada (13 casos): não executada nem lida para ajuste.

@@ -1,0 +1,11 @@
+# TDD vermelho M3 (2026-12-04T23:17:54Z): testes do motor antes do pacote sdqe.semantica
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/unit/test_obrigacoes.py ________________
+E   ModuleNotFoundError: No module named 'sdqe.semantica'
+________________ ERROR collecting tests/unit/test_dimensoes.py _________________
+E   ModuleNotFoundError: No module named 'sdqe.semantica'
+___________ ERROR collecting tests/unit/test_motor_testabilidade.py ____________
+E   ModuleNotFoundError: No module named 'sdqe.semantica'
+_____________ ERROR collecting tests/unit/test_gate_obrigacoes.py ______________
+E   ModuleNotFoundError: No module named 'sdqe.semantica'
+______________ ERROR collecting tests/unit/test_nao_aplicavel.py _______________

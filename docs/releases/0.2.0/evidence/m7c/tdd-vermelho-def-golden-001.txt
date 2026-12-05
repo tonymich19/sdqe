@@ -1,0 +1,8 @@
+E         Right contains one more item: 'CA-002'
+E         Use -v to get more diff
+
+tests/unit/test_nao_aplicavel_cabecalho.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_nao_aplicavel_cabecalho.py::test_marcador_antes_dos_dois_pontos_reconhece_o_criterio
+FAILED tests/unit/test_nao_aplicavel_cabecalho.py::test_criterio_excluido_fica_registrado_com_motivo_e_fora_da_geracao
+FAILED tests/unit/test_nao_aplicavel_cabecalho.py::test_marcador_sem_motivo_entre_id_e_dois_pontos_gera_aviso

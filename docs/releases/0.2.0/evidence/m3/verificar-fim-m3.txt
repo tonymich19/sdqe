@@ -1,0 +1,7 @@
+# verificar.sh ao fim do M3 (54b2ec0+mudanças do M3, 2026-12-04T23:37:03Z)
+exit=0
+All checks passed!
+Success: no issues found in 62 source files
+Rastreabilidade (padrão): 0 problema(s); 37 achado(s) abertos; 38 teste(s) planejados.
+Required test coverage of 90% reached. Total coverage: 93.85%
+================== 1046 passed, 1 skipped in 87.99s (0:01:27) ==================

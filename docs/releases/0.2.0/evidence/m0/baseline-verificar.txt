@@ -1,0 +1,79 @@
+All checks passed!
+95 files already formatted
+Success: no issues found in 53 source files
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 38%]
+........................................................................ [ 46%]
+........................................................................ [ 54%]
+........................................................................ [ 62%]
+........................................................................ [ 69%]
+........................................................................ [ 77%]
+........................................................................ [ 85%]
+........................................................................ [ 93%]
+............................s.................................           [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                                  Stmts   Miss Branch BrPart  Cover
+-----------------------------------------------------------------------
+src/sdqe/__init__.py                      1      0      0      0   100%
+src/sdqe/adapters/__init__.py            12      1      4      1    88%
+src/sdqe/adapters/base.py               124      7     22      2    94%
+src/sdqe/adapters/command.py            128      5     30      5    94%
+src/sdqe/adapters/node_test.py           49      6     10      3    85%
+src/sdqe/adapters/python_pytest.py       35      1      2      1    95%
+src/sdqe/agents/__init__.py               0      0      0      0   100%
+src/sdqe/agents/coverage_impact.py      200     12    114     14    91%
+src/sdqe/agents/prd_analysis.py         129      4     46      2    97%
+src/sdqe/agents/spec_analyzer.py        316     13    130     11    95%
+src/sdqe/agents/test_executor.py         52      6     20      6    83%
+src/sdqe/agents/test_generator.py       248     23     78     14    89%
+src/sdqe/agents/test_quality.py         260     11    118      7    95%
+src/sdqe/agents/testability.py          130     12     36      7    87%
+src/sdqe/alert_normalization.py         147     19     60      2    84%
+src/sdqe/approvals.py                    70      4     26      4    92%
+src/sdqe/benchmark.py                   226     14     52     12    89%
+src/sdqe/build_info.py                   22      2      4      1    88%
+src/sdqe/cli.py                         298     19     76      5    94%
+src/sdqe/contracts/__init__.py            3      0      0      0   100%
+src/sdqe/contracts/hashing.py            41      0     16      0   100%
+src/sdqe/contracts/indicators.py        195      2     16      2    98%
+src/sdqe/contracts/models.py            431      4     12      4    98%
+src/sdqe/contracts/reviews.py            37      0      0      0   100%
+src/sdqe/contracts/spec.py               27      0      0      0   100%
+src/sdqe/contracts/spec_mutation.py     145      3      8      3    96%
+src/sdqe/contracts/test_quality.py       45      0      0      0   100%
+src/sdqe/decision_log.py                 88      1     20      2    97%
+src/sdqe/failure_reviews.py              86      6     40     10    87%
+src/sdqe/golden.py                      159     10     42      5    91%
+src/sdqe/indicadores/__init__.py         85      1     20      1    98%
+src/sdqe/indicadores/calculos.py        458      6    198      4    98%
+src/sdqe/indicadores/documento.py        34      0     12      0   100%
+src/sdqe/indicadores/integridade.py      77      6     38      3    92%
+src/sdqe/indicadores/leitura.py         119      2     20      0    99%
+src/sdqe/indicadores/selecao.py         110      4     46      3    94%
+src/sdqe/llm/__init__.py                  0      0      0      0   100%
+src/sdqe/llm/claude_cli.py              347     31     74     13    89%
+src/sdqe/llm/isolamento.py              162      5     64      3    96%
+src/sdqe/llm/registro.py                 97      4     48      6    93%
+src/sdqe/mutation/__init__.py             0      0      0      0   100%
+src/sdqe/mutation/engine.py             149      7     50      5    94%
+src/sdqe/mutation/operators.py          154      6     68      8    94%
+src/sdqe/mutation/spec_engine.py        369     31    136     22    90%
+src/sdqe/mutation/spec_operators.py     140     13     62      6    90%
+src/sdqe/pipeline.py                    501     15    218     22    95%
+src/sdqe/prd/__init__.py                  0      0      0      0   100%
+src/sdqe/prd/parser.py                  104      4     34      4    93%
+src/sdqe/project.py                     129      4     10      1    96%
+src/sdqe/rastreabilidade.py              67      2     24      1    97%
+src/sdqe/redaction.py                    27      0     12      0   100%
+src/sdqe/spec/__init__.py                 0      0      0      0   100%
+src/sdqe/spec/parser.py                 116      0     44      2    99%
+-----------------------------------------------------------------------
+TOTAL                                  6949    326   2160    227    94%
+Required test coverage of 90% reached. Total coverage: 93.53%
+925 passed, 1 skipped in 97.35s (0:01:37)
+exit=0

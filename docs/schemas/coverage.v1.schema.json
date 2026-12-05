@@ -12,14 +12,15 @@
           "type": "string"
         },
         "status": {
-          "description": "nao_medido: nenhum teste foi executado nesta execução",
+          "description": "nao_medido: nenhum teste foi executado nesta execução; nao_aplicavel (0.2.0): a spec marca o critério como não aplicável, fora do denominador",
           "enum": [
             "coberto",
             "coberto_parcial",
             "sem_teste",
             "avaliacao_humana",
             "bloqueado_critical",
-            "nao_medido"
+            "nao_medido",
+            "nao_aplicavel"
           ],
           "title": "Status",
           "type": "string"
@@ -108,6 +109,44 @@
           "default": null,
           "description": "melhor origem entre os testes do critério: experimental (gerado, sem aprovação), qualificada (passou na qualificação automática do SDQE com o conteúdo atual; não é aprovação), aprovado_humano (arquivo aprovado por pessoa) ou oficial (suíte aprovada)",
           "title": "Origin"
+        },
+        "extent": {
+          "anyOf": [
+            {
+              "enum": [
+                "nao_medida",
+                "sem_cobertura",
+                "parcial",
+                "integral"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0.2.0 (REQ-13): integral só com todas as obrigações aplicáveis verificadas",
+          "title": "Extent"
+        },
+        "maturity": {
+          "anyOf": [
+            {
+              "enum": [
+                "experimental",
+                "qualificada",
+                "aprovada_humano",
+                "oficial"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0.2.0: maturidade da evidência, separada da extensão",
+          "title": "Maturity"
         }
       },
       "required": [
@@ -276,6 +315,73 @@
       "title": "ManualResult",
       "type": "object"
     },
+    "ObligationCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "liberado",
+            "bloqueado",
+            "pendente_revisao",
+            "nao_aplicavel"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "verificada",
+            "falhou",
+            "nao_testada",
+            "nao_medida",
+            "bloqueada",
+            "pendente",
+            "nao_aplicavel",
+            "propriedade_nao_validada"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "property": {
+          "anyOf": [
+            {
+              "const": "atomica",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Propriedade que um teste aprovado não prova sozinho",
+          "title": "Property"
+        },
+        "scenarios": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ScenarioCoverage"
+          },
+          "title": "Scenarios",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "criterion_id",
+        "decision",
+        "status"
+      ],
+      "title": "ObligationCoverage",
+      "type": "object"
+    },
     "RequirementCoverage": {
       "additionalProperties": false,
       "properties": {
@@ -301,6 +407,39 @@
         "criteria"
       ],
       "title": "RequirementCoverage",
+      "type": "object"
+    },
+    "ScenarioCoverage": {
+      "additionalProperties": false,
+      "description": "Cenário exigido por uma propriedade (DV-17): proposto, implementado ou validado.\n\n\"implementado\" vem da associação pelo nome do teste; \"validado\" exige prova que o SDQE\nainda não produz de forma determinística (nunca é atribuído nesta versão).",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "proposto",
+            "implementado",
+            "validado"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "tests": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Tests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "state"
+      ],
+      "title": "ScenarioCoverage",
       "type": "object"
     },
     "TestOutcome": {
@@ -386,7 +525,8 @@
       "default": "1.0",
       "enum": [
         "1.0",
-        "1.1"
+        "1.1",
+        "1.2"
       ],
       "title": "Schema Version",
       "type": "string"
@@ -519,6 +659,31 @@
         "type": "string"
       },
       "title": "Experimental Only",
+      "type": "array"
+    },
+    "obligations": {
+      "default": [],
+      "description": "0.2.0: cobertura por obrigação. A verificação é atribuída pelos testes do critério, que só recebem as obrigações liberadas (os testes não citam OB-ids).",
+      "items": {
+        "$ref": "#/$defs/ObligationCoverage"
+      },
+      "title": "Obligations",
+      "type": "array"
+    },
+    "obligation_totals": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "default": {},
+      "title": "Obligation Totals",
+      "type": "object"
+    },
+    "not_applicable": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Not Applicable",
       "type": "array"
     }
   },

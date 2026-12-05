@@ -1,0 +1,47 @@
+# Instalação limpa, reinstalação e Quickstart a partir do ZIP — 2026-12-05T00:21Z
+# Container de nuvem Linux, Python 3.13.18. Pasta temporária nova, ZIP do commit 4177ac4.
+
+## bash scripts/empacotar.sh
+Pacote: /tmp/tmp.4EzoErXjA4/dist/sdqe-0.1.3.zip
+Build: v0.1.3 4177ac472759 2026-12-05
+d628ff86e59c94695a354313f6e58f4a73c57f8f0bc7f4342e126288e758c90f  sdqe-0.1.3.zip
+
+## 1ª instalação (unzip + bash scripts/instalar.sh): código 0
+
+sdqe 0.1.3 (build v0.1.3 4177ac472759 2026-12-05)
+Claude CLI encontrado: /opt/node22/bin/claude
+Versão do Claude CLI: 2.1.337 (Claude Code)
+Autenticado: não (método: none)
+Rode `claude auth login` (OAuth da sua conta) antes das etapas com IA.
+Aviso: Claude CLI 2.1.337 não está entre as versões validadas para isolamento (2.1.336). As etapas com IA ficam bloqueadas até validar. Veja docs/validacao-isolamento-cli.md
+Para verificar o isolamento sem enviar dados do projeto: sdqe diagnosticar
+
+real	0m6.396s
+user	0m5.039s
+sys	0m0.607s
+
+## reinstalação (bash scripts/instalar.sh de novo): código 0
+
+sdqe 0.1.3 (build v0.1.3 4177ac472759 2026-12-05)
+Claude CLI encontrado: /opt/node22/bin/claude
+Versão do Claude CLI: 2.1.337 (Claude Code)
+Autenticado: não (método: none)
+Rode `claude auth login` (OAuth da sua conta) antes das etapas com IA.
+Aviso: Claude CLI 2.1.337 não está entre as versões validadas para isolamento (2.1.336). As etapas com IA ficam bloqueadas até validar. Veja docs/validacao-isolamento-cli.md
+Para verificar o isolamento sem enviar dados do projeto: sdqe diagnosticar
+
+## Quickstart sem IA (cópia de exemplos/demo-estoque-python, pip install pytest, sdqe ciclo --sem-ia)
+# código 1 esperado: a demo tem um critério sem teste (README)
+SDQE 0.1.3 (build v0.1.3 4177ac472759 2026-12-05) · execução 20261205T002131Z-76bfeb · completa
+Especificação: 3 requisitos, 6 critérios · alertas Critical 0, Warning 0, Info 0 · revisão semântica nao_executada
+Comparação com PRD: não aplicável (projeto sem PRD)
+Impacto: especificação sem mudanças desde o último ciclo
+Execução: 5/5 passaram · sucesso global: sim
+Cobertura automática: 5 de 6 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial); 0 para avaliação humana
+  Suíte experimental: revise os testes e registre a aprovação com `sdqe aprovar-suite --por NOME` (ato humano; o SDQE não aprova sozinho)
+  Critérios sem teste: CA-005
+Classificação aguardando aprovação: CA-001, CA-002, CA-003, CA-004, CA-006, CA-005
+Relatórios: .sdqe/runs/20261205T002131Z-76bfeb/
+codigo=1
+
+# Etapas com IA do Quickstart: NÃO MEDIDO (CLI sem login neste container; ver ia-real-nao-medido.txt).

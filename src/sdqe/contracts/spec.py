@@ -11,10 +11,20 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
+class ExampleRow(_Strict):
+    """Linha de dados de ``Examples`` de um Scenario Outline (DEF-GHK-001)."""
+
+    line: int = Field(ge=1)
+    values: dict[str, str]
+
+
 class AcceptanceCriterion(_Strict):
     id: str = Field(pattern=r"^CA-\d+$")
     text: str
     line: int = Field(ge=1)
+    examples: tuple[ExampleRow, ...] = Field(
+        default=(), description="Linhas de Examples do cenário cujo passo usa parâmetros"
+    )
 
 
 class Requirement(_Strict):

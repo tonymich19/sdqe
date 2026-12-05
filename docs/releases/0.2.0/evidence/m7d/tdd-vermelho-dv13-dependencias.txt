@@ -1,0 +1,10 @@
+E         Use -v to get more diff
+
+tests/unit/test_dependencias_tipos.py:130: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_dependencias_tipos.py::test_remissao_e_documental_e_nao_bloqueia
+FAILED tests/unit/test_dependencias_tipos.py::test_referencia_na_condicao_e_precondicao
+FAILED tests/unit/test_dependencias_tipos.py::test_referencia_no_resultado_e_resultado_esperado_e_bloqueia
+FAILED tests/unit/test_dependencias_tipos.py::test_referencia_de_execucao - A...
+FAILED tests/unit/test_dependencias_tipos.py::test_precondicao_nao_e_bloqueada_pelo_qualificador_subjetivo_do_alvo
+FAILED tests/unit/test_dependencias_tipos.py::test_ia_nao_rebaixa_referencia_escrita_no_resultado

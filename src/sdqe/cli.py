@@ -16,6 +16,7 @@ import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
 
 from pydantic import ValidationError
 
@@ -27,14 +28,17 @@ from sdqe import (
     decision_log,
     failure_reviews,
     golden,
+    golden_v2,
     indicadores,
     rastreabilidade,
 )
 from sdqe.adapters import REGISTRY
 from sdqe.agents import test_quality
 from sdqe.build_info import version_text
+from sdqe.contracts import AnalysisReport
 from sdqe.contracts.indicators import IndicatorsDocument, dump, rule_violations
 from sdqe.contracts.spec_mutation import SuiteApproval
+from sdqe.intake.aplicacao import read_spec
 from sdqe.llm import isolamento, registro
 from sdqe.llm.claude_cli import ISOLATION_CODES, ClaudeCLI, diagnose, from_config
 from sdqe.mutation.spec_engine import suite_fingerprint
@@ -51,7 +55,7 @@ from sdqe.pipeline import (
     summarize,
 )
 from sdqe.project import CONFIG_NAME, ConfigError, LLMConfig, Project, input_versions
-from sdqe.spec.parser import parse_file
+from sdqe.semantica import reuso
 
 
 def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
@@ -107,6 +111,9 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     g.add_argument("--arquivo", type=Path, default=Path("golden/casos.json"))
     g.add_argument("--com-ia", action="store_true", help="roda também os casos que usam IA")
     g.add_argument(
+        "--executavel", default="claude", help="Claude CLI validado a usar (padrão: claude)"
+    )
+    g.add_argument(
         "--incluir-reservada", action="store_true", help="roda a divisão reservada (avaliação)"
     )
     g.add_argument("--saida", type=Path, help="grava o relatório JSON neste arquivo")
@@ -144,6 +151,20 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     )
     ind.add_argument("--saida", type=Path, help="arquivo de saída (padrão: .sdqe/indicadores/)")
     ind.add_argument("--verificar", type=Path, help="verifica um documento já gravado")
+    dc = sub.add_parser(
+        "decidir", help="responde a uma pergunta da análise (decisão humana reaproveitável)"
+    )
+    dc.add_argument("pergunta", help="ID da pergunta, ex.: QS-1a2b3c4d")
+    dc.add_argument("--versao", required=True, help="versão da pergunta que você leu")
+    dc.add_argument(
+        "--obrigacao",
+        action="append",
+        required=True,
+        metavar="OB=liberado|bloqueado",
+        help="decisão para uma obrigação da pergunta (repita para várias)",
+    )
+    dc.add_argument("--por", required=True, help="pessoa que decide")
+    dc.add_argument("--nota", help="motivo ou referência da decisão")
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
@@ -188,11 +209,59 @@ def _init(root: Path, adapter: str) -> int:
 
 def _approve(root: Path, args: argparse.Namespace) -> int:
     project = Project.load(root)
-    doc = parse_file(project.spec_path).document
+    doc = read_spec(project).document
     records = approvals.approve(project, doc, args.criterios, args.por, args.tipo, args.motivo)
     for r in records:
         what = f"corrigida de {r.proposed} para {r.decided}" if r.corrected else r.decided
         print(f"{r.criterion_id}: classificação {what}, registrada por {r.approved_by}")
+    return 0
+
+
+def _latest_analysis(project: Project) -> AnalysisReport:
+    runs = project.state_dir / "runs"
+    for d in sorted(runs.iterdir(), reverse=True) if runs.is_dir() else []:
+        path = d / "analysis.json"
+        if path.is_file():
+            return AnalysisReport.model_validate_json(path.read_text(encoding="utf-8"))
+    raise ConfigError("nenhuma análise registrada; rode 'sdqe analisar' antes")
+
+
+def _decide(root: Path, args: argparse.Namespace) -> int:
+    """REQ-12.4 / REQ-16: resposta de pessoa, presa à versão da pergunta e à chave completa."""
+    project = Project.load(root)
+    analysis = _latest_analysis(project)
+    if analysis.reuse_context is None:
+        raise ConfigError("a última análise não registrou a chave de reaproveitamento")
+    doc = read_spec(project).document
+    if doc.sha256 != analysis.spec_sha256:
+        raise ConfigError("a spec mudou desde a última análise; rode 'sdqe analisar' antes")
+    chosen: dict[str, Literal["liberado", "bloqueado"]] = {}
+    for item in args.obrigacao:
+        ob, _, value = item.partition("=")
+        if value not in {"liberado", "bloqueado"}:
+            raise ConfigError(f"use OB=liberado ou OB=bloqueado (recebido: {item})")
+        chosen[ob.strip()] = value
+    rc = analysis.reuse_context
+    try:
+        dec = reuso.record_answer(
+            project.state_dir / reuso.LOG_NAME,
+            doc,
+            analysis,
+            reuso.KeyContext(rc.config_sha256, rc.prompt_version, rc.model, rc.sources_sha256),
+            question_id=args.pergunta,
+            question_version=args.versao,
+            obligations=chosen,
+            by=args.por,
+            on=datetime.now(UTC).date(),
+            note=args.nota,
+        )
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
+    print(
+        f"{dec.id}: decisão de {dec.by} para {dec.criterion_id} registrada "
+        f"(pergunta {dec.question_id} v{dec.question_version}). Vale enquanto a chave do "
+        "critério não mudar."
+    )
     return 0
 
 
@@ -223,7 +292,7 @@ def _indicators(root: Path, out: Path | None, check: Path | None) -> int:
     origin: str | None = None
     try:
         project = Project.load(root)
-        doc = parse_file(project.spec_path).document
+        doc = read_spec(project).document
         inputs = input_versions(project, doc.sha256).model_dump()
         reference = {k: v for k, v in inputs.items() if k.endswith("_sha256")}
         spec_ids = {c.id for _, c in doc.all_criteria()} | {r.id for r in doc.requirements}
@@ -263,7 +332,7 @@ def _indicators(root: Path, out: Path | None, check: Path | None) -> int:
 def _review_failure(root: Path, args: argparse.Namespace) -> int:
     """Comando humano: confirma a origem de uma falha (código, teste ou spec)."""
     project = Project.load(root)
-    doc = parse_file(project.spec_path).document
+    doc = read_spec(project).document
     recs = failure_reviews.review(project, doc, args.criterio, args.origem, args.por, args.motivo)
     for r in recs:
         print(
@@ -276,7 +345,7 @@ def _review_failure(root: Path, args: argparse.Namespace) -> int:
 def _trace(root: Path, args: argparse.Namespace) -> int:
     """Comando humano: registra o que as asserções de um teste verificam (RF-009)."""
     project = Project.load(root)
-    doc = parse_file(project.spec_path).document
+    doc = read_spec(project).document
     e = rastreabilidade.rastrear(project, doc, args.teste, args.criterio, args.cobertura, args.por)
     print(
         f"{e.test}: asserções revisadas por {e.author} ({', '.join(e.criteria)}, "
@@ -316,7 +385,20 @@ def _approve_suite(root: Path, by: str) -> int:
 
 
 def _golden(args: argparse.Namespace) -> int:
-    llm = ClaudeCLI() if args.com_ia else None
+    llm = ClaudeCLI(executable=args.executavel) if args.com_ia else None
+    if golden_v2.is_v2(args.arquivo):
+        rep2 = golden_v2.run(
+            golden_v2.load(args.arquivo), llm, include_held_out=args.incluir_reservada
+        )
+        if args.saida:
+            args.saida.write_text(rep2.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        print(golden_v2.summarize(rep2))
+        failed = any(
+            r.outcome in ("falhou", "nao_avaliado", "fixture_invalida")
+            for r in rep2.cases
+            if r.approval == "aprovado"
+        )
+        return 1 if failed else 0
     report = golden.run_golden(
         golden.load(args.arquivo), llm, include_held_out=args.incluir_reservada
     )
@@ -413,6 +495,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "aprovar":
             return _approve(root, args)
+        if args.cmd == "decidir":
+            return _decide(root, args)
         if args.cmd == "aprovar-testes":
             return _approve_tests(root, args.arquivos, args.por)
         if args.cmd == "aprovar-suite":

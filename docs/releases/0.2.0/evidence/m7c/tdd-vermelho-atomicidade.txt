@@ -1,0 +1,3 @@
+FAILED tests/unit/test_atomicidade.py::test_divisao_de_propriedade_atomica_vira_uma_obrigacao
+FAILED tests/unit/test_atomicidade.py::test_obrigacao_unica_que_esquece_o_nenhum_dos_dois_e_estendida
+FAILED tests/unit/test_atomicidade.py::test_geracao_pede_os_cenarios_da_propriedade_atomica

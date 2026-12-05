@@ -1,0 +1,8 @@
+
+tests/unit/test_rodada3_runner.py:77: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_rodada3_runner.py::test_trechos_conferidos_ignoram_obrigacao_nao_aplicavel_def_run_003
+FAILED tests/unit/test_rodada3_runner.py::test_texto_original_do_excluido_continua_conferido
+FAILED tests/unit/test_rodada3_runner.py::test_excluido_sem_obrigacao_rastreavel_reprova
+FAILED tests/unit/test_rodada3_runner.py::test_exclusao_inferida_pela_ia_reprova_origem
+FAILED tests/unit/test_rodada3_runner.py::test_excluido_com_obrigacao_ativa_entra_no_denominador_e_reprova

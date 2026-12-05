@@ -1,0 +1,7 @@
+# verificar.sh, M4 parte 1 (dedup, perguntas, sinal da rejeição), 2026-12-04T23:45:02Z
+exit=0
+All checks passed!
+Success: no issues found in 63 source files
+Rastreabilidade (padrão): 0 problema(s); 37 achado(s) abertos; 30 teste(s) planejados.
+Required test coverage of 90% reached. Total coverage: 93.79%
+================== 1055 passed, 1 skipped in 92.94s (0:01:32) ==================

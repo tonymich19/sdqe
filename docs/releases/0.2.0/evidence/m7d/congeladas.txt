@@ -1,0 +1,22 @@
+Congelamento da candidata 0.2.0 depois da rodada 3 excepcional (DEC-14), 05/12/2026 — antes da rodada real
+código congelado no commit 4cf957ec9bef26953cd676ad9832c99b06bf11d7 (este arquivo entra no commit seguinte, que só o acrescenta)
+decision_rules_version 0.2.0-m7.3
+PROMPT_VERSION (análise) fc1f12f17901
+prompt da geração sha256 fe6880a68ec21fab91bf59163984d38e4c08ddd92bf2f7ef47e1c23ee448ec56
+golden/semantica-v2.json b26e7c397a8381cf52f77791bd15c5c220a6ff447678e3a9c27f0927b9e7d4c3
+src/sdqe/semantica/motor.py a985d57d56638831347c986976bc0d666b75d4dca4fb0faffe854a3cf5ebfb88
+src/sdqe/semantica/texto.py 78689b4fd9f5fc2f65c5f98fbdb9b5c0b57a21150a613b47eef52b1043858491
+src/sdqe/agents/spec_analyzer.py 4cbc22a19865751832b381f2eac0dd4712f439cb485ba082fdef36a2b0375ae2
+src/sdqe/agents/test_generator.py 354124e29e2f6e3f5adf051ee912400c937f996bd5505aae2e776c3255a24417
+src/sdqe/agents/coverage_impact.py 6afccc4c3467ec268918a037f4d94af87a78a15903e54b430bd45fe1399d12df
+src/sdqe/golden_v2.py 8a2c29e5a144bc6b1b849e878aa33d2bafdc34ebfde678e2778b77470cafd2f7
+src/sdqe/golden_mutacao.py 093aedf57ddc7642bce1cd083651464940366b5dc21b12b4068930c53a26d6ca
+src/sdqe/contracts/achados.py 01baa3194dd88c4edee0ae8da212e5a8c1547d622c13c52ccff1f47540324efe
+src/sdqe/contracts/models.py 8417f044ccfe3b6dc3498dc6159ee943cba14c565fb7e312ec808d858f24a9bc
+src/sdqe/contracts/spec.py 7fb7b3b889bd29b9748448f461436a706ba2e745424714386d757ac733e48aca
+src/sdqe/spec/parser.py 043c02f0cc4b17adfe73433a354e9da5826ad92ad5835467c5944acac70f5b3c
+src/sdqe/intake/normalizacao.py 3da77a8a95e9998332f0cd1858dc2bd81621cbdefbfe5852d579635609fdcbad
+docs/releases/0.2.0/RUNNER_AUDIT.md 80c272c49103c3b58c49d76eca38504217f470cfd72697110017276e793c0a0b
+Expectativas: versão atual de cada caso (history guarda as anteriores); nenhuma aprovada (HD-07, HD-08, HD-09).
+Comparadores: matriz RUNNER_AUDIT.md; mutation testing do avaliador 16/16 (evidence/m7d/mutacao-avaliador.txt).
+Reservada (13 casos): não executada nem lida; hashes em evidence/m7d/reservada-registro.txt.

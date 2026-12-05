@@ -108,7 +108,8 @@ def specification_quality(run: Run, reg: Registry) -> Measurement:  # noqa: PLR0
     rep: AnalysisReport = run.load("analysis").model
     aid = reg.artifact(run, "analysis")
     m.artifacts.append(aid)
-    found = list(rep.criteria_found)
+    # 0.2.0: critério marcado como não aplicável na spec sai do denominador (REQ-14).
+    found = [c for c in rep.criteria_found if c not in set(rep.not_applicable_criteria)]
     blocked = sorted(set(rep.blocked_criteria) & set(found))
     criticals: list[str] = []
     critical_ev: list[str] = []
@@ -128,6 +129,14 @@ def specification_quality(run: Run, reg: Registry) -> Measurement:  # noqa: PLR0
         elif al.severity.value == "Warning":
             warnings.append(al.id)
             warning_ev.append(eid)
+    for f in rep.findings:
+        # Problema Critical do motor (conflito entre fontes, trecho fabricado) pesa como o
+        # alerta Critical: o canal não esconde o achado (DEF-ACH-001).
+        if f.origin == "problema" and f.severity == "Critical" and f.criterion_id:
+            eid = reg.evidence(aid, f"/{f.ref}")
+            m.items.append(Item(id=f.id, kind="alerta", state=f.severity, evidence=[eid]))
+            criticals.append(f.criterion_id)
+            critical_ev.append(eid)
     if criticals:
         m.reasons.append(reason("critical", "alerta Critical na spec", criticals, critical_ev))
     if global_ev:
@@ -201,6 +210,7 @@ def _criteria(cov: CoverageReport) -> list[tuple[str, CriterionCoverage]]:
         (f"/requirements/{i}/criteria/{j}", cc)
         for i, rc in enumerate(cov.requirements)
         for j, cc in enumerate(rc.criteria)
+        if cc.status != "nao_aplicavel"  # 0.2.0: fora do denominador (REQ-14)
     ]
 
 

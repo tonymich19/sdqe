@@ -27,7 +27,10 @@ _REQ = re.compile(r"^##\s+(?P<id>(?:RF|RNF)-\d+)\s*(?:[—–-]+\s*(?P<title>.*)
 _H2 = re.compile(r"^##\s+(?P<text>.+)$")
 _H3 = re.compile(r"^###\s+(?P<text>.+)$")
 _ITEM = re.compile(r"^\s*[-*]\s+(?P<body>.+)$")
-_CA = re.compile(r"^(?P<id>CA-\d+)\s*[:—–-]\s*(?P<text>.*)$")
+_CA = re.compile(r"^(?P<id>CA-\d+)\s*(?P<mark>\[[^\]]*\])?\s*[:—–-]\s*(?P<text>.*)$")
+# Marcador de não aplicabilidade aceito entre o ID e o separador (DEF-GOLDEN-001). Outros
+# colchetes nessa posição continuam fora do padrão.
+_MARK = re.compile(r"^\[\s*(n[ãa]o\s+aplic[áa]vel|cancelado)\b", re.IGNORECASE)
 _CA_LIKE = re.compile(r"^\s*CA[-_ ]?\d*", re.I)
 _FENCE = re.compile(r"^\s*(```|~~~)")
 _RN = re.compile(r"\bRN-\d+\b")
@@ -63,6 +66,7 @@ class _ReqDraft:
 class ParseResult:
     document: SpecDocument
     issues: tuple[ParseIssue, ...]
+    text: str = ""  # texto lido, para achados por linha (0.2.0: instrução no documento)
 
 
 def sha256_text(text: str) -> str:
@@ -121,7 +125,7 @@ def parse_text(text: str, path: str = "<memoria>") -> ParseResult:  # noqa: PLR0
             if name.startswith("descricao"):
                 section = "desc"
                 current.has_desc = True
-            elif name.startswith("criterios de aceite") or name.startswith("criterio de aceite"):
+            elif name.startswith(("criterios de aceit", "criterio de aceit")):  # aceite/aceitação
                 section = "crit"
                 current.has_crit = True
             elif name.startswith("origem"):
@@ -153,10 +157,16 @@ def parse_text(text: str, path: str = "<memoria>") -> ParseResult:  # noqa: PLR0
         if section == "crit":
             if m := _ITEM.match(line):
                 body = m["body"].strip()
-                if cm := _CA.match(body):
-                    last_criterion = AcceptanceCriterion(
-                        id=cm["id"], text=cm["text"].strip(), line=lineno
-                    )
+                cm = _CA.match(body)
+                if cm and cm["mark"] and not _MARK.match(cm["mark"]):
+                    cm = None
+                if cm:
+                    # O marcador fica no texto, como na forma "CA-001: [não aplicável: …]":
+                    # origem textual preservada e mesma leitura de motivo (REQ-14).
+                    ca_text = cm["text"].strip()
+                    if cm["mark"]:
+                        ca_text = f"{cm['mark']} {ca_text}"
+                    last_criterion = AcceptanceCriterion(id=cm["id"], text=ca_text, line=lineno)
                     current.criteria.append(last_criterion)
                 else:
                     last_criterion = None
@@ -195,4 +205,4 @@ def parse_text(text: str, path: str = "<memoria>") -> ParseResult:  # noqa: PLR0
         for d in drafts
     )
     doc = SpecDocument(path=path, sha256=sha256_text(text), requirements=requirements)
-    return ParseResult(doc, tuple(issues))
+    return ParseResult(doc, tuple(issues), text)

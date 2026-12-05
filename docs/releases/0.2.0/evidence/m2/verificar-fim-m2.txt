@@ -1,0 +1,6 @@
+# verificar.sh ao fim do M2 (4060427+mudanças do M2, 2026-12-04T23:11:33Z)
+All checks passed!
+Success: no issues found in 58 source files
+Rastreabilidade (padrão): 0 problema(s); 37 achado(s) abertos; 64 teste(s) planejados.
+Required test coverage of 90% reached. Total coverage: 93.71%
+pytest: 1009 passed, 1 skipped (rodada separada, mesma árvore)

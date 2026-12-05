@@ -37,6 +37,7 @@ from sdqe.adapters import TechAdapter, get_adapter
 from sdqe.agents import (
     coverage_impact,
     prd_analysis,
+    revisor,
     spec_analyzer,
     test_executor,
     test_generator,
@@ -44,6 +45,7 @@ from sdqe.agents import (
     testability,
 )
 from sdqe.agents.spec_analyzer import PrdContext
+from sdqe.agents.test_generator import generation_restrictions
 from sdqe.build_info import build_id
 from sdqe.contracts import (
     AnalysisReport,
@@ -58,6 +60,7 @@ from sdqe.contracts import (
     PrdAnalysisReport,
     PrdDecision,
     QualityGate,
+    ReuseContext,
     RunManifest,
     RunStatus,
     Severity,
@@ -67,6 +70,7 @@ from sdqe.contracts import (
     TestOutcome,
 )
 from sdqe.contracts.spec_mutation import SpecMutationReport
+from sdqe.intake.aplicacao import apply_profile, build_intake, parse_spec_text, read_spec
 from sdqe.llm import registro
 from sdqe.llm.claude_cli import ISOLATION_CODES, StructuredLLM, from_config
 from sdqe.mutation.engine import run_mutations
@@ -74,7 +78,8 @@ from sdqe.mutation.spec_engine import run_spec_mutations
 from sdqe.prd.parser import PrdDocument, parse_decisions, parse_prd
 from sdqe.project import CONFIG_NAME, ConfigError, Project, input_versions
 from sdqe.redaction import redact, redact_obj
-from sdqe.spec.parser import parse_file, parse_text
+from sdqe.semantica import gate_message, reuso
+from sdqe.semantica.reuso import KeyContext
 
 T = TypeVar("T")
 StepState = Literal["ok", "falhou", "parcial", "bloqueado", "pulado", "nao_aplicavel"]
@@ -307,7 +312,7 @@ def _prd_step(
 def run_prd(ctx: RunContext) -> RunManifest:
     """Só as etapas 1 e 2: o que perguntar antes de escrever a spec."""
     project = ctx.project
-    spec = parse_file(project.spec_path).document if project.spec_path.is_file() else None
+    spec = read_spec(project).document if project.spec_path.is_file() else None
     if project.config.prd is None:
         raise ConfigError("configure o bloco 'prd' no sdqe.json")
     _prd_step(ctx, spec)
@@ -334,12 +339,42 @@ def run_cycle(  # noqa: PLR0915
     """Ciclo curto: (PRD) -> especificação -> alertas -> (impacto) -> testes -> resultados."""
     project, adapter = ctx.project, ctx.adapter
     spec_text = project.spec_path.read_text(encoding="utf-8")
-    parsed = parse_text(spec_text, project.config.spec)
+    parsed = parse_spec_text(project, spec_text)
     doc = parsed.document
 
     prd_doc, prd_report = _prd_step(ctx, doc)
     prd_ctx = PrdContext(prd_doc, prd_report) if prd_doc and prd_report else None
-    analysis = ctx.step("analysis", lambda: spec_analyzer.analyze(parsed, ctx.llm, prd_ctx))
+    intake_info, prof, registry = build_intake(project, spec_text)
+    llm_a = ctx.llm if prof.functional_checks else None
+    prd_a = prd_ctx if prof.functional_checks else None
+
+    def _analysis() -> AnalysisReport:
+        report = spec_analyzer.analyze(parsed, llm_a, prd_a, registry)
+        key_ctx = KeyContext(
+            config_sha256=decision_log.config_fingerprint(
+                (project.root / CONFIG_NAME).read_text(encoding="utf-8")
+            ),
+            prompt_version=spec_analyzer.PROMPT_VERSION,
+            model=_effective_model(ctx),
+            sources_sha256={s.id: s.sha256 for s in intake_info.sources},
+        )
+        report = reuso.apply_reuse(
+            doc, report, reuso.load(project.state_dir / reuso.LOG_NAME), key_ctx
+        )
+        report = report.model_copy(update={"reuse_context": ReuseContext(**key_ctx.__dict__)})
+        rev = project.config.llm.revisao
+        if llm_a is not None and rev.ativa and report.semantic_review == "executada":
+            report = revisor.review_sensitive(
+                doc,
+                report,
+                llm_a,
+                max_calls=rev.max_chamadas,
+                unstable=_unstable_criteria(project),
+                registry=registry,
+            )
+        return apply_profile(report, intake_info, prof, doc)
+
+    analysis = ctx.step("analysis", _analysis)
     _mark_semantic(ctx, analysis)
     if analysis is not None and analysis.semantic_review == "executada":
         _log_decisions(ctx, analysis, doc)
@@ -348,7 +383,7 @@ def run_cycle(  # noqa: PLR0915
     snap = _snapshot_path(project)
     changed: set[str] = set()
     if snap.is_file():
-        before = parse_file(snap).document
+        before = read_spec(project, snap).document
         prev = InputVersions.model_validate_json(_snapshot_meta(project).read_text("utf-8"))
         prd_before = (
             parse_prd(_prd_snapshot(project).read_text(encoding="utf-8"), "anterior")
@@ -456,8 +491,8 @@ def run_cycle(  # noqa: PLR0915
 
 def run_impact(ctx: RunContext, previous_spec: Path) -> RunManifest:
     project = ctx.project
-    before = parse_file(previous_spec).document
-    after = parse_file(project.spec_path).document
+    before = read_spec(project, previous_spec).document
+    after = read_spec(project).document
     current = input_versions(project, after.sha256)
     previous = InputVersions(
         spec_path=str(previous_spec), spec_sha256=before.sha256, label="anterior"
@@ -476,7 +511,7 @@ def run_impact(ctx: RunContext, previous_spec: Path) -> RunManifest:
 
 
 def run_mutation_only(ctx: RunContext) -> RunManifest:
-    doc = parse_file(ctx.project.spec_path).document
+    doc = read_spec(ctx.project).document
     ctx.step("mutation", lambda: _mutations(ctx.project, ctx.adapter))
     return ctx.finish(input_versions(ctx.project, doc.sha256))
 
@@ -496,7 +531,7 @@ def _mutations(project: Project, adapter: TechAdapter) -> MutationReport:
 
 
 def run_spec_mutation_only(ctx: RunContext, only: set[str] | None = None) -> RunManifest:
-    doc = parse_file(ctx.project.spec_path).document
+    doc = read_spec(ctx.project).document
     cfg = ctx.project.config.spec_mutation
     ctx.step(
         "spec_mutation", lambda: run_spec_mutations(ctx.project, ctx.adapter, cfg, ctx.llm, only)
@@ -567,6 +602,18 @@ def _effective_model(ctx: RunContext) -> str:
     return str(getattr(ctx.llm, "model", None) or "padrao_da_conta")
 
 
+def _unstable_criteria(project: Project) -> set[str]:
+    """Critérios com decisões diferentes sob a mesma chave no histórico (REQ-10.1)."""
+    path = project.state_dir / decision_log.LOG_NAME
+    if not path.is_file():
+        return set()
+    return {
+        d.criterion_id
+        for d in decision_log.divergences(decision_log.read(path))
+        if d.status == "instavel"
+    }
+
+
 def _log_decisions(ctx: RunContext, analysis: AnalysisReport, doc: SpecDocument) -> None:
     """Grava a decisão de cada critério no histórico (sem cache, sem votação)."""
     project = ctx.project
@@ -588,7 +635,7 @@ def _log_decisions(ctx: RunContext, analysis: AnalysisReport, doc: SpecDocument)
 
 
 def run_testability_only(ctx: RunContext) -> RunManifest:
-    doc = parse_file(ctx.project.spec_path).document
+    doc = read_spec(ctx.project).document
     llm = ctx.llm
     if llm is None:
         ctx.skip("testability")
@@ -598,7 +645,7 @@ def run_testability_only(ctx: RunContext) -> RunManifest:
 
 
 def run_quality_only(ctx: RunContext, repetitions: int) -> RunManifest:
-    doc = parse_file(ctx.project.spec_path).document
+    doc = read_spec(ctx.project).document
     partial: set[str] = set()
     covs = sorted((ctx.project.state_dir / "runs").glob("*/coverage.json"))
     if covs:
@@ -706,11 +753,28 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
                 ref = al.prd_reference
                 where = f", linha {ref.line}" if ref.line else ""
                 lines.append(f'    PRD {ref.rule_id}{where}: "{ref.excerpt}"')
-        if a.blocked_criteria:
-            lines.append(
-                f"Critérios bloqueados por Critical: {', '.join(a.blocked_criteria)} "
-                "(os demais seguem)"
-            )
+        # Contrato canônico de achados: problema do motor com severidade Critical aparece como
+        # o alerta, com a origem dita (DEF-ACH-001).
+        for ach in a.findings:
+            if ach.origin == "problema" and ach.severity == "Critical":
+                lines.append(
+                    f"  [Critical] {ach.criterion_id} (problema {ach.code}): {ach.message}"
+                )
+        if a.criterion_decisions:
+            # 0.2.0 (SEM-005): a mensagem diz a situação real; "os demais seguem" só quando
+            # algum critério segue.
+            if msg := gate_message(a.criterion_decisions):
+                lines.append(msg)
+        elif a.blocked_criteria:
+            if set(a.criteria_found) <= set(a.blocked_criteria):
+                lines.append(
+                    f"Nenhum critério liberado. Bloqueados: {', '.join(a.blocked_criteria)}."
+                )
+            else:
+                lines.append(
+                    f"Critérios bloqueados por Critical: {', '.join(a.blocked_criteria)} "
+                    "(os demais seguem)"
+                )
         for cl in a.clarifications:
             where = cl.criterion_id or cl.requirement_id
             lines.append(f"  Esclarecer {where} (linha {cl.line}): {cl.question}")
@@ -857,7 +921,14 @@ def _official_reasons(cov: object) -> list[GateReason]:
         for cc in rc.criteria
         if cc.tests and cc.origin != "oficial"
     ]
-    return [_reason("sem_teste_oficial", "coverage.json", not_official)] if not_official else []
+    out = [_reason("sem_teste_oficial", "coverage.json", not_official)] if not_official else []
+    # 0.2.0 (REQ-09.4): o gate oficial exige cobertura integral das obrigações aplicáveis.
+    partial = [
+        cc.criterion_id for rc in cov.requirements for cc in rc.criteria if cc.extent == "parcial"
+    ]
+    if partial:
+        out.append(_reason("cobertura_parcial", "coverage.json", partial))
+    return out
 
 
 def _quality_reasons(ctx: RunContext) -> list[GateReason]:
@@ -871,6 +942,22 @@ def _quality_reasons(ctx: RunContext) -> list[GateReason]:
                 "critical_bloqueio", "analysis.json", a.blocked_criteria + a.blocked_requirements
             )
         )
+    if isinstance(a, AnalysisReport) and (
+        crit_problems := sorted(
+            {
+                f.criterion_id or f.id
+                for f in a.findings
+                if f.origin == "problema" and f.severity == "Critical"
+            }
+        )
+    ):
+        # Achado Critical que nasceu como problema (ex.: conflito entre fontes) é motivo
+        # próprio do gate: a diferença de canal não o esconde (DEF-ACH-001).
+        out.append(_reason("achado_critical", "analysis.json", crit_problems))
+    if isinstance(a, AnalysisReport) and (held := sorted(generation_restrictions(a))):
+        # Obrigação bloqueada ou pendente num critério liberado em parte: o gate não aprova
+        # (na 0.1.3 o critério inteiro entrava em critical_bloqueio).
+        out.append(_reason("obrigacao_retida", "analysis.json", held))
     pr = ctx.reports.get("prd_analysis")
     if isinstance(pr, PrdAnalysisReport):
         if pr.pending_rules:

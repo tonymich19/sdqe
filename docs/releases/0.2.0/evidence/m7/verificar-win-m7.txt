@@ -1,0 +1,7 @@
+# Verificação após OBS-WIN-01 — 2026-12-05T00:49Z (Linux, container)
+All checks passed!
+136 files already formatted
+Success: no issues found in 68 source files
+Rastreabilidade (padrão): 0 problema(s); 37 achado(s) abertos; 0 teste(s) planejados.
+Required test coverage of 90% reached. Total coverage: 93.60%
+1113 passed, 2 skipped in 109.43s (0:01:49)

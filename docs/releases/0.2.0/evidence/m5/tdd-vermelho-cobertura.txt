@@ -1,0 +1,11 @@
+# TDD vermelho M5 (2026-12-05T00:03:16Z)
+FAILED tests/unit/test_cobertura_obrigacoes.py::test_extensao_e_maturidade_separadas
+FAILED tests/unit/test_cobertura_obrigacoes.py::test_exemplo_tres_obrigacoes
+FAILED tests/unit/test_cobertura_obrigacoes.py::test_bloqueadas_no_denominador
+FAILED tests/unit/test_cobertura_obrigacoes.py::test_combinacoes_nunca_dao_integral_com_obrigacao_nao_verificada
+FAILED tests/unit/test_cobertura_obrigacoes.py::test_obrigacao_intestavel_continua_bloqueada
+FAILED tests/unit/test_cobertura_obrigacoes.py::test_nao_aplicavel_fora_do_denominador
+FAILED tests/unit/test_gate_obrigacoes.py::test_gate_oficial_reprova_cobertura_parcial
+7 failed, 3 passed in 0.16s
+ImportError while importing test module '/home/user/sdqe/tests/integration/test_ciclo_obrigacoes.py'.
+E   ImportError: cannot import name 'generation_restrictions' from 'sdqe.agents.test_generator' (/home/user/sdqe/src/sdqe/agents/test_generator.py)

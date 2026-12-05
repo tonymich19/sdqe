@@ -1,0 +1,101 @@
+All checks passed!
+155 files already formatted
+Success: no issues found in 70 source files
+Rastreabilidade (padrão): 0 problema(s); 60 achado(s) abertos; 0 teste(s) planejados.
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 16%]
+........................................................................ [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 50%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 95%]
+.........................ss.................................             [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                                  Stmts   Miss Branch BrPart  Cover
+-----------------------------------------------------------------------
+src/sdqe/__init__.py                      1      0      0      0   100%
+src/sdqe/adapters/__init__.py            12      1      4      1    88%
+src/sdqe/adapters/base.py               124      7     22      2    94%
+src/sdqe/adapters/command.py            128      5     30      5    94%
+src/sdqe/adapters/node_test.py           49      6     10      3    85%
+src/sdqe/adapters/python_pytest.py       35      1      2      1    95%
+src/sdqe/agents/__init__.py               0      0      0      0   100%
+src/sdqe/agents/coverage_impact.py      262     11    146     13    94%
+src/sdqe/agents/prd_analysis.py         129      4     46      2    97%
+src/sdqe/agents/revisor.py              120      9     46      7    90%
+src/sdqe/agents/spec_analyzer.py        421     13    174     10    96%
+src/sdqe/agents/test_executor.py         52      6     20      6    83%
+src/sdqe/agents/test_generator.py       267     23     90     14    90%
+src/sdqe/agents/test_quality.py         260     11    118      7    95%
+src/sdqe/agents/testability.py          130     12     36      7    87%
+src/sdqe/alert_normalization.py         147     19     60      2    84%
+src/sdqe/approvals.py                    70      4     26      4    92%
+src/sdqe/benchmark.py                   297     16     78     15    91%
+src/sdqe/build_info.py                   22      2      4      1    88%
+src/sdqe/cli.py                         345     23     94     10    92%
+src/sdqe/contracts/__init__.py            3      0      0      0   100%
+src/sdqe/contracts/achados.py            24      0      2      0   100%
+src/sdqe/contracts/hashing.py            41      0     16      0   100%
+src/sdqe/contracts/indicators.py        195      2     16      2    98%
+src/sdqe/contracts/models.py            625      4     12      4    99%
+src/sdqe/contracts/reviews.py            37      0      0      0   100%
+src/sdqe/contracts/spec.py               31      0      0      0   100%
+src/sdqe/contracts/spec_mutation.py     145      3      8      3    96%
+src/sdqe/contracts/test_quality.py       45      0      0      0   100%
+src/sdqe/decision_log.py                 88      1     20      2    97%
+src/sdqe/failure_reviews.py              86      6     40     10    87%
+src/sdqe/golden.py                      159     10     42      5    91%
+src/sdqe/golden_mutacao.py               87      0      2      0   100%
+src/sdqe/golden_v2.py                   514     24    174     16    94%
+src/sdqe/indicadores/__init__.py         85      1     20      1    98%
+src/sdqe/indicadores/calculos.py        464     10    202      5    98%
+src/sdqe/indicadores/documento.py        34      0     12      0   100%
+src/sdqe/indicadores/integridade.py      77      6     38      3    92%
+src/sdqe/indicadores/leitura.py         119      2     20      0    99%
+src/sdqe/indicadores/selecao.py         110      4     46      3    94%
+src/sdqe/instalacao.py                   36     10     12      0    67%
+src/sdqe/intake/__init__.py               0      0      0      0   100%
+src/sdqe/intake/aplicacao.py             35      0      4      1    97%
+src/sdqe/intake/classificacao.py         56      2     18      2    95%
+src/sdqe/intake/fontes.py                84      0     26      0   100%
+src/sdqe/intake/normalizacao.py         259      6     98      8    96%
+src/sdqe/llm/__init__.py                  0      0      0      0   100%
+src/sdqe/llm/claude_cli.py              351     31     76     13    89%
+src/sdqe/llm/isolamento.py              162      5     64      3    96%
+src/sdqe/llm/registro.py                 97      4     48      6    93%
+src/sdqe/mutation/__init__.py             0      0      0      0   100%
+src/sdqe/mutation/engine.py             149      7     50      5    94%
+src/sdqe/mutation/operators.py          154      6     68      8    94%
+src/sdqe/mutation/spec_engine.py        369     31    136     22    90%
+src/sdqe/mutation/spec_operators.py     140     13     62      6    90%
+src/sdqe/pipeline.py                    537     20    238     24    94%
+src/sdqe/prd/__init__.py                  0      0      0      0   100%
+src/sdqe/prd/parser.py                  104      4     34      4    93%
+src/sdqe/project.py                     152      5     18      2    96%
+src/sdqe/rastreabilidade.py              67      2     24      1    97%
+src/sdqe/redaction.py                    27      0     12      0   100%
+src/sdqe/semantica/__init__.py            3      0      0      0   100%
+src/sdqe/semantica/instrucao.py          13      0      6      0   100%
+src/sdqe/semantica/motor.py             627     14    306     21    96%
+src/sdqe/semantica/perguntas.py          90      0     26      1    99%
+src/sdqe/semantica/proposta.py           45      0      0      0   100%
+src/sdqe/semantica/reuso.py             106      4     26      5    93%
+src/sdqe/semantica/texto.py             121      7     38      5    91%
+src/sdqe/spec/__init__.py                 0      0      0      0   100%
+src/sdqe/spec/parser.py                 124      0     48      1    99%
+-----------------------------------------------------------------------
+TOTAL                                  9748    417   3114    302    94%
+Required test coverage of 90% reached. Total coverage: 94.02%
+1282 passed, 2 skipped in 124.22s (0:02:04)

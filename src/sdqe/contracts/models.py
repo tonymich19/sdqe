@@ -14,11 +14,16 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from sdqe.contracts.achados import Finding, canonical_findings
+
 SCHEMA_VERSION = "1.0"
 # 1.1 (0.1.3): manifest e mutation.json ganham campos novos. A 0.1.3 lê 1.0 e 1.1; leitores
 # 1.0 (como a 0.1.2) rejeitam 1.1 (docs/compatibilidade.md).
 SCHEMA_VERSION_1_1 = "1.1"
 SchemaVersion = Literal["1.0", "1.1"]
+# 1.2 (0.2.0, DEC-06): só o analysis.json, que ganha o bloco opcional ``intake``. Os demais
+# artefatos seguem em 1.0/1.1 e continuam recusando versões desconhecidas (N-09).
+AnalysisSchemaVersion = Literal["1.0", "1.1", "1.2"]
 DataOrigin = Literal["real", "simulado", "nao_declarada"]
 
 
@@ -97,7 +102,294 @@ class SpecClarification(_Strict):
     question: str
 
 
+class IntakeSource(_Strict):
+    """Fonte registrada para a análise (REQ-05, 0.2.0)."""
+
+    id: str
+    path: str
+    type: str
+    purpose: str
+    authority: Literal["define_comportamento", "esclarece", "contexto", "localizacao"]
+    sha256: str
+
+
+class IntakeLoss(_Strict):
+    """Sinal de perda de informação na conversão do documento (REQ-04): não é defeito da spec."""
+
+    code: Literal["conversao_suspeita"] = "conversao_suspeita"
+    line: int = Field(ge=1)
+    reason: str
+    excerpt: str
+
+
+class IntakeInfo(_Strict):
+    """Classificação do documento, fontes e perdas de conversão (0.2.0, ``schema_version`` 1.2)."""
+
+    declared_type: str | None = Field(description="Tipo declarado pela pessoa no sdqe.json")
+    suggested_type: str = Field(description="Sugestão determinística por marcadores")
+    effective_type: str
+    markers: list[str]
+    functional_checks: bool
+    may_release: bool
+    sources: list[IntakeSource]
+    suspected_losses: list[IntakeLoss] = []
+    limitations: list[str] = []
+
+
+# ---------------------------------------------------------------- 0.2.0: obrigações (REQ-06..09)
+
+Testability = Literal["total", "parcial", "impossivel", "indeterminada", "nao_aplicavel"]
+ObligationDecision = Literal["liberado", "bloqueado", "pendente_revisao", "nao_aplicavel"]
+CriterionDecisionValue = Literal[
+    "liberado", "liberado_parcialmente", "bloqueado", "pendente_revisao", "nao_aplicavel"
+]
+Feasibility = Literal[
+    "viavel",
+    "manual",
+    "automatizavel",
+    "dependente_de_infraestrutura",
+    "dependente_de_dados",
+    "inviavel",
+    "nao_determinada",
+]
+
+
+OperationalNeedKind = Literal[
+    "controle_de_relogio",
+    "simulacao_de_eventos",
+    "controle_de_processo_externo",
+    "infraestrutura",
+    "dados",
+]
+Availability = Literal["disponivel", "indisponivel", "nao_determinada"]
+
+
+class OperationalNeed(_Strict):
+    """O que a execução precisa controlar, com o trecho literal que mostra a necessidade."""
+
+    kind: OperationalNeedKind
+    excerpt: str
+    origin: Literal["regra", "ia"] = Field(
+        description="regra: léxico fixo do SDQE; ia: proposta conferida no critério"
+    )
+
+
+class OperationalProfile(_Strict):
+    """Viabilidade operacional separada da testabilidade semântica (0.2.0, REQ-23).
+
+    A necessidade (``needs``) vem do texto. Disponibilidade do ambiente, execução manual e
+    automação só deixam ``nao_determinada`` com declaração do ambiente; o SDQE não inventa
+    capacidade do ambiente de teste.
+    """
+
+    needs: list[OperationalNeed] = []
+    availability: Availability = "nao_determinada"
+    manual_execution: Literal["possivel", "impossivel", "nao_determinada"] = "nao_determinada"
+    automation: Literal["possivel", "impossivel", "nao_determinada"] = "nao_determinada"
+
+
+DependencyKind = Literal[
+    "obrigatoria", "informativa", "documental", "precondicao", "execucao", "resultado_esperado"
+]
+# MUD-06 (DV-14): tipo da condição que o critério escreve. Suficiente: dentro dela o efeito
+# acontece, fora dela a spec não diz. Necessária: fora dela o efeito não acontece. Necessária e
+# suficiente: os dois lados são escritos.
+ConditionKind = Literal["suficiente", "necessaria", "necessaria_e_suficiente"]
+# DV-13: documental e informativa nunca bloqueiam; as demais seguem o estado do alvo.
+BLOCKING_DEPENDENCIES: frozenset[str] = frozenset(
+    {"obrigatoria", "precondicao", "execucao", "resultado_esperado"}
+)
+
+
+class ObligationDependency(_Strict):
+    criterion_id: str
+    kind: DependencyKind = Field(
+        description="obrigatoria (entre obrigações, declarada), informativa, documental "
+        "(remissão), precondicao, execucao ou resultado_esperado (DV-13)"
+    )
+    reference_excerpt: str | None = Field(
+        default=None,
+        description="Trecho do critério que diz qual parte do alvo é usada (MUD-05); None = "
+        "a referência não diz",
+    )
+
+
+class ObligationExample(_Strict):
+    """Instância de um Scenario Outline: a linha de Examples e os parâmetros (DEF-GHK-001)."""
+
+    line: int = Field(ge=1)
+    values: dict[str, str]
+
+
+class ObligationEvidence(_Strict):
+    source_id: str
+    excerpt: str
+    line: int | None = Field(default=None, ge=1)
+
+
+class Obligation(_Strict):
+    """Comportamento verificável de um critério (REQ-06). A decisão é sempre do Python."""
+
+    id: str = Field(description="OB-<critério>-<hash8 do trecho normalizado>; estável")
+    criterion_id: str
+    requirement_id: str
+    excerpt: str = Field(description="Trecho literal do critério, conferido pelo SDQE")
+    condition_excerpt: str | None = Field(
+        default=None,
+        description="Condição comum do critério (antes do resultado), nunca partida entre "
+        "obrigações",
+    )
+    line: int | None = Field(default=None, ge=1)
+    implicit: bool = Field(
+        default=False, description="Sem decomposição válida: o critério inteiro (como na 0.1.3)"
+    )
+    precondition: str | None = None
+    action: str | None = None
+    expected_result: str | None = None
+    observation: list[str] = []
+    constraints: list[str] = []
+    missing_info: list[str] = []
+    depends_on: list[ObligationDependency] = []
+    evidence: list[ObligationEvidence] = []
+    severity: Severity | None = None
+    testability: Testability
+    decision: ObligationDecision
+    feasibility: Feasibility = "nao_determinada"
+    operational: OperationalProfile = Field(default_factory=OperationalProfile)
+    condition_kind: ConditionKind | None = Field(
+        default=None,
+        description="Tipo da condição escrita no critério (MUD-06); None = sem condição",
+    )
+    example: ObligationExample | None = Field(
+        default=None,
+        description="Linha de Examples desta instância; None = vale para o cenário inteiro",
+    )
+    reasons: list[str] = Field(default=[], description="Códigos que explicam a decisão")
+    alert_ids: list[str] = []
+    decision_origin: Literal["nova", "reaproveitada"] = "nova"
+    reused_from: str | None = Field(
+        default=None, description="ID da decisão humana reaproveitada (REQ-16)"
+    )
+
+
+class SemanticProblem(_Strict):
+    """Validação determinística que não passou (REQ-08): sempre visível, nunca libera."""
+
+    code: str
+    criterion_id: str
+    obligation_id: str | None = None
+    message: str
+
+
+class CriterionDecision(_Strict):
+    criterion_id: str
+    requirement_id: str
+    decision: CriterionDecisionValue
+    testability: Testability
+    severity: Severity | None = None
+    feasibility: Feasibility = "nao_determinada"
+    obligations: list[str] = []
+    unresolved: list[str] = Field(
+        default=[], description="Partes materiais que nenhuma obrigação resolveu"
+    )
+    not_applicable_reason: str | None = None
+    reasons: list[str] = []
+    decision_origin: Literal["nova", "reaproveitada"] = "nova"
+
+
+class QuestionSource(_Strict):
+    source_id: str
+    line: int | None = Field(default=None, ge=1)
+    excerpt: str
+
+
+class ClarificationQuestion(_Strict):
+    """Pergunta específica para a pessoa (REQ-12). Nunca afirma valor como regra."""
+
+    id: str = Field(description="QS-<hash8 da causa>; estável enquanto a causa for a mesma")
+    version: str = Field(description="Muda quando a pergunta muda; resposta antiga não vale")
+    group_key: str
+    missing: str = Field(description="O que está indefinido")
+    why: str = Field(description="Por que impede a validação")
+    decision_needed: str
+    criteria: list[str]
+    obligations: list[str]
+    alert_ids: list[str] = []
+    problem_codes: list[str] = []
+    source: QuestionSource
+    hypotheses: list[str] = Field(
+        default=[], description="Textos da IA, sempre marcados como hipótese, nunca como regra"
+    )
+    status: Literal["aberta", "respondida"] = "aberta"
+
+
+class CauseGroup(_Strict):
+    """Achados com a mesma causa (REQ-11). Agrupar não muda nenhuma decisão."""
+
+    id: str
+    key: str
+    code: str
+    severity: Severity | None = None
+    criteria: list[str]
+    obligations: list[str]
+    alert_ids: list[str] = []
+    problem_codes: list[str] = []
+    terms: list[str] = []
+    question_id: str | None = None
+
+
+class SemanticSummary(_Strict):
+    raw_alerts: int
+    unique_causes: int
+    affected_criteria: int
+    blocked_obligations: int
+    pending_obligations: int
+
+
+class ReviewedObligation(_Strict):
+    id: str
+    excerpt: str
+    decision: ObligationDecision
+    testability: Testability
+
+
+class ReviewEvaluation(_Strict):
+    decision: CriterionDecisionValue
+    testability: Testability
+    obligations: list[ReviewedObligation]
+
+
+class ReviewRecord(_Strict):
+    """Revisão independente de uma decisão sensível (REQ-10, HUM-013).
+
+    Concordância entre a análise e o revisor não é aprovação humana: nada aqui oficializa.
+    """
+
+    criterion_id: str
+    triggers: list[str]
+    outcome: Literal["mantida", "pendente_revisao", "nao_revisada_teto", "falhou"]
+    divergent: bool = False
+    reason: str | None = None
+    initial: ReviewEvaluation
+    reviewer: ReviewEvaluation | None = None
+    model_effective: str | None = None
+    cost_usd: float | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    latency_s: float | None = None
+
+
+class ReuseContext(_Strict):
+    """Partes da chave de reaproveitamento que vêm da execução (REQ-16)."""
+
+    config_sha256: str
+    prompt_version: str
+    model: str
+    sources_sha256: dict[str, str] = {}
+
+
 class AnalysisReport(Envelope):
+    schema_version: AnalysisSchemaVersion = "1.0"  # type: ignore[assignment]
     kind: Literal["analysis"] = "analysis"
     spec_path: str
     spec_sha256: str
@@ -123,6 +415,44 @@ class AnalysisReport(Envelope):
         description="Critérios encaminhados para esclarecimento; os demais seguem.",
     )
     errors: list[StepError] = []
+    intake: IntakeInfo | None = Field(
+        default=None, description="0.2.0: tipo do documento, fontes e perdas de conversão"
+    )
+    obligations: list[Obligation] = Field(
+        default=[], description="0.2.0: obrigações por critério com as quatro dimensões"
+    )
+    criterion_decisions: list[CriterionDecision] = []
+    partially_released_criteria: list[str] = Field(
+        default=[],
+        description="0.2.0: critérios com obrigação liberada e outra não (ou testabilidade "
+        "parcial). Até a geração por obrigação (M5) não recebem testes.",
+    )
+    pending_review_criteria: list[str] = []
+    not_applicable_criteria: list[str] = []
+    semantic_problems: list[SemanticProblem] = []
+    decision_rules_version: str | None = None
+    questions: list[ClarificationQuestion] = []
+    cause_groups: list[CauseGroup] = []
+    semantic_summary: SemanticSummary | None = None
+    reviews: list[ReviewRecord] = []
+    reuse_context: ReuseContext | None = None
+    findings: list[Finding] = Field(
+        default=[],
+        description="0.2.0: lista canônica de achados (alertas e problemas, com severidade e "
+        "origem). Sempre recalculada de ``alerts`` e ``semantic_problems``.",
+    )
+
+    @model_validator(mode="after")
+    def _canonical(self) -> AnalysisReport:
+        # Derivada, nunca confiada da entrada: a lista não pode divergir dos dois canais.
+        self.findings = canonical_findings(self.alerts, self.semantic_problems)
+        return self
+
+    def with_findings(self) -> AnalysisReport:
+        """Cópia com a lista canônica refeita (depois de ``model_copy(update=...)``)."""
+        return self.model_copy(
+            update={"findings": canonical_findings(self.alerts, self.semantic_problems)}
+        )
 
 
 # ---------------------------------------------------------------- Agente 1: PRD
@@ -381,7 +711,11 @@ class CriterionCoverage(_Strict):
         "avaliacao_humana",
         "bloqueado_critical",
         "nao_medido",
-    ] = Field(description="nao_medido: nenhum teste foi executado nesta execução")
+        "nao_aplicavel",
+    ] = Field(
+        description="nao_medido: nenhum teste foi executado nesta execução; nao_aplicavel "
+        "(0.2.0): a spec marca o critério como não aplicável, fora do denominador"
+    )
     tests: list[TestResult] = []
     open_parts: list[str] = Field(
         default=[],
@@ -399,6 +733,45 @@ class CriterionCoverage(_Strict):
         "atual; não é aprovação), aprovado_humano (arquivo aprovado por pessoa) ou oficial "
         "(suíte aprovada)",
     )
+    extent: Literal["nao_medida", "sem_cobertura", "parcial", "integral"] | None = Field(
+        default=None,
+        description="0.2.0 (REQ-13): integral só com todas as obrigações aplicáveis verificadas",
+    )
+    maturity: Literal["experimental", "qualificada", "aprovada_humano", "oficial"] | None = Field(
+        default=None, description="0.2.0: maturidade da evidência, separada da extensão"
+    )
+
+
+class ScenarioCoverage(_Strict):
+    """Cenário exigido por uma propriedade (DV-17): proposto, implementado ou validado.
+
+    "implementado" vem da associação pelo nome do teste; "validado" exige prova que o SDQE
+    ainda não produz de forma determinística (nunca é atribuído nesta versão).
+    """
+
+    name: str
+    state: Literal["proposto", "implementado", "validado"]
+    tests: list[str] = []
+
+
+class ObligationCoverage(_Strict):
+    id: str
+    criterion_id: str
+    decision: ObligationDecision
+    status: Literal[
+        "verificada",
+        "falhou",
+        "nao_testada",
+        "nao_medida",
+        "bloqueada",
+        "pendente",
+        "nao_aplicavel",
+        "propriedade_nao_validada",
+    ]
+    property: Literal["atomica"] | None = Field(
+        default=None, description="Propriedade que um teste aprovado não prova sozinho"
+    )
+    scenarios: list[ScenarioCoverage] = []
 
 
 class RequirementCoverage(_Strict):
@@ -408,6 +781,7 @@ class RequirementCoverage(_Strict):
 
 
 class CoverageReport(Envelope):
+    schema_version: AnalysisSchemaVersion = "1.0"  # type: ignore[assignment]
     kind: Literal["coverage"] = "coverage"
     spec_sha256: str
     requirements: list[RequirementCoverage]
@@ -440,6 +814,13 @@ class CoverageReport(Envelope):
     experimental_only: list[str] = Field(
         default=[], description="critérios cobertos só por testes ainda não aprovados por pessoa"
     )
+    obligations: list[ObligationCoverage] = Field(
+        default=[],
+        description="0.2.0: cobertura por obrigação. A verificação é atribuída pelos testes do "
+        "critério, que só recebem as obrigações liberadas (os testes não citam OB-ids).",
+    )
+    obligation_totals: dict[str, int] = {}
+    not_applicable: list[str] = []
 
 
 class ChangeKind(StrEnum):

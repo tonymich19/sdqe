@@ -264,4 +264,4 @@ def review_sensitive(
             "semantic_summary": summary,
             "reviews": records,
         }
-    )
+    ).with_findings()

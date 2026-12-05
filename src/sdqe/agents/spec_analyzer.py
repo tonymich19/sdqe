@@ -260,7 +260,10 @@ e) obligations: quando o critério tem mais de um resultado verificável indepen
    use inseparable=true e obligations vazia. O que não souber decompor vai em
    unresolved_parts (trecho literal). Em cada obrigação: testability ("total", "parcial",
    "impossivel" ou "indeterminada"), missing_info (o que falta, sem inventar), feasibility
-   (precondição difícil, ambiente ou dados indisponíveis NÃO são ambiguidade), depends_on
+   (precondição difícil, ambiente ou dados indisponíveis NÃO são ambiguidade),
+   operational_needs (o que a execução precisa controlar: controle_de_relogio,
+   simulacao_de_eventos, controle_de_processo_externo, infraestrutura ou dados, cada um com
+   trecho literal do critério; nunca diga se o ambiente de teste tem essa capacidade), depends_on
    (IDs de critérios; "obrigatoria" ou "informativa"), evidence (trecho literal de uma fonte;
    "spec" é a própria spec) e expected_result só com valores escritos na spec. Para processo
    agendado, fila ou integração assíncrona, preencha asynchronous com trechos literais do

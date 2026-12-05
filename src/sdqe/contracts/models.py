@@ -14,6 +14,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from sdqe.contracts.achados import Finding, canonical_findings
+
 SCHEMA_VERSION = "1.0"
 # 1.1 (0.1.3): manifest e mutation.json ganham campos novos. A 0.1.3 lê 1.0 e 1.1; leitores
 # 1.0 (como a 0.1.2) rejeitam 1.1 (docs/compatibilidade.md).
@@ -152,6 +154,40 @@ Feasibility = Literal[
 ]
 
 
+OperationalNeedKind = Literal[
+    "controle_de_relogio",
+    "simulacao_de_eventos",
+    "controle_de_processo_externo",
+    "infraestrutura",
+    "dados",
+]
+Availability = Literal["disponivel", "indisponivel", "nao_determinada"]
+
+
+class OperationalNeed(_Strict):
+    """O que a execução precisa controlar, com o trecho literal que mostra a necessidade."""
+
+    kind: OperationalNeedKind
+    excerpt: str
+    origin: Literal["regra", "ia"] = Field(
+        description="regra: léxico fixo do SDQE; ia: proposta conferida no critério"
+    )
+
+
+class OperationalProfile(_Strict):
+    """Viabilidade operacional separada da testabilidade semântica (0.2.0, REQ-23).
+
+    A necessidade (``needs``) vem do texto. Disponibilidade do ambiente, execução manual e
+    automação só deixam ``nao_determinada`` com declaração do ambiente; o SDQE não inventa
+    capacidade do ambiente de teste.
+    """
+
+    needs: list[OperationalNeed] = []
+    availability: Availability = "nao_determinada"
+    manual_execution: Literal["possivel", "impossivel", "nao_determinada"] = "nao_determinada"
+    automation: Literal["possivel", "impossivel", "nao_determinada"] = "nao_determinada"
+
+
 class ObligationDependency(_Strict):
     criterion_id: str
     kind: Literal["obrigatoria", "informativa"]
@@ -191,6 +227,7 @@ class Obligation(_Strict):
     testability: Testability
     decision: ObligationDecision
     feasibility: Feasibility = "nao_determinada"
+    operational: OperationalProfile = Field(default_factory=OperationalProfile)
     reasons: list[str] = Field(default=[], description="Códigos que explicam a decisão")
     alert_ids: list[str] = []
     decision_origin: Literal["nova", "reaproveitada"] = "nova"
@@ -363,6 +400,23 @@ class AnalysisReport(Envelope):
     semantic_summary: SemanticSummary | None = None
     reviews: list[ReviewRecord] = []
     reuse_context: ReuseContext | None = None
+    findings: list[Finding] = Field(
+        default=[],
+        description="0.2.0: lista canônica de achados (alertas e problemas, com severidade e "
+        "origem). Sempre recalculada de ``alerts`` e ``semantic_problems``.",
+    )
+
+    @model_validator(mode="after")
+    def _canonical(self) -> AnalysisReport:
+        # Derivada, nunca confiada da entrada: a lista não pode divergir dos dois canais.
+        self.findings = canonical_findings(self.alerts, self.semantic_problems)
+        return self
+
+    def with_findings(self) -> AnalysisReport:
+        """Cópia com a lista canônica refeita (depois de ``model_copy(update=...)``)."""
+        return self.model_copy(
+            update={"findings": canonical_findings(self.alerts, self.semantic_problems)}
+        )
 
 
 # ---------------------------------------------------------------- Agente 1: PRD

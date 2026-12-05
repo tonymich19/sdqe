@@ -109,4 +109,4 @@ def apply_profile(
             "blocked_requirements": [r.id for r in doc.requirements],
             "blocked_criteria": [c.id for _, c in doc.all_criteria()],
         }
-    return report.model_copy(update=update)
+    return report.model_copy(update=update).with_findings()

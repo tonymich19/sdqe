@@ -378,6 +378,100 @@
       "title": "CriterionDecision",
       "type": "object"
     },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "alerta",
+            "problema"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "ref": {
+          "title": "Ref",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "Critical",
+            "Warning",
+            "Info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "severity_source": {
+          "enum": [
+            "alerta",
+            "tabela",
+            "padrao"
+          ],
+          "title": "Severity Source",
+          "type": "string"
+        },
+        "requirement_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requirement Id"
+        },
+        "criterion_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Criterion Id"
+        },
+        "obligation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Obligation Id"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "origin",
+        "ref",
+        "code",
+        "severity",
+        "severity_source",
+        "message"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
     "IntakeInfo": {
       "additionalProperties": false,
       "description": "Classificação do documento, fontes e perdas de conversão (0.2.0, ``schema_version`` 1.2).",
@@ -752,6 +846,9 @@
           "title": "Feasibility",
           "type": "string"
         },
+        "operational": {
+          "$ref": "#/$defs/OperationalProfile"
+        },
         "reasons": {
           "default": [],
           "description": "Códigos que explicam a decisão",
@@ -856,6 +953,89 @@
         "excerpt"
       ],
       "title": "ObligationEvidence",
+      "type": "object"
+    },
+    "OperationalNeed": {
+      "additionalProperties": false,
+      "description": "O que a execução precisa controlar, com o trecho literal que mostra a necessidade.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "controle_de_relogio",
+            "simulacao_de_eventos",
+            "controle_de_processo_externo",
+            "infraestrutura",
+            "dados"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "origin": {
+          "description": "regra: léxico fixo do SDQE; ia: proposta conferida no critério",
+          "enum": [
+            "regra",
+            "ia"
+          ],
+          "title": "Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "excerpt",
+        "origin"
+      ],
+      "title": "OperationalNeed",
+      "type": "object"
+    },
+    "OperationalProfile": {
+      "additionalProperties": false,
+      "description": "Viabilidade operacional separada da testabilidade semântica (0.2.0, REQ-23).\n\nA necessidade (``needs``) vem do texto. Disponibilidade do ambiente, execução manual e\nautomação só deixam ``nao_determinada`` com declaração do ambiente; o SDQE não inventa\ncapacidade do ambiente de teste.",
+      "properties": {
+        "needs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/OperationalNeed"
+          },
+          "title": "Needs",
+          "type": "array"
+        },
+        "availability": {
+          "default": "nao_determinada",
+          "enum": [
+            "disponivel",
+            "indisponivel",
+            "nao_determinada"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "manual_execution": {
+          "default": "nao_determinada",
+          "enum": [
+            "possivel",
+            "impossivel",
+            "nao_determinada"
+          ],
+          "title": "Manual Execution",
+          "type": "string"
+        },
+        "automation": {
+          "default": "nao_determinada",
+          "enum": [
+            "possivel",
+            "impossivel",
+            "nao_determinada"
+          ],
+          "title": "Automation",
+          "type": "string"
+        }
+      },
+      "title": "OperationalProfile",
       "type": "object"
     },
     "PrdReference": {
@@ -1585,6 +1765,15 @@
         }
       ],
       "default": null
+    },
+    "findings": {
+      "default": [],
+      "description": "0.2.0: lista canônica de achados (alertas e problemas, com severidade e origem). Sempre recalculada de ``alerts`` e ``semantic_problems``.",
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
     }
   },
   "required": [

@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from sdqe.contracts.models import Feasibility
+from sdqe.contracts.models import Feasibility, OperationalNeedKind
 
 
 class _Proposal(BaseModel):
@@ -40,6 +40,11 @@ class AsyncProposal(_Proposal):
     observation: str | None = None
 
 
+class OperationalNeedProposal(_Proposal):
+    kind: OperationalNeedKind
+    excerpt: str = Field(description="Trecho copiado LITERALMENTE do critério")
+
+
 class ObligationProposal(_Proposal):
     excerpt: str = Field(
         description="Trecho copiado LITERALMENTE do critério com o resultado desta obrigação. "
@@ -64,6 +69,12 @@ class ObligationProposal(_Proposal):
     evidence: list[EvidenceProposal] = Field(default_factory=list)
     testability: Literal["total", "parcial", "impossivel", "indeterminada"]
     feasibility: Feasibility = "nao_determinada"
+    operational_needs: list[OperationalNeedProposal] = Field(
+        default_factory=list,
+        description="O que a execução precisa controlar (relógio, eventos, serviço externo, "
+        "infraestrutura, dados), com trecho literal do critério. Não diga se o ambiente tem "
+        "essa capacidade: isso não está na spec.",
+    )
     asynchronous: AsyncProposal | None = Field(
         default=None,
         description="Preencha só se a obrigação é de processo agendado, fila, integração ou "

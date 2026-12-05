@@ -218,4 +218,4 @@ def apply_reuse(
             "cause_groups": causes,
             "semantic_summary": summary,
         }
-    )
+    ).with_findings()

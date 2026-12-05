@@ -13,7 +13,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import partial
-from typing import Literal
+from typing import Literal, cast
 
 from sdqe.contracts import (
     AcceptanceCriterion,
@@ -28,7 +28,14 @@ from sdqe.contracts import (
     Severity,
     SpecDocument,
 )
-from sdqe.contracts.models import CriterionDecisionValue, Feasibility, Testability
+from sdqe.contracts.models import (
+    CriterionDecisionValue,
+    Feasibility,
+    OperationalNeed,
+    OperationalNeedKind,
+    OperationalProfile,
+    Testability,
+)
 from sdqe.intake.fontes import SourceRegistry
 from sdqe.intake.normalizacao import lost_reference
 from sdqe.semantica import texto
@@ -527,6 +534,44 @@ def _proposal_without_finding(ctx: _Ctx, d: _Draft) -> None:
 # ---------------------------------------------------------------- assíncrono (REQ-15)
 
 
+def _operational(ctx: _Ctx, d: _Draft, crit: AcceptanceCriterion) -> None:
+    """Necessidades operacionais da obrigação (REQ-23), separadas da testabilidade.
+
+    Léxico fixo sobre a condição comum e o trecho; a proposta da IA só entra com trecho
+    conferido no critério. Disponibilidade, execução manual e automação ficam
+    ``nao_determinada``: o SDQE não inventa capacidade do ambiente.
+    """
+    ob = d.ob
+    seen: set[tuple[str, str]] = set()
+    needs: list[OperationalNeed] = []
+    for part in (ob.condition_excerpt or "", ob.excerpt):
+        for kind, excerpt in texto.operational_needs(part):
+            if (kind, excerpt.casefold()) not in seen:
+                seen.add((kind, excerpt.casefold()))
+                needs.append(
+                    OperationalNeed(
+                        kind=cast("OperationalNeedKind", kind), excerpt=excerpt, origin="regra"
+                    )
+                )
+    for n in d.proposal.operational_needs if d.proposal else ():
+        span = texto.locate(crit.text, n.excerpt)
+        if span is None:
+            ctx.problem(
+                "trecho_nao_conferido",
+                crit.id,
+                f"Necessidade operacional {n.kind} citada com trecho que não está no critério: "
+                f"{n.excerpt!r}.",
+                ob.id,
+            )
+            continue
+        excerpt = crit.text[span[0] : span[1]]
+        if not any(x.kind == n.kind for x in needs) and (n.kind, excerpt.casefold()) not in seen:
+            seen.add((n.kind, excerpt.casefold()))
+            needs.append(OperationalNeed(kind=n.kind, excerpt=excerpt, origin="ia"))
+    if needs:
+        ob.operational = OperationalProfile(needs=needs)
+
+
 def _check_async(ctx: _Ctx, d: _Draft, crit: AcceptanceCriterion, req: Requirement) -> None:
     ob, p = d.ob, d.proposal
     spec_text = f"{req.description}\n{crit.text}"
@@ -864,6 +909,7 @@ def decide(
         for d in drafts:
             _proposal_without_finding(ctx, d)
             _check_async(ctx, d, crit, req)
+            _operational(ctx, d, crit)
         _check_conflicts(ctx, drafts, decompositions.get(crit.id))
         _textual_dependencies(ctx, crit, drafts, ct)
         if lost_references and crit.id in lost_references:

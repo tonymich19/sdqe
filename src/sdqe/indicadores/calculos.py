@@ -129,6 +129,14 @@ def specification_quality(run: Run, reg: Registry) -> Measurement:  # noqa: PLR0
         elif al.severity.value == "Warning":
             warnings.append(al.id)
             warning_ev.append(eid)
+    for f in rep.findings:
+        # Problema Critical do motor (conflito entre fontes, trecho fabricado) pesa como o
+        # alerta Critical: o canal não esconde o achado (DEF-ACH-001).
+        if f.origin == "problema" and f.severity == "Critical" and f.criterion_id:
+            eid = reg.evidence(aid, f"/{f.ref}")
+            m.items.append(Item(id=f.id, kind="alerta", state=f.severity, evidence=[eid]))
+            criticals.append(f.criterion_id)
+            critical_ev.append(eid)
     if criticals:
         m.reasons.append(reason("critical", "alerta Critical na spec", criticals, critical_ev))
     if global_ev:

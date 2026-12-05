@@ -753,6 +753,13 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
                 ref = al.prd_reference
                 where = f", linha {ref.line}" if ref.line else ""
                 lines.append(f'    PRD {ref.rule_id}{where}: "{ref.excerpt}"')
+        # Contrato canônico de achados: problema do motor com severidade Critical aparece como
+        # o alerta, com a origem dita (DEF-ACH-001).
+        for ach in a.findings:
+            if ach.origin == "problema" and ach.severity == "Critical":
+                lines.append(
+                    f"  [Critical] {ach.criterion_id} (problema {ach.code}): {ach.message}"
+                )
         if a.criterion_decisions:
             # 0.2.0 (SEM-005): a mensagem diz a situação real; "os demais seguem" só quando
             # algum critério segue.
@@ -935,6 +942,18 @@ def _quality_reasons(ctx: RunContext) -> list[GateReason]:
                 "critical_bloqueio", "analysis.json", a.blocked_criteria + a.blocked_requirements
             )
         )
+    if isinstance(a, AnalysisReport) and (
+        crit_problems := sorted(
+            {
+                f.criterion_id or f.id
+                for f in a.findings
+                if f.origin == "problema" and f.severity == "Critical"
+            }
+        )
+    ):
+        # Achado Critical que nasceu como problema (ex.: conflito entre fontes) é motivo
+        # próprio do gate: a diferença de canal não o esconde (DEF-ACH-001).
+        out.append(_reason("achado_critical", "analysis.json", crit_problems))
     if isinstance(a, AnalysisReport) and (held := sorted(generation_restrictions(a))):
         # Obrigação bloqueada ou pendente num critério liberado em parte: o gate não aprova
         # (na 0.1.3 o critério inteiro entrava em critical_bloqueio).

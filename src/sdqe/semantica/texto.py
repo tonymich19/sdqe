@@ -51,6 +51,20 @@ _WINDOW = re.compile(
     r"days?)\b",
     _I,
 )
+# Necessidades operacionais (REQ-23): o que a execução precisa controlar. Só a necessidade sai
+# do texto; se o ambiente tem a capacidade, a spec não diz.
+_CLOCK = re.compile(
+    r"\b(\d+([.,]\d+)?\s*(milissegundos?|segundos?|minutos?|horas?|dias?|semanas?|meses|"
+    r"m[êe]s|anos?|seconds?|minutes?|hours?|days?|weeks?|months?|years?)|expir\w*|vencid\w*|"
+    r"expires?|expired)\b",
+    _I,
+)
+_EXTERNAL = re.compile(
+    r"\b(fora do ar|indispon[íi]ve(l|is)|offline|sem conex[ãa]o|tempo esgotado|timeout|"
+    r"n[ãa]o responde\w*|falha (d[oa]|n[oa]) (servi[çc]o|servidor|gateway|integra[çc][ãa]o|"
+    r"provedor|api)\w*|is down|unavailable)\b",
+    _I,
+)
 _NUMBER = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)?(?![\w])")
 _QUOTED = re.compile(r"\"([^\"]+)\"|'([^']+)'|“([^”]+)”|‘([^’]+)’")
 _CODE = re.compile(r"\b[A-Z][A-Z0-9_]{2,}\b")
@@ -191,3 +205,17 @@ def coordinated_verb(text: str, start: int, end: int) -> bool:
     # "deve ser recusada e não gravada": o particípio herda o "deve ser" da mesma frase
     joined = re.search(r"(?:\s+e\s+|\s+and\s+|,\s*)$", before) is not None
     return joined and re.search(r"\b(ser|ficar|estar|be)\b", sentence, _I) is not None
+
+
+def operational_needs(text: str) -> list[tuple[str, str]]:
+    """(tipo, trecho literal) das necessidades operacionais escritas no texto (REQ-23)."""
+    out: list[tuple[str, str]] = []
+    for kind, rx in (
+        ("controle_de_relogio", _CLOCK),
+        ("controle_de_processo_externo", _EXTERNAL),
+        ("simulacao_de_eventos", _ASYNC),
+    ):
+        for m in rx.finditer(text):
+            if (kind, m.group(0)) not in out:
+                out.append((kind, m.group(0)))
+    return out

@@ -8,21 +8,27 @@
 4. Rodar os testes da etapa atual (hoje: `pytest tests/unit/test_obrigacoes.py tests/unit/test_dimensoes.py tests/unit/test_motor_testabilidade.py tests/unit/test_gate_obrigacoes.py tests/integration/test_ciclo_obrigacoes.py tests/unit/test_cobertura_obrigacoes.py tests/unit/test_compat_020.py`).
 5. Retomar a primeira atividade não concluída abaixo.
 
-## Onde parou (05/12/2026, ~00:55 UTC)
+## Onde parou (05/12/2026, ~02:30 UTC)
 
-- Branch `claude/project-thread-hogd83`, PR #7 em rascunho para `main` (sem merge).
-- M0–M6 concluídas (M6 sem a IA real: CLI do container sem login); M7 com as ferramentas prontas
-  (runner do Golden v2, métricas do benchmark), sem medição real (M1 salvo a adjudicação do Golden v2).
+- Branch `claude/project-thread-hogd83` (PR #7 rascunho, sem merge). Último commit: 92bf869.
+- Tony mandou em 05/12 01:14 UTC a adjudicação do Golden v2 como **proposta** e 7 causas raiz.
+  Registrado em DECISIONS.md (seção da adjudicação, HD-07 pendente, DV-01..DV-11, DEC-12),
+  SPECIFICATION REQ-22 (TAX-01..06), AC-200..215, matriz RC-01..07 e OBS-G2-NE-01..03.
+- Correções feitas e testadas (1149 testes, 93,75%): `semantica/motor.py` (0.2.0-m7.1),
+  `semantica/texto.py`, prompts da análise e da geração, `intake/normalizacao.parse_by_type`,
+  `intake/aplicacao.read_spec`, runner `golden_v2.py` (não funcional sem IA, resposta simulada
+  no contrato, `history`).
+- Rodada real dos 28 casos de desenvolvimento pedida ao Remote Control no Windows do Tony com
+  `scripts/golden_v2_detalhado.py` (saída em `C:\repository\sdqe-validacao-020\evidencias-ia-real\rodada-rc-0512`).
 
 ## Próxima ação concreta
 
-1. IA real pendente (AC-153, HIST-008, Golden e benchmark): precisa de um ambiente com o CLI
-   2.1.336 autenticado. Teste: `SDQE_LIVE=1 SDQE_LIVE_CLI=<prefixo>/node_modules/.bin/claude
-   pytest -m live tests/integration/test_live_cli.py`.
-2. M7 real: congelar entradas (`evidence/m7/congeladas.txt`), rodar `sdqe golden --com-ia`
-   (desenvolvimento) e `sdqe benchmark` na baseline 864b61b e na candidata; reservada uma vez
-   só, depois da adjudicação (HD-05). Pedido ao Tony em 05/12 ~00:35 UTC: onde rodar a IA real.
-3. M8: relatório final com GO/NO-GO (sem merge/tag/release).
+1. Transcrever a rodada real para `evidence/m7b/` e analisar sem mudar expectativas.
+2. Folha dos 9 casos que passaram na rodada de 00:45 (G2-006, 014, 016, 022, 023, 025, 031,
+   033, 039) com entrada, esperado, obtido e justificativa.
+3. Validação consolidada (BENCHMARK_PROTOCOL §8), congelamento em `evidence/m7b/congeladas.txt`.
+4. Pedido em lote ao Tony: HD-07 (adjudicação + DV-01..11 + aprovação das 13 reservadas).
+5. Só depois: reservada uma vez, benchmark, M8 com GO/NO-GO.
 
 ## Cuidados
 

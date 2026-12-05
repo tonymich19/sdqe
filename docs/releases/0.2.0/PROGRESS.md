@@ -198,3 +198,17 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 - Decisões HD-01..HD-06: **aprovadas** pelo Tony em 04/12 22:52 UTC (HUM-010..015).
 - Golden v2: adjudicação humana (HD-05).
 - Verificador em modo `--estrito` falha por desenho até o fim (testes planejados e P0 abertos).
+
+## 05/12/2026 — Adjudicação proposta e correção consolidada (M7b)
+
+- 01:14 UTC: Tony propõe a adjudicação (10 expectativas certas, 2 com o SDQE certo, 3 com outra
+  resposta, 4 não executados) e 7 causas raiz. Registrada como proposta (HD-07), sem HUM.
+- RC-06 (commit e37b2fc): dependências escritas no critério; 10 regressões (TDD, vermelho em
+  `evidence/m7b/tdd-vermelho-rc06.txt`).
+- RC-01..05 e RC-07 no motor e nos prompts (7bd328e); 18 regressões (vermelho em
+  `evidence/m7b/tdd-vermelho-rc.txt`).
+- Gherkin e caso manual analisáveis; checklist e G2-037 avaliados sem IA (ambos passam).
+- Golden com `history`; G2-004, 008, 017, 037, 040 na versão 2 (proposta).
+- `scripts/verificar.sh`: 1149 passaram, 2 pulados, 93,75%.
+- Rodada real dos casos de desenvolvimento enviada ao Windows do Tony (Remote Control).
+

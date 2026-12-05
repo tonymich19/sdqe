@@ -480,9 +480,10 @@ nenhum caso aprovado. Junto com HD-07..HD-09, fica pendente como HD-10.
 
 ### HD-10 — Confirmar as decisões consolidadas de 03:48 (aprovada: HUM-016, 05/12 04:00 UTC)
 
-Até a confirmação explícita: nenhum registro HUM, nenhum caso aprovado. As mudanças MUD-01..06
-**não foram implementadas**: a rodada 3 foi a última autorizada e a mensagem pede não iniciar
-uma quarta rodada automaticamente. Implementá-las depende de autorização explícita.
+Confirmada pelo Tony em 05/12 04:00 UTC (HUM-016), com autorização excepcional da rodada 4
+restrita a MUD-01..06. Implementadas com TDD em ca8b1c4 (DEC-15, REQ-28). Os 13 casos dev
+indicados na mensagem de 03:48 foram aprovados no Golden com registro HUM-016; os demais
+casos dev seguem `proposta_ia`/proposta e os 13 reservados seguem intactos e sem aprovação.
 
 - MUD-01 (DV-06): não forçar `indeterminada` em obrigação bloqueada por dependência.
 - MUD-02 (DV-07): `CONVERSAO_SUSPEITA` como causa potencial, preservando Critical independentes.
@@ -491,3 +492,38 @@ uma quarta rodada automaticamente. Implementá-las depende de autorização expl
 - MUD-04 (DV-01): qualificador retido não rebaixa obrigações independentes.
 - MUD-05 (DV-05): localizar a obrigação necessária de um alvo parcialmente liberado.
 - MUD-06 (DV-14): distinguir condição suficiente, necessária e necessária e suficiente.
+
+### DEC-15 — Rodada 4 excepcional (05/12, escolha de implementação)
+
+Autorizada pelo Tony em 05/12 04:00 UTC (HUM-016), restrita a MUD-01..06; sem quinta rodada
+automática. Motor `decision_rules_version` 0.2.0-m7.4.
+
+1. MUD-01: em `_dependencies`, só `resultado_esperado` troca total/parcial por indeterminada.
+2. MUD-02: `conversion_losses` preserva o Critical cujo termo é qualificador vago
+   (`_vague_qualifier`) e reescreve a mensagem da conversão como causa potencial.
+3. MUD-03: `_DETAIL_CATEGORIES` e `_demanded_literals` em `_check_proposal`; sigla só de
+   letras ("API") não conta como valor. Escolha: a categoria do item e a do trecho precisam
+   coincidir e o trecho precisa ter literal; sem literal, o detalhe segue dispensável.
+4. MUD-04: removido o rebaixamento em `_apply_alerts`. Teste antigo alterado por mudança de
+   regra (registrado): `test_causas_raiz_020.py::test_qualificador_vago_fora_do_trecho_fica_retido_e_o_resultado_segue`
+   passa a esperar `total` na obrigação independente (o critério continua parcial).
+5. MUD-05: `ObligationDependency.reference_excerpt`; `_reference_phrase`, `_content_words`
+   (palavras de 4+ letras, prefixo de 5, sem palavras temporais/dêiticas) e `_located`; o
+   estado do alvo passa a ser calculado por dependência.
+6. MUD-06: `texto.condition_kind`, `Obligation.condition_kind` (`ConditionKind`),
+   `test_generator.condition_restrictions` mesclado só na geração (o gate continua com
+   `generation_restrictions`) e um parágrafo novo no prompt de geração (o sha256 do prompt
+   muda; registrado no congelamento).
+7. Achado novo, sem correção (fora do escopo da rodada): OBS-GATE-01, o gate
+   `obrigacao_retida` usa todas as chaves de `generation_restrictions`, inclusive
+   `propriedade_atomica` e `execucao_condicionada`, que não são obrigação retida.
+8. O avaliador do Golden não mudou nesta rodada (16/16 mutações detectadas).
+
+### HD-11 — Pendências depois da rodada 4 (pendente)
+
+Para o Tony, sem decisão tomada por mim: (1) OBS-GATE-01, corrigir o gate `obrigacao_retida`
+para contar só obrigação bloqueada ou pendente (P2, conservador hoje); (2) o que da HD-07..HD-09
+não foi consolidado na HD-10 (adjudicação dos nove casos de 02:14 além do G2-014, DV-18 e os
+demais 20 casos dev ainda sem aprovação humana); (3) revisão das 13 reservadas (D-21). Sem
+quinta rodada automática.
+

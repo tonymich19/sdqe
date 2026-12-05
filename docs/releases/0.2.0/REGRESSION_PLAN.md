@@ -63,3 +63,15 @@ relacionada → matriz atualizada (seção 24 do prompt).
 12. `python scripts/mutacao_avaliador.py --comparar-com c3996f7`: 16/16; o avaliador de
     c3996f7 reprova a própria base, então as detecções dele não valem
     (`evidence/m7d/mutacao-avaliador.txt`).
+
+## 7. Rodada 4 (05/12/2026, DEC-15, HUM-016)
+
+13. Regressões novas: `tests/unit/test_rodada4.py` (AC-266..271, 27 testes). Começaram
+    vermelhas: 24 falhas antes da mudança (`evidence/m7e/tdd-vermelho-mud01-06.txt`); as 3
+    que já passavam fixam o comportamento que não podia mudar (resultado esperado fica
+    indeterminado, detalhe não escrito segue dispensável, parte não localizável fica pendente).
+14. Teste antigo alterado por mudança de regra (MUD-04): `test_causas_raiz_020.py::test_qualificador_vago_fora_do_trecho_fica_retido_e_o_resultado_segue`.
+15. `scripts/verificar.sh`: 1309 aprovados, 2 pulados, 94,09% (`evidence/m7e/verificar-rodada4.txt`).
+16. `python scripts/mutacao_avaliador.py --comparar-com 0b90477`: atual 16/16; avaliador
+    inalterado (`evidence/m7e/mutacao-avaliador.txt`, com a nota sobre a coluna de comparação).
+

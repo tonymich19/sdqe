@@ -38,6 +38,12 @@
 - **RSK-24** — Cenários atômicos associados pelo nome do teste: indica implementação, nunca
   validação; a cobertura fica parcial (DV-17).
 
+- **RSK-25** — Classificação do tipo de condição (MUD-06) e localização da parte usada do
+  alvo (MUD-05) por marcadores e palavras do texto: casos fora dos marcadores ficam sem tipo
+  ou pendentes (direção conservadora); o tipo orienta a geração, não decide liberação.
+- **RSK-26** — MUD-03 depende de a categoria do detalhe coincidir entre o item faltante e o
+  trecho; sem literal no trecho o detalhe continua dispensável.
+
 ## Limitações já aceitas (herdadas)
 
 - Isolamento não é absoluto; `restricted_env` não é sandbox (HUM-005).

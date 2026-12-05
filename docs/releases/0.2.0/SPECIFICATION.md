@@ -421,6 +421,41 @@ Origem: proposta do Tony para G2-016, G2-022 e reconciliação com G2-017 (HD-08
    `propriedade_nao_validada` e o critério fica `coberto_parcial` (extensão parcial): o SDQE
    não afirma cobertura integral oficial de propriedade atômica.
 
+
+## REQ-28 — Rodada 4 excepcional (autorizada pelo Tony em 05/12/2026 04:00 UTC, HUM-016)
+
+Restrita às mudanças MUD-01..MUD-06 da HD-10. Nenhuma funcionalidade nova; nenhuma regra por
+identificador do Golden.
+
+1. **MUD-01 (DV-06)**: obrigação bloqueada por dependência mantém a testabilidade semântica.
+   Só a dependência `resultado_esperado` (o resultado usa o do alvo) torna a obrigação
+   `indeterminada`; precondição, execução e obrigatória bloqueiam a decisão sem mudar a
+   testabilidade.
+2. **MUD-02 (DV-07)**: referência interna perdida é causa potencial, nunca origem
+   demonstrada. Critical de qualificador vago (juízo de valor ou medida ausente) não depende
+   da referência e continua Critical; os demais Critical de termo sem definição do critério
+   viram `CONVERSAO_SUSPEITA` com mensagem "Causa potencial ... origem não demonstrada".
+3. **MUD-03 (DV-08)**: detalhe técnico que o trecho (ou a condição) da obrigação escreve com
+   valor literal (código, número, texto entre aspas) na mesma categoria (código/status,
+   mensagem, log/evento, rota) é resultado esperado: deixa de faltar só se o resultado
+   esperado proposto contiver os literais (`detalhe_exigido_no_resultado`); senão continua
+   faltando (`detalhe_exigido_pela_spec`, testabilidade parcial). Detalhe que a spec não
+   escreve continua sem reduzir a testabilidade.
+4. **MUD-04 (DV-01)**: qualificador retido vira obrigação própria e bloqueada, sem rebaixar
+   as obrigações independentes; o motivo `qualificador_retido` fica nelas para rastreio e o
+   critério segue `liberado_parcialmente`/parcial pela agregação.
+5. **MUD-05 (DV-05)**: a dependência textual guarda o trecho que precede a referência
+   (`reference_excerpt`). Se as palavras de conteúdo dele localizam um subconjunto próprio das
+   obrigações não qualificadoras do alvo, vale o estado só delas (todas liberadas libera,
+   nenhuma bloqueia, mistura deixa pendente); se não localizam, o alvo parcialmente liberado
+   deixa pendente de revisão, como antes.
+6. **MUD-06 (DV-14)**: cada obrigação registra `condition_kind`: `necessaria_e_suficiente`
+   (os dois lados escritos: "se e somente se", "caso contrário", "fora do intervalo",
+   complemento recusado), `necessaria` ("somente/apenas/só ... se/quando/para") ou
+   `suficiente` (quando, se, ao, após, entre ... e, acima de); sem condição, None. A geração
+   recebe `tipo_de_condicao` por critério liberado e o prompt diz como testar cada tipo
+   (suficiente: nunca afirmar o complemento). O tipo não entra no gate de obrigação retida.
+
 ---
 
 ## Fora do escopo da 0.2.0 (aprovado em HUM-015)

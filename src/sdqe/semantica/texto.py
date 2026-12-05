@@ -56,6 +56,10 @@ _CODE = re.compile(r"\b[A-Z][A-Z0-9_]{2,}\b")
 
 Span = tuple[int, int]
 
+# RC-02: verbo coordenado a um verbo de obrigação já escrito ("deve exibir X e gravar Y").
+_COORDINATED = re.compile(r"(?:\s+e\s+|\s+and\s+|,\s*)((?:n[ãa]o\s+)?\w{3,}(?:ar|er|ir))$", _I)
+_NOT_VERBS = {"lugar", "mulher", "colher", "prazer", "poder", "dever", "familiar", "similar"}
+
 
 def norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
@@ -161,3 +165,23 @@ def literal_in(literal: str, corpus: str) -> bool:
     if _CODE.fullmatch(literal):
         return re.search(rf"\b{re.escape(literal)}\b", corpus) is not None
     return norm(literal).casefold() in norm(corpus).casefold()
+
+
+def coordinated_verb(text: str, start: int, end: int) -> bool:
+    """O trecho começa num infinitivo coordenado a um verbo de obrigação da mesma frase.
+
+    Aceita "gravar o registro" em "deve exibir a mensagem e gravar o registro": o verbo de
+    obrigação ("deve") vale para os dois. Não serve para cobrir partes sem dono (REQ-06.5).
+    """
+    first = re.match(r"\s*((?:n[ãa]o\s+)?\w+)", text[start:end], _I)
+    if first is None:
+        return False
+    word = first.group(1).split()[-1].casefold()
+    if word in _NOT_VERBS or not re.search(r"\w{2,}(ar|er|ir)$", word, _I):
+        return False
+    before = text[:start]
+    sentence = re.split(r"[.;:]", before)[-1]
+    return (
+        _MODAL.search(sentence) is not None
+        and _COORDINATED.search(before + first.group(1)) is not None
+    )

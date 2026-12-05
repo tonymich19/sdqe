@@ -59,7 +59,9 @@ def test_decisao_humana_reaproveitada_no_ciclo_seguinte(app_python: Path, fake_l
     assert "registrada" in capsys.readouterr().out
     second, llm = _analyze(app_python, fake_llm)
     crit = next(c for c in second.criterion_decisions if c.criterion_id == "CA-001")
-    assert crit.decision == "liberado"
+    # "adequado" é juízo de valor: a obrigação liberada pela pessoa continua com testabilidade
+    # "impossivel" (RC-03), então o critério não vira "liberado" integral.
+    assert crit.decision == "liberado_parcialmente"
     assert crit.decision_origin == "reaproveitada"
     assert "CA-001" not in second.blocked_criteria
     # Decisão de pessoa não volta para o revisor.

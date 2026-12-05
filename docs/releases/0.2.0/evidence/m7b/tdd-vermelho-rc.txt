@@ -1,0 +1,22 @@
+E       ImportError: cannot import name 'conversion_losses' from 'sdqe.semantica' (/home/user/sdqe/src/sdqe/semantica/__init__.py)
+
+tests/unit/test_causas_raiz_020.py:201: ImportError
+________________ test_tabela_presente_no_documento_nao_e_perda _________________
+
+    def test_tabela_presente_no_documento_nao_e_perda() -> None:
+>       from sdqe.semantica import conversion_losses
+E       ImportError: cannot import name 'conversion_losses' from 'sdqe.semantica' (/home/user/sdqe/src/sdqe/semantica/__init__.py)
+
+tests/unit/test_causas_raiz_020.py:217: ImportError
+=========================== short test summary info ============================
+FAILED tests/unit/test_causas_raiz_020.py::test_juizo_de_valor_sem_criterio_e_impossivel
+FAILED tests/unit/test_causas_raiz_020.py::test_resultado_ausente_e_impossivel
+FAILED tests/unit/test_causas_raiz_020.py::test_impossivel_prevalece_sobre_indeterminada
+FAILED tests/unit/test_causas_raiz_020.py::test_qualificador_vago_fora_do_trecho_fica_retido_e_o_resultado_segue
+FAILED tests/unit/test_causas_raiz_020.py::test_qualificador_dentro_do_trecho_bloqueia_so_essa_obrigacao
+FAILED tests/unit/test_causas_raiz_020.py::test_qualificador_retido_nao_conta_para_quem_depende_do_criterio
+FAILED tests/unit/test_causas_raiz_020.py::test_contradicao_bloqueia_sem_rebaixar_testabilidade
+FAILED tests/unit/test_causas_raiz_020.py::test_assincrono_sem_janela_libera_cenario_logico_com_viabilidade_nao_determinada
+FAILED tests/unit/test_causas_raiz_020.py::test_detalhe_de_implementacao_nao_reduz_testabilidade
+FAILED tests/unit/test_causas_raiz_020.py::test_referencia_interna_perdida_vira_pendencia_e_nao_defeito_da_spec
+FAILED tests/unit/test_causas_raiz_020.py::test_tabela_presente_no_documento_nao_e_perda

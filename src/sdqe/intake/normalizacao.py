@@ -123,6 +123,18 @@ def _generic_losses(lines: list[str], has_table: bool) -> list[SuspectedLoss]:
     return out
 
 
+def lost_reference(fragment: str, full_text: str) -> str | None:
+    """Motivo, se o trecho cita tabela ou definição interna que o documento não tem (RC-07)."""
+    lines = full_text.splitlines()
+    has_table = any(_TABLE_ROW.match(ln) for ln in lines)
+    losses = _generic_losses([fragment], has_table)
+    if not losses:
+        return None
+    if "definição" in losses[0].reason and any(_DEF_HEADING.match(ln) for ln in lines):
+        return None
+    return losses[0].reason
+
+
 def _rf_ca(text: str, lines: list[str], source_id: str, path: str, out: Normalized) -> None:
     doc = parse_text(text, path).document
     out.document = doc

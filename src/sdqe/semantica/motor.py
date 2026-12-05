@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Literal
 
 from sdqe.contracts import (
@@ -29,6 +30,7 @@ from sdqe.contracts import (
 )
 from sdqe.contracts.models import CriterionDecisionValue, Feasibility, Testability
 from sdqe.intake.fontes import SourceRegistry
+from sdqe.intake.normalizacao import lost_reference
 from sdqe.semantica import texto
 from sdqe.semantica.proposta import Decomposition, ObligationProposal
 
@@ -44,6 +46,50 @@ _CRITERION_PROBLEMS = {
     "marcador_logico_perdido",
 }
 _BOUNDARY_CODES = {"FRONTEIRA_ABERTA"}
+# RC-03: classe do termo de um Critical. Juízo de valor sem critério -> não existe resultado
+# esperado definido (impossível); medida, limite ou prazo ausente -> depende de informação que
+# ainda não está disponível (indeterminada). Listas genéricas, sem relação com nenhum projeto.
+_VALUE_JUDGMENT = re.compile(
+    r"\b(adequad\w*|adequate\w*|apropriad\w*|appropriate\w*|agrad[áa]ve\w*|pleasant\w*|"
+    r"intuitiv\w*|amig[áa]ve\w*|friendly|f[áa]ci\w*|easy|easily|bonit\w*|beautiful\w*|"
+    r"satisfat[óo]ri\w*|satisfactor\w*|razo[áa]ve\w*|reasonabl\w*|convenien\w*|"
+    r"suave\w*|smooth\w*|leg[íi]ve\w*|readable|bo[ma]s?\s+experi[êe]ncia)\b",
+    re.IGNORECASE,
+)
+_MISSING_MEASURE = re.compile(
+    r"\b(rapid\w*|r[áa]pid\w*|quick\w*|fast\w*|lent[oa]s?|lentamente|slow\w*|"
+    r"eficiente\w*|efficient\w*|tempo\s+h[áa]bil|timely|em\s+breve|prontamente|"
+    r"oportunamente|imediatamente|instant[âa]ne\w*)\b",
+    re.IGNORECASE,
+)
+_NO_RESULT_CODES = {"RESULTADO_AUSENTE"}
+# RC-01: o que falta é detalhe de implementação, não informação para decidir o resultado.
+_IMPLEMENTATION_DETAIL = re.compile(
+    r"\b(seletor\w*|selector\w*|endpoint\w*|rota\w*|route\w*|url\w*|tabela\s+do\s+banco|"
+    r"nome\s+da\s+tabela|tabela\s+de\s+banco|banco\s+de\s+dados|database|coluna\w*|"
+    r"c[óo]digo\s+interno|implementa[çc]\w*|implementation|texto\s+(exato\s+)?da\s+mensagem|"
+    r"mensagem\s+de\s+erro|texto\s+do\s+erro|error\s+(message|text)|id\s+do\s+elemento|"
+    r"nome\s+do\s+campo\s+no\s+banco|schema\s+do\s+banco|classe\s+css|css)\b",
+    re.IGNORECASE,
+)
+
+
+def critical_testability(alert: Alert, current: Testability) -> Testability:
+    """Testabilidade de uma obrigação atingida por Critical, pela taxonomia (RC-03)."""
+    if alert.code in _NO_RESULT_CODES:
+        return "impossivel"
+    term = alert.term or ""
+    if _VALUE_JUDGMENT.search(term):
+        return "impossivel"
+    if _MISSING_MEASURE.search(term):
+        return "indeterminada"
+    return current if current in {"impossivel", "indeterminada"} else "indeterminada"
+
+
+def _vague_qualifier(term: str) -> bool:
+    return bool(_VALUE_JUDGMENT.search(term) or _MISSING_MEASURE.search(term))
+
+
 # RC-06: referência a outro critério escrita no texto; remissão ("ver CA-001") é informativa.
 _CRITERION_REF = re.compile(r"\bCA-\d+\b")
 _REMISSION = re.compile(r"(?:\bver|\bveja|\bvide|\bcf\.|\bconsulte|\bsee)\s*$", re.IGNORECASE)
@@ -131,6 +177,7 @@ class _Draft:
     ob: Obligation
     proposal: ObligationProposal | None
     span: texto.Span
+    qualifier: bool = False  # qualificador vago retido (RC-02): não é estado de que outro dependa
 
 
 @dataclass
@@ -233,7 +280,9 @@ def _decompose(
                 oid,
             )
             continue
-        if not any(span[0] <= a < span[1] for a in ct.anchors):
+        if not any(span[0] <= a < span[1] for a in ct.anchors) and not texto.coordinated_verb(
+            text, span[0], span[1]
+        ):
             ctx.problem(
                 "obrigacao_sem_resultado",
                 crit.id,
@@ -326,6 +375,15 @@ def _check_proposal(ctx: _Ctx, d: _Draft, clarifying: str) -> None:
                 "Resultado esperado com valores que nenhuma fonte autorizada escreve: "
                 + ", ".join(missing),
             )
+    detail = [m for m in ob.missing_info if _IMPLEMENTATION_DETAIL.search(m)]
+    if detail:
+        # RC-01: falta de seletor, rota, tabela, código interno ou texto de erro não reduz a
+        # testabilidade semântica; vira observação para quem escreve o teste.
+        ob.missing_info = [m for m in ob.missing_info if m not in detail]
+        ob.observation += [f"detalhe de implementação em aberto: {m}" for m in detail]
+        _reason(ob, "detalhe_de_implementacao_nao_reduz")
+        if not ob.missing_info and ob.testability == "parcial":
+            ob.testability = "total"
     if ob.missing_info and ob.testability == "total":
         ob.testability = "parcial"
         _reason(ob, "classificacao_incoerente")
@@ -374,21 +432,72 @@ def _hits(alert: Alert, drafts: list[_Draft], ct: texto.CriterionText) -> list[_
     return hit or drafts
 
 
-def _apply_alerts(drafts: list[_Draft], alerts: Sequence[Alert], ct: texto.CriterionText) -> None:
+def _retained_qualifier(
+    alert: Alert, drafts: list[_Draft], ct: texto.CriterionText
+) -> texto.Span | None:
+    """RC-02: qualificador vago que a decomposição deixou fora de todos os trechos.
+
+    Só vale para Critical com termo de juízo de valor ou de medida ausente, escrito no
+    resultado (fora da condição comum), quando há obrigações propostas que não o contêm. Aí o
+    qualificador vira obrigação própria, bloqueada, e o resto segue com testabilidade parcial.
+    Qualquer outro termo (valor, referência, regra) continua atingindo todas as obrigações.
+    """
+    if alert.severity is not Severity.CRITICAL or alert.code == "CONTRADICAO" or not alert.term:
+        return None
+    if not _vague_qualifier(alert.term) or any(d.proposal is None for d in drafts):
+        return None
+    if any(alert.term.casefold() in d.ob.excerpt.casefold() for d in drafts):
+        return None
+    span = texto.locate(ct.text, alert.term)
+    if span is None or (ct.condition and span[0] < ct.condition[1]):
+        return None
+    return span
+
+
+def _block(ob: Obligation, alert: Alert, d: _Draft) -> None:
+    ob.decision = "bloqueado"
+    _reason(ob, "critical_atinge_obrigacao")
+    if alert.code == "CONTRADICAO":
+        return  # RC-04: cada lado é claro; a contradição bloqueia, não muda a testabilidade
+    if ob.testability in {"total", "parcial"} and d.proposal is not None:
+        _reason(ob, "classificacao_incoerente")
+    if ob.testability not in {"total", "parcial", "impossivel", "indeterminada"}:
+        return
+    new = critical_testability(alert, ob.testability)
+    if "testabilidade_pela_taxonomia" in ob.reasons and "impossivel" in (new, ob.testability):
+        new = "impossivel"  # vários Critical: o que não tem resultado definido prevalece
+    ob.testability = new
+    _reason(ob, "testabilidade_pela_taxonomia")
+
+
+def _apply_alerts(
+    drafts: list[_Draft],
+    alerts: Sequence[Alert],
+    ct: texto.CriterionText,
+    make: Callable[[str], Obligation],
+) -> None:
     for a in alerts:
-        for d in _hits(a, drafts, ct):
+        span = _retained_qualifier(a, drafts, ct)
+        if span is not None:
+            ob = make(ct.text[span[0] : span[1]])
+            ob.testability = critical_testability(a, "indeterminada")
+            _reason(ob, "qualificador_retido")
+            for d in drafts:
+                if not d.qualifier and d.ob.testability == "total":
+                    d.ob.testability = "parcial"
+                _reason(d.ob, "qualificador_retido")
+            drafts.append(_Draft(ob, None, span, qualifier=True))
+            targets = [drafts[-1]]
+        else:
+            targets = _hits(a, [d for d in drafts if not d.qualifier], ct)
+        for d in targets:
             ob = d.ob
             if ob.severity is None or _SEVERITY_ORDER[a.severity] < _SEVERITY_ORDER[ob.severity]:
                 ob.severity = a.severity
             if a.id and a.id not in ob.alert_ids:
                 ob.alert_ids.append(a.id)
             if a.severity is Severity.CRITICAL:
-                ob.decision = "bloqueado"
-                _reason(ob, "critical_atinge_obrigacao")
-                if ob.testability in {"total", "parcial"}:
-                    if d.proposal is not None:
-                        _reason(ob, "classificacao_incoerente")
-                    ob.testability = "indeterminada"
+                _block(ob, a, d)
             elif a.code in _BOUNDARY_CODES and ob.implicit and ob.testability != "indeterminada":
                 ob.testability = "parcial"
 
@@ -436,15 +545,17 @@ def _check_async(ctx: _Ctx, d: _Draft, crit: AcceptanceCriterion, req: Requireme
     else:
         return
     if missing:
-        if ob.decision == "liberado":
-            ob.decision = "bloqueado"
+        # RC-05: a testabilidade semântica não muda e o cenário lógico pode ser gerado; o que
+        # fica sem resposta é a viabilidade da execução automatizada (janela, gatilho).
+        ob.feasibility = "nao_determinada"
         _reason(ob, "assincrono_incompleto")
         ctx.problem(
             "assincrono_incompleto",
             ob.criterion_id,
             "Processo assíncrono: a spec não escreve "
             + " nem ".join(missing)
-            + ". O SDQE não inventa prazo, tolerância nem espera.",
+            + ". O cenário lógico pode ser gerado; a execução automatizada fica condicionada ao "
+            "ambiente. O SDQE não inventa prazo, tolerância, espera nem gatilho.",
             ob.id,
         )
 
@@ -518,6 +629,46 @@ def _textual_dependencies(
                 for x in current:
                     x.kind = "obrigatoria"
             _reason(d.ob, "dependencia_textual")
+
+
+# ---------------------------------------------------------------- integridade das fontes (RC-07)
+
+
+def conversion_losses(
+    doc: SpecDocument, full_text: str, alerts: Sequence[Alert]
+) -> tuple[list[Alert], dict[str, str]]:
+    """Critério que cita tabela ou definição interna ausente: provável perda na conversão.
+
+    A informação perdida não é atribuída ao documento original: os Critical de termo sem
+    definição desse critério viram aviso ``CONVERSAO_SUSPEITA`` (pedindo a fonte original) e o
+    critério fica pendente de revisão no motor. Contradição e resultado ausente não mudam.
+    Referência a um documento externo não fornecido ("tabela de campanhas") não é perda de
+    conversão: continua termo/referência sem definição (Critical).
+    """
+    lost: dict[str, str] = {}
+    for _, crit in doc.all_criteria():
+        why = lost_reference(crit.text, full_text)
+        if why is not None:
+            lost[crit.id] = why
+    out: list[Alert] = []
+    for a in alerts:
+        cid = a.location.criterion_id
+        lost_here = cid in lost and a.severity is Severity.CRITICAL
+        if not (lost_here and a.code == "TERMO_SEM_DEFINICAO"):
+            out.append(a)
+            continue
+        out.append(
+            a.model_copy(
+                update={
+                    "severity": Severity.WARNING,
+                    "code": "CONVERSAO_SUSPEITA",
+                    "message": f"Provável perda na conversão ({lost[cid or '']}): {a.message} "
+                    "É preciso recuperar a fonte original; o documento original não é "
+                    "considerado defeituoso por isso.",
+                }
+            )
+        )
+    return out, lost
 
 
 # ---------------------------------------------------------------- critério e dependências
@@ -627,7 +778,7 @@ def _dependencies(ctx: _Ctx, per_crit: _PerCrit) -> None:
     def target_state(cid: str) -> str:
         if criterion_decision(cid).decision in {"pendente_revisao", "nao_aplicavel"}:
             return "nenhuma"
-        obs = {d.ob.decision for d in per_crit[cid][2]}
+        obs = {d.ob.decision for d in per_crit[cid][2] if not d.qualifier}
         if obs == {"liberado"}:
             return "todas"
         return "algumas" if "liberado" in obs else "nenhuma"
@@ -649,6 +800,9 @@ def _dependencies(ctx: _Ctx, per_crit: _PerCrit) -> None:
                     if target == "nenhuma":
                         d.ob.decision = "bloqueado"
                         _reason(d.ob, f"bloqueado_por_dependencia:{dep.criterion_id}")
+                        if d.ob.testability in {"total", "parcial"}:
+                            # o resultado depende do que o alvo ainda não define (RC-03)
+                            d.ob.testability = "indeterminada"
                     else:
                         _pending(
                             ctx,
@@ -672,6 +826,7 @@ def decide(
     *,
     registry: SourceRegistry | None = None,
     semantic_ran: bool = True,
+    lost_references: Mapping[str, str] | None = None,
 ) -> Decisions:
     ctx = _Ctx(doc=doc, registry=registry, semantic_ran=semantic_ran, corpus=_spec_corpus(doc))
     clarifying = _clarifying_corpus(ctx)
@@ -696,12 +851,27 @@ def decide(
             _check_proposal(ctx, d, clarifying)
         mine = [a for a in alerts if a.location.criterion_id == crit.id]
         mine += [a for a in req_alerts if a.location.requirement_id == req.id]
-        _apply_alerts(drafts, mine, ct)
+        _apply_alerts(
+            drafts,
+            mine,
+            ct,
+            partial(_new_obligation, req, crit, ct, implicit=False, proposal=None),
+        )
         for d in drafts:
             _proposal_without_finding(ctx, d)
             _check_async(ctx, d, crit, req)
         _check_conflicts(ctx, drafts, decompositions.get(crit.id))
         _textual_dependencies(ctx, crit, drafts, ct)
+        if lost_references and crit.id in lost_references:
+            for d in drafts:
+                if d.ob.testability in {"total", "parcial"}:
+                    d.ob.testability = "indeterminada"
+                _pending(
+                    ctx,
+                    d,
+                    "perda_de_conversao",
+                    f"{lost_references[crit.id]}: recuperar a fonte original antes de liberar.",
+                )
         per_crit[crit.id] = (req, crit, drafts, unresolved, crit_problem)
 
     _dependencies(ctx, per_crit)

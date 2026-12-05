@@ -96,7 +96,9 @@ def test_chave_completa(tmp_path: Path, fake_llm) -> None:  # type: ignore[no-un
     assert aviso.decision_origin == "reaproveitada"
     assert aviso.reused_from == dec.id
     crit = next(c for c in out.criterion_decisions if c.criterion_id == "CA-001")
-    assert crit.decision == "liberado"
+    # "adequado" é juízo de valor: a obrigação liberada pela pessoa continua com testabilidade
+    # "impossivel" (RC-03), então o critério não vira "liberado" integral.
+    assert crit.decision == "liberado_parcialmente"
     assert crit.decision_origin == "reaproveitada"
     assert "CA-001" not in out.blocked_criteria
 

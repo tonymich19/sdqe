@@ -34,7 +34,8 @@ def _case(cid: str, split: str = "desenvolvimento", **expected: Any) -> dict[str
             {
                 "excerpt": "a tela deve ser agradável",
                 "decision": "bloqueado",
-                "testability": "indeterminada",
+                # juízo de valor sem critério: impossível pela taxonomia da RC-03 (05/12)
+                "testability": "impossivel",
             },
         ],
         "findings": [

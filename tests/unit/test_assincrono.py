@@ -1,4 +1,8 @@
-"""REQ-15: processo assíncrono sem janela não ganha prazo inventado (AC-130, AC-131)."""
+"""REQ-15: processo assíncrono sem janela não ganha prazo inventado (AC-130, AC-131).
+
+05/12 (RC-05, proposta da adjudicação): a falta de janela ou gatilho não bloqueia mais o
+cenário lógico; muda a viabilidade da execução para ``nao_determinada``. Antes: bloqueado.
+"""
 
 from __future__ import annotations
 
@@ -11,7 +15,8 @@ def test_sem_janela_gera_pergunta() -> None:
     doc = spec("Após o pagamento, o comprovante deve ser enviado por um processo agendado.")
     d = decide(doc, {}, [])
     (ob,) = d.obligations_of("CA-001")
-    assert ob.decision == "bloqueado"
+    assert ob.decision == "liberado"
+    assert ob.feasibility == "nao_determinada"
     assert "assincrono_incompleto" in ob.reasons
     (q,) = [p for p in d.problems if p.code == "assincrono_incompleto"]
     assert "janela" in q.message
@@ -27,7 +32,8 @@ def test_ia_declara_assincrono_sem_trecho_conferido() -> None:
     )
     d = decide(doc, {"CA-001": Decomposition(obligations=(ob,))}, [])
     (o,) = d.obligations_of("CA-001")
-    assert o.decision == "bloqueado"
+    assert o.decision == "liberado"
+    assert o.feasibility == "nao_determinada"
     assert "assincrono_incompleto" in o.reasons
 
 

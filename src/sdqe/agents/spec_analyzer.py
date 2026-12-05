@@ -58,7 +58,7 @@ from sdqe.semantica import (
     instrucao,
 )
 from sdqe.semantica.instrucao import instruction_lines
-from sdqe.semantica.motor import not_applicable_alerts
+from sdqe.semantica.motor import conversion_losses, not_applicable_alerts
 from sdqe.semantica.perguntas import build_questions
 from sdqe.spec.parser import ParseIssue, ParseResult
 
@@ -1209,6 +1209,7 @@ def analyze(
                     alerts += res[0]
                     errors += res[1]
                     comparison = "executada"
+    alerts, lost = conversion_losses(doc, parsed.text, alerts)  # RC-07
     alerts.sort(key=lambda a: (_ORDER[a.severity], a.location.line or 0, a.code))
     numbered = [a.model_copy(update={"id": f"AL-{i:03d}"}) for i, a in enumerate(alerts, 1)]
     decisions = decide(
@@ -1217,6 +1218,7 @@ def analyze(
         numbered,
         registry=registry,
         semantic_ran=semantic == "executada",
+        lost_references=lost,
     )
     blocked, blocked_criteria = _apply_decisions(doc, numbered, decisions)
     causes, questions, summary = build_questions(doc, numbered, decisions)

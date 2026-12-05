@@ -3,6 +3,8 @@
 from sdqe.semantica.motor import (
     DECISION_RULES_VERSION,
     Decisions,
+    conversion_losses,
+    critical_testability,
     decide,
     gate_message,
     not_applicable_marks,
@@ -27,6 +29,8 @@ __all__ = [
     "EvidenceProposal",
     "ObligationProposal",
     "SourceConflictProposal",
+    "conversion_losses",
+    "critical_testability",
     "decide",
     "gate_message",
     "not_applicable_marks",

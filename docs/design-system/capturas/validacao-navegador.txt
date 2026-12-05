@@ -1,5 +1,5 @@
 estados SDQE light: axe 0 violação(ões), requisições externas 0
-overview SDQE light: 95 campos e 29 estados conferidos, 2 gráficos, axe 0 violação(ões), requisições externas 0
+overview SDQE light: 95 campos e 29 estados conferidos, 5 gráficos, axe 0 violação(ões), requisições externas 0
 catálogo #overview light: aba ativa view-overview, 0 mensagem(ns) de console
 catálogo #components light: aba ativa view-components, 0 mensagem(ns) de console
 components light: axe 0 violação(ões)
@@ -7,7 +7,7 @@ catálogo #sdqe light: aba ativa view-sdqe, 0 mensagem(ns) de console
 catálogo #estados light: aba ativa view-estados, 0 mensagem(ns) de console
 overview AdminLTE light: 0 mensagem(ns) de console
 estados SDQE dark: axe 0 violação(ões), requisições externas 0
-overview SDQE dark: 95 campos e 29 estados conferidos, 2 gráficos, axe 0 violação(ões), requisições externas 0
+overview SDQE dark: 95 campos e 29 estados conferidos, 5 gráficos, axe 0 violação(ões), requisições externas 0
 catálogo #overview dark: aba ativa view-overview, 0 mensagem(ns) de console
 catálogo #components dark: aba ativa view-components, 0 mensagem(ns) de console
 components dark: axe 0 violação(ões)

@@ -168,9 +168,9 @@ gate, ele bloqueia a entrega. É o que o Advisory Mode resolve (seção 5).
   `docs/validacao-isolamento-cli.md`).
 - Segredos mascarados (`src/sdqe/redaction.py`); na 0.2.0, conteúdo do documento vai ao modelo
   como dado e tentativa de instrução vira achado (REQ-17).
-- Ressalvas: o manifest da `main` registra o valor configurado de `llm.model` ou
-  `padrao_da_conta` (`contracts/models.py:633`), não o modelo efetivo; o PR #7 registra o modelo
-  efetivo. A validação de OAuth corporativo/SSO (V8 em `docs/roteiro-validacao-corporativa.md`)
+- O manifest registra o modelo pedido (`model_requested`) e os modelos que efetivamente
+  responderam (`models_effective`), com tokens e custo (`contracts/models.py:632-635`).
+- Ressalva: a validação de OAuth corporativo/SSO (V8 em `docs/roteiro-validacao-corporativa.md`)
   ainda não foi feita.
 
 ### Artigo XI — Evolução contínua · Cumpre por processo
@@ -207,7 +207,7 @@ cobertura de 90% (HUM-007), reuso só de decisão humana (HUM-011) e regras do d
 - **S-3 (Art. I):** definir "independente" como sessão isolada, sem acesso ao raciocínio de quem
   implementou e com resultado esperado tirado só da spec, sem exigir modelo diferente (HUM-013).
 - **S-4 (Art. X):** citar as decisões que já concretizam o artigo (HUM-005 e a validação de
-  isolamento) e trocar "modelos utilizados" por "modelos efetivamente utilizados".
+  isolamento) e escrever "modelos efetivamente utilizados", como o manifest já registra.
 - **S-5 (seção 3):** a mensagem não trouxe o diagrama da visão arquitetural; o arquivo
   `ROADMAP.md` deixa a seção com o texto e uma nota. O README tem `docs/assets/architecture.svg`
   (arquitetura atual, não a futura).
@@ -237,7 +237,12 @@ cobertura de 90% (HUM-007), reuso só de decisão humana (HUM-011) e regras do d
   `continue-on-error: true` e publicar `.sdqe/runs/` como artefato. O resultado e os motivos
   (`critical_bloqueio`, `etapa_incompleta`…) continuam visíveis, e a entrega não é bloqueada.
 
-### Recomendação
+### Decisão
+
+**Tony escolheu em 05/12/2026 18:20 UTC: Advisory Mode pelo CI, sem mexer no núcleo.** Modelo de
+workflow e validação em `MODO-CONSULTIVO.md` e `exemplos/ci/sdqe-consultivo.yml`.
+
+### Recomendação (como foi apresentada)
 
 **Seguir o Advisory Mode para o hackathon, sem mexer no núcleo, e deixar o Human Override para
 logo depois do evento, sobre o `decidir` da 0.2.0.**

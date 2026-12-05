@@ -450,3 +450,39 @@ congelamento. Motor `decision_rules_version` 0.2.0-m7.3.
    critério com obrigação atômica liberada fica `coberto_parcial` (DV-17).
 7. Golden `2026-12-05.v4-proposta`: G2-007 v2, G2-019 v2, G2-020 v2 (propostas, com
    histórico). Os 13 reservados não foram lidos nem alterados (hash conferido).
+
+## Decisões consolidadas propostas (05/12/2026 03:48 UTC)
+
+Mensagem do Tony em 05/12 03:48 UTC, "proposta técnica consolidada": **nenhum registro HUM**,
+nenhum caso aprovado. Junto com HD-07..HD-09, fica pendente como HD-10.
+
+| Item | Direção proposta | Efeito |
+| --- | --- | --- |
+| DV-02 | G2-008: geração verificável liberada; prazo bloqueado, indeterminado; nenhum prazo inventado | expectativa v2 já está assim |
+| DV-03 | G2-017: `assincrono_incompleto` Warning aceito; testabilidade, viabilidade, cobertura possível e demonstrada separadas | expectativa v3 já está assim |
+| DV-04 | G2-009: as duas regras bloqueadas, testabilidade individual total; conflito para pessoa; sem reescrever | limitação documentada |
+| DV-05 | dependência não localizável → `pendente_revisao`; localizável → só a obrigação necessária | motor já faz a primeira parte; localização fina **não implementada** (MUD-05) |
+| DV-06 | **revisar**: dependência bloqueada não muda a testabilidade semântica; indeterminada só se impedir determinar o resultado | **exige código** (MUD-01) |
+| DV-07 | **revisar**: referência perdida é causa potencial; não converter todo Critical; não afirmar perda sem origem demonstrada | **exige código** (MUD-02) |
+| DV-08 | detalhe técnico ausente não reduz; detalhe exigido pela spec (ex.: HTTP 422) é resultado esperado; lista fixa não basta | **exige código** (MUD-03) |
+| DV-09 | checklist sem critério: não aplicável à geração funcional; análise de processo não implementada | já registrado (DV-09) |
+| DV-10 | um requisito por cenário Gherkin e um critério por resultado; preservar Given/When/Background, Outline/Examples, parâmetros, Then/And, atomicidade | REQ-27.2 cobre Examples e parâmetros |
+| DV-11 | placar só com aprovação humana; reservada inacessível ao agente antes do congelamento | já em vigor |
+| DV-01/12/13 | G2-007 v3 (três obrigações sem sobreposição); G2-019 v3 (nome total; sessão e painel como precondições); G2-020 confirmado; G2-040 indeterminada | expectativas revisadas com histórico; o motor ainda rebaixa a parcial as obrigações do critério com qualificador retido (**exige código**, MUD-04) |
+| DV-14 | G2-014 inclusivo; G2-042, 043, 045 aprovar; G2-044 justificativa corrigida; G2-046 corrigido (interior verificável, extremos e fora do intervalo pedem esclarecimento) | G2-044 v2 e G2-046 v2 com histórico; regressões de condição suficiente × necessária × necessária e suficiente **exigem código** (MUD-06) |
+| DV-15, DV-16, DV-17, D-19, D-21 | confirmar | já implementados (REQ-23, REQ-24, REQ-27) |
+| D-20 | rodada 3 como terceira e última | já executada (DEC-14) |
+
+### HD-10 — Confirmar as decisões consolidadas de 03:48 (pendente)
+
+Até a confirmação explícita: nenhum registro HUM, nenhum caso aprovado. As mudanças MUD-01..06
+**não foram implementadas**: a rodada 3 foi a última autorizada e a mensagem pede não iniciar
+uma quarta rodada automaticamente. Implementá-las depende de autorização explícita.
+
+- MUD-01 (DV-06): não forçar `indeterminada` em obrigação bloqueada por dependência.
+- MUD-02 (DV-07): `CONVERSAO_SUSPEITA` como causa potencial, preservando Critical independentes.
+- MUD-03 (DV-08): detalhe técnico exigido pela spec entra no resultado esperado; decisão não
+  baseada só em lista de palavras.
+- MUD-04 (DV-01): qualificador retido não rebaixa obrigações independentes.
+- MUD-05 (DV-05): localizar a obrigação necessária de um alvo parcialmente liberado.
+- MUD-06 (DV-14): distinguir condição suficiente, necessária e necessária e suficiente.

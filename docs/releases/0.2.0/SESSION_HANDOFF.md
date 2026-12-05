@@ -8,24 +8,19 @@
 4. Rodar os testes da etapa atual (hoje: `pytest tests/unit/test_obrigacoes.py tests/unit/test_dimensoes.py tests/unit/test_motor_testabilidade.py tests/unit/test_gate_obrigacoes.py tests/integration/test_ciclo_obrigacoes.py tests/unit/test_cobertura_obrigacoes.py tests/unit/test_compat_020.py`).
 5. Retomar a primeira atividade não concluída abaixo.
 
-## Onde parou (05/12/2026, ~03:40 UTC)
+## Onde parou (05/12/2026, ~04:10 UTC)
 
-- Branch `claude/project-thread-hogd83` (PR #7 rascunho, sem merge). Rodada 3 excepcional
-  autorizada pelo Tony em 05/12 03:01 UTC (exceção ao §29; DEC-14) implementada e congelada
-  (`evidence/m7d/congeladas.txt`).
-- Adjudicações de 01:14, 02:14 e 03:01 UTC registradas só como proposta (HD-07, HD-08, HD-09).
-  Nada aprovado; placar 0/0. Reservada registrada por hash (`evidence/m7d/reservada-registro.txt`)
-  sem leitura do conteúdo.
-- Rodada real dos casos de desenvolvimento sobre a candidata congelada pedida ao Windows do Tony
-  (saída em `C:\repository\sdqe-validacao-020\evidencias-ia-real\rodada3-0512`).
+- Rodada 3 (DEC-14) feita, congelada em 0b90477 e medida na IA real: 24/9/0 em 33.
+- Decisões de 01:14, 02:14, 03:01 e 03:48 UTC registradas só como proposta (HD-07..HD-10).
+  Golden `2026-12-05.v5-proposta`; expectativas novas ainda não medidas na IA real.
+- MUD-01..06 (DECISIONS.md) exigem código e autorização de nova rodada.
+- `FINAL_REPORT.md`: NO-GO consolidado. Reservada não executada (sem referência aprovada).
 
 ## Próxima ação concreta
 
-1. Transcrever a rodada para `evidence/m7d/` sem mudar código nem expectativa (não há rodada 4).
-2. Verificar os gates de desenvolvimento (`BENCHMARK_PROTOCOL.md` §10). Se falharem: NO-GO, sem
-   rodar a reservada.
-3. Só se passarem: reservada uma vez (resultado indicativo sem referência humana, D-21),
-   benchmark e `FINAL_REPORT.md` com GO/NO-GO.
+Esperar o Tony: (1) confirmação explícita de HD-07..HD-10 (só então registrar HUM); (2) se ele
+autorizar, rodada 4 restrita a MUD-01..06, congelar, rodada real; (3) revisão humana das 13
+reservadas sem mostrar ao Claude; (4) só então a reservada uma vez e o benchmark.
 
 ## Cuidados
 

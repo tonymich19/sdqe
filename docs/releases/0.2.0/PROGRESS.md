@@ -235,4 +235,8 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
     sintéticas; Golden v4 proposto (G2-007, 019, 020 com histórico).
   - `scripts/verificar.sh`: 1282 aprovados, 2 pulados, 94,02% (`evidence/m7d/verificar-rodada3.txt`).
   - Regras do motor 0.2.0-m7.3; congelamento em `evidence/m7d/congeladas.txt`.
+- ~03:50 UTC: rodada 3 real em 0b90477: 24/9/0, isolada (`evidence/m7d/ia-real-rodada3-2026-12-05.md`);
+  FINAL_REPORT provisório NO-GO; reservada não executada.
+- 03:48 UTC: decisões consolidadas propostas pelo Tony (HD-10): G2-007 v3, G2-019 v3, G2-044 v2,
+  G2-046 v2 com histórico; MUD-01..06 registradas, sem código (não há rodada 4). NO-GO consolidado.
 

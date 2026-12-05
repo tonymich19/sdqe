@@ -1,4 +1,4 @@
-# SDQE 0.2.0 — Relatório final (M8, versão provisória de 05/12/2026)
+# SDQE 0.2.0 — Relatório final (M8, NO-GO consolidado em 05/12/2026)
 
 **Recomendação: NO-GO.** O motivo não é um defeito aberto conhecido no código: é a falta das
 aprovações humanas (HD-07, HD-08, HD-09) e da referência humana do conjunto reservado (D-21),
@@ -80,7 +80,7 @@ cenários atômicos só "implementados", nunca "validados"; OBS-R3-01..04 da rod
 investigação (não há rodada 4).
 
 ## 18. Aprovações humanas pendentes
-HD-07, HD-08, HD-09 (adjudicações de 01:14, 02:14 e 03:01 UTC; DV-01..DV-17; D-19; G2-007, 019,
+HD-07, HD-08, HD-09, HD-10 (adjudicações de 01:14, 02:14 e 03:01 UTC; DV-01..DV-17; D-19; G2-007, 019,
 020 v2; G2-042..046). Revisão humana das 13 expectativas reservadas, que foram propostas pelo
 Claude no M1 (`evidence/m7d/reservada-registro.txt`).
 
@@ -88,6 +88,13 @@ Claude no M1 (`evidence/m7d/reservada-registro.txt`).
 Ver `docs/` e o PR #7 (rascunho); CHANGELOG da versão não foi publicado (não há release).
 
 ## 20. Recomendação
+
+Decisões consolidadas de 03:48 UTC registradas como proposta (HD-10); expectativas G2-007 v3,
+G2-019 v3, G2-044 v2 e G2-046 v2 revisadas com histórico (dataset `2026-12-05.v5-proposta`) e
+não medidas de novo. MUD-01..06 (DV-01, 05, 06, 07, 08, 14) exigem código e não foram feitas:
+não há rodada 4 sem autorização. A reservada não tem referência aprovada por pessoa, então não
+foi executada.
+
 **NO-GO** até: (1) confirmação humana de HD-07..HD-09; (2) revisão humana das expectativas
 reservadas, sem mostrar o conteúdo ao agente; (3) uma execução única da reservada sobre a
 candidata congelada 0b90477; (4) benchmark com a referência humana. Se a reservada não atingir

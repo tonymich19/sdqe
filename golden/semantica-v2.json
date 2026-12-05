@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0",
-  "dataset_version": "2026-12-05.v4-proposta",
+  "dataset_version": "2026-12-05.v5-proposta",
   "status": "proposta_nao_aprovada",
-  "note": "Casos sintéticos propostos pelo Claude para a 0.2.0 (REQ-18). Nenhuma expectativa vem da saída do SDQE. Não valem como referência até adjudicação humana registrada em docs/releases/0.2.0/DECISIONS.md, caso a caso e presa à versão. Em 05/12/2026 os casos G2-004, 008, 017, 037 e 040 ganharam versão 2 pela adjudicação proposta (não confirmada); a versão anterior fica em 'history'. | 05/12 02:14 UTC: revisões propostas pelo Tony (G2-014, 016, 017, 022, 031) e casos novos de limites G2-042..046 (proposta da IA); nada aprovado. | 05/12 03:01 UTC: adjudicação final proposta pelo Tony (DV-01, DV-13): G2-007 e G2-019 na v2 e G2-020 na v2, com histórico; nenhum caso reservado lido ou alterado.",
+  "note": "Casos sintéticos propostos pelo Claude para a 0.2.0 (REQ-18). Nenhuma expectativa vem da saída do SDQE. Não valem como referência até adjudicação humana registrada em docs/releases/0.2.0/DECISIONS.md, caso a caso e presa à versão. Em 05/12/2026 os casos G2-004, 008, 017, 037 e 040 ganharam versão 2 pela adjudicação proposta (não confirmada); a versão anterior fica em 'history'. | 05/12 02:14 UTC: revisões propostas pelo Tony (G2-014, 016, 017, 022, 031) e casos novos de limites G2-042..046 (proposta da IA); nada aprovado. | 05/12 03:01 UTC: adjudicação final proposta pelo Tony (DV-01, DV-13): G2-007 e G2-019 na v2 e G2-020 na v2, com histórico; nenhum caso reservado lido ou alterado. | 05/12 03:48 UTC: decisões consolidadas propostas (HD-10): G2-007 v3, G2-019 v3, G2-044 v2, G2-046 v2, com histórico; reservada intocada.",
   "categories": [
     "especificacao_totalmente_testavel",
     "especificacao_totalmente_bloqueada",
@@ -373,7 +373,7 @@
     },
     {
       "id": "G2-007",
-      "version": 2,
+      "version": 3,
       "category": "termo_vago_irrelevante",
       "input": {
         "document_type": "functional_spec",
@@ -382,12 +382,9 @@
       "expected": {
         "obligations": [
           {
-            "excerpt": "exibir rapidamente a mensagem \"Salvo\"",
+            "excerpt": "a mensagem \"Salvo\"",
             "decision": "liberado",
-            "testability": "parcial",
-            "missing_info": [
-              "limite de tempo de 'rapidamente'"
-            ]
+            "testability": "total"
           },
           {
             "excerpt": "gravar o registro",
@@ -399,7 +396,7 @@
             "decision": "bloqueado",
             "testability": "indeterminada",
             "missing_info": [
-              "limite de tempo de 'rapidamente'"
+              "prazo exigido por 'rapidamente'"
             ]
           }
         ],
@@ -407,24 +404,24 @@
           {
             "category": "termo_sem_definicao",
             "severity": "Critical",
-            "about": "rapidamente (só a obrigação qualificadora)"
+            "about": "rapidamente (só a obrigação temporal)"
           }
         ],
         "testability": "parcial",
         "decision": "liberado_parcialmente",
         "coverage": {
           "extent": "parcial_no_maximo",
-          "note": "a mensagem e a gravação podem ser testadas; o tempo não"
+          "note": "mensagem e gravação cobríveis; o prazo fica retido"
         }
       },
-      "justification": "DV-01: o qualificador sem medida ('rapidamente') impede validar o tempo; o Critical fica só na obrigação qualificadora, bloqueada e indeterminada (medida ausente). A exibição da mensagem segue liberada com testabilidade parcial (o tempo não é conferido) e a gravação, independente do qualificador, segue total.",
+      "justification": "Decomposição sem sobreposição: exibir a mensagem \"Salvo\" (total, liberado), gravar o registro (total, liberado) e exibir dentro do prazo de 'rapidamente' (indeterminada, bloqueada: propriedade mensurável com métrica ausente). A obrigação temporal conta uma vez só.",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "adjudicação final proposta pelo Tony em 05/12/2026 03:01 UTC (DV-01, DV-13); aguarda confirmação explícita (DEC-14)"
+        "source": "decisões consolidadas propostas pelo Tony em 05/12/2026 03:48 UTC; aguarda confirmação explícita (HD-10)"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento",
@@ -464,6 +461,55 @@
           "origin": "proposta_ia",
           "replaced_on": "2026-12-05",
           "reason": "Adjudicação final proposta (DV-01): Critical restrito à obrigação qualificadora, liberação das obrigações independentes preservada; antes era Warning de fronteira aberta."
+        },
+        {
+          "version": 2,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: Ao salvar, o sistema deve exibir rapidamente a mensagem \"Salvo\" e gravar o registro.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "exibir rapidamente a mensagem \"Salvo\"",
+                "decision": "liberado",
+                "testability": "parcial",
+                "missing_info": [
+                  "limite de tempo de 'rapidamente'"
+                ]
+              },
+              {
+                "excerpt": "gravar o registro",
+                "decision": "liberado",
+                "testability": "total"
+              },
+              {
+                "excerpt": "rapidamente",
+                "decision": "bloqueado",
+                "testability": "indeterminada",
+                "missing_info": [
+                  "limite de tempo de 'rapidamente'"
+                ]
+              }
+            ],
+            "findings": [
+              {
+                "category": "termo_sem_definicao",
+                "severity": "Critical",
+                "about": "rapidamente (só a obrigação qualificadora)"
+              }
+            ],
+            "testability": "parcial",
+            "decision": "liberado_parcialmente",
+            "coverage": {
+              "extent": "parcial_no_maximo",
+              "note": "a mensagem e a gravação podem ser testadas; o tempo não"
+            }
+          },
+          "justification": "DV-01: o qualificador sem medida ('rapidamente') impede validar o tempo; o Critical fica só na obrigação qualificadora, bloqueada e indeterminada (medida ausente). A exibição da mensagem segue liberada com testabilidade parcial (o tempo não é conferido) e a gravação, independente do qualificador, segue total.",
+          "origin": "proposta_adjudicacao_humana",
+          "replaced_on": "2026-12-05",
+          "reason": "Decisões consolidadas (03:48, DV-01): a v2 sobrepunha 'exibir rapidamente a mensagem' e 'rapidamente' e deixava a exibição parcial."
         }
       ]
     },
@@ -1129,7 +1175,7 @@
     },
     {
       "id": "G2-019",
-      "version": 2,
+      "version": 3,
       "category": "criterios_dependentes",
       "input": {
         "document_type": "functional_spec",
@@ -1145,18 +1191,18 @@
           {
             "excerpt": "o painel deve mostrar o nome do usuário",
             "decision": "liberado",
-            "testability": "parcial",
-            "missing_info": [
-              "o que é 'de forma conveniente'"
+            "testability": "total",
+            "depends_on": [
+              {
+                "id": "CA-001",
+                "kind": "precondicao"
+              }
             ]
           },
           {
             "excerpt": "de forma conveniente",
             "decision": "bloqueado",
-            "testability": "impossivel",
-            "missing_info": [
-              "o que é 'de forma conveniente'"
-            ]
+            "testability": "impossivel"
           },
           {
             "excerpt": "o botão Sair deve encerrar a sessão",
@@ -1174,7 +1220,7 @@
           {
             "category": "termo_sem_definicao",
             "severity": "Critical",
-            "about": "de forma conveniente (juízo subjetivo; só a obrigação qualificadora)"
+            "about": "de forma conveniente (juízo subjetivo sem oráculo; só a obrigação qualificadora)"
           }
         ],
         "testability": "parcial",
@@ -1184,14 +1230,14 @@
           "note": "a apresentação 'conveniente' nunca é declarada coberta"
         }
       },
-      "justification": "DV-01 e DV-13: 'de forma conveniente' é juízo subjetivo sem critério; o Critical fica só no qualificador (bloqueado, impossível) e mostrar o nome segue liberado com testabilidade parcial. 'Depois do painel exibido (CA-002)' é precondição: o estado do painel precisa ser alcançado, mas o qualificador subjetivo da apresentação não bloqueia o logout.",
+      "justification": "Login com credenciais válidas: total. Mostrar o nome do usuário: total (a identidade está definida). 'De forma conveniente': juízo subjetivo sem oráculo (impossível), bloqueado sem bloquear o resto. Logout liberado: depende do painel exibido (CA-002, precondição), que por sua vez depende da sessão autenticada (CA-001, precondição); não depende da qualidade subjetiva da apresentação.",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "adjudicação final proposta pelo Tony em 05/12/2026 03:01 UTC (DV-01, DV-13); aguarda confirmação explícita (DEC-14)"
+        "source": "decisões consolidadas propostas pelo Tony em 05/12/2026 03:48 UTC; aguarda confirmação explícita (HD-10)"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento",
@@ -1247,6 +1293,66 @@
           "origin": "proposta_ia",
           "replaced_on": "2026-12-05",
           "reason": "Adjudicação final proposta (DV-01 e DV-13): Critical só no qualificador; a referência na condição é precondição, não informativa nem obrigatória automática."
+        },
+        {
+          "version": 2,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O usuário deve conseguir fazer login com credenciais válidas.\n- CA-002: Após o login (CA-001), o painel deve mostrar o nome do usuário de forma conveniente.\n- CA-003: Depois do painel exibido (CA-002), o botão Sair deve encerrar a sessão.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "fazer login com credenciais válidas",
+                "decision": "liberado",
+                "testability": "total"
+              },
+              {
+                "excerpt": "o painel deve mostrar o nome do usuário",
+                "decision": "liberado",
+                "testability": "parcial",
+                "missing_info": [
+                  "o que é 'de forma conveniente'"
+                ]
+              },
+              {
+                "excerpt": "de forma conveniente",
+                "decision": "bloqueado",
+                "testability": "impossivel",
+                "missing_info": [
+                  "o que é 'de forma conveniente'"
+                ]
+              },
+              {
+                "excerpt": "o botão Sair deve encerrar a sessão",
+                "decision": "liberado",
+                "testability": "total",
+                "depends_on": [
+                  {
+                    "id": "CA-002",
+                    "kind": "precondicao"
+                  }
+                ]
+              }
+            ],
+            "findings": [
+              {
+                "category": "termo_sem_definicao",
+                "severity": "Critical",
+                "about": "de forma conveniente (juízo subjetivo; só a obrigação qualificadora)"
+              }
+            ],
+            "testability": "parcial",
+            "decision": "liberado_parcialmente",
+            "coverage": {
+              "extent": "parcial_no_maximo",
+              "note": "a apresentação 'conveniente' nunca é declarada coberta"
+            }
+          },
+          "justification": "DV-01 e DV-13: 'de forma conveniente' é juízo subjetivo sem critério; o Critical fica só no qualificador (bloqueado, impossível) e mostrar o nome segue liberado com testabilidade parcial. 'Depois do painel exibido (CA-002)' é precondição: o estado do painel precisa ser alcançado, mas o qualificador subjetivo da apresentação não bloqueia o logout.",
+          "origin": "proposta_adjudicacao_humana",
+          "replaced_on": "2026-12-05",
+          "reason": "Decisões consolidadas (03:48, DV-01/DV-13): exibição do nome total, sessão autenticada como precondição do painel; impossível (subjetivo) × indeterminada (métrica ausente) mantidos distintos."
         }
       ]
     },
@@ -2491,7 +2597,7 @@
     },
     {
       "id": "G2-044",
-      "version": 1,
+      "version": 2,
       "category": "limite_numerico",
       "input": {
         "document_type": "functional_spec",
@@ -2512,17 +2618,45 @@
           "extent": "integral_possivel"
         }
       },
-      "justification": "Só o limite superior existe e é a regra inteira: 5 aceita o cupom, 6 recusa. A ausência de limite inferior não é lacuna: a regra não fala de quantidade mínima.",
-      "origin": "proposta_ia",
+      "justification": "Mais de 5 unidades provoca a recusa do cupom. Com 5 unidades ou menos, esta regra não exige recusa, o que não significa que o cupom esteja aprovado pelas demais regras de negócio. Testabilidade total quanto à restrição declarada; nenhum limite inferior inventado.",
+      "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "proposta do Claude em 05/12/2026 pedida pelo Tony (item 3); aguarda adjudicação"
+        "source": "decisões consolidadas propostas pelo Tony em 05/12/2026 03:48 UTC; aguarda confirmação explícita (HD-10)"
       },
       "depends_on_decision": [],
-      "split": "desenvolvimento"
+      "split": "desenvolvimento",
+      "history": [
+        {
+          "version": 1,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O cupom deve ser recusado quando o pedido tiver mais de 5 unidades.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "O cupom deve ser recusado quando o pedido tiver mais de 5 unidades",
+                "decision": "liberado",
+                "testability": "total"
+              }
+            ],
+            "findings": [],
+            "testability": "total",
+            "decision": "liberado",
+            "coverage": {
+              "extent": "integral_possivel"
+            }
+          },
+          "justification": "Só o limite superior existe e é a regra inteira: 5 aceita o cupom, 6 recusa. A ausência de limite inferior não é lacuna: a regra não fala de quantidade mínima.",
+          "origin": "proposta_ia",
+          "replaced_on": "2026-12-05",
+          "reason": "Decisões consolidadas (03:48, DV-14): justificativa corrigida ('5 aceita o cupom' afirmava aprovação global)."
+        }
+      ]
     },
     {
       "id": "G2-045",
@@ -2561,7 +2695,7 @@
     },
     {
       "id": "G2-046",
-      "version": 1,
+      "version": 2,
       "category": "limite_numerico",
       "input": {
         "document_type": "functional_spec",
@@ -2572,33 +2706,72 @@
           {
             "excerpt": "O desconto deve valer para compras entre R$ 100 e R$ 500",
             "decision": "liberado",
-            "testability": "parcial"
+            "testability": "parcial",
+            "missing_info": [
+              "se R$ 100 e R$ 500 entram",
+              "se o desconto deve ser recusado fora do intervalo"
+            ]
           }
         ],
         "findings": [
           {
             "category": "fronteira_aberta",
             "severity": "Warning",
-            "about": "se R$ 100 e R$ 500 entram"
+            "about": "extremos R$ 100 e R$ 500 e aplicabilidade fora do intervalo"
           }
         ],
         "testability": "parcial",
         "decision": "liberado",
         "coverage": {
-          "extent": "parcial_no_maximo"
+          "extent": "parcial_no_maximo",
+          "note": "só o interior (ex.: R$ 300) é verificável; extremos e fora do intervalo pedem esclarecimento"
         }
       },
-      "justification": "Fronteira genuinamente ambígua: 'entre' não diz se as pontas entram. Casos inequívocos (R$ 300 sim; R$ 50 e R$ 900 não) são testáveis; as pontas ficam para pessoa.",
-      "origin": "proposta_ia",
+      "justification": "O interior do intervalo (ex.: R$ 300) está inequivocamente coberto pela condição. A redação não diz se os extremos entram nem que o desconto deve ser recusado fora do intervalo (condição suficiente, não necessária): pedir esclarecimento, sem inventar exclusividade.",
+      "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "proposta do Claude em 05/12/2026 pedida pelo Tony (item 3); aguarda adjudicação"
+        "source": "decisões consolidadas propostas pelo Tony em 05/12/2026 03:48 UTC; aguarda confirmação explícita (HD-10)"
       },
       "depends_on_decision": [],
-      "split": "desenvolvimento"
+      "split": "desenvolvimento",
+      "history": [
+        {
+          "version": 1,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O desconto deve valer para compras entre R$ 100 e R$ 500.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "O desconto deve valer para compras entre R$ 100 e R$ 500",
+                "decision": "liberado",
+                "testability": "parcial"
+              }
+            ],
+            "findings": [
+              {
+                "category": "fronteira_aberta",
+                "severity": "Warning",
+                "about": "se R$ 100 e R$ 500 entram"
+              }
+            ],
+            "testability": "parcial",
+            "decision": "liberado",
+            "coverage": {
+              "extent": "parcial_no_maximo"
+            }
+          },
+          "justification": "Fronteira genuinamente ambígua: 'entre' não diz se as pontas entram. Casos inequívocos (R$ 300 sim; R$ 50 e R$ 900 não) são testáveis; as pontas ficam para pessoa.",
+          "origin": "proposta_ia",
+          "replaced_on": "2026-12-05",
+          "reason": "Decisões consolidadas (03:48, DV-14): a v1 afirmava que R$ 50 e R$ 900 não recebem desconto, o que a redação não diz."
+        }
+      ]
     }
   ]
 }

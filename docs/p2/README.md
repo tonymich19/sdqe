@@ -1,6 +1,6 @@
 # P2 do roadmap — Decision Calibration e Risk-Based Quality Gates
 
-**Status:** decisões D-P2-01 a D-P2-10 propostas, aguardando o Tony. Nada aqui foi aprovado.
+**Status:** D-P2-01 a D-P2-10 aprovadas pelo Tony em 05/12/2026 22:50 UTC, no cartão de decisão, opção "Aprovar todas como recomendadas" (registro P2-001 no fim deste arquivo).
 **Base:** `main` em `22c82eb`. **Branch:** `claude/project-thread-d60h6s`, PR em rascunho.
 Merge só com autorização do Tony; sem tag nem release. Outra frente (P1, Test Specification)
 mexe no núcleo em paralelo: tudo aqui é aditivo (campos opcionais, comandos e opções novos,
@@ -100,3 +100,8 @@ forte de identidade.
 
 ## Depois do merge
 Repetir o ensaio geral com IA real no Windows do Tony (`C:\repository\sdqe-validacao-020`).
+
+## Registro
+
+- **P2-001** — 05/12/2026 22:50 UTC: Tony aprovou D-P2-01 a D-P2-10 como recomendadas. Isso não
+  autoriza merge, tag nem release, e não aprova nenhum caso do Golden.

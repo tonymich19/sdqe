@@ -109,6 +109,65 @@ class ApprovalConfig(BaseModel):
     )
 
 
+RiskEvidence = Literal[
+    "testes_passaram",
+    "testes_oficiais",
+    "sem_excecao_humana",
+    "execucao_manual",
+    "assercoes_revisadas",
+    "mutation_score_min",
+]
+
+
+class RiskPolicy(BaseModel):
+    """P2 (D-P2-07): evidências que um nível de risco exige. Nada ligado por padrão."""
+
+    model_config = ConfigDict(extra="forbid")
+    testes_passaram: bool = False
+    testes_oficiais: bool = False
+    sem_excecao_humana: bool = False
+    execucao_manual: bool = False
+    assercoes_revisadas: bool = False
+    mutation_score_min: float | None = Field(default=None, ge=0, le=100)
+    # Permissão declarada pela pessoa, não evidência (D-P2-09, Art. IX).
+    autonomia: bool = False
+
+    def required(self) -> list[str]:
+        flags = [
+            k
+            for k in (
+                "testes_passaram",
+                "testes_oficiais",
+                "sem_excecao_humana",
+                "execucao_manual",
+                "assercoes_revisadas",
+            )
+            if getattr(self, k)
+        ]
+        if self.mutation_score_min is not None:
+            flags.append("mutation_score_min")
+        return sorted(flags)
+
+
+class RiskConfig(BaseModel):
+    """P2 (D-P2-06): risco declarado por pessoa. O SDQE não sugere nível nem valor."""
+
+    model_config = ConfigDict(extra="forbid")
+    levels: list[str] = Field(min_length=1)
+    requirements: dict[str, str] = Field(default_factory=dict)
+    policy: dict[str, RiskPolicy] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _known_levels(self) -> RiskConfig:
+        if len(set(self.levels)) != len(self.levels):
+            raise ValueError("risk.levels tem nível repetido")
+        bad = sorted({v for v in self.requirements.values() if v not in self.levels})
+        bad += sorted(k for k in self.policy if k not in self.levels)
+        if bad:
+            raise ValueError(f"risk: nível não declarado em levels: {', '.join(bad)}")
+        return self
+
+
 class ProjectConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal["1.0"] = "1.0"
@@ -138,6 +197,8 @@ class ProjectConfig(BaseModel):
     # 0.2.0 (REQ-05): fontes complementares. A spec entra sempre como fonte "spec", com
     # autoridade define_comportamento; autoridade padrão das demais é "contexto".
     sources: list[SourceDecl] = Field(default_factory=list)
+    # P2 (D-P2-06): risco declarado por pessoa; ausente = nada muda.
+    risk: RiskConfig | None = None
 
     @model_validator(mode="after")
     def _intake(self) -> ProjectConfig:

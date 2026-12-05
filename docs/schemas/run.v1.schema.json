@@ -753,6 +753,99 @@
       "title": "QualityGate",
       "type": "object"
     },
+    "RiskGate": {
+      "additionalProperties": false,
+      "description": "P2: avaliação por risco (``sdqe ciclo --gate-risco``). Só acrescenta motivos ao gate.",
+      "properties": {
+        "levels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Levels",
+          "type": "array"
+        },
+        "requirements": {
+          "items": {
+            "$ref": "#/$defs/RiskRequirement"
+          },
+          "title": "Requirements",
+          "type": "array"
+        },
+        "note": {
+          "default": "níveis e políticas declarados por pessoa no sdqe.json; o risco nunca remove motivo do Quality Gate; mutation_score_min usa o score da execução inteira",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "levels",
+        "requirements"
+      ],
+      "title": "RiskGate",
+      "type": "object"
+    },
+    "RiskRequirement": {
+      "additionalProperties": false,
+      "description": "P2 (D-P2-08/09): evidências exigidas pelo nível de risco declarado e o que o ciclo tem.",
+      "properties": {
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None = requisito sem nível declarado",
+          "title": "Level"
+        },
+        "required": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required",
+          "type": "array"
+        },
+        "met": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Met",
+          "type": "array"
+        },
+        "missing": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing",
+          "type": "array"
+        },
+        "manual_validation": {
+          "description": "dispensavel só com autonomia declarada no nível e nenhuma evidência faltante; o SDQE não pula etapa por conta própria",
+          "enum": [
+            "necessaria",
+            "dispensavel"
+          ],
+          "title": "Manual Validation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "level",
+        "required",
+        "met",
+        "missing",
+        "manual_validation"
+      ],
+      "title": "RiskRequirement",
+      "type": "object"
+    },
     "RunStatus": {
       "enum": [
         "completa",
@@ -972,6 +1065,18 @@
       "description": "RF-009: sha256 dos bytes de cada artefato em artifacts, gravado no fim da execução; vazio em manifests anteriores ao hardening do M1",
       "title": "Artifact Sha256",
       "type": "object"
+    },
+    "risk_gate": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RiskGate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "P2: só com --gate-risco e bloco risk no sdqe.json"
     }
   },
   "required": [

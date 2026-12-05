@@ -1,0 +1,3 @@
+FAILED tests/integration/test_p2_calibrar.py::test_ca_p2_012_divergencia_listada
+FAILED tests/integration/test_p2_calibrar.py::test_ca_p2_013_falsos_positivos_so_por_pessoa
+FAILED tests/integration/test_p2_calibrar.py::test_ca_p2_014_golden - ImportE...

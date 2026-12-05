@@ -79,6 +79,11 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
         action="store_true",
         help="sai com 1 se algum critério estiver coberto só por testes não oficiais",
     )
+    c.add_argument(
+        "--gate-risco",
+        action="store_true",
+        help="P2: aplica as evidências exigidas pelo bloco 'risk' do sdqe.json (só endurece)",
+    )
     a = sub.add_parser("analisar", help="somente análise da especificação")
     a.add_argument("--sem-ia", action="store_true")
     i = sub.add_parser("impacto", help="compara a especificação atual com uma anterior")
@@ -178,9 +183,172 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
         help="lista as decisões humanas que liberam obrigações e o estado de cada uma",
         description=EXCECOES_DESCRIPTION,
     )
+    _p2_parsers(sub)
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
+
+
+RECLASSIFICAR_DESCRIPTION = """\
+Reclassifica a severidade de uma obrigação (OB-…) ou de um alerta (A-…) da última análise.
+
+Só informa: a severidade original continua no relatório e nada é liberado por isso (para
+liberar, use 'sdqe decidir'). A justificativa é obrigatória. Num terminal, digite o ID do alvo
+para confirmar; fora de terminal a reclassificação fica "não confirmada" e não muda nada até
+'sdqe reclassificar --confirmar RS-…' num terminal. Reclassificar de volta para a severidade
+original revoga.
+
+Limitação: o registro identifica um ato feito em terminal e não autentica quem digitou. Um
+agente ou script pode operar um pseudoterminal; --por é texto declarado."""
+
+
+def _p2_parsers(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    """P2: reclassificar (RF-P2-01) e calibrar (RF-P2-02)."""
+    rs = sub.add_parser(
+        "reclassificar",
+        help="registra a reclassificação humana da severidade (não libera nada)",
+        description=RECLASSIFICAR_DESCRIPTION,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    rs.add_argument("alvo", nargs="?", help="ID da obrigação ou do alerta")
+    rs.add_argument("--para", choices=["Critical", "Warning", "Info"])
+    rs.add_argument("--por", help="pessoa que decide (texto declarado, não autenticado)")
+    rs.add_argument("--justificativa", help="obrigatória: por que a severidade muda")
+    rs.add_argument("--confirmar", metavar="RS-…", help="confirma, num terminal, uma pendente")
+    cb = sub.add_parser(
+        "calibrar", help="mede a calibração das decisões (só leitura, sem IA, sem metas)"
+    )
+    cb.add_argument("--golden", type=Path, help="Golden Dataset (ex.: golden/semantica-v2.json)")
+    cb.add_argument("--golden-relatorio", type=Path, help="saída de 'sdqe golden --saida'")
+
+
+def _reclass_confirm(
+    log: Path, doc: object, analysis: AnalysisReport, key_ctx: reuso.KeyContext, rid: str
+) -> int:
+    """CA-P2-003: só num terminal, digitando o ID do alvo."""
+    from sdqe.calibracao import reclassificacao as rc  # noqa: PLC0415
+
+    target = rc.find(log, rid)
+    if target is None:
+        raise ConfigError(f"reclassificação {rid} não existe em {rc.LOG_NAME}")
+    if not _terminal_interativo():
+        print("--confirmar só funciona num terminal interativo; nada foi gravado.", file=sys.stderr)
+        return 2
+    if not _confirma_digitando(target.target_id):
+        print("Confirmação não confere com o ID do alvo; nada foi gravado.", file=sys.stderr)
+        return 2
+    try:
+        conf = rc.record_confirmation(
+            log,
+            doc,  # type: ignore[arg-type]
+            analysis,
+            key_ctx,
+            reclass_id=rid,
+            on=datetime.now(UTC).date(),
+        )
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
+    print(
+        f"{conf.id}: reclassificação {rid} confirmada em terminal. Vale na próxima análise. "
+        "O registro não autentica quem confirmou."
+    )
+    return 0
+
+
+def _reclassify(root: Path, args: argparse.Namespace) -> int:
+    """RF-P2-01: mesmas barreiras do Human Override (D-HO-03); não autentica a pessoa."""
+    from sdqe.calibracao import reclassificacao as rc  # noqa: PLC0415
+
+    project = Project.load(root)
+    analysis = _latest_analysis(project)
+    if analysis.reuse_context is None:
+        raise ConfigError("a última análise não registrou a chave de reaproveitamento")
+    doc = read_spec(project).document
+    if doc.sha256 != analysis.spec_sha256:
+        raise ConfigError("a spec mudou desde a última análise; rode 'sdqe analisar' antes")
+    r = analysis.reuse_context
+    key_ctx = reuso.KeyContext(r.config_sha256, r.prompt_version, r.model, r.sources_sha256)
+    log = project.state_dir / rc.LOG_NAME
+    today = datetime.now(UTC).date()
+    if args.confirmar:
+        return _reclass_confirm(log, doc, analysis, key_ctx, args.confirmar)
+    missing = [
+        flag
+        for flag, value in (("ALVO", args.alvo), ("--para", args.para), ("--por", args.por))
+        if not value
+    ]
+    if missing:
+        raise ConfigError(f"faltam: {', '.join(missing)}")
+    if not (args.justificativa or "").strip():
+        raise ConfigError(
+            "toda reclassificação exige --justificativa (texto com algo além de espaços)"
+        )
+    try:
+        rc.target_criterion(analysis, args.alvo)
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
+    origin: Literal["terminal_interativo", "nao_interativo"] = "nao_interativo"
+    if _terminal_interativo():
+        try:
+            typed = input(f"Para confirmar, digite o ID do alvo ({args.alvo}): ")
+        except EOFError:
+            typed = ""
+        if typed.strip() != args.alvo:
+            print("Confirmação não confere com o ID do alvo; nada foi gravado.", file=sys.stderr)
+            return 2
+        origin = "terminal_interativo"
+    try:
+        rec = rc.record(
+            log,
+            doc,
+            analysis,
+            key_ctx,
+            target_id=args.alvo,
+            to=args.para,
+            by=args.por,
+            on=today,
+            justification=args.justificativa,
+            origin=origin,
+        )
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
+    if rec.status == "confirmada":
+        print(
+            f"{rec.id}: {rec.target_id} {rec.original} → {rec.to} registrada em terminal por "
+            f"{rec.by}. Não libera nada; vale enquanto o critério {rec.criterion_id} não mudar. "
+            "O registro não autentica quem decidiu."
+        )
+    else:
+        print(
+            f"{rec.id}: reclassificação gravada como não confirmada (origem: nao_interativo). "
+            f"Ela não muda nada até alguém rodar 'sdqe reclassificar --confirmar {rec.id}' "
+            "num terminal."
+        )
+    return 0
+
+
+def _calibrate(root: Path, args: argparse.Namespace) -> int:
+    """RF-P2-02: só leitura; nenhuma meta, nenhum limite, nenhuma aprovação gravada."""
+    from sdqe.calibracao import relatorio  # noqa: PLC0415
+
+    project = Project.load(root)
+    rep, path = relatorio.write(project, golden=args.golden, golden_report=args.golden_relatorio)
+    print(relatorio.text(rep))
+    print(f"Relatório: {path.relative_to(project.root).as_posix()}")
+    return 0
+
+
+def _risk_flag(project: Project, requested: bool) -> bool:
+    """CA-P2-030: --gate-risco sem o bloco 'risk' é erro de configuração."""
+    if requested and project.config.risk is None:
+        raise ConfigError(
+            "--gate-risco exige o bloco 'risk' no sdqe.json (níveis e políticas declarados "
+            "por pessoa)"
+        )
+    return requested
+
+
+P2_COMMANDS = {"reclassificar": _reclassify, "calibrar": _calibrate}
 
 
 def _init(root: Path, adapter: str) -> int:
@@ -614,7 +782,7 @@ def _benchmark(root: Path, runs: int, parallel: int) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915
     args = _parser().parse_args(argv)
     root: Path = args.projeto
     if args.cmd == "iniciar":
@@ -651,6 +819,8 @@ def main(argv: list[str] | None = None) -> int:
             return _review_failure(root, args)
         if args.cmd == "rastrear":
             return _trace(root, args)
+        if args.cmd in P2_COMMANDS:
+            return P2_COMMANDS[args.cmd](root, args)
         if args.cmd == "prd":
             ctx = build_context(root, "prd", use_llm=not args.sem_ia)
             manifest = run_prd(ctx)
@@ -658,6 +828,7 @@ def main(argv: list[str] | None = None) -> int:
             ctx = build_context(
                 root, "ciclo", use_llm=not args.sem_ia, require_official=args.exigir_oficial
             )
+            ctx.risk_gate = _risk_flag(ctx.project, args.gate_risco)
             manifest = run_cycle(
                 ctx, generate=not args.sem_ia, execute=not args.sem_execucao, mutate=args.mutacao
             )

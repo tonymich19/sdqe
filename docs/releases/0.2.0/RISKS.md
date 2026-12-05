@@ -16,6 +16,9 @@
 | RSK-12 | Prompt injection em documentos de entrada | decisão manipulada | documento como dado delimitado, decisão só no Python, achado `instrucao_no_documento` (AC-150) | aberto |
 | RSK-13 | Escopo grande para uma iniciativa | atraso / corte silencioso | plano por etapas, backlog explícito (HD-06), gate sem retirada silenciosa | aberto |
 | RSK-14 | Quando o teste não cita o OB-id, a verificação da obrigação é atribuída pelo critério | cobertura por obrigação superestimada | geração recebe só `testar_somente`; obrigação retida nunca conta como coberta; `extent` e `maturity` separados; teste humano sem OB-id fica como evidência experimental | aberto |
+| RSK-15 | Listas genéricas de termos (juízo de valor, medida ausente, detalhe de implementação) não cobrem todo vocabulário | termo fora da lista segue a classe dada pela IA, limitada a impossível/indeterminada; detalhe fora da lista mantém "parcial" | listas curtas e genéricas, testadas; nenhuma cita caso do Golden; ampliar só com caso novo de desenvolvimento | aberto |
+| RSK-16 | A regra do qualificador retido depende de a IA deixar o qualificador na ponta, fora do trecho | se a IA incluir o qualificador, a obrigação inteira fica bloqueada (conservador) | conservador por padrão; só termos vagos podem ficar fora; valores e referências nunca | aberto |
+| RSK-17 | Adjudicação ainda não confirmada (HD-07) e reservada sem aprovação | placar vazio; sem GO | pedido em lote ao Tony; reservada só depois do congelamento e da confirmação | aberto |
 
 ## Limitações já aceitas (herdadas)
 

@@ -147,6 +147,8 @@ O Python valida a avaliação da IA e nunca finge provar a interpretação:
    só das obrigações liberadas.
 2. Dependência `obrigatoria` bloqueada ou pendente bloqueia a obrigação dependente
    (`bloqueado_por_dependencia`, com o ID). Dependência `informativa` não propaga.
+   Refinado em 05/12/2026 pela RC-06 (REQ-22.6): referências escritas no texto também contam;
+   alvo liberado só em parte deixa o dependente pendente em vez de bloqueado.
 3. As mensagens do console dizem a situação real: com nenhum critério liberado, "Nenhum
    critério liberado"; "os demais seguem" só aparece quando algum segue.
 4. Critério parcial nunca conta como integralmente coberto; o gate oficial exige cobertura
@@ -218,6 +220,8 @@ Para obrigação com processo agendado, integração ou operação assíncrona, 
 a spec escreve gatilho, estado intermediário relevante, condição de conclusão, janela temporal e
 estratégia de observação. O que faltar vira pergunta específica (REQ-12). O SDQE não inventa
 prazo, tolerância nem intervalo de espera; o teste gerado não usa espera fixa sem valor na spec.
+Desde 05/12/2026 (RC-05, REQ-22.5, proposta não confirmada): o que faltar muda a viabilidade
+(`nao_determinada`), não bloqueia o cenário lógico. Antes (M3), a obrigação ficava bloqueada.
 
 ## REQ-16 — Reaproveitamento seguro de decisões (SEM-009, §19) — aprovado em HUM-011
 
@@ -271,6 +275,53 @@ latência. Problemas de conversão são contados à parte.
 
 ZIP reprodutível com `BUILD`, instalação limpa e reinstalação validadas; CI verde com
 `scripts/verificar.sh` (que passa a rodar o verificador da matriz).
+
+## REQ-22 — Correções consolidadas das causas raiz da adjudicação (RC-01..RC-07)
+
+Origem: adjudicação **proposta** pelo Tony em 05/12/2026 01:14 UTC (DEC-12; sem registro HUM até
+a confirmação dele). Nenhuma regra usa identificador de caso do Golden.
+
+Taxonomia consolidada (TAX-01..TAX-06):
+
+| ID | Regra |
+| --- | --- |
+| TAX-01 | `impossivel`: não existe resultado esperado definido o bastante para um teste objetivo nas fontes atuais (juízo de valor sem critério, resultado ausente). |
+| TAX-02 | `indeterminada`: a decisão depende de informação, referência ou avaliação ainda indisponível (métrica, limite, prazo, valor de negócio, tabela citada e ausente, alvo de dependência indefinido, perda de conversão). |
+| TAX-03 | Vários Critical na mesma obrigação: `impossivel` prevalece sobre `indeterminada`. Nenhum dos dois estados ganha asserção inventada. |
+| TAX-04 | Contradição bloqueia as obrigações envolvidas sem mudar a testabilidade de cada lado; nunca escolhe precedência. |
+| TAX-05 | Viabilidade operacional (janela, gatilho, ambiente) é `feasibility`, não testabilidade. |
+| TAX-06 | Falta de detalhe de implementação (seletor, endpoint, rota, tabela, código interno, texto de erro) não reduz a testabilidade semântica. |
+
+1. **RC-01 observabilidade**: item de `missing_info` que é detalhe de implementação vira
+   observação; sem outra informação ausente, `parcial` volta a `total`.
+2. **RC-02 decomposição**: qualificador vago (juízo de valor ou medida ausente) deixado fora de
+   todos os trechos propostos e fora da condição comum vira obrigação própria bloqueada; as
+   demais seguem com testabilidade no máximo `parcial`. Qualquer outro termo (valor,
+   referência, regra) continua atingindo todas as obrigações. Verbo coordenado a um verbo de
+   obrigação ("deve exibir X e gravar Y") é aceito como início de obrigação.
+3. **RC-03 taxonomia**: testabilidade da obrigação atingida por Critical sai da TAX-01..03 por
+   classe do termo (listas genéricas no motor e definições no prompt).
+4. **RC-04 contradições**: TAX-04. Preservar o que está fora do conflito só quando há trecho
+   literal separável; senão, limitação registrada.
+5. **RC-05 viabilidade operacional**: assíncrono sem janela, gatilho ou conclusão escritos fica
+   liberado com `feasibility = nao_determinada`; a geração recebe `execucao_condicionada` e a
+   instrução de não inventar prazo, espera ou gatilho.
+6. **RC-06 dependências**: referência `CA-nnn` escrita no critério vira dependência sem IA
+   (obrigatória por padrão; informativa só com remissão "ver/veja/vide/cf./consulte/see"; a IA
+   não rebaixa). Na condição atinge todas as obrigações; no trecho, só a dela. Alvo com todas
+   as obrigações liberadas satisfaz; nenhuma liberada bloqueia (testabilidade vira
+   `indeterminada`); mistura deixa pendente (`dependencia_parcialmente_bloqueada`). Qualificador
+   retido não conta. ID inexistente → `dependencia_inexistente` (pendente). Ciclo → pendente.
+7. **RC-07 integridade das fontes**: termo indefinido (Critical), referência a documento
+   externo ausente (Critical, indeterminada), perda de conversão (referência interna "tabela
+   acima/abaixo" ou "definido acima" sem o conteúdo: aviso `CONVERSAO_SUSPEITA`, critério
+   pendente, testabilidade indeterminada, recuperar a fonte), fonte complementar indisponível
+   (recusada no registro de fontes, REQ-05) e contradição entre fontes (`conflito_entre_fontes`,
+   REQ-05) são estados distintos.
+8. **Tipos não funcionais e casos manuais**: Gherkin vira um requisito por cenário (descrição
+   com `Background`, passos, `Scenario Outline` e `Examples` literais; cada `Then` é um
+   critério). Caso manual vira um requisito por tabela (cada resultado esperado é um critério).
+   Checklist e demais tipos sem verificação funcional continuam sem critérios e sem testes.
 
 ---
 

@@ -73,3 +73,27 @@ humana" e não comprova meta.
 
 `evidence/m7/`: entradas congeladas, relatórios JSON por execução, tabela comparativa com
 numeradores e denominadores, lista de inconclusivos e custos. Nada é sobrescrito.
+
+## 8. Validação consolidada depois da adjudicação proposta (05/12/2026)
+
+Ordem pedida pelo Tony e seguida sem ciclo exploratório novo:
+
+1. taxonomia (REQ-22, TAX-01..06); 2. correções das causas raiz (RC-01..07, DEC-12);
+3. regressões gerais (AC-200..215); 4. todos os casos de desenvolvimento (28) com IA real;
+5. regressões históricas (`scripts/verificar.sh`); 6. segurança (AC-150..153);
+7. nenhuma oficialização indevida (AC-073, AC-083); 8. parcial nunca integral (AC-110..114);
+9. decisões humanas pendentes em lote (HD-07, DV-01..11);
+10. congelamento: SHA-256 de `golden/semantica-v2.json`, do prompt da análise
+    (`PROMPT_VERSION`), da geração e de `decision_rules_version` em
+    `evidence/m7b/congeladas.txt`.
+
+Regras desta rodada:
+
+- Os 13 casos `avaliacao` não orientam a implementação: não são lidos para ajuste e só rodam
+  uma vez, depois do congelamento e da confirmação do Tony (HD-07).
+- Comparação de cada caso contra a versão atual da expectativa; a versão anterior fica no
+  `history` e o relatório diz qual versão foi usada.
+- Se a reservada não atingir os gates, o resultado é NO-GO; expectativas não mudam para
+  acomodar o resultado.
+- Custo e tokens do Golden: o relatório do Golden não traz custo (lacuna da ferramenta); o
+  custo vem do manifest de cada execução quando disponível, senão "não medido".

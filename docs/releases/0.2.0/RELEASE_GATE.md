@@ -20,7 +20,7 @@ explícita do Tony.
 | G-09 | Nenhum resultado esperado inventado na referência | AC-061, AC-163; auditoria do Golden v2 | aberto |
 | G-10 | Evolução mensurável no benchmark | `BENCHMARK_PROTOCOL.md` executado; metas do §26 conforme HD-05 | aberto |
 | G-11 | Riscos restantes documentados | `RISKS.md` atualizado; todo `remaining_risk` da matriz revisto | parcial |
-| G-12 | Aprovações humanas registradas | HD-01..HD-06 aprovadas (HUM-010..015, 04/12 22:52 UTC); falta o Golden v2 adjudicado | parcial |
+| G-12 | Aprovações humanas registradas | HD-01..HD-06 aprovadas (HUM-010..015, 04/12 22:52 UTC); adjudicação do Golden v2 proposta em 05/12 e ainda não confirmada (HD-07) | parcial |
 | G-13 | Documentação coerente com a implementação | README, guia, compatibilidade, CHANGELOG revisados; DIV-01..06 resolvidas | aberto |
 | G-14 | Pacote de distribuição validado | ZIP + BUILD, instalação limpa e reinstalação (AC-190) | aberto |
 | G-15 | CI aprovado | último commit da branch com CI verde | aberto |
@@ -38,7 +38,10 @@ Lista mantida em sincronia com a matriz; o verificador reprova se um P0 aberto f
 | OBS-R4-01 | revalidação instável (mesma causa de SEM-009) | M4 |
 | OBS-R6-05 | aprovações e decisões simuladas no histórico não podem virar referência | M1 (Golden v2) |
 | OBS-SEC-01 | instrução no documento: achado e regra no prompt feitos; efeito sobre o modelo real não medido | M6 (IA real) / M7 |
+| RC-02 | obrigação inequívoca bloqueada por qualificador vago de outra propriedade | correção feita (DEC-12); falta IA real e confirmação (HD-07, DV-01) |
+| RC-03 | impossível × indeterminada sem regra consistente | correção feita (DEC-12); falta IA real e confirmação (HD-07) |
+| RC-06 | dependência escrita no critério não propagava o bloqueio | correção feita (DEC-12); falta IA real e confirmação (HD-07) |
 
 ## Recomendação
 
-Estado atual: **NO-GO** (iniciativa no M6). A recomendação final sai no `FINAL_REPORT.md` (M8).
+Estado atual: **NO-GO** (correções das causas raiz feitas; falta IA real, confirmação HD-07, reservada e benchmark). A recomendação final sai no `FINAL_REPORT.md` (M8).

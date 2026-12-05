@@ -62,3 +62,21 @@ encontrada (BASELINE §6). Pedido em HD-05.
 - HIST-001 ↔ OBS-V-01/02/08/11: isolamento real ainda pendente de recursos externos.
 - OBS-R4-07 ↔ OBS-M1-03: mutantes de configuração/equivalentes.
 - HIST-021 ↔ OBS-ENV-01: CLI não validado no container.
+
+## Causas raiz da adjudicação proposta do Golden v2 (05/12/2026)
+
+Achados novos na matriz (`RC-01..RC-07`, `OBS-G2-NE-01..03`), ligados aos casos divergentes da
+execução real de 05/12 (9 passaram, 15 falharam, 4 não executados). Nenhum achado anterior foi
+retirado; SEM-011 e SEM-014 continuam, com as regras refinadas pela RC-06 e pela RC-05.
+
+| Causa | Casos | Achado relacionado |
+| --- | --- | --- |
+| RC-01 observabilidade | G2-001, 011, 012, 034 | SEM-013, SEM-018 |
+| RC-02 decomposição | G2-007, 008, 019 | SEM-001, SEM-002 |
+| RC-03 taxonomia impossível × indeterminada | G2-003, 004, 015, 040 | SEM-001, GD-018 |
+| RC-04 contradições | G2-009 | AC-063 |
+| RC-05 viabilidade operacional | G2-017 | SEM-014 |
+| RC-06 dependências obrigatórias | G2-020 | SEM-011 |
+| RC-07 integridade das fontes | G2-036 | SEM-016, SEM-007 |
+| Não executados | G2-026, 028, 029, 037 | SEM-008, SEM-017 |
+

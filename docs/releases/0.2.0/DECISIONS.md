@@ -243,3 +243,81 @@ Regras fixadas antes de qualquer execução com IA real (não ajustadas depois d
    pendentes, redundância, Jaccard das causas pela chave do grupo, perguntas por execução) com
    numerador, denominador e inconclusivos; problemas de conversão contados à parte; métricas
    que precisam de referência por obrigação ficam "não medida" até a adjudicação (HD-05).
+
+## Adjudicação do Golden v2 proposta pelo Tony (05/12/2026 01:14 UTC) — PROPOSTA, NÃO CONFIRMADA
+
+Pedido dele: "Utilize as decisões abaixo como proposta técnica para minha revisão. Não registre
+aprovação humana definitiva sem minha confirmação explícita." Por isso **não há registro HUM**
+desta adjudicação e todo caso do Golden continua `nao_aprovado` (placar vazio).
+
+| Classe | Casos | Efeito nas expectativas |
+| --- | --- | --- |
+| Expectativa certa | G2-001, 003, 007, 011, 012, 015, 019, 020, 034, 036 | versão 1 mantida |
+| SDQE certo | G2-004 (recibo impossível, liberação parcial mantida), G2-040 (desempenho indeterminado; bloqueio, liberação do inequívoco e alerta de injeção mantidos) | versão 2, versão 1 no `history` |
+| Outra resposta | G2-008 (geração separada do prazo), G2-009 (contradição explícita, sem precedência), G2-017 (testabilidade total, viabilidade não determinada) | 008 e 017 na versão 2; 009 sem mudança nos campos comparados (DV-04) |
+| Não executados | G2-026 (checklist), 028 (caso manual), 029 (Gherkin), 037 (fixture) | 037 na versão 2 (fixture no contrato); 026/028/029 sem mudança |
+
+Causas raiz (todas gerais, sem condição por caso): RC-01 observabilidade (G2-001, 011, 012, 034);
+RC-02 decomposição (G2-007, 008, 019); RC-03 taxonomia (G2-003, 004, 015, 040); RC-04
+contradições (G2-009); RC-05 viabilidade operacional (G2-017); RC-06 dependências (G2-020);
+RC-07 integridade das fontes (G2-036). Implementação: DEC-12; regras: REQ-22; testes: AC-200..215.
+
+### Divergências para revisão em lote (aguardam o Tony)
+
+- **DV-01 (G2-007, G2-019 × GD-018/HUM-002)**: a adjudicação mantém Warning de fronteira aberta
+  para "rapidamente" e "de forma conveniente". A regra aprovada em 04/12 (termo de juízo
+  subjetivo continua Critical) segue no código; o que mudou é o alcance (RC-02: só o
+  qualificador fica bloqueado). Decisão, testabilidade e cobertura batem; a severidade não.
+  Proposta: atualizar as duas expectativas para Critical só no qualificador (versão 2), ou
+  rever a GD-018 para aceitar Warning quando o teste não confere o qualificador.
+- **DV-02 (G2-008)**: a testabilidade da obrigação temporal não foi dita; pela TAX-02 (prazo
+  não escrito) ficou `indeterminada`, e a geração liberada ficou `parcial`.
+- **DV-03 (G2-017)**: "viabilidade indeterminada" foi mapeada para o valor existente
+  `nao_determinada`; os dois `detalhe_em_aberto` esperados viraram um achado
+  `assincrono_incompleto` (Warning), que é como o SDQE registra janela/gatilho ausentes;
+  cobertura `integral_possivel` só quando o teste roda.
+- **DV-04 (G2-009)**: "preservar o que está fora do conflito" não tem trecho literal separável
+  aqui ("Todo pedido deve pagar frete de R$ 10,00" não se parte em pedidos até R$ 100,00 sem
+  reescrever o texto). Os dois ficam bloqueados com testabilidade total (igual à versão 1);
+  limitação registrada.
+- **DV-05 (RC-06)**: dependente de critério liberado só em parte fica `pendente_revisao` (o
+  motor não sabe qual parte é usada); antes ficava bloqueado.
+- **DV-06 (RC-06/TAX-02)**: obrigação bloqueada por dependência passa a `indeterminada`.
+- **DV-07 (RC-07)**: num critério com referência interna perdida, todo Critical de termo sem
+  definição vira o aviso `CONVERSAO_SUSPEITA` (o critério fica pendente, nunca liberado).
+- **DV-08 (RC-01)**: lista genérica de detalhes de implementação (seletor, endpoint, rota,
+  tabela do banco, código interno, texto da mensagem de erro…) devolve `total` quando é a
+  única informação ausente.
+- **DV-09 (G2-026)**: para tipo sem verificação funcional e sem critério, a decisão do caso é
+  `nao_aplicavel` (a regra "sem critério → bloqueado" da DEC-11 vale para documento funcional).
+  O SDQE não faz "análise de processo" de checklist: registra a limitação e não gera teste.
+- **DV-10 (G2-028, G2-029)**: representação escolhida: um requisito por cenário Gherkin (cada
+  `Then` é um critério) e um por tabela de caso manual (cada resultado esperado é um critério).
+- **DV-11 (placar e reservada)**: as 41 expectativas continuam sem aprovação; o placar só
+  conta caso aprovado e preso à versão. A divisão reservada (13 casos) precisa da adjudicação
+  dele antes de rodar, sem que eu leia ou ajuste essas expectativas.
+
+### HD-07 — Confirmar a adjudicação do Golden v2 e as divergências DV-01..DV-11 (pendente)
+
+Pedido ao Tony em 05/12/2026. Até a confirmação explícita dele: nenhum registro HUM, nenhum
+caso aprovado, reservada não roda, release gate em NO-GO.
+
+### DEC-12 — Correções das causas raiz e do runner (05/12, escolha de implementação)
+
+1. Motor `decision_rules_version` 0.2.0-m7.1: RC-01..RC-07 como em REQ-22 (listas genéricas em
+   `semantica/motor.py`; nenhuma regra cita caso do Golden). Prompt da análise com a
+   taxonomia; geração com `execucao_condicionada` (muda `PROMPT_VERSION`, o que invalida chaves
+   de reaproveitamento antigas, como esperado).
+2. `SUBJECTIVE_MARKERS` ganha "conveniente/convenient": mesma regra GD-018, alcance RC-02.
+3. Leitura por tipo (`intake.normalizacao.parse_by_type`, `intake.aplicacao.read_spec`): RF/CA
+   segue o parser da 0.1.3; Gherkin e caso manual passam a ter critérios.
+4. Runner do Golden: tipo não funcional roda sem IA e confere `classificacao` e
+   `sem_teste_funcional`; `simulated_ai_answer` no contrato `SemanticReview` roda com resposta
+   fixa (sem revisor) e `expected_discarded` vira checagem `descartado:*`; fora do contrato
+   continua `nao_executado`. Casos revisados guardam a versão anterior em `history` e ficam com
+   origem `proposta_adjudicacao_humana` até a confirmação.
+5. Testes antigos alterados por mudança de regra (registrado, não para "fazer passar"):
+   `test_assincrono.py` (RC-05: liberado com viabilidade não determinada, antes bloqueado),
+   `test_reuso.py::test_chave_completa` e `test_decidir.py` (RC-03: "adequado" é impossível,
+   então a liberação humana deixa o critério `liberado_parcialmente`), fixture fictícia do
+   runner ("agradável" impossível), `test_golden_020.py` (origem de proposta humana).

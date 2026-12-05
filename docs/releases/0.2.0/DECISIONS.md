@@ -212,3 +212,34 @@ Escolhas de implementação (não são decisões de negócio; revisáveis pelo T
 4. Segredos: o prompt é mascarado na fronteira com a IA (`ClaudeCLI`), os JSON passam por
    `redact_obj`, e agora a nota e o autor de `sdqe decidir` também são mascarados. A cópia
    de trabalho da spec em `.sdqe/estado/` continua sendo a entrada como veio (0.1.x).
+
+### DEC-11 — Execução do Golden v2 e métricas do benchmark (M7, escolha de implementação)
+
+Regras fixadas antes de qualquer execução com IA real (não ajustadas depois de ver resultado):
+
+1. Cada caso roda pelo ciclo real (`run_cycle`, só análise) num projeto temporário com o tipo e
+   as fontes do caso; sem reaproveitamento de decisões; revisor ligado como no padrão.
+2. Comparação campo a campo, pelo Python:
+   - decisão do caso: todos os critérios iguais → esse valor; só não aplicáveis →
+     `nao_aplicavel`; algum `pendente_revisao` numa mistura → `pendente_revisao`; outra
+     mistura → `liberado_parcialmente`; sem critério → `bloqueado`;
+   - testabilidade do caso: igual em todos → esse valor; mistura com total/parcial →
+     `parcial`; senão `indeterminada`;
+   - extensão possível da cobertura: nenhuma obrigação liberada → `sem_cobertura_possivel`;
+     todas liberadas e critérios `total` → `integral_possivel`; senão `parcial_no_maximo`;
+   - obrigação esperada: casa com a obrigação cujo trecho normalizado (sem aspas, espaços
+     extras, pontuação final e caixa) é igual ou contém o outro; compara decisão e
+     testabilidade;
+   - achado esperado: alerta com o código equivalente (nome em maiúsculas;
+     `aplicabilidade_sem_motivo` → `NAO_APLICAVEL_SEM_MOTIVO`) e a mesma severidade, ou
+     problema semântico com o mesmo nome, ou perda de conversão registrada no intake;
+   - Critical que o caso não espera reprova (falso positivo que muda decisão); Warning extra
+     não reprova.
+   - `depends_on`, `feasibility` e `excluded` ficam registrados e não são comparados.
+3. Caso com `simulated_ai_answer` fica `nao_executado`: o formato livre não é o contrato da
+   análise e precisa ser revisto na adjudicação.
+4. Placar só com caso aprovado por pessoa, com registro HUM e preso à versão.
+5. Benchmark: métricas sem referência (concordância por obrigação entre pares de execuções,
+   pendentes, redundância, Jaccard das causas pela chave do grupo, perguntas por execução) com
+   numerador, denominador e inconclusivos; problemas de conversão contados à parte; métricas
+   que precisam de referência por obrigação ficam "não medida" até a adjudicação (HD-05).

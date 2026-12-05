@@ -33,6 +33,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from sdqe.agents import spec_analyzer
 from sdqe.alert_normalization import AlertKey
 from sdqe.contracts import AnalysisReport, Severity
+from sdqe.intake.classificacao import classify
+from sdqe.intake.normalizacao import normalize
 from sdqe.llm.claude_cli import StructuredLLM, from_config
 from sdqe.mutation.engine import temporary_copy
 from sdqe.project import IGNORED_DIRS, Project, tree_hash
@@ -91,6 +93,13 @@ class RunOutcome(_Strict):
     warnings: dict[str, list[str]]
     alerts: list[AlertKey] = []
     project_changed: bool
+    # 0.2.0 (REQ-19): por obrigação e por causa.
+    obligation_decisions: dict[str, str] = {}
+    obligations_total: int = 0
+    pending_review: int = 0
+    raw_alerts: int = 0
+    causes: dict[str, list[str]] = {}
+    questions: int = 0
 
 
 class CriterionStability(_Strict):
@@ -99,6 +108,16 @@ class CriterionStability(_Strict):
     max_severity: dict[str, int]
     warning_sets: int
     oscillates: list[str]
+
+
+class Metric(_Strict):
+    """Medida com numerador, denominador e inconclusivos (REQ-19). ``value`` None = não medida."""
+
+    numerator: int | None = None
+    denominator: int | None = None
+    inconclusive: int = 0
+    value: float | None = None
+    note: str = ""
 
 
 class BenchmarkReport(_Strict):
@@ -130,6 +149,7 @@ class BenchmarkReport(_Strict):
     mean_duration_s: float
     targets: dict[str, float]
     notes: list[str]
+    metrics_020: dict[str, Metric] = {}
 
 
 def _snapshot(project: Project) -> str:
@@ -184,7 +204,21 @@ def _one(project: Project, index: int, llm: StructuredLLM | None) -> RunOutcome:
                 warns.setdefault(cid, set()).add(
                     a.code + (f" [{a.term.lower()}]" if a.term else "")
                 )
+    extra: dict[str, object] = {}
+    if report is not None:
+        extra = {
+            "obligation_decisions": {o.id: o.decision for o in report.obligations},
+            "obligations_total": len(report.obligations),
+            "pending_review": sum(o.decision == "pendente_revisao" for o in report.obligations),
+            "raw_alerts": sum(a.severity is not Severity.INFO for a in report.alerts),
+            "causes": {
+                cid: sorted({g.key for g in report.cause_groups if cid in g.criteria})
+                for cid in {c for g in report.cause_groups for c in g.criteria}
+            },
+            "questions": len(report.questions),
+        }
     return RunOutcome(
+        **extra,  # type: ignore[arg-type]
         index=index,
         ok=report is not None and report.semantic_review == "executada",
         duration_s=time.monotonic() - start,
@@ -282,6 +316,103 @@ def _reference_metrics(
     }
 
 
+NEEDS_OBLIGATION_REFERENCE = (
+    "precisao_por_alerta",
+    "precisao_por_causa",
+    "precisao_de_severidade",
+    "precisao_de_bloqueios",
+    "recall",
+    "f1",
+    "liberacoes_indevidas",
+    "bloqueios_indevidos",
+    "parcial_correto",
+    "parcial_declarado_integral",
+)
+
+
+def _conversion_issues(project: Project) -> int:
+    text = project.spec_path.read_text(encoding="utf-8")
+    doc_type = classify(text, project.config.document_type).effective
+    return len(normalize(text, doc_type, source_id="spec").suspected_losses)
+
+
+def _metrics_020(project: Project, ok_runs: list[RunOutcome]) -> dict[str, Metric]:
+    """Métricas do §25 sem referência (estabilidade, pendentes, redundância) e o que falta."""
+    out: dict[str, Metric] = {}
+    # Concordância entre execuções por obrigação: pares com a mesma decisão / pares em que as
+    # duas execuções têm a obrigação. Obrigação ausente numa delas (outra decomposição) é
+    # inconclusiva.
+    ids = sorted({oid for o in ok_runs for oid in o.obligation_decisions})
+    same = pairs = missing = 0
+    for oid in ids:
+        for i, a in enumerate(ok_runs):
+            for b in ok_runs[i + 1 :]:
+                da, db = a.obligation_decisions.get(oid), b.obligation_decisions.get(oid)
+                if da is None or db is None:
+                    missing += 1
+                    continue
+                pairs += 1
+                same += da == db
+    out["concordancia_obrigacoes"] = Metric(
+        numerator=same,
+        denominator=pairs,
+        inconclusive=missing,
+        value=_ratio(same, pairs),
+        note="pares de execuções com a mesma decisão por obrigação",
+    )
+    total = sum(o.obligations_total for o in ok_runs)
+    pend = sum(o.pending_review for o in ok_runs)
+    out["pendentes_revisao"] = Metric(
+        numerator=pend,
+        denominator=total,
+        value=_ratio(pend, total),
+        note="obrigações pendente_revisao / obrigações (sem meta)",
+    )
+    raw = sum(o.raw_alerts for o in ok_runs)
+    unique = sum(len({k for ks in o.causes.values() for k in ks}) for o in ok_runs)
+    out["redundancia"] = Metric(
+        numerator=max(raw - unique, 0),
+        denominator=raw,
+        value=_ratio(max(raw - unique, 0), raw),
+        note="(alertas brutos - causas únicas) / alertas brutos",
+    )
+    crits = sorted({c for o in ok_runs for c in o.causes})
+    jac_sum = 0.0
+    jac_n = 0
+    for cid in crits:
+        for i, a in enumerate(ok_runs):
+            for b in ok_runs[i + 1 :]:
+                sa, sb = set(a.causes.get(cid, [])), set(b.causes.get(cid, []))
+                if sa | sb:
+                    jac_sum += len(sa & sb) / len(sa | sb)
+                    jac_n += 1
+    out["jaccard_causas"] = Metric(
+        numerator=round(jac_sum * 1000),
+        denominator=jac_n * 1000,
+        value=None if jac_n == 0 else jac_sum / jac_n,
+        note="média por critério e par de execuções de |A∩B|/|A∪B| das causas (×1000)",
+    )
+    q = sum(o.questions for o in ok_runs)
+    out["revisoes_humanas"] = Metric(
+        numerator=q,
+        denominator=len(ok_runs),
+        value=_ratio(q, len(ok_runs)),
+        note="perguntas abertas por execução",
+    )
+    conv = _conversion_issues(project)
+    out["problemas_de_conversao"] = Metric(
+        numerator=conv,
+        denominator=None,
+        value=None,
+        note="sinais de perda na conversão, contados à parte: não entram como defeito real",
+    )
+    for name in NEEDS_OBLIGATION_REFERENCE:
+        out[name] = Metric(
+            note="não medida: precisa de referência por obrigação adjudicada por pessoa (HD-05)"
+        )
+    return out
+
+
 def run_benchmark(
     project: Project,
     runs: int,
@@ -359,6 +490,7 @@ def run_benchmark(
         mean_duration_s=sum(o.duration_s for o in outcomes) / max(1, len(outcomes)),
         targets=dict(TARGETS),
         notes=notes,
+        metrics_020=_metrics_020(project, ok_runs),
     )
 
 
@@ -397,5 +529,18 @@ def summarize(rep: BenchmarkReport) -> str:
         )
     for cid, div in rep.severity_divergences.items():
         lines.append(f"  severidade divergente em {cid}: {div}")
+    if rep.metrics_020:
+        lines.append("Métricas 0.2.0 (numerador/denominador · inconclusivos):")
+        for name, m in rep.metrics_020.items():
+            if m.value is None and m.numerator is None:
+                lines.append(f"  {name}: {m.note}")
+                continue
+            frac = (
+                f"{m.numerator}/{m.denominator}"
+                if m.denominator is not None
+                else (f"{m.numerator}")
+            )
+            val = "" if m.value is None else f" = {pct(m.value)}"
+            lines.append(f"  {name}: {frac}{val} · inconclusivos {m.inconclusive} · {m.note}")
     lines += [f"  nota: {n}" for n in rep.notes]
     return "\n".join(lines)

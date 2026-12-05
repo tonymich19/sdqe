@@ -28,6 +28,7 @@ from sdqe import (
     decision_log,
     failure_reviews,
     golden,
+    golden_v2,
     indicadores,
     rastreabilidade,
 )
@@ -382,6 +383,15 @@ def _approve_suite(root: Path, by: str) -> int:
 
 def _golden(args: argparse.Namespace) -> int:
     llm = ClaudeCLI() if args.com_ia else None
+    if golden_v2.is_v2(args.arquivo):
+        rep2 = golden_v2.run(
+            golden_v2.load(args.arquivo), llm, include_held_out=args.incluir_reservada
+        )
+        if args.saida:
+            args.saida.write_text(rep2.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        print(golden_v2.summarize(rep2))
+        failed = any(r.outcome == "falhou" for r in rep2.cases if r.approval == "aprovado")
+        return 1 if failed else 0
     report = golden.run_golden(
         golden.load(args.arquivo), llm, include_held_out=args.incluir_reservada
     )

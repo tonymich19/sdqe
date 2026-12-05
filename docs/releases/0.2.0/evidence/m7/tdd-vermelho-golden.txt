@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_____________ ERROR collecting tests/unit/test_golden_v2_runner.py _____________
+ImportError while importing test module '/home/user/sdqe/tests/unit/test_golden_v2_runner.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_golden_v2_runner.py:15: in <module>
+    from sdqe import golden_v2
+E   ImportError: cannot import name 'golden_v2' from 'sdqe' (/home/user/sdqe/src/sdqe/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/unit/test_golden_v2_runner.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.10s

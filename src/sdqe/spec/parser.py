@@ -122,7 +122,7 @@ def parse_text(text: str, path: str = "<memoria>") -> ParseResult:  # noqa: PLR0
             if name.startswith("descricao"):
                 section = "desc"
                 current.has_desc = True
-            elif name.startswith("criterios de aceite") or name.startswith("criterio de aceite"):
+            elif name.startswith(("criterios de aceit", "criterio de aceit")):  # aceite/aceitação
                 section = "crit"
                 current.has_crit = True
             elif name.startswith("origem"):

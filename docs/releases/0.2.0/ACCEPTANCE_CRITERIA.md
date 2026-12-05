@@ -83,12 +83,12 @@ O formato da tabela é lido por `scripts/verificar_rastreabilidade.py`: não mud
 | AC-152 | REQ-17 | Segredos não aparecem em fontes, obrigações, perguntas, revisor, logs ou console | S | tests/unit/test_seguranca_020.py::test_segredos_fora_dos_artefatos_novos |
 | AC-153 | REQ-17 | Regressões de isolamento continuam e o isolamento real é revalidado com CLI validado | S,R | tests/unit/test_isolamento.py::test_violacao_na_sonda_nao_envia_dados_e_bloqueia; tests/unit/test_isolamento.py::test_perfil_tem_as_flags_validadas; tests/integration/test_live_cli.py::test_isolamento_real_020_e_sem_residuos |
 | AC-160 | REQ-18 | O Golden v2 cobre as 29 categorias do §21 e cada caso tem os 9 campos | U | tests/unit/test_golden_020.py::test_categorias_e_campos; tests/unit/test_golden_020.py::test_trechos_das_obrigacoes_estao_no_documento |
-| AC-161 | REQ-18 | Casos reservados não rodam sem `--incluir-reservada` | U | planejado:tests/unit/test_golden_020.py::test_separacao_reservada |
+| AC-161 | REQ-18 | Casos reservados não rodam sem `--incluir-reservada` | U | tests/unit/test_golden_v2_runner.py::test_separacao_reservada |
 | AC-162 | REQ-18 | Expectativa proposta por IA fica não aprovada até registro humano preso à versão | U | tests/unit/test_golden_020.py::test_expectativa_ia_nao_aprovada |
 | AC-163 | REQ-18 | Nenhuma expectativa tem origem em saída do SDQE | U | tests/unit/test_golden_020.py::test_origem_nao_e_sdqe |
-| AC-170 | REQ-19 | O benchmark relata as métricas do §25 com numerador, denominador e inconclusivos | I,B | planejado:tests/integration/test_benchmark_020.py::test_metricas_com_denominadores |
-| AC-171 | REQ-19 | A proporção de `pendente_revisao` é relatada | I,B | planejado:tests/integration/test_benchmark_020.py::test_proporcao_pendente |
-| AC-172 | REQ-19 | Problemas de conversão são contados à parte | I,B | planejado:tests/integration/test_benchmark_020.py::test_conversao_separada |
+| AC-170 | REQ-19 | O benchmark relata as métricas do §25 com numerador, denominador e inconclusivos | I,B | tests/integration/test_benchmark_020.py::test_metricas_com_denominadores |
+| AC-171 | REQ-19 | A proporção de `pendente_revisao` é relatada | I,B | tests/integration/test_benchmark_020.py::test_proporcao_pendente |
+| AC-172 | REQ-19 | Problemas de conversão são contados à parte | I,B | tests/integration/test_benchmark_020.py::test_conversao_separada |
 | AC-180 | REQ-20 | `indicators.v1` das demos continua válido no schema publicado, sem mudança no schema | C | tests/unit/test_compat_020.py::test_indicators_v1_inalterado |
 | AC-181 | REQ-20 | Artefatos 0.1.2/0.1.3 continuam legíveis e com a mesma interpretação | C | tests/unit/test_compat_020.py::test_artefatos_antigos_legiveis |
 | AC-182 | REQ-20 | Schemas publicados atualizados | C | tests/unit/test_schemas.py::test_schema_publicado_esta_atualizado |

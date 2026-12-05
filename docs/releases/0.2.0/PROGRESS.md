@@ -13,7 +13,8 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | M4 Revisão e estabilidade | **concluída** | `src/sdqe/agents/revisor.py`, `src/sdqe/semantica/perguntas.py`, `src/sdqe/semantica/reuso.py`, `evidence/m4/` |
 | M5 Ciclo de qualidade | **concluída** (DEC-09; interino DEC-08.5 removido) | `src/sdqe/agents/test_generator.py`, `src/sdqe/agents/coverage_impact.py`, `evidence/m5/` |
 | M6 Segurança e regressões | **concluída, exceto a IA real** (não medida: CLI do container sem login em 05/12) | `src/sdqe/semantica/instrucao.py`, `src/sdqe/instalacao.py`, `evidence/m6/` |
-| M7..M8 | não iniciadas | — |
+| M7 Golden v2 e benchmark | **ferramentas prontas** (IA simulada); execução real bloqueada: CLI sem login e Golden sem adjudicação | `src/sdqe/golden_v2.py`, `src/sdqe/benchmark.py`, `evidence/m7/` |
+| M8 | não iniciada | — |
 
 ## M0 — feito
 
@@ -153,6 +154,21 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 - Fim do M6: 1.100 aprovados, 2 pulados (testes reais), 93,83%
   (`evidence/m6/verificar-fim-m6.txt`).
 
+## M7 — ferramentas feitas, medição real pendente
+
+- `sdqe golden --arquivo golden/semantica-v2.json` reconhece o formato 2.0 e roda cada caso
+  pelo ciclo real num projeto temporário; comparação campo a campo pelas regras da DEC-11
+  (fixadas antes de qualquer execução real); reservada só com `--incluir-reservada`; placar
+  só com aprovação humana presa à versão.
+- Parser aceita "Critérios de aceitação" além de "Critérios de aceite" (todos os documentos
+  do Golden v2 usam essa forma e nenhum era lido).
+- `sdqe benchmark` ganha `metrics_020`: concordância por obrigação entre execuções,
+  pendentes, redundância, Jaccard das causas, perguntas por execução, problemas de conversão à
+  parte; as métricas que precisam de referência por obrigação ficam "não medida" (HD-05).
+- Execução sem IA: 28 casos de desenvolvimento, todos `nao_executado`
+  (`evidence/m7/verificar-ferramentas-m7.txt`). Nenhum caso reservado foi rodado.
+- Fim das ferramentas da M7: 1.111 aprovados, 2 pulados, 93,59%.
+
 ## Arquivos modificados nesta iniciativa
 
 - novos: `docs/releases/0.2.0/*`, `scripts/verificar_rastreabilidade.py`,
@@ -170,6 +186,7 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | M0 baseline | `scripts/verificar.sh` em `864b61b` | 925 passaram, 1 pulado, 93,53% |
 | M0 TDD | `pytest tests/unit/test_rastreabilidade_020.py` antes da mudança do `verificar.sh` | 25 passaram, 1 falhou (esperado) |
 | M0 fim | `scripts/verificar.sh` na branch | 951 passaram (925 + 26 novos), 1 pulado, 93,53%; verificador sem problemas (`evidence/m0/verificar-fim-m0.txt`) |
+| M7 ferramentas | `scripts/verificar.sh` | 1111 passaram, 2 pulados, 93,59% (`evidence/m7/verificar-ferramentas-m7.txt`) |
 | M6 fim | `scripts/verificar.sh` | 1100 passaram, 2 pulados, 93,83% (`evidence/m6/verificar-fim-m6.txt`) |
 | M5 fim | `scripts/verificar.sh` (inclui pytest) | 1076 passaram, 1 pulado, 93,89% (`evidence/m5/verificar-fim-m5.txt`) |
 | M4 fim | `scripts/verificar.sh` + `pytest` | 1066 passaram, 1 pulado, 93,83% (`evidence/m4/verificar-fim-m4.txt`) |

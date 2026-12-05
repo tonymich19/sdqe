@@ -1,6 +1,7 @@
 <!--
 Texto transcrito sem alteração de conteúdo da mensagem do Tony de 05/12/2026 18:11 UTC.
-Só foi acrescentada formatação Markdown (títulos e listas). Status: proposta para aprovação.
+Aprovado pelo Tony em 05/12/2026 20:26 UTC sem mudanças de texto (CONST-001).
+Só foi acrescentada formatação Markdown (títulos e listas).
 Qualquer ajuste ao texto depende de aprovação explícita do mantenedor (Artigo XI).
 Sugestões de ajuste ficam em docs/constituicao/ADERENCIA.md, nunca neste arquivo.
 -->
@@ -9,7 +10,7 @@ Sugestões de ajuste ficam em docs/constituicao/ADERENCIA.md, nunca neste arquiv
 
 **Versão:** 1.0.0
 **Data:** 05/12/2026
-**Status:** Proposta para aprovação
+**Status:** Aprovada pelo mantenedor em 05/12/2026 20:26 UTC (ver `DECISOES.md`, CONST-001)
 
 ## Missão
 

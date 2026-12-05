@@ -266,6 +266,21 @@ e) obligations: quando o critério tem mais de um resultado verificável indepen
    agendado, fila ou integração assíncrona, preencha asynchronous com trechos literais do
    gatilho, da conclusão e da janela de tempo, ou null se a spec não os escreve. Você não
    decide liberação nem marca critério como não aplicável: isso é do SDQE.
+   Separe propriedades independentes: quando um qualificador vago de desempenho, prazo ou
+   apresentação ("rapidamente", "em tempo hábil", "de forma conveniente") está na ponta do
+   resultado e o resto é verificável sem ele, deixe o qualificador FORA do excerpt e liste-o em
+   undefined_terms; o SDQE retém só o qualificador. Nunca deixe fora condições, quantificadores,
+   exceções, negações, limites, valores nem referências a tabelas, documentos ou regras.
+   Testabilidade:
+   - "total": o resultado observável está escrito. Falta de seletor, endpoint, rota, tabela do
+     banco, código interno, implementação ou texto exato de mensagem de erro NÃO reduz a
+     testabilidade; isso vai em observation.
+   - "impossivel": não existe resultado esperado definido o bastante para um teste objetivo
+     nas fontes atuais (juízo de valor sem critério: "adequado", "agradável").
+   - "indeterminada": a decisão depende de informação, referência ou avaliação que ainda não
+     está disponível (métrica, limite, prazo, valor de negócio, tabela citada e ausente).
+   - Contradição entre critérios não muda a testabilidade de cada um.
+   - Janela ou gatilho de processo assíncrono ausente muda a feasibility, não a testabilidade.
 
 PARTE 2 (opcional): em "findings", só problemas que NÃO impedem o teste:
 - detalhe_em_aberto: resultado verificável com um detalhe não fixado.
@@ -298,7 +313,7 @@ SUBJECTIVE_MARKERS = re.compile(
     r"intuitiv\w*|amig[áa]ve\w*|user[- ]friendly|friendly|agrad[áa]ve\w*|pleasant\w*|"
     r"adequad\w*|adequate\w*|apropriad\w*|appropriate\w*|leg[íi]ve\w*|readable|"
     r"bonit\w*|beautiful\w*|eficiente\w*|efficient\w*|suave\w*|smooth\w*|"
-    r"razo[áa]ve\w*|reasonabl\w*|satisfat[óo]ri\w*|satisfactor\w*)\b",
+    r"razo[áa]ve\w*|reasonabl\w*|satisfat[óo]ri\w*|satisfactor\w*|convenien\w*)\b",
     re.IGNORECASE,
 )
 

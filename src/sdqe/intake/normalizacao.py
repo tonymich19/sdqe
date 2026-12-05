@@ -20,8 +20,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Literal
 
-from sdqe.contracts import SpecDocument
-from sdqe.spec.parser import parse_text
+from sdqe.contracts import AcceptanceCriterion, Requirement, SpecDocument
+from sdqe.spec.parser import ParseResult, parse_text, sha256_text
 
 ElementKind = Literal[
     "acceptance_criterion",
@@ -372,3 +372,90 @@ def normalize(text: str, doc_type: str, source_id: str, path: str = "<memoria>")
     has_table = any(_TABLE_ROW.match(ln) for ln in lines)
     out.suspected_losses = _generic_losses(lines, has_table) + out.suspected_losses
     return out
+
+
+def _block_text(lines: list[str], start: int, end: int) -> str:
+    return "\n".join(lines[start - 1 : end]).strip("\n")
+
+
+def _gherkin_view(text: str, norm: Normalized, path: str) -> SpecDocument:
+    """Um requisito por cenário; cada ``Then`` é um critério com o passo literal (G2/RC: REQ-04).
+
+    A descrição leva o ``Background`` e o bloco inteiro do cenário (passos, ``Scenario
+    Outline`` e ``Examples``), sem reescrever nada: a análise vê o mesmo texto da pessoa.
+    """
+    lines = text.splitlines()
+    by_id = {e.id: e for e in norm.elements}
+    scenarios = [e for e in norm.elements if e.kind == "scenario"]
+    starts = [e.line_start for e in norm.elements if e.kind in ("scenario", "background")]
+    reqs: list[Requirement] = []
+    n_ca = 0
+    for i, sc in enumerate(scenarios, 1):
+        nxt = min((s for s in starts if s > sc.line_start), default=len(lines) + 1)
+        block = _block_text(lines, sc.line_start, nxt - 1)
+        background = ""
+        for link in sc.links:
+            bg = by_id[link]
+            bnext = min((s for s in starts if s > bg.line_start), default=len(lines) + 1)
+            background = _block_text(lines, bg.line_start, bnext - 1) + "\n\n"
+        crits: list[AcceptanceCriterion] = []
+        for e in norm.elements:
+            if e.kind == "acceptance_criterion" and e.parent == sc.id:
+                n_ca += 1
+                crits.append(
+                    AcceptanceCriterion(id=f"CA-{n_ca:03d}", text=e.excerpt, line=e.line_start)
+                )
+        reqs.append(
+            Requirement(
+                id=f"RF-{i:03d}",
+                kind="funcional",
+                title=sc.excerpt,
+                description=background + block,
+                criteria=tuple(crits),
+                line=sc.line_start,
+            )
+        )
+    return SpecDocument(path=path, sha256=sha256_text(text), requirements=tuple(reqs))
+
+
+def _manual_view(text: str, norm: Normalized, path: str) -> SpecDocument:
+    """Um requisito por tabela de caso manual; cada resultado esperado é um critério."""
+    lines = text.splitlines()
+    title = next((ln.lstrip("# ").strip() for ln in lines if ln.startswith("#")), "Caso manual")
+    reqs: list[Requirement] = []
+    n_ca = 0
+    tables = [e for e in norm.elements if e.kind == "table"]
+    for i, t in enumerate(tables, 1):
+        crits: list[AcceptanceCriterion] = []
+        for e in norm.elements:
+            if e.kind == "acceptance_criterion" and t.line_start < e.line_start <= t.line_end:
+                n_ca += 1
+                crits.append(
+                    AcceptanceCriterion(id=f"CA-{n_ca:03d}", text=e.excerpt, line=e.line_start)
+                )
+        reqs.append(
+            Requirement(
+                id=f"RF-{i:03d}",
+                kind="funcional",
+                title=title,
+                description=text.strip(),
+                criteria=tuple(crits),
+                line=t.line_start,
+            )
+        )
+    return SpecDocument(path=path, sha256=sha256_text(text), requirements=tuple(reqs))
+
+
+def parse_by_type(text: str, doc_type: str, path: str) -> ParseResult:
+    """Documento como ``SpecDocument`` conforme o tipo efetivo.
+
+    RF/CA e tipos sem normalização dedicada continuam pelo parser da 0.1.3 (o ``SpecDocument``
+    é o mesmo de antes). Gherkin e caso de teste manual passam a gerar critérios pelos
+    elementos normalizados, para a análise semântica rodar sobre eles (G2-028/029 eram
+    ``nao_executado`` porque o parser de RF/CA não achava critério).
+    """
+    if doc_type not in ("gherkin", "manual_test_case"):
+        return parse_text(text, path)
+    norm = normalize(text, doc_type, "spec", path)
+    view = _gherkin_view if doc_type == "gherkin" else _manual_view
+    return ParseResult(view(text, norm, path), (), text)

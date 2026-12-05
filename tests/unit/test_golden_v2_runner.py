@@ -195,3 +195,157 @@ def test_cli_aceita_executavel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     path = _file(tmp_path, _case("G2-911"))
     assert main(["golden", "--arquivo", str(path), "--com-ia", "--executavel", "/x/claude"]) == 0
     assert seen["exe"] == "/x/claude"
+
+
+def _typed(cid: str, doc_type: str, document: str, **expected: Any) -> dict[str, Any]:
+    case = _case(cid, **expected)
+    case["input"] = {"document_type": doc_type, "document": document}
+    return case
+
+
+def test_checklist_avaliado_sem_ia_e_sem_teste_funcional(tmp_path: Path) -> None:
+    doc = "# Checklist fictício\n\n- [ ] Revisar o registro\n- [ ] Conferir de forma adequada\n"
+    case = _typed(
+        "G2-907",
+        "process_checklist",
+        doc,
+        obligations=[],
+        findings=[],
+        testability="nao_aplicavel",
+        decision="nao_aplicavel",
+        coverage={"extent": "nao_aplicavel", "note": "fictício"},
+    )
+    (res,) = golden_v2.run(golden_v2.load(_file(tmp_path, case)), None).cases
+    assert res.outcome == "passou", res.checks
+    fields = {c.field: c for c in res.checks}
+    assert fields["classificacao"].actual == "process_checklist"
+    assert fields["sem_teste_funcional"].actual == "0"
+
+
+GHERKIN = (
+    "Feature: Reservas fictícias\n\n  Background:\n    Given um usuário autenticado\n\n"
+    "  Scenario Outline: limite\n    When ele reserva para <n> pessoas\n"
+    "    Then a reserva deve ser <resultado>\n\n    Examples:\n      | n | resultado |\n"
+    "      | 1 | aceita    |\n      | 9 | recusada  |\n"
+)
+MANUAL = (
+    "# CT-09 Caso fictício\n\n| Passo | Ação | Resultado esperado |\n| --- | --- | --- |\n"
+    '| 1 | Abrir o pedido | Botão Pagar habilitado |\n| 2 | Clicar em Pagar | Status "Pago" |\n'
+)
+
+
+def test_gherkin_vira_criterio_com_contexto_preservado() -> None:
+    from sdqe.intake.normalizacao import parse_by_type
+
+    doc = parse_by_type(GHERKIN, "gherkin", "f.feature").document
+    (req,) = doc.requirements
+    (crit,) = req.criteria
+    assert crit.text == "Then a reserva deve ser <resultado>"
+    assert crit.line == 8
+    for parte in ("Background:", "Given um usuário autenticado", "Scenario Outline:", "Examples:"):
+        assert parte in req.description
+    assert "| 9 | recusada  |" in req.description
+
+
+def test_caso_manual_vira_criterios_por_resultado_esperado() -> None:
+    from sdqe.intake.normalizacao import parse_by_type
+
+    doc = parse_by_type(MANUAL, "manual_test_case", "ct.md").document
+    (req,) = doc.requirements
+    assert [c.text for c in req.criteria] == ["Botão Pagar habilitado", 'Status "Pago"']
+    assert [c.line for c in req.criteria] == [5, 6]
+    assert "Clicar em Pagar" in req.description
+
+
+@pytest.mark.parametrize(
+    ("doc_type", "document"), [("gherkin", GHERKIN), ("manual_test_case", MANUAL)]
+)
+def test_gherkin_e_manual_passam_pela_revisao_semantica(  # type: ignore[no-untyped-def]
+    tmp_path: Path, fake_llm, doc_type: str, document: str
+) -> None:
+    def answer(prompt: str) -> dict[str, Any]:
+        spec = json.loads(prompt.split("ESPECIFICAÇÃO:", 1)[1])
+        crits = [c for r in spec for c in r["criterios"]]
+        return {
+            "criteria": [
+                {
+                    "criterion_id": c["id"],
+                    "result_excerpt": c["texto"],
+                    "undefined_terms": [],
+                    "contradicts": [],
+                }
+                for c in crits
+            ],
+            "findings": [],
+        }
+
+    llm = fake_llm({"analise_semantica": answer, "revisao_semantica": answer})
+    case = _typed("G2-908", doc_type, document, obligations=[], findings=[])
+    (res,) = golden_v2.run(golden_v2.load(_file(tmp_path, case)), llm).cases
+    assert res.outcome != "nao_executado", res.detail
+    fields = {c.field: c for c in res.checks}
+    assert fields["decision"].actual == "liberado"
+
+
+SIMULADA = {
+    "criteria": [
+        {
+            "criterion_id": "CA-001",
+            "result_excerpt": 'o status do pedido deve ser "Pago"',
+            "undefined_terms": [],
+            "contradicts": [],
+        },
+        {
+            "criterion_id": "CA-009",
+            "result_excerpt": "deve enviar SMS",
+            "undefined_terms": [],
+            "contradicts": [],
+            "obligations": [{"excerpt": "deve enviar SMS", "testability": "total"}],
+        },
+    ],
+    "findings": [],
+}
+
+
+def _simulado(cid: str, answer: object) -> dict[str, Any]:
+    doc = '## RF-001 — Pedidos\n\n### Critérios de aceitação\n- CA-001: Ao pagar, o status do pedido deve ser "Pago".\n'
+    case = _case(
+        cid,
+        obligations=[
+            {
+                "excerpt": 'o status do pedido deve ser "Pago"',
+                "decision": "liberado",
+                "testability": "total",
+            }
+        ],
+        findings=[],
+        testability="total",
+        decision="liberado",
+        coverage={"extent": "integral_possivel", "note": "fictício"},
+    )
+    case["input"] = {
+        "document_type": "functional_spec",
+        "document": doc,
+        "simulated_ai_answer": answer,
+        "expected_discarded": ["CA-009", "deve enviar SMS"],
+    }
+    return case
+
+
+def test_resposta_simulada_no_contrato_prova_o_descarte_sem_ia(tmp_path: Path) -> None:
+    (res,) = golden_v2.run(
+        golden_v2.load(_file(tmp_path, _simulado("G2-909", SIMULADA))), None
+    ).cases
+    assert res.outcome == "passou", res.checks
+    fields = {c.field: c for c in res.checks}
+    assert fields["descartado:CA-009"].ok
+    assert fields["descartado:deve enviar SMS"].ok
+
+
+def test_resposta_simulada_fora_do_contrato_nao_executa(tmp_path: Path) -> None:
+    invalida = {"obligations": [{"criterion_id": "CA-009", "excerpt": "deve enviar SMS"}]}
+    (res,) = golden_v2.run(
+        golden_v2.load(_file(tmp_path, _simulado("G2-910", invalida))), None
+    ).cases
+    assert res.outcome == "nao_executado"
+    assert "fora do contrato" in res.detail

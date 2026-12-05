@@ -70,7 +70,7 @@ from sdqe.contracts import (
     TestOutcome,
 )
 from sdqe.contracts.spec_mutation import SpecMutationReport
-from sdqe.intake.aplicacao import apply_profile, build_intake
+from sdqe.intake.aplicacao import apply_profile, build_intake, parse_spec_text, read_spec
 from sdqe.llm import registro
 from sdqe.llm.claude_cli import ISOLATION_CODES, StructuredLLM, from_config
 from sdqe.mutation.engine import run_mutations
@@ -80,7 +80,6 @@ from sdqe.project import CONFIG_NAME, ConfigError, Project, input_versions
 from sdqe.redaction import redact, redact_obj
 from sdqe.semantica import gate_message, reuso
 from sdqe.semantica.reuso import KeyContext
-from sdqe.spec.parser import parse_file, parse_text
 
 T = TypeVar("T")
 StepState = Literal["ok", "falhou", "parcial", "bloqueado", "pulado", "nao_aplicavel"]
@@ -313,7 +312,7 @@ def _prd_step(
 def run_prd(ctx: RunContext) -> RunManifest:
     """Só as etapas 1 e 2: o que perguntar antes de escrever a spec."""
     project = ctx.project
-    spec = parse_file(project.spec_path).document if project.spec_path.is_file() else None
+    spec = read_spec(project).document if project.spec_path.is_file() else None
     if project.config.prd is None:
         raise ConfigError("configure o bloco 'prd' no sdqe.json")
     _prd_step(ctx, spec)
@@ -340,7 +339,7 @@ def run_cycle(  # noqa: PLR0915
     """Ciclo curto: (PRD) -> especificação -> alertas -> (impacto) -> testes -> resultados."""
     project, adapter = ctx.project, ctx.adapter
     spec_text = project.spec_path.read_text(encoding="utf-8")
-    parsed = parse_text(spec_text, project.config.spec)
+    parsed = parse_spec_text(project, spec_text)
     doc = parsed.document
 
     prd_doc, prd_report = _prd_step(ctx, doc)
@@ -384,7 +383,7 @@ def run_cycle(  # noqa: PLR0915
     snap = _snapshot_path(project)
     changed: set[str] = set()
     if snap.is_file():
-        before = parse_file(snap).document
+        before = read_spec(project, snap).document
         prev = InputVersions.model_validate_json(_snapshot_meta(project).read_text("utf-8"))
         prd_before = (
             parse_prd(_prd_snapshot(project).read_text(encoding="utf-8"), "anterior")
@@ -492,8 +491,8 @@ def run_cycle(  # noqa: PLR0915
 
 def run_impact(ctx: RunContext, previous_spec: Path) -> RunManifest:
     project = ctx.project
-    before = parse_file(previous_spec).document
-    after = parse_file(project.spec_path).document
+    before = read_spec(project, previous_spec).document
+    after = read_spec(project).document
     current = input_versions(project, after.sha256)
     previous = InputVersions(
         spec_path=str(previous_spec), spec_sha256=before.sha256, label="anterior"
@@ -512,7 +511,7 @@ def run_impact(ctx: RunContext, previous_spec: Path) -> RunManifest:
 
 
 def run_mutation_only(ctx: RunContext) -> RunManifest:
-    doc = parse_file(ctx.project.spec_path).document
+    doc = read_spec(ctx.project).document
     ctx.step("mutation", lambda: _mutations(ctx.project, ctx.adapter))
     return ctx.finish(input_versions(ctx.project, doc.sha256))
 
@@ -532,7 +531,7 @@ def _mutations(project: Project, adapter: TechAdapter) -> MutationReport:
 
 
 def run_spec_mutation_only(ctx: RunContext, only: set[str] | None = None) -> RunManifest:
-    doc = parse_file(ctx.project.spec_path).document
+    doc = read_spec(ctx.project).document
     cfg = ctx.project.config.spec_mutation
     ctx.step(
         "spec_mutation", lambda: run_spec_mutations(ctx.project, ctx.adapter, cfg, ctx.llm, only)
@@ -636,7 +635,7 @@ def _log_decisions(ctx: RunContext, analysis: AnalysisReport, doc: SpecDocument)
 
 
 def run_testability_only(ctx: RunContext) -> RunManifest:
-    doc = parse_file(ctx.project.spec_path).document
+    doc = read_spec(ctx.project).document
     llm = ctx.llm
     if llm is None:
         ctx.skip("testability")
@@ -646,7 +645,7 @@ def run_testability_only(ctx: RunContext) -> RunManifest:
 
 
 def run_quality_only(ctx: RunContext, repetitions: int) -> RunManifest:
-    doc = parse_file(ctx.project.spec_path).document
+    doc = read_spec(ctx.project).document
     partial: set[str] = set()
     covs = sorted((ctx.project.state_dir / "runs").glob("*/coverage.json"))
     if covs:

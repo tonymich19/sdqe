@@ -10,6 +10,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from sdqe.contracts import (
     Alert,
     AnalysisReport,
@@ -22,10 +24,24 @@ from sdqe.contracts import (
 )
 from sdqe.intake.classificacao import AnalysisProfile, classify, profile
 from sdqe.intake.fontes import SourceDecl, SourceRegistry, register_sources
-from sdqe.intake.normalizacao import normalize
+from sdqe.intake.normalizacao import normalize, parse_by_type
 from sdqe.project import Project
+from sdqe.spec.parser import ParseResult
 
 SCHEMA_VERSION = "1.2"
+
+
+def parse_spec_text(project: Project, text: str, path: str | None = None) -> ParseResult:
+    """A spec do projeto lida conforme o tipo efetivo (Gherkin e caso manual inclusos)."""
+    cls = classify(text, project.config.document_type)
+    return parse_by_type(text, cls.effective, path or project.config.spec)
+
+
+def read_spec(project: Project, path: Path | None = None) -> ParseResult:
+    """Lê a spec do projeto (ou outra versão dela, como o snapshot) pelo tipo efetivo."""
+    target = path or project.spec_path
+    text = target.read_text(encoding="utf-8")
+    return parse_spec_text(project, text, str(target) if path else None)
 
 
 def build_intake(

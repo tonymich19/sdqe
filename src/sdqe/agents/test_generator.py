@@ -97,6 +97,10 @@ manual_script com condições iniciais, passos e resultado esperado tirado do cr
 Não invente valores de negócio ausentes.
 Quando um critério trouxer "testar_somente", escreva testes só desses comportamentos e nunca
 dos listados em "nao_testar": eles estão bloqueados ou pendentes de esclarecimento.
+Quando um critério trouxer "execucao_condicionada", a spec não escreve a janela, o gatilho ou a
+conclusão do processo assíncrono: escreva o cenário lógico disparando o processamento de forma
+explícita no teste e verificando o estado final; nunca invente prazo, espera, tolerância ou
+gatilho que a spec não escreve.
 {approved}
 {guidance}
 
@@ -485,14 +489,20 @@ def generation_restrictions(analysis: AnalysisReport) -> dict[str, dict[str, lis
     testabilidade (fronteira aberta) segue como na 0.1.3: casos inequívocos.
     """
     out: dict[str, dict[str, list[str]]] = {}
+    for o in analysis.obligations:
+        if o.decision == "liberado" and "assincrono_incompleto" in o.reasons:
+            entry = out.setdefault(o.criterion_id, {})
+            entry.setdefault("execucao_condicionada", []).append(o.excerpt)  # RC-05
     for cid in analysis.partially_released_criteria:
         obs = [o for o in analysis.obligations if o.criterion_id == cid]
         held = [o.excerpt for o in obs if o.decision in ("bloqueado", "pendente_revisao")]
         if held:
-            out[cid] = {
-                "testar_somente": [o.excerpt for o in obs if o.decision == "liberado"],
-                "nao_testar": held,
-            }
+            out.setdefault(cid, {}).update(
+                {
+                    "testar_somente": [o.excerpt for o in obs if o.decision == "liberado"],
+                    "nao_testar": held,
+                }
+            )
     return out
 
 

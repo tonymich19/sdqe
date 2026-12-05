@@ -33,6 +33,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sdqe.agents import spec_analyzer
 from sdqe.alert_normalization import AlertKey
 from sdqe.contracts import AnalysisReport, Severity
+from sdqe.intake.aplicacao import read_spec
 from sdqe.intake.classificacao import classify
 from sdqe.intake.normalizacao import normalize
 from sdqe.llm.claude_cli import StructuredLLM, from_config
@@ -420,7 +421,7 @@ def run_benchmark(
     llm: StructuredLLM | None = None,
 ) -> BenchmarkReport:
     """Executa ``runs`` análises independentes. ``llm`` só é usado em testes (simulado)."""
-    doc = parse_file(project.spec_path).document
+    doc = read_spec(project).document
     approvals_path = (
         project.inside(project.config.approval.file) if project.config.approval else None
     )

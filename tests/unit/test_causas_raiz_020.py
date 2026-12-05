@@ -231,3 +231,29 @@ def test_warning_de_fronteira_continua_parcial() -> None:
     doc = spec("O painel deve mostrar o nome.")
     d = decide(doc, {}, [warning("CA-001", term="nome")])
     assert d.criterion("CA-001").testability == "parcial"
+
+
+def test_geracao_recebe_execucao_condicionada_sem_prazo() -> None:
+    from sdqe.agents.test_generator import PROMPT, generation_restrictions
+    from sdqe.contracts import AnalysisReport
+
+    doc = spec("Após o pagamento, o comprovante deve ser enviado por um processo agendado.")
+    d = decide(doc, {}, [])
+    report = AnalysisReport.model_construct(
+        obligations=d.obligations, partially_released_criteria=d.partially_released
+    )
+    out = generation_restrictions(report)
+    assert out["CA-001"]["execucao_condicionada"] == [d.obligations[0].excerpt]
+    assert "nunca invente prazo" in PROMPT
+
+
+def test_prompt_da_analise_traz_a_taxonomia() -> None:
+    from sdqe.agents.spec_analyzer import PROMPT
+
+    for trecho in (
+        '"impossivel": não existe resultado esperado definido',
+        '"indeterminada": a decisão depende de informação',
+        "NÃO reduz",
+        "deixe o qualificador FORA do excerpt",
+    ):
+        assert trecho in PROMPT

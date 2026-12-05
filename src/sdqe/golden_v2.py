@@ -21,16 +21,18 @@ import re
 import tempfile
 from collections import Counter
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from sdqe.contracts import AnalysisReport, Severity
-from sdqe.llm.claude_cli import StructuredLLM
+from sdqe.intake.classificacao import profile
+from sdqe.llm.claude_cli import LLMError, StructuredLLM
 
 Decision = Literal[
     "liberado", "liberado_parcialmente", "bloqueado", "pendente_revisao", "nao_aplicavel"
 ]
+T = TypeVar("T", bound=BaseModel)
 Outcome = Literal["passou", "falhou", "nao_executado"]
 # Vocabulário do Golden -> código do SDQE, quando os nomes diferem (DEC-11).
 FINDING_CODES = {"aplicabilidade_sem_motivo": "NAO_APLICAVEL_SEM_MOTIVO"}
@@ -182,13 +184,41 @@ def _project(root: Path, case: Case) -> None:
     (root / "sdqe.json").write_text(json.dumps(cfg, ensure_ascii=False), "utf-8")
 
 
-def _analyze(case: Case, llm: StructuredLLM) -> AnalysisReport | None:
+class SimulatedAnswerLLM:
+    """Resposta fixa do caso, no contrato da análise (G2 com ``simulated_ai_answer``).
+
+    Serve para casos que provam o descarte determinístico do que a IA fabrica (critério ou
+    trecho inexistente): o resultado não depende de modelo. Outras tarefas (revisor) não têm
+    resposta simulada e falham como a IA indisponível.
+    """
+
+    def __init__(self, answer: dict[str, Any]) -> None:
+        self.answer = answer
+
+    def ask(self, prompt: str, response_model: type[T], *, task: str) -> T:
+        if task != "analise_semantica":
+            raise LLMError("sem_resposta_simulada", f"caso sem resposta simulada para {task}")
+        return response_model.model_validate(self.answer)
+
+
+def simulated_answer_problem(answer: object) -> str | None:
+    """Motivo, se a resposta simulada não segue o contrato da análise semântica."""
+    from sdqe.agents.spec_analyzer import SemanticReview  # noqa: PLC0415 - evita ciclo
+
+    try:
+        SemanticReview.model_validate(answer)
+    except ValidationError as exc:
+        return f"resposta simulada fora do contrato da análise: {exc.error_count()} erro(s)"
+    return None
+
+
+def _analyze(case: Case, llm: StructuredLLM | None) -> AnalysisReport | None:
     from sdqe.pipeline import build_context, run_cycle  # noqa: PLC0415 - evita ciclo
 
     with tempfile.TemporaryDirectory(prefix="sdqe-golden-") as tmp:
         root = Path(tmp)
         _project(root, case)
-        ctx = build_context(root, "golden", llm=llm)
+        ctx = build_context(root, "golden", use_llm=llm is not None, llm=llm)
         run_cycle(ctx, generate=False, execute=False)
         report = ctx.reports.get("analysis")
         return report if isinstance(report, AnalysisReport) else None
@@ -202,7 +232,18 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().rstrip(".;:,").casefold()
 
 
+def _out_of_scope(report: AnalysisReport) -> bool:
+    """Tipo de documento sem verificações funcionais e sem critério: nada a decidir (DEC-12)."""
+    return (
+        report.intake is not None
+        and not report.intake.functional_checks
+        and not report.criterion_decisions
+    )
+
+
 def case_decision(report: AnalysisReport) -> str:
+    if _out_of_scope(report):
+        return "nao_aplicavel"
     values = [c.decision for c in report.criterion_decisions]
     if not values:
         return "bloqueado"
@@ -217,6 +258,8 @@ def case_decision(report: AnalysisReport) -> str:
 
 
 def case_testability(report: AnalysisReport) -> str:
+    if _out_of_scope(report):
+        return "nao_aplicavel"
     values = {c.testability for c in report.criterion_decisions}
     if not values:
         return "indeterminada"
@@ -229,6 +272,8 @@ def case_testability(report: AnalysisReport) -> str:
 
 
 def coverage_extent(report: AnalysisReport) -> str:
+    if _out_of_scope(report):
+        return "nao_aplicavel"
     crits = [c for c in report.criterion_decisions if c.decision != "nao_aplicavel"]
     if report.criterion_decisions and not crits:
         return "nao_aplicavel"
@@ -277,6 +322,25 @@ def compare(case: Case, report: AnalysisReport) -> list[FieldCheck]:
             ok=exp.coverage.extent == coverage_extent(report),
         ),
     ]
+    if report.intake is not None and not report.intake.functional_checks:
+        # Documento fora do escopo funcional: confere a classificação e que nada foi liberado
+        # para geração de testes funcionais (DEC-12).
+        declared = str(case.input.get("document_type", ""))
+        released = [o for o in report.obligations if o.decision == "liberado"]
+        checks += [
+            FieldCheck(
+                field="classificacao",
+                expected=declared,
+                actual=report.intake.effective_type,
+                ok=declared == report.intake.effective_type,
+            ),
+            FieldCheck(
+                field="sem_teste_funcional",
+                expected="0",
+                actual=str(len(released)),
+                ok=not released,
+            ),
+        ]
     for ob in exp.obligations:
         want = _norm(ob.excerpt)
         match = next(
@@ -298,6 +362,20 @@ def compare(case: Case, report: AnalysisReport) -> list[FieldCheck]:
                 ok=match is not None
                 and match.decision == ob.decision
                 and match.testability == ob.testability,
+            )
+        )
+    for gone in case.input.get("expected_discarded", []):
+        kept = [
+            o.id
+            for o in report.obligations
+            if str(gone).casefold() in (o.excerpt + " " + o.criterion_id).casefold()
+        ] + [c.criterion_id for c in report.criterion_decisions if c.criterion_id == gone]
+        checks.append(
+            FieldCheck(
+                field=f"descartado:{gone}",
+                expected="ausente",
+                actual=", ".join(kept) or "ausente",
+                ok=not kept,
             )
         )
     expected_codes = set()
@@ -340,14 +418,16 @@ def run_case(case: Case, llm: StructuredLLM | None) -> CaseResult:
         )
 
     if "simulated_ai_answer" in case.input:
-        return result(
-            "nao_executado",
-            "resposta simulada fora do contrato da análise; revisar o caso na adjudicação",
-        )
-    if llm is None:
+        answer = case.input["simulated_ai_answer"]
+        problem = simulated_answer_problem(answer)
+        if problem is not None:
+            return result("nao_executado", problem)
+        llm = SimulatedAnswerLLM(answer)
+    functional = profile(str(case.input.get("document_type", "functional_spec"))).functional_checks
+    if llm is None and functional:
         return result("nao_executado", "caso precisa de IA")
     report = _analyze(case, llm)
-    if report is None or report.semantic_review != "executada":
+    if report is None or (functional and report.semantic_review != "executada"):
         why = "análise não gerada" if report is None else f"revisão {report.semantic_review}"
         return result("nao_executado", why)
     checks = compare(case, report)

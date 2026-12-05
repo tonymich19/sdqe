@@ -38,6 +38,7 @@ from sdqe.build_info import version_text
 from sdqe.contracts import AnalysisReport
 from sdqe.contracts.indicators import IndicatorsDocument, dump, rule_violations
 from sdqe.contracts.spec_mutation import SuiteApproval
+from sdqe.intake.aplicacao import read_spec
 from sdqe.llm import isolamento, registro
 from sdqe.llm.claude_cli import ISOLATION_CODES, ClaudeCLI, diagnose, from_config
 from sdqe.mutation.spec_engine import suite_fingerprint
@@ -55,7 +56,6 @@ from sdqe.pipeline import (
 )
 from sdqe.project import CONFIG_NAME, ConfigError, LLMConfig, Project, input_versions
 from sdqe.semantica import reuso
-from sdqe.spec.parser import parse_file
 
 
 def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
@@ -209,7 +209,7 @@ def _init(root: Path, adapter: str) -> int:
 
 def _approve(root: Path, args: argparse.Namespace) -> int:
     project = Project.load(root)
-    doc = parse_file(project.spec_path).document
+    doc = read_spec(project).document
     records = approvals.approve(project, doc, args.criterios, args.por, args.tipo, args.motivo)
     for r in records:
         what = f"corrigida de {r.proposed} para {r.decided}" if r.corrected else r.decided
@@ -232,7 +232,7 @@ def _decide(root: Path, args: argparse.Namespace) -> int:
     analysis = _latest_analysis(project)
     if analysis.reuse_context is None:
         raise ConfigError("a última análise não registrou a chave de reaproveitamento")
-    doc = parse_file(project.spec_path).document
+    doc = read_spec(project).document
     if doc.sha256 != analysis.spec_sha256:
         raise ConfigError("a spec mudou desde a última análise; rode 'sdqe analisar' antes")
     chosen: dict[str, Literal["liberado", "bloqueado"]] = {}
@@ -292,7 +292,7 @@ def _indicators(root: Path, out: Path | None, check: Path | None) -> int:
     origin: str | None = None
     try:
         project = Project.load(root)
-        doc = parse_file(project.spec_path).document
+        doc = read_spec(project).document
         inputs = input_versions(project, doc.sha256).model_dump()
         reference = {k: v for k, v in inputs.items() if k.endswith("_sha256")}
         spec_ids = {c.id for _, c in doc.all_criteria()} | {r.id for r in doc.requirements}
@@ -332,7 +332,7 @@ def _indicators(root: Path, out: Path | None, check: Path | None) -> int:
 def _review_failure(root: Path, args: argparse.Namespace) -> int:
     """Comando humano: confirma a origem de uma falha (código, teste ou spec)."""
     project = Project.load(root)
-    doc = parse_file(project.spec_path).document
+    doc = read_spec(project).document
     recs = failure_reviews.review(project, doc, args.criterio, args.origem, args.por, args.motivo)
     for r in recs:
         print(
@@ -345,7 +345,7 @@ def _review_failure(root: Path, args: argparse.Namespace) -> int:
 def _trace(root: Path, args: argparse.Namespace) -> int:
     """Comando humano: registra o que as asserções de um teste verificam (RF-009)."""
     project = Project.load(root)
-    doc = parse_file(project.spec_path).document
+    doc = read_spec(project).document
     e = rastreabilidade.rastrear(project, doc, args.teste, args.criterio, args.cobertura, args.por)
     print(
         f"{e.test}: asserções revisadas por {e.author} ({', '.join(e.criteria)}, "

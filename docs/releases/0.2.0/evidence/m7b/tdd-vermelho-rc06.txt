@@ -1,0 +1,10 @@
+tests/unit/test_dependencias_020.py:178: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_dependencias_020.py::test_referencia_escrita_vira_dependencia_obrigatoria_direta
+FAILED tests/unit/test_dependencias_020.py::test_dependencia_transitiva - Ass...
+FAILED tests/unit/test_dependencias_020.py::test_dependencia_circular_escrita_fica_pendente
+FAILED tests/unit/test_dependencias_020.py::test_remissao_e_informativa_e_nao_propaga
+FAILED tests/unit/test_dependencias_020.py::test_ia_nao_rebaixa_referencia_escrita
+FAILED tests/unit/test_dependencias_020.py::test_referencia_na_condicao_atinge_todas_e_no_trecho_so_a_sua
+FAILED tests/unit/test_dependencias_020.py::test_alvo_parcialmente_bloqueado_deixa_dependente_pendente
+FAILED tests/unit/test_dependencias_020.py::test_referencia_inexistente_fica_pendente

@@ -9,8 +9,10 @@ critério inteiro é uma obrigação implícita e a decisão é a mesma da 0.1.3
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Literal
 
 from sdqe.contracts import (
     AcceptanceCriterion,
@@ -30,7 +32,7 @@ from sdqe.intake.fontes import SourceRegistry
 from sdqe.semantica import texto
 from sdqe.semantica.proposta import Decomposition, ObligationProposal
 
-DECISION_RULES_VERSION = "0.2.0-m3.1"
+DECISION_RULES_VERSION = "0.2.0-m7.1"
 
 _SEVERITY_ORDER = {Severity.CRITICAL: 0, Severity.WARNING: 1, Severity.INFO: 2}
 # Problemas do critério inteiro: a decomposição não pode ser usada como está.
@@ -42,6 +44,9 @@ _CRITERION_PROBLEMS = {
     "marcador_logico_perdido",
 }
 _BOUNDARY_CODES = {"FRONTEIRA_ABERTA"}
+# RC-06: referência a outro critério escrita no texto; remissão ("ver CA-001") é informativa.
+_CRITERION_REF = re.compile(r"\bCA-\d+\b")
+_REMISSION = re.compile(r"(?:\bver|\bveja|\bvide|\bcf\.|\bconsulte|\bsee)\s*$", re.IGNORECASE)
 _SEMANTIC_SPEC_ID = "spec"
 
 
@@ -473,6 +478,48 @@ def _check_conflicts(ctx: _Ctx, drafts: list[_Draft], dec: Decomposition | None)
                 )
 
 
+# ---------------------------------------------------------------- dependências escritas (RC-06)
+
+
+def _textual_dependencies(
+    ctx: _Ctx, crit: AcceptanceCriterion, drafts: list[_Draft], ct: texto.CriterionText
+) -> None:
+    """Referências ``CA-nnn`` do texto viram dependências, sem IA (RC-06).
+
+    Na condição comum, atingem todas as obrigações; dentro de um trecho, só a obrigação dele.
+    O padrão é obrigatória; só a remissão explícita é informativa. A IA não rebaixa uma
+    referência escrita. ID que não existe na spec deixa a obrigação pendente de revisão.
+    """
+    known = {c.id for _, c in ctx.doc.all_criteria()}
+    text = crit.text
+    for m in _CRITERION_REF.finditer(text):
+        ref = m.group(0)
+        if ref == crit.id:
+            continue
+        kind: Literal["obrigatoria", "informativa"] = (
+            "informativa" if _REMISSION.search(text[: m.start()].rstrip("( ")) else "obrigatoria"
+        )
+        in_condition = ct.condition is not None and ct.condition[0] <= m.start() < ct.condition[1]
+        hit = [d for d in drafts if d.span[0] <= m.start() < d.span[1]]
+        targets = drafts if in_condition or not hit else hit
+        for d in targets:
+            if ref not in known:
+                _pending(
+                    ctx,
+                    d,
+                    "dependencia_inexistente",
+                    f"O critério cita {ref}, que não existe na especificação.",
+                )
+                continue
+            current = [x for x in d.ob.depends_on if x.criterion_id == ref]
+            if not current:
+                d.ob.depends_on.append(ObligationDependency(criterion_id=ref, kind=kind))
+            elif kind == "obrigatoria":
+                for x in current:
+                    x.kind = "obrigatoria"
+            _reason(d.ob, "dependencia_textual")
+
+
 # ---------------------------------------------------------------- critério e dependências
 
 
@@ -545,6 +592,76 @@ def _cycles(edges: Mapping[str, set[str]]) -> set[str]:
     return out
 
 
+_PerCrit = dict[str, tuple[Requirement, AcceptanceCriterion, list[_Draft], list[str], bool]]
+
+
+def _decision_of(
+    item: tuple[Requirement, AcceptanceCriterion, list[_Draft], list[str], bool],
+) -> CriterionDecision:
+    req, crit, drafts, unresolved, crit_problem = item
+    return _aggregate(crit, req, [d.ob for d in drafts], unresolved, crit_problem)
+
+
+def _dependencies(ctx: _Ctx, per_crit: _PerCrit) -> None:
+    # Dependências obrigatórias: ciclo vira pendente; bloqueio propaga até estabilizar.
+    edges: dict[str, set[str]] = {}
+    for cid, (_, _, drafts, _, _) in per_crit.items():
+        for d in drafts:
+            edges.setdefault(cid, set()).update(
+                dep.criterion_id
+                for dep in d.ob.depends_on
+                if dep.kind == "obrigatoria" and dep.criterion_id in per_crit
+            )
+    cyclic = _cycles(edges)
+    for cid in sorted(cyclic):
+        for d in per_crit[cid][2]:
+            if any(dep.criterion_id in cyclic for dep in d.ob.depends_on):
+                _pending(ctx, d, "ciclo_de_dependencias", f"{cid} está num ciclo de dependências.")
+
+    def criterion_decision(cid: str) -> CriterionDecision:
+        return _decision_of(per_crit[cid])
+
+    # Alvo com todas as obrigações liberadas satisfaz a dependência (mesmo com testabilidade
+    # parcial); nenhuma liberada bloqueia; mistura deixa pendente, porque não se sabe qual parte
+    # do alvo o dependente usa (RC-06).
+    def target_state(cid: str) -> str:
+        if criterion_decision(cid).decision in {"pendente_revisao", "nao_aplicavel"}:
+            return "nenhuma"
+        obs = {d.ob.decision for d in per_crit[cid][2]}
+        if obs == {"liberado"}:
+            return "todas"
+        return "algumas" if "liberado" in obs else "nenhuma"
+
+    for _ in range(len(per_crit) + 1):
+        changed = False
+        state = {cid: target_state(cid) for cid in per_crit}
+        for cid, (_, _, drafts, _, _) in per_crit.items():
+            for d in drafts:
+                for dep in d.ob.depends_on:
+                    target = state.get(dep.criterion_id)
+                    if (
+                        dep.kind != "obrigatoria"
+                        or target in {None, "todas"}
+                        or cid in cyclic
+                        or d.ob.decision != "liberado"
+                    ):
+                        continue
+                    if target == "nenhuma":
+                        d.ob.decision = "bloqueado"
+                        _reason(d.ob, f"bloqueado_por_dependencia:{dep.criterion_id}")
+                    else:
+                        _pending(
+                            ctx,
+                            d,
+                            "dependencia_parcialmente_bloqueada",
+                            f"{dep.criterion_id} está liberado só em parte; uma pessoa confirma "
+                            "se a parte usada por esta obrigação foi liberada.",
+                        )
+                    changed = True
+        if not changed:
+            break
+
+
 # ---------------------------------------------------------------- entrada
 
 
@@ -584,46 +701,13 @@ def decide(
             _proposal_without_finding(ctx, d)
             _check_async(ctx, d, crit, req)
         _check_conflicts(ctx, drafts, decompositions.get(crit.id))
+        _textual_dependencies(ctx, crit, drafts, ct)
         per_crit[crit.id] = (req, crit, drafts, unresolved, crit_problem)
 
-    # Dependências obrigatórias: ciclo vira pendente; bloqueio propaga até estabilizar.
-    edges: dict[str, set[str]] = {}
-    for cid, (_, _, drafts, _, _) in per_crit.items():
-        for d in drafts:
-            edges.setdefault(cid, set()).update(
-                dep.criterion_id
-                for dep in d.ob.depends_on
-                if dep.kind == "obrigatoria" and dep.criterion_id in per_crit
-            )
-    cyclic = _cycles(edges)
-    for cid in sorted(cyclic):
-        for d in per_crit[cid][2]:
-            if any(dep.criterion_id in cyclic for dep in d.ob.depends_on):
-                _pending(ctx, d, "ciclo_de_dependencias", f"{cid} está num ciclo de dependências.")
+    _dependencies(ctx, per_crit)
 
     def criterion_decision(cid: str) -> CriterionDecision:
-        req, crit, drafts, unresolved, crit_problem = per_crit[cid]
-        return _aggregate(crit, req, [d.ob for d in drafts], unresolved, crit_problem)
-
-    for _ in range(len(per_crit) + 1):
-        changed = False
-        current = {cid: criterion_decision(cid).decision for cid in per_crit}
-        for cid, (_, _, drafts, _, _) in per_crit.items():
-            for d in drafts:
-                for dep in d.ob.depends_on:
-                    target = current.get(dep.criterion_id)
-                    if (
-                        dep.kind == "obrigatoria"
-                        and target is not None
-                        and target != "liberado"
-                        and cid not in cyclic
-                        and d.ob.decision == "liberado"
-                    ):
-                        d.ob.decision = "bloqueado"
-                        _reason(d.ob, f"bloqueado_por_dependencia:{dep.criterion_id}")
-                        changed = True
-        if not changed:
-            break
+        return _decision_of(per_crit[cid])
 
     obligations: list[Obligation] = []
     criteria: list[CriterionDecision] = []

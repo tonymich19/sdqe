@@ -30,6 +30,8 @@ O SDQE registra a origem de cada decisão no campo origin. A origem é "terminal
 - CA-012: Dada uma linha de .sdqe/decisoes-humanas.jsonl gravada antes desta versão, sem o campo origin, quando sdqe analisar roda, então essa decisão é tratada como "nao_confirmada" e não muda nenhuma decisão de obrigação.
 - CA-031: Dada uma decisão "nao_confirmada" DH-1, quando a pessoa roda sdqe decidir --confirmar DH-1 com a entrada padrão que não é um terminal, ou em terminal interativo digitando um texto diferente do ID da pergunta, então o comando sai com código 2 e o arquivo não ganha nenhuma linha.
 - CA-032: Quando a pessoa roda sdqe decidir --help, então a saída contém "não autentica".
+- CA-038: Dadas as saídas de sdqe decidir, sdqe decidir --confirmar, sdqe excecoes e do resumo de sdqe analisar depois de uma decisão confirmada, quando o texto é verificado, então nenhuma delas contém as palavras "autenticada", "autenticado", "verificada" ou "verificado" referindo-se à decisão ou a quem decidiu.
+- CA-039: Dada uma execução completa com um critério com exception igual a true e outro critério em blocked_criteria, quando sdqe ciclo termina sem --exigir-oficial, então o quality_gate tem status "reprovado", código 1, e lista os motivos "critical_bloqueio" e "excecao_humana".
 
 ## RF-003 — Efeito da contestação na análise
 

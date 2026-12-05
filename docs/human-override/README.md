@@ -92,6 +92,10 @@ distinção está no status e no resumo. **Contrato:** o enum `status` do gate m
 e `indicators.v1`; o painel valida o schema de forma estrita, então o PR regenera o validador e
 o mapa `GATE` do frontend (um documento novo não abre num painel antigo). Spec: RF-005,
 CA-023, CA-024, CA-036, CA-037.
+`excecao_humana` nunca esconde outro motivo: com `critical_bloqueio`, `obrigacao_retida` ou
+falha de teste, o gate continua `reprovado`. O modelo consultivo de CI hoje traduz o código 0
+como "aprovado"; depois do evento ele passa a ler `quality_gate.status` do manifest (a `main`
+não muda antes). Código de saída novo (por exemplo 3) foi descartado: 0/1/2 são contrato de CI.
 
 ### D-HO-08 — Escopo
 Só o Critical semântico por obrigação, que já tem pergunta. Ficam fora: Critical estrutural do
@@ -128,12 +132,12 @@ o `diagnosticar --avisar` é só para o diagnóstico de isolamento.
 - v1 (27 critérios), estrutural: 0 alertas. Com IA real (Windows, `claude-opus-5-5`, execução
   `20261205T203550Z-5296cf`, US$ 0,63): 3 Critical, 14 Warning, 1 Info. Os Critical pediam a
   definição de "critério elegível", "evidência revisada" e "revisão das asserções".
-- v2 (37 critérios): definições do M1 trazidas para o RF-005, textos exatos das linhas do resumo,
+- v2 (39 critérios): definições do M1 trazidas para o RF-005, textos exatos das linhas do resumo,
   critérios para `pendente_revisao`, `--confirmar` recusado, ajuda "não autentica", mudança de
   configuração, resumo do `ciclo`, formato do `sdqe excecoes`, sequências fechadas no CA-027 e o
   status `aprovado_com_excecoes`. Estrutural: 0 alertas; revisão com IA real da v2: pendente.
 
 ## Spec
 
-`requisitos.md` (RF-001 a RF-006, CA-001 a CA-037), no formato que o próprio SDQE analisa.
+`requisitos.md` (RF-001 a RF-006, CA-001 a CA-039), no formato que o próprio SDQE analisa.
 Revisões do SDQE em `revisao-sdqe/`.

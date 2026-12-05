@@ -24,7 +24,8 @@ def test_revisao_semantica_real_aponta_termo_vago_como_critical() -> None:
         "### Critérios de aceite\n- CA-001: Ao confirmar o pedido, a entrega ocorre em prazo "
         "razoável.\n"
     )
-    rep = analyze(parse_text(spec), ClaudeCLI(retries=1))
+    exe = os.environ.get("SDQE_LIVE_CLI", "claude")
+    rep = analyze(parse_text(spec), ClaudeCLI(executable=exe, retries=1))
     assert rep.semantic_review == "executada"
     assert "RF-001" in rep.blocked_requirements
 

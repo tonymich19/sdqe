@@ -25,7 +25,8 @@ Projeto de revisão em [`revisao-sdqe/`](revisao-sdqe/) (`sdqe.json`, `spec/cont
 | IA 1 | v1 | 67 | 2 | 10 | 0 | US$ 0,3883 |
 | IA 2 | v2 | 67 | 0 | 10 | 1 | US$ 0,3865 |
 | IA 3 | v3 | 75 | 0 | 18 | 1 | US$ 0,5274 |
-| IA 4 | v4 | 79 | ver seção 2.1 | | | |
+| IA 4 | v4 | 79 | 4 | 8 | 1 | US$ 0,4309 |
+| estrutural (`--sem-ia`) | v5 | 79 | 0 | 0 | 0 | sem IA |
 
 * Rodada 1: os dois Critical (CA-027 "na ordem descrita" e CA-053 "reconhecidos") vieram do
   conferidor do motor, porque a IA citou a definição com "..." e não literalmente. A v2 escreveu
@@ -39,9 +40,25 @@ Projeto de revisão em [`revisao-sdqe/`](revisao-sdqe/) (`sdqe.json`, `spec/cont
   `requisitos-v1.md` a `requisitos-v4.md`) e, no computador do Tony,
   `C:\repository\sdqe-validacao-020\m3-revisao\`.
 
-### 2.1 Rodada 4
+### 2.1 Rodada 4 e spec v5
 
-(preenchida quando a rodada terminar)
+A rodada 4 (v4, HEAD `16bf44d`, execução `20261205T034442Z-84c5f1`, isolada) saiu com código 1:
+4 Critical, 8 Warning, 1 Info, 23.708 tokens de entrada e 14.268 de saída, US$ 0,4309.
+
+| Critical | Leitura | Tratamento na v5 |
+|---|---|---|
+| CA-062 × CA-076 (dois alertas, um de cada lado) | Contradição real: CA-062 pedia console limpo em *qualquer* página, e a pasta sem dados.js registra a falta do arquivo | CA-062 vale para a pasta gravada pelo build; CA-076 diz que o erro do arquivo ausente é esperado. Os testes já faziam essa separação |
+| CA-078 "fora da lista preferida" | Veio do conferidor do motor: a IA citou a definição de forma não literal | O CA-078 agora diz o code preferido (criterio_sem_teste) dentro do próprio texto |
+| CA-075 "o rótulo da disponibilidade" | Lacuna real: os rótulos de disponivel e nao_aplicavel não estavam escritos | O CA-075 lista os cinco rótulos (Disponível, Incompleto, Inválido, Sem dados, Não se aplica), os mesmos que o painel já exibe |
+
+Os Warning (arquivo JSON que não é objeto ou vazio, como conferir canvas desenhado, fronteira de
+992 px, qual é o logo, conteúdo da variante "estados") ficam registrados sem critério novo: a
+cada rodada aparecem fronteiras mais finas, e Warning não bloqueia critério. O arquivo que não é
+objeto já é testado pela variante `nao-objeto`.
+
+A v5 passou na revisão estrutural (0/0/0). **Não rodei uma 5ª rodada com IA**: as mudanças da v5
+só tornam explícito o que o código e os testes já fazem, e cada rodada custa cerca de US$ 0,40.
+Se o Tony quiser a confirmação por IA, é uma execução a mais no computador dele.
 
 ## 3. Arquitetura
 
@@ -175,8 +192,8 @@ Não corrigido: pede autorização específica.
 
 | Uso | Custo |
 |---|---|
-| Revisão da spec pelo SDQE com IA (3 rodadas, opus, `claude-opus-5-5`) | US$ 1,3022 estimado (preço de tabela), mais a rodada 4 |
-| Tokens das 3 rodadas | entrada 63.799, saída 45.184 |
+| Revisão da spec pelo SDQE com IA (4 rodadas, opus, `claude-opus-5-5`) | US$ 1,7331 estimado (preço de tabela) |
+| Tokens das 4 rodadas | entrada 87.507, saída 59.452 |
 | Implementação e testes (esta sessão do Claude Code) | não medido pelo SDQE; o painel em si não usa IA |
 
 ## 10. Commits

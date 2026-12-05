@@ -13,7 +13,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import partial
-from typing import Literal, cast
+from typing import cast
 
 from sdqe.contracts import (
     AcceptanceCriterion,
@@ -30,7 +30,9 @@ from sdqe.contracts import (
     SpecDocument,
 )
 from sdqe.contracts.models import (
+    BLOCKING_DEPENDENCIES,
     CriterionDecisionValue,
+    DependencyKind,
     Feasibility,
     OperationalNeed,
     OperationalNeedKind,
@@ -878,6 +880,27 @@ def _check_conflicts(ctx: _Ctx, drafts: list[_Draft], dec: Decomposition | None)
 # ---------------------------------------------------------------- dependências escritas (RC-06)
 
 
+_EXECUTION = re.compile(
+    r"\b(execu[çc][ãa]o|executad[oa]s?|executar|rodad[oa]|processamento|run|executed)\b",
+    re.IGNORECASE,
+)
+
+
+def _textual_kind(text: str, pos: int, ct: texto.CriterionText) -> DependencyKind:
+    """Tipo da referência escrita pela posição (DV-13), sem IA.
+
+    Remissão ("ver CA-001") é documental. Na condição comum, é precondição (o estado do outro
+    critério é alcançado antes) ou execução (a condição pede que ele tenha sido executado).
+    No resultado, é dependência do resultado esperado.
+    """
+    if _REMISSION.search(text[:pos].rstrip("( ")):
+        return "documental"
+    if ct.condition is not None and ct.condition[0] <= pos < ct.condition[1]:
+        cond = text[ct.condition[0] : ct.condition[1]]
+        return "execucao" if _EXECUTION.search(cond) else "precondicao"
+    return "resultado_esperado"
+
+
 def _textual_dependencies(
     ctx: _Ctx, crit: AcceptanceCriterion, drafts: list[_Draft], ct: texto.CriterionText
 ) -> None:
@@ -893,9 +916,7 @@ def _textual_dependencies(
         ref = m.group(0)
         if ref == crit.id:
             continue
-        kind: Literal["obrigatoria", "informativa"] = (
-            "informativa" if _REMISSION.search(text[: m.start()].rstrip("( ")) else "obrigatoria"
-        )
+        kind = _textual_kind(text, m.start(), ct)
         in_condition = ct.condition is not None and ct.condition[0] <= m.start() < ct.condition[1]
         hit = [d for d in drafts if d.span[0] <= m.start() < d.span[1]]
         targets = drafts if in_condition or not hit else hit
@@ -911,9 +932,9 @@ def _textual_dependencies(
             current = [x for x in d.ob.depends_on if x.criterion_id == ref]
             if not current:
                 d.ob.depends_on.append(ObligationDependency(criterion_id=ref, kind=kind))
-            elif kind == "obrigatoria":
-                for x in current:
-                    x.kind = "obrigatoria"
+            elif kind in BLOCKING_DEPENDENCIES:
+                for x in current:  # a IA não rebaixa uma referência escrita
+                    x.kind = kind
             _reason(d.ob, "dependencia_textual")
 
 
@@ -1047,7 +1068,7 @@ def _dependencies(ctx: _Ctx, per_crit: _PerCrit) -> None:
             edges.setdefault(cid, set()).update(
                 dep.criterion_id
                 for dep in d.ob.depends_on
-                if dep.kind == "obrigatoria" and dep.criterion_id in per_crit
+                if dep.kind in BLOCKING_DEPENDENCIES and dep.criterion_id in per_crit
             )
     cyclic = _cycles(edges)
     for cid in sorted(cyclic):
@@ -1077,7 +1098,7 @@ def _dependencies(ctx: _Ctx, per_crit: _PerCrit) -> None:
                 for dep in d.ob.depends_on:
                     target = state.get(dep.criterion_id)
                     if (
-                        dep.kind != "obrigatoria"
+                        dep.kind not in BLOCKING_DEPENDENCIES
                         or target in {None, "todas"}
                         or cid in cyclic
                         or d.ob.decision != "liberado"

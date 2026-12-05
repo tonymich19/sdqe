@@ -1,8 +1,10 @@
 """RC-06: dependências obrigatórias escritas no texto do critério (REQ-22, AC-200..AC-204).
 
 Regras gerais (nenhuma depende de caso do Golden): a referência ``CA-nnn`` escrita no critério
-vira dependência sem IA; o padrão é obrigatória; só um marcador de remissão ("ver", "veja",
-"vide", "cf.", "consulte", "see") a torna informativa; a IA não rebaixa uma referência escrita.
+vira dependência sem IA; a IA não rebaixa uma referência escrita. Rodada 3 (DV-13, 05/12): o
+tipo sai da posição: no resultado, ``resultado_esperado`` (bloqueia como a antiga
+"obrigatória"); remissão ("ver", "veja", "vide", "cf.", "consulte", "see") é ``documental``
+(antes "informativa"; continua sem bloquear). Mudança de regra registrada, não de expectativa.
 """
 
 from __future__ import annotations
@@ -24,7 +26,9 @@ def test_referencia_escrita_vira_dependencia_obrigatoria_direta() -> None:
     )
     d = decide(doc, {}, [critical("CA-001", term="tabela fictícia")])
     (total,) = d.obligations_of("CA-002")
-    assert [(x.criterion_id, x.kind) for x in total.depends_on] == [("CA-001", "obrigatoria")]
+    assert [(x.criterion_id, x.kind) for x in total.depends_on] == [
+        ("CA-001", "resultado_esperado")
+    ]
     assert total.decision == "bloqueado"
     assert "bloqueado_por_dependencia:CA-001" in total.reasons
     # critério independente não é bloqueado
@@ -67,7 +71,7 @@ def test_remissao_e_informativa_e_nao_propaga() -> None:
     )
     d = decide(doc, {}, [critical("CA-001", term="tabela fictícia")])
     (resumo,) = d.obligations_of("CA-002")
-    assert [(x.criterion_id, x.kind) for x in resumo.depends_on] == [("CA-001", "informativa")]
+    assert [(x.criterion_id, x.kind) for x in resumo.depends_on] == [("CA-001", "documental")]
     assert d.criterion("CA-002").decision == "liberado"
 
 
@@ -89,7 +93,9 @@ def test_ia_nao_rebaixa_referencia_escrita() -> None:
     }
     d = decide(doc, decomp, [critical("CA-001", term="tabela fictícia")])
     (total,) = d.obligations_of("CA-002")
-    assert [(x.criterion_id, x.kind) for x in total.depends_on] == [("CA-001", "obrigatoria")]
+    assert [(x.criterion_id, x.kind) for x in total.depends_on] == [
+        ("CA-001", "resultado_esperado")
+    ]
     assert total.decision == "bloqueado"
 
 

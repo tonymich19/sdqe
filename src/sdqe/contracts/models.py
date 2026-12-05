@@ -188,9 +188,21 @@ class OperationalProfile(_Strict):
     automation: Literal["possivel", "impossivel", "nao_determinada"] = "nao_determinada"
 
 
+DependencyKind = Literal[
+    "obrigatoria", "informativa", "documental", "precondicao", "execucao", "resultado_esperado"
+]
+# DV-13: documental e informativa nunca bloqueiam; as demais seguem o estado do alvo.
+BLOCKING_DEPENDENCIES: frozenset[str] = frozenset(
+    {"obrigatoria", "precondicao", "execucao", "resultado_esperado"}
+)
+
+
 class ObligationDependency(_Strict):
     criterion_id: str
-    kind: Literal["obrigatoria", "informativa"]
+    kind: DependencyKind = Field(
+        description="obrigatoria (entre obrigações, declarada), informativa, documental "
+        "(remissão), precondicao, execucao ou resultado_esperado (DV-13)"
+    )
 
 
 class ObligationExample(_Strict):

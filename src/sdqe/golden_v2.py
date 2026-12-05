@@ -25,7 +25,7 @@ from typing import Any, Literal, TypeVar
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from sdqe.contracts import AnalysisReport, Obligation
-from sdqe.contracts.models import Availability, OperationalNeedKind
+from sdqe.contracts.models import Availability, DependencyKind, OperationalNeedKind
 from sdqe.intake.classificacao import profile
 from sdqe.llm.claude_cli import LLMError, StructuredLLM
 from sdqe.semantica import texto
@@ -47,7 +47,7 @@ class _Strict(BaseModel):
 
 class ExpectedDependency(_Strict):
     id: str = Field(description="Critério de que a obrigação depende")
-    kind: Literal["obrigatoria", "informativa"]
+    kind: DependencyKind
 
 
 class ExpectedObligation(_Strict):

@@ -920,9 +920,14 @@
           "type": "string"
         },
         "kind": {
+          "description": "obrigatoria (entre obrigações, declarada), informativa, documental (remissão), precondicao, execucao ou resultado_esperado (DV-13)",
           "enum": [
             "obrigatoria",
-            "informativa"
+            "informativa",
+            "documental",
+            "precondicao",
+            "execucao",
+            "resultado_esperado"
           ],
           "title": "Kind",
           "type": "string"

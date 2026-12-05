@@ -27,6 +27,7 @@ from sdqe.contracts import (
     SemanticProblem,
     SpecDocument,
 )
+from sdqe.contracts.models import BLOCKING_DEPENDENCIES
 from sdqe.intake.fontes import SourceRegistry
 from sdqe.llm.claude_cli import ISOLATION_CODES, LLMError, StructuredLLM
 from sdqe.semantica import Decisions, decide, reaggregate
@@ -55,7 +56,7 @@ def select_sensitive(
     mandatory = {
         o.criterion_id
         for o in analysis.obligations
-        if any(d.kind == "obrigatoria" for d in o.depends_on)
+        if any(d.kind in BLOCKING_DEPENDENCIES for d in o.depends_on)
     }
     out: list[tuple[str, list[str]]] = []
     for c in sorted(analysis.criterion_decisions, key=lambda c: c.criterion_id):

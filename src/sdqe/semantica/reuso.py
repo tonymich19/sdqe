@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from sdqe.agents import spec_analyzer as sa
 from sdqe.contracts import AnalysisReport, SpecDocument
+from sdqe.contracts.models import BLOCKING_DEPENDENCIES
 from sdqe.redaction import redact
 from sdqe.semantica.motor import Decisions, reaggregate
 from sdqe.semantica.perguntas import build_questions
@@ -83,7 +84,7 @@ def reuse_key(
             for o in analysis.obligations
             if o.criterion_id == criterion_id
             for d in o.depends_on
-            if d.kind == "obrigatoria"
+            if d.kind in BLOCKING_DEPENDENCIES
         }
     )
     return ReuseKey(

@@ -31,7 +31,6 @@ O SDQE registra a origem de cada decisão no campo origin. A origem é "terminal
 - CA-031: Dada uma decisão "nao_confirmada" DH-1, quando a pessoa roda sdqe decidir --confirmar DH-1 com a entrada padrão que não é um terminal, ou em terminal interativo digitando um texto diferente do ID da pergunta, então o comando sai com código 2 e o arquivo não ganha nenhuma linha.
 - CA-032: Quando a pessoa roda sdqe decidir --help, então a saída contém "não autentica".
 - CA-038: Dadas as saídas de sdqe decidir, sdqe decidir --confirmar, sdqe excecoes e do resumo de sdqe analisar depois de uma decisão confirmada, quando o texto é verificado, então nenhuma delas contém as palavras "autenticada", "autenticado", "verificada" ou "verificado" referindo-se à decisão ou a quem decidiu.
-- CA-039: Dada uma execução completa com um critério com exception igual a true e outro critério em blocked_criteria, quando sdqe ciclo termina sem --exigir-oficial, então o quality_gate tem status "reprovado", código 1, e lista os motivos "critical_bloqueio" e "excecao_humana".
 
 ## RF-003 — Efeito da contestação na análise
 
@@ -68,6 +67,7 @@ Uma liberação por override é uma exceção autorizada e nunca conta como cobe
 - CA-023: Dada uma execução completa sem falhas em que o único motivo de qualidade é um critério CA-X com exception igual a true, quando sdqe ciclo termina sem --exigir-oficial, então o código de saída é 0, o quality_gate do manifest tem status "aprovado_com_excecoes" e o motivo "excecao_humana" com CA-X, e o resumo do terminal contém "Quality Gate: aprovado com exceções" e CA-X.
 - CA-036: Dada uma execução completa sem nenhum motivo de qualidade e sem critérios com exception, quando sdqe ciclo termina, então o quality_gate tem status "aprovado" e o código de saída é 0.
 - CA-037: Dada a execução do CA-023, quando os indicadores são calculados, então o indicador quality_gate do indicators.v1 tem gate.status "aprovado_com_excecoes" e o painel mostra o rótulo "Aprovado com exceções", e não o rótulo de "Aprovado".
+- CA-039: Dada uma execução completa com um critério com exception igual a true e outro critério em blocked_criteria, quando sdqe ciclo termina sem --exigir-oficial, então o quality_gate tem status "reprovado", código 1, e lista os motivos "critical_bloqueio" e "excecao_humana".
 - CA-024: Dada a mesma execução, quando sdqe ciclo termina com --exigir-oficial, então o código de saída é 1 e o quality_gate tem status "reprovado" com o motivo "excecao_humana".
 
 ## RF-006 — Histórico e riscos visíveis

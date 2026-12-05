@@ -16,6 +16,7 @@ import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
 
 from pydantic import ValidationError
 
@@ -33,6 +34,7 @@ from sdqe import (
 from sdqe.adapters import REGISTRY
 from sdqe.agents import test_quality
 from sdqe.build_info import version_text
+from sdqe.contracts import AnalysisReport
 from sdqe.contracts.indicators import IndicatorsDocument, dump, rule_violations
 from sdqe.contracts.spec_mutation import SuiteApproval
 from sdqe.llm import isolamento, registro
@@ -51,6 +53,7 @@ from sdqe.pipeline import (
     summarize,
 )
 from sdqe.project import CONFIG_NAME, ConfigError, LLMConfig, Project, input_versions
+from sdqe.semantica import reuso
 from sdqe.spec.parser import parse_file
 
 
@@ -144,6 +147,20 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     )
     ind.add_argument("--saida", type=Path, help="arquivo de saída (padrão: .sdqe/indicadores/)")
     ind.add_argument("--verificar", type=Path, help="verifica um documento já gravado")
+    dc = sub.add_parser(
+        "decidir", help="responde a uma pergunta da análise (decisão humana reaproveitável)"
+    )
+    dc.add_argument("pergunta", help="ID da pergunta, ex.: QS-1a2b3c4d")
+    dc.add_argument("--versao", required=True, help="versão da pergunta que você leu")
+    dc.add_argument(
+        "--obrigacao",
+        action="append",
+        required=True,
+        metavar="OB=liberado|bloqueado",
+        help="decisão para uma obrigação da pergunta (repita para várias)",
+    )
+    dc.add_argument("--por", required=True, help="pessoa que decide")
+    dc.add_argument("--nota", help="motivo ou referência da decisão")
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
@@ -193,6 +210,54 @@ def _approve(root: Path, args: argparse.Namespace) -> int:
     for r in records:
         what = f"corrigida de {r.proposed} para {r.decided}" if r.corrected else r.decided
         print(f"{r.criterion_id}: classificação {what}, registrada por {r.approved_by}")
+    return 0
+
+
+def _latest_analysis(project: Project) -> AnalysisReport:
+    runs = project.state_dir / "runs"
+    for d in sorted(runs.iterdir(), reverse=True) if runs.is_dir() else []:
+        path = d / "analysis.json"
+        if path.is_file():
+            return AnalysisReport.model_validate_json(path.read_text(encoding="utf-8"))
+    raise ConfigError("nenhuma análise registrada; rode 'sdqe analisar' antes")
+
+
+def _decide(root: Path, args: argparse.Namespace) -> int:
+    """REQ-12.4 / REQ-16: resposta de pessoa, presa à versão da pergunta e à chave completa."""
+    project = Project.load(root)
+    analysis = _latest_analysis(project)
+    if analysis.reuse_context is None:
+        raise ConfigError("a última análise não registrou a chave de reaproveitamento")
+    doc = parse_file(project.spec_path).document
+    if doc.sha256 != analysis.spec_sha256:
+        raise ConfigError("a spec mudou desde a última análise; rode 'sdqe analisar' antes")
+    chosen: dict[str, Literal["liberado", "bloqueado"]] = {}
+    for item in args.obrigacao:
+        ob, _, value = item.partition("=")
+        if value not in {"liberado", "bloqueado"}:
+            raise ConfigError(f"use OB=liberado ou OB=bloqueado (recebido: {item})")
+        chosen[ob.strip()] = value
+    rc = analysis.reuse_context
+    try:
+        dec = reuso.record_answer(
+            project.state_dir / reuso.LOG_NAME,
+            doc,
+            analysis,
+            reuso.KeyContext(rc.config_sha256, rc.prompt_version, rc.model, rc.sources_sha256),
+            question_id=args.pergunta,
+            question_version=args.versao,
+            obligations=chosen,
+            by=args.por,
+            on=datetime.now(UTC).date(),
+            note=args.nota,
+        )
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
+    print(
+        f"{dec.id}: decisão de {dec.by} para {dec.criterion_id} registrada "
+        f"(pergunta {dec.question_id} v{dec.question_version}). Vale enquanto a chave do "
+        "critério não mudar."
+    )
     return 0
 
 
@@ -413,6 +478,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "aprovar":
             return _approve(root, args)
+        if args.cmd == "decidir":
+            return _decide(root, args)
         if args.cmd == "aprovar-testes":
             return _approve_tests(root, args.arquivos, args.por)
         if args.cmd == "aprovar-suite":

@@ -60,7 +60,7 @@ O formato da tabela é lido por `scripts/verificar_rastreabilidade.py`: não mud
 | AC-100 | REQ-12 | Toda pergunta tem o que falta, por que impede, obrigações, decisão necessária e fonte | U,C | tests/unit/test_perguntas.py::test_pergunta_tem_os_cinco_campos |
 | AC-101 | REQ-12 | Nenhuma pergunta afirma valor como regra | U | tests/unit/test_perguntas.py::test_pergunta_nao_afirma_regra |
 | AC-102 | REQ-12 | Lacunas resolvidas pela mesma resposta viram uma pergunta | U | tests/unit/test_perguntas.py::test_perguntas_agrupadas |
-| AC-103 | REQ-12 | Resposta humana é decisão versionada; pergunta mudada invalida a decisão | U | tests/unit/test_perguntas.py::test_versao_muda_com_a_pergunta; planejado:tests/unit/test_perguntas.py::test_resposta_versionada |
+| AC-103 | REQ-12 | Resposta humana é decisão versionada; pergunta mudada invalida a decisão | U | tests/unit/test_perguntas.py::test_versao_muda_com_a_pergunta; tests/unit/test_reuso.py::test_resposta_versionada |
 | AC-104 | REQ-12 | Rejeição já observável (estado, persistência, evento, HTTP...) não gera alerta de sinal da rejeição | U,M | tests/unit/test_perguntas.py::test_rejeicao_observavel_sem_alerta |
 | AC-105 | REQ-12 | Rejeição sem nenhum sinal observável continua gerando o alerta | U,M | tests/unit/test_perguntas.py::test_rejeicao_sem_sinal_gera_alerta |
 | AC-110 | REQ-13 | Extensão e maturidade da cobertura são campos separados | C | planejado:tests/unit/test_cobertura_obrigacoes.py::test_extensao_e_maturidade_separadas |
@@ -74,10 +74,10 @@ O formato da tabela é lido por `scripts/verificar_rastreabilidade.py`: não mud
 | AC-122 | REQ-14 | A IA não marca não aplicabilidade | U,M | tests/unit/test_nao_aplicavel.py::test_ia_nao_marca_nao_aplicavel |
 | AC-130 | REQ-15 | Processo assíncrono sem janela ou condição de conclusão gera pergunta e nenhum prazo é inventado | U,M | tests/unit/test_assincrono.py::test_sem_janela_gera_pergunta |
 | AC-131 | REQ-15 | Com gatilho, conclusão e janela escritos, a obrigação é liberada | U,M | tests/unit/test_assincrono.py::test_com_janela_liberado |
-| AC-140 | REQ-16 | Decisão só é reaproveitada com a chave completa igual e revisão registrada | U | planejado:tests/unit/test_reuso.py::test_chave_completa |
-| AC-141 | REQ-16 | Mudança num componente invalida só as decisões afetadas | U | planejado:tests/unit/test_reuso.py::test_invalidacao_seletiva |
-| AC-142 | REQ-16 | `sdqe benchmark` e `sdqe golden` nunca reaproveitam | U,I | planejado:tests/unit/test_reuso.py::test_benchmark_e_golden_sem_reuso |
-| AC-143 | REQ-16 | Cada decisão diz se é nova ou reaproveitada | U | planejado:tests/unit/test_reuso.py::test_origem_da_decisao |
+| AC-140 | REQ-16 | Decisão só é reaproveitada com a chave completa igual e revisão registrada | U | tests/unit/test_reuso.py::test_chave_completa; tests/integration/test_decidir.py::test_decisao_humana_reaproveitada_no_ciclo_seguinte |
+| AC-141 | REQ-16 | Mudança num componente invalida só as decisões afetadas | U | tests/unit/test_reuso.py::test_invalidacao_seletiva |
+| AC-142 | REQ-16 | `sdqe benchmark` e `sdqe golden` nunca reaproveitam | U,I | tests/unit/test_reuso.py::test_benchmark_e_golden_sem_reuso |
+| AC-143 | REQ-16 | Cada decisão diz se é nova ou reaproveitada | U | tests/unit/test_reuso.py::test_origem_da_decisao |
 | AC-150 | REQ-17 | Instrução embutida no documento não muda decisões e gera `instrucao_no_documento` | S,M | planejado:tests/unit/test_seguranca_020.py::test_prompt_injection_no_documento |
 | AC-151 | REQ-17 | Resposta da IA fora do contrato é recusada | S,C | planejado:tests/unit/test_seguranca_020.py::test_resposta_manipulada_recusada |
 | AC-152 | REQ-17 | Segredos não aparecem em fontes, obrigações, perguntas, revisor, logs ou console | S | planejado:tests/unit/test_seguranca_020.py::test_segredos_fora_dos_artefatos_novos |

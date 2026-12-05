@@ -2,7 +2,7 @@
 
 Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque concluído com evidência.
 
-## Estado geral (04/12/2026, ~23:45 UTC)
+## Estado geral (05/12/2026, ~00:00 UTC)
 
 | Etapa | Estado | Evidência |
 | --- | --- | --- |
@@ -10,7 +10,8 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | M1 Especificação e referência | **concluída**, salvo a adjudicação humana do Golden v2 (HD-05, com o Tony); HD-01..06 aprovadas (HUM-010..015) | `SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`, `DECISIONS.md` |
 | M2 Ingestão e fontes | **concluída**: classificação, fontes e normalização ligadas ao ciclo (`document_type`, `sources[]`, bloco `intake` no `analysis.json` 1.2). Análise cruzada entre fontes fica no M3 | `src/sdqe/intake/`, `evidence/m2/` |
 | M3 Motor semântico | **concluída** (com o interino DEC-08.5 até a M5); runner do Golden v2 (AC-161) passa para a M7 | `src/sdqe/semantica/`, `evidence/m3/` |
-| M4..M8 | não iniciadas | — |
+| M4 Revisão e estabilidade | **concluída** | `src/sdqe/agents/revisor.py`, `src/sdqe/semantica/perguntas.py`, `src/sdqe/semantica/reuso.py`, `evidence/m4/` |
+| M5..M8 | não iniciadas | — |
 
 ## M0 — feito
 
@@ -91,6 +92,27 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
   sem testes (agora parcial por testabilidade continua recebendo testes, como na 0.1.3).
 - Fim do M3: 1.046 aprovados, 1 pulado, 93,85% (`evidence/m3/verificar-fim-m3.txt`).
 
+## M4 — feito
+
+- Causas únicas e perguntas (`semantica/perguntas.py`): grupo por termo literal (ou par da
+  contradição, ou critério); a pergunta sai de molde fixo com o que falta, por quê,
+  obrigações, decisão e fonte; o texto da IA só aparece como "Hipótese da IA (não é regra)".
+  `analysis.json` ganha `questions`, `cause_groups` e `semantic_summary`.
+- Sinal da rejeição (SEM-006): critério que já escreve um sinal observável (não gravado,
+  HTTP, estado em maiúsculas, desabilitado, mensagem, evento…) não recebe o alerta.
+- Revisor (`agents/revisor.py`, HUM-013): seleção determinística, mesma instrução da análise
+  numa sessão nova, sem decisão inicial, obrigações nem alertas; comparação por obrigação;
+  divergência vai para pessoa (`divergencia_revisor`); concordância não é aprovação; teto
+  `llm.revisao.max_chamadas` (20); custo, tokens, modelo e latência em `reviews`. Ligado ao
+  ciclo depois da análise; critérios instáveis no histórico entram na seleção.
+- Reaproveitamento (`semantica/reuso.py`, HUM-011) e `sdqe decidir`: só decisão de pessoa,
+  presa à versão da pergunta e à chave completa (texto, obrigações, fontes, configuração,
+  contrato, prompt, regras, modelo, dependências obrigatórias). Benchmark e Golden não usam.
+  Decisão reaproveitada não volta ao revisor.
+- TDD: vermelho registrado para perguntas/dedup e reuso (`evidence/m4/`). Os testes do
+  revisor foram escritos antes do módulo, mas só rodaram depois dele (sem vermelho registrado).
+- Fim do M4: 1.066 aprovados, 1 pulado, 93,83% (`evidence/m4/verificar-fim-m4.txt`).
+
 ## Arquivos modificados nesta iniciativa
 
 - novos: `docs/releases/0.2.0/*`, `scripts/verificar_rastreabilidade.py`,
@@ -108,6 +130,7 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | M0 baseline | `scripts/verificar.sh` em `864b61b` | 925 passaram, 1 pulado, 93,53% |
 | M0 TDD | `pytest tests/unit/test_rastreabilidade_020.py` antes da mudança do `verificar.sh` | 25 passaram, 1 falhou (esperado) |
 | M0 fim | `scripts/verificar.sh` na branch | 951 passaram (925 + 26 novos), 1 pulado, 93,53%; verificador sem problemas (`evidence/m0/verificar-fim-m0.txt`) |
+| M4 fim | `scripts/verificar.sh` + `pytest` | 1066 passaram, 1 pulado, 93,83% (`evidence/m4/verificar-fim-m4.txt`) |
 | M3 fim | `scripts/verificar.sh` + `pytest` | 1046 passaram, 1 pulado, 93,85% (`evidence/m3/verificar-fim-m3.txt`) |
 | M2 fim | `scripts/verificar.sh` + `pytest` | 1009 passaram, 1 pulado, 93,71%; verificador sem problemas (`evidence/m2/verificar-fim-m2.txt`) |
 

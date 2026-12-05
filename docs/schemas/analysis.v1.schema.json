@@ -358,6 +358,15 @@
           },
           "title": "Reasons",
           "type": "array"
+        },
+        "decision_origin": {
+          "default": "nova",
+          "enum": [
+            "nova",
+            "reaproveitada"
+          ],
+          "title": "Decision Origin",
+          "type": "string"
         }
       },
       "required": [
@@ -759,6 +768,28 @@
           },
           "title": "Alert Ids",
           "type": "array"
+        },
+        "decision_origin": {
+          "default": "nova",
+          "enum": [
+            "nova",
+            "reaproveitada"
+          ],
+          "title": "Decision Origin",
+          "type": "string"
+        },
+        "reused_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ID da decisão humana reaproveitada (REQ-16)",
+          "title": "Reused From"
         }
       },
       "required": [
@@ -898,6 +929,39 @@
         "excerpt"
       ],
       "title": "QuestionSource",
+      "type": "object"
+    },
+    "ReuseContext": {
+      "additionalProperties": false,
+      "description": "Partes da chave de reaproveitamento que vêm da execução (REQ-16).",
+      "properties": {
+        "config_sha256": {
+          "title": "Config Sha256",
+          "type": "string"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "sources_sha256": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Sources Sha256",
+          "type": "object"
+        }
+      },
+      "required": [
+        "config_sha256",
+        "prompt_version",
+        "model"
+      ],
+      "title": "ReuseContext",
       "type": "object"
     },
     "ReviewEvaluation": {
@@ -1510,6 +1574,17 @@
       },
       "title": "Reviews",
       "type": "array"
+    },
+    "reuse_context": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReuseContext"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

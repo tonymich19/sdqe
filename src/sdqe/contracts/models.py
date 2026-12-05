@@ -193,6 +193,10 @@ class Obligation(_Strict):
     feasibility: Feasibility = "nao_determinada"
     reasons: list[str] = Field(default=[], description="Códigos que explicam a decisão")
     alert_ids: list[str] = []
+    decision_origin: Literal["nova", "reaproveitada"] = "nova"
+    reused_from: str | None = Field(
+        default=None, description="ID da decisão humana reaproveitada (REQ-16)"
+    )
 
 
 class SemanticProblem(_Strict):
@@ -217,6 +221,7 @@ class CriterionDecision(_Strict):
     )
     not_applicable_reason: str | None = None
     reasons: list[str] = []
+    decision_origin: Literal["nova", "reaproveitada"] = "nova"
 
 
 class QuestionSource(_Strict):
@@ -301,6 +306,15 @@ class ReviewRecord(_Strict):
     latency_s: float | None = None
 
 
+class ReuseContext(_Strict):
+    """Partes da chave de reaproveitamento que vêm da execução (REQ-16)."""
+
+    config_sha256: str
+    prompt_version: str
+    model: str
+    sources_sha256: dict[str, str] = {}
+
+
 class AnalysisReport(Envelope):
     schema_version: AnalysisSchemaVersion = "1.0"  # type: ignore[assignment]
     kind: Literal["analysis"] = "analysis"
@@ -348,6 +362,7 @@ class AnalysisReport(Envelope):
     cause_groups: list[CauseGroup] = []
     semantic_summary: SemanticSummary | None = None
     reviews: list[ReviewRecord] = []
+    reuse_context: ReuseContext | None = None
 
 
 # ---------------------------------------------------------------- Agente 1: PRD

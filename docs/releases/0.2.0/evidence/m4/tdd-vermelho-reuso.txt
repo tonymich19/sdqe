@@ -1,0 +1,5 @@
+# TDD vermelho M4 reuso (2026-12-04T23:55:34Z)
+==================================== ERRORS ====================================
+__________________ ERROR collecting tests/unit/test_reuso.py ___________________
+ImportError while importing test module '/home/user/sdqe/tests/unit/test_reuso.py'.
+E   ModuleNotFoundError: No module named 'sdqe.semantica.reuso'

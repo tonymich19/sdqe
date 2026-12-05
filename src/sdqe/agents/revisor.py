@@ -60,6 +60,8 @@ def select_sensitive(
     out: list[tuple[str, list[str]]] = []
     for c in sorted(analysis.criterion_decisions, key=lambda c: c.criterion_id):
         cid = c.criterion_id
+        if c.decision_origin == "reaproveitada":
+            continue  # decisão de pessoa: não volta para a IA
         triggers = []
         if c.decision == "bloqueado" and cid in semantic:
             triggers.append("bloqueio_total")

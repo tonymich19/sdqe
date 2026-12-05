@@ -59,6 +59,7 @@ from sdqe.contracts import (
     PrdAnalysisReport,
     PrdDecision,
     QualityGate,
+    ReuseContext,
     RunManifest,
     RunStatus,
     Severity,
@@ -76,7 +77,8 @@ from sdqe.mutation.spec_engine import run_spec_mutations
 from sdqe.prd.parser import PrdDocument, parse_decisions, parse_prd
 from sdqe.project import CONFIG_NAME, ConfigError, Project, input_versions
 from sdqe.redaction import redact, redact_obj
-from sdqe.semantica import gate_message
+from sdqe.semantica import gate_message, reuso
+from sdqe.semantica.reuso import KeyContext
 from sdqe.spec.parser import parse_file, parse_text
 
 T = TypeVar("T")
@@ -348,6 +350,18 @@ def run_cycle(  # noqa: PLR0915
 
     def _analysis() -> AnalysisReport:
         report = spec_analyzer.analyze(parsed, llm_a, prd_a, registry)
+        key_ctx = KeyContext(
+            config_sha256=decision_log.config_fingerprint(
+                (project.root / CONFIG_NAME).read_text(encoding="utf-8")
+            ),
+            prompt_version=spec_analyzer.PROMPT_VERSION,
+            model=_effective_model(ctx),
+            sources_sha256={s.id: s.sha256 for s in intake_info.sources},
+        )
+        report = reuso.apply_reuse(
+            doc, report, reuso.load(project.state_dir / reuso.LOG_NAME), key_ctx
+        )
+        report = report.model_copy(update={"reuse_context": ReuseContext(**key_ctx.__dict__)})
         rev = project.config.llm.revisao
         if llm_a is not None and rev.ativa and report.semantic_review == "executada":
             report = revisor.review_sensitive(

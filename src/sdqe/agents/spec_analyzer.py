@@ -1095,7 +1095,9 @@ def _apply_decisions(
         if c.decision == "liberado_parcialmente" and all(o.decision == "liberado" for o in obs):
             continue
         held.add(c.criterion_id)
-    blocked_criteria = sorted(held | set(legacy_crits))
+    # Decisão humana reaproveitada (REQ-16) prevalece sobre o bloqueio do alerta de origem.
+    human = {c.criterion_id for c in decisions.criteria if c.decision_origin == "reaproveitada"}
+    blocked_criteria = sorted(held | (set(legacy_crits) - human))
     reqs = set(legacy_reqs)
     for r in doc.requirements:
         ids = {c.id for c in r.criteria}

@@ -31,6 +31,7 @@ from sdqe import (
     golden_v2,
     indicadores,
     rastreabilidade,
+    test_spec,
 )
 from sdqe.adapters import REGISTRY
 from sdqe.agents import test_quality
@@ -56,6 +57,7 @@ from sdqe.pipeline import (
 )
 from sdqe.project import CONFIG_NAME, ConfigError, LLMConfig, Project, input_versions
 from sdqe.semantica import reuso
+from sdqe.test_spec import recomendacoes
 
 
 def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
@@ -70,6 +72,21 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     ap.add_argument("--por", required=True, help="pessoa designada que decide")
     ap.add_argument("--tipo", choices=["automatico", "manual"], help="corrige a proposta")
     ap.add_argument("--motivo", help="obrigatório quando corrige a proposta")
+    ts = sub.add_parser(
+        "especificar-testes",
+        help="Test Specification: cenários por critério para revisão humana (P1, Art. III)",
+    )
+    ts.add_argument("--sem-ia", action="store_true", help="esqueleto determinístico")
+    ts.add_argument("--refazer", nargs="+", default=[], help="critérios a refazer, ex.: CA-001")
+    ats = sub.add_parser(
+        "aprovar-test-spec", help="registra que uma pessoa revisou e aprovou a Test Spec"
+    )
+    ats.add_argument("criterios", nargs="+", help="IDs, ex.: CA-001 CA-002")
+    ats.add_argument("--por", required=True, help="pessoa que aprova")
+    ats.add_argument("--motivo", help="observação da revisão (opcional)")
+    sub.add_parser(
+        "recomendar", help="recomendações de testes manuais, exploratórios, E2E e lacunas (P1)"
+    )
     c = sub.add_parser("ciclo", help="especificação -> alertas -> testes -> resultados")
     c.add_argument("--sem-ia", action="store_true", help="só análise estrutural e execução")
     c.add_argument("--sem-execucao", action="store_true")
@@ -782,6 +799,58 @@ def _benchmark(root: Path, runs: int, parallel: int) -> int:
     return 0
 
 
+def _specify_tests(root: Path, sem_ia: bool, redo: set[str]) -> int:
+    """P1 (D-TS-01/02): propõe a Test Spec dos critérios liberados pela última análise."""
+    ctx = build_context(root, "especificar-testes", use_llm=not sem_ia)
+    project = ctx.project
+    analysis = _latest_analysis(project)
+    doc = read_spec(project).document
+    if doc.sha256 != analysis.spec_sha256:
+        raise ConfigError("a spec mudou desde a última análise; rode 'sdqe analisar' antes")
+    report = ctx.step(
+        "test_spec", lambda: test_spec.propose(project, doc, analysis, ctx.llm, redo=redo)
+    )
+    if report is not None and report.errors:
+        ctx.steps["test_spec"] = "parcial"
+    manifest = ctx.finish(input_versions(project, doc.sha256))
+    if report is None:
+        for e in ctx.errors:
+            print(f"Erro: {e.message}", file=sys.stderr)
+        return 2
+    for line in test_spec.summary_lines(report, test_spec.review_states(project, doc)):
+        print(line)
+    cfg = project.config.test_spec
+    print(f"Test Spec: {cfg.file} · leitura: {cfg.markdown}")
+    print(f"Execução: {manifest.run_id}")
+    return 2 if report.errors else 0
+
+
+def _approve_test_spec(root: Path, criteria: list[str], by: str, reason: str | None) -> int:
+    """P1 (D-TS-03): ato humano; nenhum agente chama este comando por conta própria."""
+    project = Project.load(root)
+    doc = read_spec(project).document
+    for rec in test_spec.approve(project, doc, criteria, by, reason):
+        print(f"{rec.criterion_id}: Test Spec aprovada por {rec.approved_by}")
+    return 0
+
+
+def _recommend(root: Path) -> int:
+    """P1 (D-TS-05): recomendações determinísticas; não mudam o código de saída do ciclo."""
+    ctx = build_context(root, "recomendar", use_llm=False)
+    doc = read_spec(ctx.project).document
+    rep = ctx.step("recommendations", lambda: recomendacoes.recommend(ctx.project, doc))
+    ctx.finish(input_versions(ctx.project, doc.sha256))
+    if rep is None:
+        for e in ctx.errors:
+            print(f"Erro: {e.message}", file=sys.stderr)
+        return 2
+    md = ctx.run_dir / "RECOMENDACOES.md"
+    md.write_text(recomendacoes.render_markdown(rep), encoding="utf-8")
+    for line in recomendacoes.summary_lines(rep, md.relative_to(ctx.project.root)):
+        print(line)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915
     args = _parser().parse_args(argv)
     root: Path = args.projeto
@@ -821,6 +890,12 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915
             return _trace(root, args)
         if args.cmd in P2_COMMANDS:
             return P2_COMMANDS[args.cmd](root, args)
+        if args.cmd == "especificar-testes":
+            return _specify_tests(root, args.sem_ia, set(args.refazer))
+        if args.cmd == "aprovar-test-spec":
+            return _approve_test_spec(root, args.criterios, args.por, args.motivo)
+        if args.cmd == "recomendar":
+            return _recommend(root)
         if args.cmd == "prd":
             ctx = build_context(root, "prd", use_llm=not args.sem_ia)
             manifest = run_prd(ctx)

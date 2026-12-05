@@ -12,6 +12,13 @@
 > texto (CONST-001) e a C-1 foi decidida: contestar um Critical muda o bloqueio, não a
 > severidade (CONST-002). Ver `DECISOES.md`.
 
+> **Atualização de 05/12/2026 (P1, desenho D-TS-01..05 aprovado às 22:50 UTC):** a branch
+> `claude/project-thread-vo0ah6` acrescenta a Test Specification como etapa própria
+> (`sdqe especificar-testes`, revisão humana `sdqe aprovar-test-spec` antes da geração) e as
+> recomendações (`sdqe recomendar`). Com ela, o Art. III passa a **Cumpre** e o Art. IV a
+> **Parcial** (classificação de comportamento e estratégia na Test Spec; testes não funcionais
+> e E2E só recomendados, não executados). Ver `docs/test-spec/`.
+
 Este documento é análise. Ele não muda o núcleo, o dashboard nem o texto constitucional.
 Os ajustes de texto da seção 4 são **sugestões** que dependem da aprovação do Tony (Artigo XI).
 

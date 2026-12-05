@@ -363,6 +363,15 @@
       },
       "title": "Errors",
       "type": "array"
+    },
+    "awaiting_test_spec": {
+      "default": [],
+      "description": "P1 (D-TS-04): critérios sem Test Spec aprovada por pessoa, retidos porque test_spec.exigir_aprovacao=true; não recebem teste e nunca contam como cobertos",
+      "items": {
+        "type": "string"
+      },
+      "title": "Awaiting Test Spec",
+      "type": "array"
     }
   },
   "required": [

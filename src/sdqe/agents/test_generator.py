@@ -126,6 +126,7 @@ def fingerprint(
     req: Requirement,
     approved: dict[str, TestKind] | None = None,
     restrictions: dict[str, dict[str, list[str]]] | None = None,
+    scenarios: dict[str, list[dict[str, object]]] | None = None,
 ) -> str:
     data: dict[str, object] = {
         "id": req.id,
@@ -141,6 +142,10 @@ def fingerprint(
     mine = {c.id: approved[c.id] for c in req.criteria if approved and c.id in approved}
     if mine:
         data["approved"] = mine
+    # P1 (D-TS-04): só entra quando há Test Spec aprovada; sem ela a impressão não muda.
+    mine_s = {c.id: scenarios[c.id] for c in req.criteria if scenarios and c.id in scenarios}
+    if mine_s:
+        data["test_spec"] = mine_s
     return hashlib.sha256(json.dumps(data, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
@@ -378,6 +383,21 @@ def _approved_text(req: Requirement, approved: dict[str, TestKind]) -> str:
     return f"Classificação aprovada por pessoa (obrigatória): {items}.\n"
 
 
+def _scenarios_text(req: Requirement, scenarios: dict[str, list[dict[str, object]]]) -> str:
+    """P1 (D-TS-04): cenários da Test Spec aprovada por pessoa entram no pedido ao gerador."""
+    mine = {c.id: scenarios[c.id] for c in req.criteria if c.id in scenarios}
+    if not mine:
+        return ""
+    return (
+        "Test Specification aprovada por pessoa: implemente os cenários automatizáveis abaixo, "
+        "um teste por cenário, com o ID do critério e o do cenário (ex.: CEN-CA-001-01) no "
+        "nome. Cenários de estratégia manual ou exploratório ficam no roteiro manual. Não "
+        "acrescente comportamento que a Test Spec e o critério não escrevem.\n"
+        + json.dumps(mine, ensure_ascii=False, indent=1)
+        + "\n"
+    )
+
+
 def _generate_one(
     req: Requirement,
     project: Project,
@@ -387,6 +407,7 @@ def _generate_one(
     fp: str,
     approved: dict[str, TestKind],
     restrictions: dict[str, dict[str, list[str]]] | None = None,
+    scenarios: dict[str, list[dict[str, object]]] | None = None,
 ) -> tuple[GeneratedTestFile, list[StepError]]:
     target = project.generated_dir / adapter.test_file_name(req.id)
     rel = target.relative_to(project.root).as_posix()
@@ -416,7 +437,7 @@ def _generate_one(
                     requirement=req_text,
                     context=context,
                     feedback=feedback,
-                    approved=_approved_text(req, approved),
+                    approved=_approved_text(req, approved) + _scenarios_text(req, scenarios or {}),
                 ),
                 LLMTestFile,
                 task=f"gerar_testes:{req.id}",
@@ -539,11 +560,17 @@ def _merged_restrictions(analysis: AnalysisReport) -> dict[str, dict[str, list[s
     return out
 
 
-def validated_requirement(req: Requirement, analysis: AnalysisReport) -> Requirement | None:
-    """O requisito só com os critérios liberados pela validação, ou None se nada sobrou."""
+def validated_requirement(
+    req: Requirement, analysis: AnalysisReport, held: set[str] | None = None
+) -> Requirement | None:
+    """O requisito só com os critérios liberados pela validação, ou None se nada sobrou.
+
+    ``held`` (P1, D-TS-04): critérios retidos por falta de Test Spec aprovada.
+    """
     if req.id in analysis.blocked_requirements:
         return None
     blocked = set(analysis.blocked_criteria) | set(analysis.not_applicable_criteria)
+    blocked |= held or set()
     allowed = tuple(c for c in req.criteria if c.id not in blocked)
     if not allowed:
         return None
@@ -575,6 +602,8 @@ def generate(
     *,
     force: set[str] | None = None,
     approved: dict[str, TestKind] | None = None,
+    scenarios: dict[str, list[dict[str, object]]] | None = None,
+    held: set[str] | None = None,
 ) -> GenerationReport:
     if analysis.spec_sha256 != doc.sha256:
         raise ValueError("a análise é de outra versão da spec; valide a spec antes de gerar")
@@ -587,13 +616,13 @@ def generate(
     skipped_criteria: list[str] = []
     restrictions = _merged_restrictions(analysis)
     for original in doc.requirements:
-        req = validated_requirement(original, analysis)
+        req = validated_requirement(original, analysis, held)
         skipped_criteria += [
             c.id for c in original.criteria if req is None or c not in req.criteria
         ]
         if req is None:
             continue
-        fp = fingerprint(req, approved, restrictions)
+        fp = fingerprint(req, approved, restrictions, scenarios)
         target = project.generated_dir / adapter.test_file_name(req.id)
         rel = target.relative_to(project.root).as_posix()
         header = read_header(target) if target.exists() else None
@@ -628,7 +657,9 @@ def generate(
             continue
         if context is None:
             context = app_context(project, adapter)
-        f, errs = _generate_one(req, project, adapter, llm, context, fp, approved, restrictions)
+        f, errs = _generate_one(
+            req, project, adapter, llm, context, fp, approved, restrictions, scenarios
+        )
         files.append(f)
         errors += errs
         proposals += _proposals(req, f.criteria)
@@ -639,6 +670,7 @@ def generate(
             set(analysis.blocked_requirements) & {r.id for r in doc.requirements}
         ),
         skipped_criteria=sorted(skipped_criteria),
+        awaiting_test_spec=sorted(held & set(skipped_criteria)) if held else [],
         proposals=proposals,
         spec_sha256=doc.sha256,
         errors=errors,

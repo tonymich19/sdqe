@@ -1,0 +1,161 @@
+{
+  "$defs": {
+    "DiscardedScenario": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "title",
+        "quote",
+        "reason"
+      ],
+      "title": "DiscardedScenario",
+      "type": "object"
+    },
+    "StepError": {
+      "additionalProperties": false,
+      "description": "Falha registrada de uma etapa (RNF07).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "step",
+        "code",
+        "message"
+      ],
+      "title": "StepError",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "O que uma execução de ``especificar-testes`` fez (artefato da execução).",
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "test_spec_run",
+      "default": "test_spec_run",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "spec_sha256": {
+      "title": "Spec Sha256",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "ia",
+        "sem_ia"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "created": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Created",
+      "type": "array"
+    },
+    "kept": {
+      "default": [],
+      "description": "critérios inalterados, não tocados",
+      "items": {
+        "type": "string"
+      },
+      "title": "Kept",
+      "type": "array"
+    },
+    "kept_approved": {
+      "default": [],
+      "description": "aprovados: nunca sobrescritos",
+      "items": {
+        "type": "string"
+      },
+      "title": "Kept Approved",
+      "type": "array"
+    },
+    "skipped": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "description": "critério -> motivo",
+      "title": "Skipped",
+      "type": "object"
+    },
+    "discarded": {
+      "items": {
+        "$ref": "#/$defs/DiscardedScenario"
+      },
+      "title": "Discarded",
+      "type": "array"
+    },
+    "errors": {
+      "items": {
+        "$ref": "#/$defs/StepError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "spec_sha256",
+    "mode"
+  ],
+  "title": "TestSpecRunReport",
+  "type": "object",
+  "$id": "sdqe/test-spec-run/1.0"
+}

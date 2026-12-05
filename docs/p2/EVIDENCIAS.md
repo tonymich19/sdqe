@@ -1,6 +1,6 @@
 # P2 — Evidências de validação
 
-Base `main` 22c82eb; branch `claude/project-thread-d60h6s` (PR #18, rascunho). Decisões aprovadas
+Base `main` 22c82eb, integrada com a `main` 14cb630 (P1, PR #19); branch `claude/project-thread-d60h6s` (PR #18, rascunho). Decisões aprovadas
 em P2-001 (05/12/2026 22:50 UTC). IA simulada nos testes; nada aqui usou IA real.
 
 ## TDD
@@ -10,7 +10,7 @@ calibração (comando inexistente). Depois da implementação, 43 testes novos v
 
 ## Verificação completa (`scripts/verificar.sh`)
 `evidencias/verificar.txt`: ruff, ruff format, mypy, rastreabilidade (0 problemas) e a suíte
-inteira, 1394 testes coletados (1351 na base), cobertura 94,20% (mínimo 90%), código 0.
+inteira depois da integração com o P1: 1413 aprovados, 2 pulados, 1 xfail; cobertura 93,98% (mínimo 90%); código 0.
 Os schemas publicados em `docs/schemas/` foram regenerados (`analysis`, `run`, `sdqe-config`;
 só campos opcionais novos).
 

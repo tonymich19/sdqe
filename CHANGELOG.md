@@ -1,5 +1,21 @@
 # Changelog
 
+## Não lançado: P1 — Test Specification e recomendações (05/12/2026)
+
+Desenho aprovado pelo Tony (D-TS-01..05, `docs/test-spec/ESPECIFICACAO.md`). Aditivo: sem
+Test Spec, o `ciclo` não muda.
+
+- `sdqe especificar-testes [--sem-ia] [--refazer CA-xxx]`: Test Specification por critério
+  liberado, com comportamento (Art. IV), qualidade não funcional e estratégia de execução
+  separados; cenário sem trecho literal da spec é descartado.
+- `sdqe aprovar-test-spec CA-xxx --por NOME`: revisão humana presa ao hash do critério e dos
+  cenários; expira quando um deles muda.
+- `ciclo`: cenários aprovados entram no pedido ao gerador; `test_spec.exigir_aprovacao` retém os
+  critérios sem Test Spec aprovada (`generation.awaiting_test_spec`).
+- `sdqe recomendar`: lacunas de cobertura e recomendações manuais, exploratórias e E2E/API,
+  sem IA.
+- Schemas novos: `test-spec`, `test-spec-approvals`, `test-spec-run`, `recommendations`.
+
 ## 0.1.3 (04/12/2026): camada de indicadores (M1 do dashboard)
 
 Funcionalidade nova, sem frontend. Spec com os critérios CA-001 a CA-109:

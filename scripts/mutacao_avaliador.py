@@ -84,6 +84,11 @@ def main() -> int:
     print(f"\nAvaliador atual: {found}/{len(results)} mutações materiais detectadas")
     if old:
         print(f"Avaliador {args.comparar_com[:7]}: {sum(old.values())}/{len(old)}")
+        if not old_base:
+            print(
+                "Atenção: o avaliador antigo reprova a própria base; as detecções dele não "
+                "medem nada (ex.: DEF-RUN-003)."
+            )
     return 0 if base_ok and found == len(results) else 1
 
 

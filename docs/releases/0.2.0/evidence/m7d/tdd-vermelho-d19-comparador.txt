@@ -1,0 +1,12 @@
+E        +    and   AnalysisReport(schema_version='1.2', kind='analysis', generated_at=datetime.datetime(2026, 12, 5, 3, 12, 41, 809182, t..._rules_version=None, questions=[], cause_groups=[], semantic_summary=None, reviews=[], reuse_context=None, findings=[]) = _report(('Then a reserva deve ser <resultado>', 'liberado', 'total', []), ('Then a reserva deve ser <resultado>', 'liberado', 'total', []))
+
+tests/unit/test_decomposicao_equivalente.py:183: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_decomposicao_equivalente.py::test_divisao_equivalente_passa_sem_quantidade_identica
+FAILED tests/unit/test_decomposicao_equivalente.py::test_ordem_diferente_das_partes_passa
+FAILED tests/unit/test_decomposicao_equivalente.py::test_sujeito_e_modal_compartilhados_passam
+FAILED tests/unit/test_decomposicao_equivalente.py::test_juncao_de_duas_esperadas_com_mesma_decisao_passa
+FAILED tests/unit/test_decomposicao_equivalente.py::test_resultado_inventado_reprova
+FAILED tests/unit/test_decomposicao_equivalente.py::test_obtida_maior_que_a_esperada_com_resultado_extra_reprova
+FAILED tests/unit/test_decomposicao_equivalente.py::test_dependencia_preservada_na_uniao_das_partes
+FAILED tests/unit/test_decomposicao_equivalente.py::test_instancias_do_mesmo_passo_passam

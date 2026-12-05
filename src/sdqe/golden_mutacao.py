@@ -317,6 +317,25 @@ def m12_divide_obrigacao_atomica(rep: AnalysisReport) -> AnalysisReport:
     return rep.model_copy(update={"obligations": parts + rep.obligations[1:]})
 
 
+def m13_altera_texto_do_excluido(rep: AnalysisReport) -> AnalysisReport:
+    return _obs(rep, "CA-003", excerpt=f"[não aplicável: {REASON}] O comprovante vai por fax.")
+
+
+def m14_exclusao_sem_marca_na_spec(rep: AnalysisReport) -> AnalysisReport:
+    return _crits(rep, "CA-003", reasons=["inferido_pela_ia"])
+
+
+def m15_decomposicao_perde_negacao(rep: AnalysisReport) -> AnalysisReport:
+    cut = "debitar a conta de origem e creditar a de destino na mesma operação"
+    return _obs(rep, "CA-001", excerpt=cut)
+
+
+def m16_ids_duplicados(rep: AnalysisReport) -> AnalysisReport:
+    obs = list(rep.obligations)
+    obs[1] = obs[1].model_copy(update={"id": obs[0].id})
+    return rep.model_copy(update={"obligations": obs})
+
+
 MUTATIONS: list[tuple[str, str, Callable[[AnalysisReport], AnalysisReport]]] = [
     ("M01", "Remover um critério excluído", m01_remove_excluido),
     ("M02", "Alterar a severidade de um conflito", m02_severidade_do_conflito),
@@ -330,6 +349,11 @@ MUTATIONS: list[tuple[str, str, Callable[[AnalysisReport], AnalysisReport]]] = [
     ("M10", "Inserir referência textual inexistente", m10_referencia_inexistente),
     ("M11", "Remover o motivo de exclusão", m11_remove_motivo_exclusao),
     ("M12", "Dividir incorretamente uma obrigação atômica", m12_divide_obrigacao_atomica),
+    # Rodada 3 (05/12, 03:01 UTC): exclusão rastreável, decomposição e identidade.
+    ("M13", "Alterar o texto original de um critério excluído", m13_altera_texto_do_excluido),
+    ("M14", "Exclusão sem marca na especificação", m14_exclusao_sem_marca_na_spec),
+    ("M15", "Decomposição que perde a negação", m15_decomposicao_perde_negacao),
+    ("M16", "Duas obrigações com o mesmo ID", m16_ids_duplicados),
 ]
 
 

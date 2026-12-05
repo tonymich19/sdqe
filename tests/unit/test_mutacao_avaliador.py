@@ -29,8 +29,8 @@ def test_toda_mutacao_material_reprova(mid: str, desc: str, fn: object) -> None:
     assert golden_v2.outcome_of(checks) == "falhou", f"{mid} ({desc}) passou"
 
 
-def test_lista_cobre_as_doze_mutacoes_pedidas() -> None:
-    assert len(gm.MUTATIONS) == 12
+def test_lista_cobre_as_doze_mutacoes_pedidas_e_as_da_rodada_3() -> None:
+    assert [m[0] for m in gm.MUTATIONS] == [f"M{i:02d}" for i in range(1, 17)]
     ok, results = gm.run_mutations()
     assert ok
     assert all(r.detected for r in results)

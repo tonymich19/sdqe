@@ -28,6 +28,7 @@ from sdqe.contracts import AnalysisReport, Obligation
 from sdqe.contracts.models import Availability, OperationalNeedKind
 from sdqe.intake.classificacao import profile
 from sdqe.llm.claude_cli import LLMError, StructuredLLM
+from sdqe.semantica import texto
 
 Decision = Literal[
     "liberado", "liberado_parcialmente", "bloqueado", "pendente_revisao", "nao_aplicavel"
@@ -414,51 +415,141 @@ def _finding_present(f: ExpectedFinding, report: AnalysisReport) -> tuple[bool, 
     return False, "ausente"
 
 
-def _match_obligations(
+# ------------------------------------------------- decomposição equivalente (D-19, rodada 3)
+
+_CONNECTORS = {"e", "ou", "and", "or", "mas", "but", "também", "tambem", "então", "entao"}
+_LEAD_MODAL = re.compile(
+    r"\b(n[ãa]o\s+)?(deve|devem|deverá|deverão|precisa|precisam|must|should|shall)"
+    r"(\s+(ser|estar|be))?\s*$",
+    re.IGNORECASE,
+)
+_ANY_MODAL = re.compile(
+    r"\b(deve|devem|deverá|deverão|precisa|precisam|must|should|shall)\b", re.IGNORECASE
+)
+_LEAD_PASSIVE = re.compile(r"\b(é|são|será|serão|is|are)\s+\w+(ad[oa]s?|id[oa]s?|ed)\b", re.I)
+
+
+def _related(want: str, got: str) -> bool:
+    return bool(want and got) and (want == got or want in got or got in want)
+
+
+def _uncovered(text: str, pieces: list[str]) -> tuple[str, list[str]]:
+    """(início sem cobertura, demais trechos sem cobertura) de ``text`` pelos ``pieces``."""
+    marks = [False] * len(text)
+    for piece in pieces:
+        if piece in text:
+            i = text.find(piece)
+            for k in range(i, i + len(piece)):
+                marks[k] = True
+        elif text in piece:
+            marks = [True] * len(text)
+    first = next((i for i, m in enumerate(marks) if m), len(text))
+    rest: list[str] = []
+    cur = ""
+    for i in range(first, len(text)):
+        if marks[i]:
+            if cur.strip():
+                rest.append(cur)
+            cur = ""
+        else:
+            cur += text[i]
+    if cur.strip():
+        rest.append(cur)
+    return text[:first], rest
+
+
+def _lead_ok(lead: str, *, losses: bool, conditions: list[str]) -> bool:
+    """Início não coberto: só sujeito/modal (ou condição comum). Nunca um resultado; quando
+    o lado é o esperado (``losses``), nunca negação, quantificador ou exceção."""
+    rest = lead
+    for c in conditions:
+        if c and c in rest:
+            rest = rest.replace(c, " ")
+    rest = re.sub(r"[^\w<>=≤≥ ]", " ", rest).strip()
+    words = rest.split()
+    while words and words[-1].casefold() in _CONNECTORS:
+        words.pop()
+    rest = " ".join(words)
+    if not rest:
+        return True
+    if losses and texto.read_criterion(rest).markers:
+        return False
+    if _LEAD_PASSIVE.search(rest):
+        return False
+    modals = list(_ANY_MODAL.finditer(rest))
+    return not modals or (len(modals) == 1 and _LEAD_MODAL.search(rest) is not None)
+
+
+def _gaps_ok(gaps: list[str]) -> bool:
+    words = [w.casefold() for g in gaps for w in re.findall(r"\w+|[<>]=?|≤|≥", g)]
+    return all(w in _CONNECTORS for w in words)
+
+
+class _Group:
+    def __init__(self) -> None:
+        self.expected: list[ExpectedObligation] = []
+        self.obtained: list[Obligation] = []
+
+
+def _groups(
     case: Case, report: AnalysisReport
-) -> list[tuple[ExpectedObligation, Obligation | None]]:
-    """Pareamento um a um: igual; ou esperado contido no obtido; ou obtido contido no
-    esperado cobrindo ao menos 80% dele. Cada obrigação obtida serve a uma esperada só."""
-    pool = [o for o in report.obligations if o.decision != "nao_aplicavel"]
-    used: set[str] = set()
-    pairs: list[tuple[ExpectedObligation, Obligation | None]] = []
-    for rule in ("igual", "contida"):
-        for ob in case.expected.obligations:
-            if any(e is ob for e, _ in pairs):
-                continue
-            want = _norm(ob.excerpt)
-            for o in pool:
-                got = _norm(o.excerpt)
-                if o.id in used or not got:
-                    continue
-                hit = (
-                    want == got
-                    if rule == "igual"
-                    else (want in got or (got in want and len(got) >= 0.8 * len(want)))
+) -> tuple[list[_Group], list[ExpectedObligation], list[Obligation]]:
+    """Componentes da relação "um trecho contém o outro" entre esperadas e obtidas ativas."""
+    na = _na_criteria(report)
+    obtained = [o for o in report.obligations if o.criterion_id not in na]
+    expected = list(case.expected.obligations)
+    parent = list(range(len(expected) + len(obtained)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    linked: set[int] = set()
+    for i, e in enumerate(expected):
+        for j, o in enumerate(obtained):
+            if _related(_norm(e.excerpt), _norm(o.excerpt)):
+                parent[find(i)] = find(len(expected) + j)
+                linked |= {i, len(expected) + j}
+    comps: dict[int, _Group] = {}
+    for i, e in enumerate(expected):
+        if i in linked:
+            comps.setdefault(find(i), _Group()).expected.append(e)
+    for j, o in enumerate(obtained):
+        if len(expected) + j in linked:
+            comps.setdefault(find(len(expected) + j), _Group()).obtained.append(o)
+    lonely_e = [e for i, e in enumerate(expected) if i not in linked]
+    lonely_o = [o for j, o in enumerate(obtained) if len(expected) + j not in linked]
+    return list(comps.values()), lonely_e, lonely_o
+
+
+def _equivalence(g: _Group) -> list[str]:
+    """Motivos pelos quais o grupo NÃO é decomposição equivalente (vazio = equivalente)."""
+    why: list[str] = []
+    conds = [_norm(o.condition_excerpt or "") for o in g.obtained]
+    for e in g.expected:
+        want = _norm(e.excerpt)
+        parts = [o for o in g.obtained if _related(want, _norm(o.excerpt))]
+        for o in parts:
+            if (o.decision, o.testability) != (e.decision, e.testability):
+                why.append(
+                    f"{o.excerpt!r}: {o.decision}/{o.testability} ≠ {e.decision}/{e.testability}"
                 )
-                if hit:
-                    pairs.append((ob, o))
-                    used.add(o.id)
-                    break
-    pairs += [(ob, None) for ob in case.expected.obligations if not any(e is ob for e, _ in pairs)]
-    order = {id(ob): i for i, ob in enumerate(case.expected.obligations)}
-    return sorted(pairs, key=lambda p: order[id(p[0])])
-
-
-def _dependency_check(ob: ExpectedObligation, got: Obligation) -> FieldCheck:
-    want = sorted(f"{d.id}:{d.kind}" for d in ob.depends_on or [])
-    have = sorted(f"{d.criterion_id}:{d.kind}" for d in got.depends_on)
-    return _check(
-        f"dependencias:{ob.excerpt[:50]}", want or "nenhuma", have or "nenhuma", want == have
-    )
-
-
-def _evidence_check(ob: ExpectedObligation, got: Obligation) -> FieldCheck:
-    want = sorted(set(ob.evidence_sources or []))
-    have = sorted({e.source_id for e in got.evidence})
-    return _check(
-        f"evidencias:{ob.excerpt[:50]}", want or "nenhuma", have or "nenhuma", want == have
-    )
+        lead, gaps = _uncovered(want, [_norm(o.excerpt) for o in parts])
+        if not _lead_ok(lead, losses=True, conditions=conds) or not _gaps_ok(gaps):
+            lost = " | ".join(x.strip() for x in [lead, *gaps] if x.strip())
+            why.append(f"parte material perdida de {e.excerpt!r}: {lost}")
+        distinct = {_norm(o.excerpt) for o in parts}
+        if texto.atomic_span(e.excerpt) and len(distinct) > 1:
+            why.append(f"propriedade atômica partida: {e.excerpt!r}")
+    for o in g.obtained:
+        got = _norm(o.excerpt)
+        lead, gaps = _uncovered(got, [_norm(e.excerpt) for e in g.expected])
+        if not _lead_ok(lead, losses=False, conditions=[]) or not _gaps_ok(gaps):
+            extra = " | ".join(x.strip() for x in [lead, *gaps] if x.strip())
+            why.append(f"resultado além do esperado em {o.excerpt!r}: {extra}")
+    return why
 
 
 def _na_criteria(report: AnalysisReport) -> set[str]:
@@ -589,6 +680,73 @@ def _operational_checks(case: Case, report: AnalysisReport) -> list[FieldCheck]:
     ]
 
 
+def _obligation_checks(case: Case, report: AnalysisReport) -> list[FieldCheck]:
+    """Obrigações por decomposição equivalente (D-19); a quantidade é só informativa."""
+    exp = case.expected
+    na = _na_criteria(report)
+    active = [o for o in report.obligations if o.criterion_id not in na]
+    out = [
+        _check(
+            "obrigacoes:quantidade",
+            len(exp.obligations),
+            len(active),
+            len(exp.obligations) == len(active),
+            required=False,
+        )
+    ]
+    ids = [o.id for o in report.obligations]
+    dup = sorted({i for i in ids if ids.count(i) > 1})
+    out.append(_check("ids_unicos", "sem repetição", ", ".join(dup) or "sem repetição", not dup))
+    groups, lonely_e, lonely_o = _groups(case, report)
+    for e in lonely_e:
+        out.append(
+            _check(
+                f"obligation:{e.excerpt[:60]}", f"{e.decision}/{e.testability}", "ausente", False
+            )
+        )
+        if e.depends_on is not None:
+            out.append(_check(f"dependencias:{e.excerpt[:50]}", "-", "obrigação ausente", False))
+        if e.evidence_sources is not None:
+            out.append(_check(f"evidencias:{e.excerpt[:50]}", "-", "obrigação ausente", False))
+    for o in lonely_o:
+        out.append(_check(f"obrigacao_inventada:{o.excerpt[:60]}", "nenhuma", o.decision, False))
+    for g in groups:
+        why = _equivalence(g)
+        actual = " + ".join(f"{o.decision}/{o.testability}" for o in g.obtained)
+        for e in g.expected:
+            out.append(
+                _check(
+                    f"obligation:{e.excerpt[:60]}",
+                    f"{e.decision}/{e.testability}",
+                    actual + (f" ({'; '.join(why)})" if why else ""),
+                    not why,
+                )
+            )
+        if any(e.depends_on is not None for e in g.expected):
+            want = sorted({f"{d.id}:{d.kind}" for e in g.expected for d in e.depends_on or []})
+            have = sorted({f"{d.criterion_id}:{d.kind}" for o in g.obtained for d in o.depends_on})
+            out.append(
+                _check(
+                    f"dependencias:{g.expected[0].excerpt[:50]}",
+                    want or "nenhuma",
+                    have or "nenhuma",
+                    want == have,
+                )
+            )
+        if any(e.evidence_sources is not None for e in g.expected):
+            want = sorted({x for e in g.expected for x in e.evidence_sources or []})
+            have = sorted({x.source_id for o in g.obtained for x in o.evidence})
+            out.append(
+                _check(
+                    f"evidencias:{g.expected[0].excerpt[:50]}",
+                    want or "nenhuma",
+                    have or "nenhuma",
+                    want == have,
+                )
+            )
+    return out
+
+
 def compare(case: Case, report: AnalysisReport) -> list[FieldCheck]:
     exp = case.expected
     checks = [
@@ -633,39 +791,7 @@ def compare(case: Case, report: AnalysisReport) -> list[FieldCheck]:
             ),
             _check("sem_teste_funcional", 0, len(released), not released),
         ]
-    obtained = [o for o in report.obligations if o.decision != "nao_aplicavel"]
-    checks.append(
-        _check(
-            "obrigacoes:quantidade",
-            len(exp.obligations),
-            len(obtained),
-            len(exp.obligations) == len(obtained),
-        )
-    )
-    for ob, got in _match_obligations(case, report):
-        actual = f"{got.decision}/{got.testability}" if got else "ausente"
-        checks.append(
-            _check(
-                f"obligation:{ob.excerpt[:60]}",
-                f"{ob.decision}/{ob.testability}",
-                actual,
-                got is not None
-                and got.decision == ob.decision
-                and got.testability == ob.testability,
-            )
-        )
-        if ob.depends_on is not None:
-            checks.append(
-                _dependency_check(ob, got)
-                if got
-                else _check(f"dependencias:{ob.excerpt[:50]}", "-", "obrigação ausente", False)
-            )
-        if ob.evidence_sources is not None:
-            checks.append(
-                _evidence_check(ob, got)
-                if got
-                else _check(f"evidencias:{ob.excerpt[:50]}", "-", "obrigação ausente", False)
-            )
+    checks += _obligation_checks(case, report)
     checks.append(_literal_check(case, report))
     for gone in case.input.get("expected_discarded", []):
         kept = [

@@ -1,10 +1,10 @@
 Congelamento da candidata 0.2.0 depois da rodada 2 (DEC-13), 05/12/2026 — antes da rodada real final
-commit d5b50a8c42fec2d20c343a0f90d7e990f3c55dae
-decision_rules_version 0.2.0-m7.1
+código congelado no commit eb414a5a87d5f9e6e016543691a497d2edd02931 (este arquivo entra no commit seguinte, que só o acrescenta)
+decision_rules_version 0.2.0-m7.2
 PROMPT_VERSION (análise) fc1f12f17901
 prompt da geração sha256 fe6880a68ec21fab91bf59163984d38e4c08ddd92bf2f7ef47e1c23ee448ec56
 golden/semantica-v2.json 2bf8375cc74e6cccb215a224e038fbb3793198ee65d6d6497d521e66ed9ff01b
-src/sdqe/semantica/motor.py 8b45510dd9e773760ce8d1bff5fd667b6c89be0b357cbf6bbf6befae905e7bdc
+src/sdqe/semantica/motor.py 6b73e9e8193ad78bfd74d85e5d972b74f5ce29240ed62db451fb1a692e950132
 src/sdqe/semantica/texto.py 78689b4fd9f5fc2f65c5f98fbdb9b5c0b57a21150a613b47eef52b1043858491
 src/sdqe/agents/spec_analyzer.py 4cbc22a19865751832b381f2eac0dd4712f439cb485ba082fdef36a2b0375ae2
 src/sdqe/agents/test_generator.py 354124e29e2f6e3f5adf051ee912400c937f996bd5505aae2e776c3255a24417

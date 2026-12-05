@@ -43,8 +43,21 @@ jobs:
           sdqe ciclo --sem-ia 2>&1 | tee sdqe-saida.txt
           codigo=${PIPESTATUS[0]}
           set -e
+          # Human Override (D-HO-07): código 0 pode ser aprovação integral ("aprovado") ou
+          # aprovação com exceções humanas ("aprovado_com_excecoes"); o status vem do manifest.
+          gate=$(python - <<'PY'
+          import glob, json, os
+          runs = sorted(glob.glob(".sdqe/runs/*/manifest.json"), key=os.path.getmtime)
+          gate = json.load(open(runs[-1], encoding="utf-8")).get("quality_gate") if runs else None
+          print((gate or {}).get("status", ""))
+          PY
+          )
           case "$codigo" in
-            0) estado="aprovado" ;;
+            0) if [ "$gate" = "aprovado_com_excecoes" ]; then
+                 estado="aprovado com exceções (exceção humana não é cobertura nem aprovação integral)"
+               else
+                 estado="aprovado"
+               fi ;;
             1) estado="reprovado (problemas de qualidade)" ;;
             2) estado="incompleto (execução incompleta ou erro de configuração)" ;;
             *) estado="código inesperado $codigo" ;;
@@ -60,7 +73,8 @@ jobs:
             tail -n 60 sdqe-saida.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$codigo" != "0" ]; then
+          echo "gate=$gate" >> "$GITHUB_OUTPUT"
+          if [ "$codigo" != "0" ] || [ "$gate" = "aprovado_com_excecoes" ]; then
             echo "::warning title=SDQE consultivo::$estado (código $codigo). Veja o resumo e o artefato sdqe-evidencias."
           fi
           exit 0

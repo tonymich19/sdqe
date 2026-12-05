@@ -69,6 +69,7 @@ from sdqe.contracts import (
     TestKind,
     TestOutcome,
 )
+from sdqe.contracts.models import GateStatus
 from sdqe.contracts.spec_mutation import SpecMutationReport
 from sdqe.intake.aplicacao import apply_profile, build_intake, parse_spec_text, read_spec
 from sdqe.llm import registro
@@ -85,6 +86,8 @@ T = TypeVar("T")
 StepState = Literal["ok", "falhou", "parcial", "bloqueado", "pulado", "nao_aplicavel"]
 # Estados que tornam a execução incompleta (código de saída 2).
 NOT_DONE: frozenset[str] = frozenset({"falhou", "parcial", "bloqueado"})
+# Human Override (D-HO-07): motivo do gate que, sozinho, não reprova o perfil padrão.
+EXCEPTION_REASON = "excecao_humana"
 NON_BLOCKING_ERRORS = {
     "alerta_semantico_descartado",
     "avaliacao_nao_conferida",
@@ -356,10 +359,15 @@ def run_cycle(  # noqa: PLR0915
             ),
             prompt_version=spec_analyzer.PROMPT_VERSION,
             model=_effective_model(ctx),
-            sources_sha256={s.id: s.sha256 for s in intake_info.sources},
+            # Human Override (CA-043): a spec entra pelo texto com espaços normalizados; qualquer
+            # outra mudança, em qualquer parte dela, faz a exceção expirar.
+            sources_sha256={
+                s.id: reuso.normalized_sha(spec_text) if s.id == "spec" else s.sha256
+                for s in intake_info.sources
+            },
         )
         report = reuso.apply_reuse(
-            doc, report, reuso.load(project.state_dir / reuso.LOG_NAME), key_ctx
+            doc, report, reuso.load_entries(project.state_dir / reuso.LOG_NAME), key_ctx
         )
         report = report.model_copy(update={"reuse_context": ReuseContext(**key_ctx.__dict__)})
         rev = project.config.llm.revisao
@@ -775,6 +783,7 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
                     f"Critérios bloqueados por Critical: {', '.join(a.blocked_criteria)} "
                     "(os demais seguem)"
                 )
+        lines += exception_lines(a)
         for cl in a.clarifications:
             where = cl.criterion_id or cl.requirement_id
             lines.append(f"  Esclarecer {where} (linha {cl.line}): {cl.question}")
@@ -903,8 +912,31 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
         first = next((ln.strip() for ln in (err.detail or "").splitlines() if ln.strip()), "")
         if first and not first.startswith("Traceback") and first not in err.message:
             lines.append(f"    detalhe: {first[:300]}")
+    lines += gate_lines(manifest.quality_gate)
     lines.append(f"Relatórios: {ctx.run_dir.relative_to(ctx.project.root).as_posix()}/")
     return "\n".join(lines)
+
+
+GATE_LABELS: dict[str, str] = {
+    "aprovado": "aprovado",
+    "aprovado_com_excecoes": "aprovado com exceções",
+    "reprovado": "reprovado",
+    "incompleto": "incompleto",
+}
+
+
+def gate_lines(gate: QualityGate | None) -> list[str]:
+    """D-HO-07: com exceção humana, o resumo diz o status do gate, para que a aprovação com
+    exceções nunca seja lida como aprovação integral."""
+    if gate is None:
+        return []
+    exc = next((r for r in gate.reasons if r.code == EXCEPTION_REASON), None)
+    if exc is None:
+        return []
+    return [
+        f"Quality Gate: {GATE_LABELS[gate.status]} (perfil {gate.profile}; exceções humanas em "
+        f"{', '.join(exc.items)})"
+    ]
 
 
 def _reason(code: str, artifact: str | None, items: list[str]) -> GateReason:
@@ -931,9 +963,32 @@ def _official_reasons(cov: object) -> list[GateReason]:
     return out
 
 
+def exception_criteria(a: AnalysisReport) -> list[str]:
+    """Critérios com pelo menos uma obrigação liberada por exceção humana (Human Override)."""
+    return sorted(c.criterion_id for c in a.criterion_decisions if c.override_obligations)
+
+
+def exception_lines(a: AnalysisReport) -> list[str]:
+    """RF-002, RF-003, RF-006: o resumo mostra exceções ativas, expiradas e não confirmadas."""
+    out: list[str] = []
+    if crits := exception_criteria(a):
+        out.append(
+            f"exceções humanas ativas: {len(crits)} ({', '.join(crits)}); exceção autorizada não "
+            "é cobertura nem comprovação de qualidade"
+        )
+    if a.unconfirmed_decisions:
+        out.append("aguardando confirmação humana: " + ", ".join(a.unconfirmed_decisions))
+    if a.expired_decisions:
+        out.append("exceção expirada: " + ", ".join(a.expired_decisions))
+    return out
+
+
 def _quality_reasons(ctx: RunContext) -> list[GateReason]:
     out: list[GateReason] = []
     a = ctx.reports.get("analysis")
+    if isinstance(a, AnalysisReport) and (crits := exception_criteria(a)):
+        # D-HO-07: exceção humana é motivo próprio; sozinho não reprova o perfil padrão.
+        out.append(_reason(EXCEPTION_REASON, "analysis.json", crits))
     e = ctx.reports.get("execution")
     c = ctx.reports.get("coverage")
     if isinstance(a, AnalysisReport) and (a.blocked_requirements or a.blocked_criteria):
@@ -1013,10 +1068,16 @@ def evaluate_gate(
         reasons += _official_reasons(ctx.reports.get("coverage"))
     reasons += _quality_reasons(ctx)
     reasons.sort(key=lambda r: (r.code, r.items))
-    code: Literal[0, 1, 2] = 2 if status is RunStatus.INCOMPLETE else 1 if reasons else 0
+    # D-HO-07: no perfil padrão, a exceção humana sozinha não reprova, mas a aprovação deixa de
+    # ser integral ("aprovado_com_excecoes"). No perfil oficial, ela reprova.
+    blocking = [r for r in reasons if require_official or r.code != EXCEPTION_REASON]
+    code: Literal[0, 1, 2] = 2 if status is RunStatus.INCOMPLETE else 1 if blocking else 0
+    gate_status: GateStatus = ("aprovado", "reprovado", "incompleto")[code]
+    if code == 0 and reasons:
+        gate_status = "aprovado_com_excecoes"
     return QualityGate(
         code=code,
-        status=("aprovado", "reprovado", "incompleto")[code],
+        status=gate_status,
         profile="oficial" if require_official else "padrao",
         reasons=reasons,
     )

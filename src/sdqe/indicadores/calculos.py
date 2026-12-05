@@ -231,7 +231,7 @@ def _evidence_level(cc: CriterionCoverage) -> Literal["experimental", "revisada"
     return "revisada" if cc.origin in REVISED else "experimental"
 
 
-def requirement_coverage(run: Run, reg: Registry) -> Measurement:
+def requirement_coverage(run: Run, reg: Registry) -> Measurement:  # noqa: PLR0915
     m = Measurement(run, metric=empty_metric("requirement_coverage", "Requirement Coverage"))
     m.secondary = [empty_metric("reviewed_coverage", "Reviewed Coverage")]
     cov: CoverageReport = run.load("coverage").model
@@ -250,7 +250,17 @@ def requirement_coverage(run: Run, reg: Registry) -> Measurement:
     if not measured:
         return unavailable(m, "ausente", "cobertura_nao_medida", "nenhum teste foi executado")
     counts = dict.fromkeys(
-        ["covered", "partial", "without_test", "blocked", "manual", "not_measured", "reviewed"], 0
+        [
+            "covered",
+            "partial",
+            "without_test",
+            "blocked",
+            "manual",
+            "not_measured",
+            "reviewed",
+            "exception",
+        ],
+        0,
     )
     key = {
         "coberto": "covered",
@@ -261,12 +271,21 @@ def requirement_coverage(run: Run, reg: Registry) -> Measurement:
         "nao_medido": "not_measured",
     }
     experimental = []
+    exceptions: list[str] = []
+    covered_by_exception = 0
     for ptr, cc in _criteria(cov):
-        counts[key[cc.status]] += 1
+        # Human Override (D-HO-06): critério com exceção fica elegível e nunca no numerador.
+        excepted = cc.exception and cc.status == "coberto"
+        if excepted:
+            covered_by_exception += 1
+        else:
+            counts[key[cc.status]] += 1
+        if cc.exception:
+            exceptions.append(cc.criterion_id)
         level = _evidence_level(cc) if cc.status in ("coberto", "coberto_parcial") else None
-        if cc.status == "coberto" and level == "revisada":
+        if cc.status == "coberto" and level == "revisada" and not excepted:
             counts["reviewed"] += 1
-        if cc.status == "coberto" and level == "experimental":
+        if cc.status == "coberto" and level == "experimental" and not excepted:
             experimental.append(cc.criterion_id)
         eid = reg.evidence(aid, ptr)
         m.item_evidence[cc.criterion_id] = eid
@@ -280,7 +299,8 @@ def requirement_coverage(run: Run, reg: Registry) -> Measurement:
                 evidence=[eid],
             )
         )
-    eligible = counts["covered"] + counts["partial"] + counts["without_test"]
+    counts["exception"] = len(exceptions)
+    eligible = counts["covered"] + counts["partial"] + counts["without_test"] + covered_by_exception
     counts["eligible"] = eligible
     m.counts = counts
     m.observed = {cc.criterion_id for _, cc in _criteria(cov)}
@@ -294,9 +314,18 @@ def requirement_coverage(run: Run, reg: Registry) -> Measurement:
         m.reasons.append(
             reason("evidencia_experimental", "coberto só com evidência experimental", experimental)
         )
+    if exceptions:
+        m.reasons.append(
+            reason(
+                "excecao_humana",
+                "liberado por exceção humana: não conta como cobertura",
+                exceptions,
+            )
+        )
+        m.reasons.sort(key=lambda r: (r.code, r.items))
     m.critical_items = without
     m.classification = (
-        "critico" if without else "atencao" if partial or experimental else "adequado"
+        "critico" if without else "atencao" if partial or experimental or exceptions else "adequado"
     )
     if eligible == 0:
         return unavailable(m, "disponivel", "sem_criterios_elegiveis", "nenhum critério elegível")
@@ -433,6 +462,9 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
                     ev.append(reg.evidence(hid, f"/traceability/{good[0]}"))
                 else:
                     state, reasons = "indicio_conformidade", [str(checks[0][1])]
+        if state == "conforme" and cc.exception:
+            # Human Override (D-HO-06): exceção autorizada não é comprovação (Art. V).
+            state, reasons = "indicio_conformidade", ["excecao_humana"]
         prob = probable.get(cid) if failing else None
         if prob:
             ev.append(prob[1])
@@ -833,6 +865,9 @@ def quality_gate(run: Run, reg: Registry) -> Measurement:
     m.observed = None
     if gate.status == "aprovado":
         m.classification = "adequado"
+    elif gate.status == "aprovado_com_excecoes":
+        # D-HO-07: aprovado com exceções humanas nunca é "adequado" (aprovação integral).
+        m.classification = "atencao"
     elif gate.status == "reprovado" or quality:
         m.classification = "critico"
         m.critical_items = sorted(set(quality))

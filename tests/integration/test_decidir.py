@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from sdqe import cli
 from sdqe.cli import main
 from sdqe.contracts import AnalysisReport
 from sdqe.pipeline import build_context, run_cycle
@@ -47,7 +48,11 @@ def _analyze(root: Path, fake_llm) -> tuple[AnalysisReport, object]:  # type: ig
     return a, llm
 
 
-def test_decisao_humana_reaproveitada_no_ciclo_seguinte(app_python: Path, fake_llm, capsys) -> None:  # type: ignore[no-untyped-def]
+def test_decisao_humana_reaproveitada_no_ciclo_seguinte(
+    app_python: Path, fake_llm, capsys, monkeypatch
+) -> None:  # type: ignore[no-untyped-def]
+    # Human Override (D-HO-03): terminal simulado com a confirmação digitada.
+    monkeypatch.setattr(cli, "_terminal_interativo", lambda: True)
     spec = app_python / "spec" / "requisitos.md"
     spec.write_text(spec.read_text("utf-8").replace(OLD, NEW), "utf-8")
     first, _ = _analyze(app_python, fake_llm)
@@ -55,7 +60,9 @@ def test_decisao_humana_reaproveitada_no_ciclo_seguinte(app_python: Path, fake_l
     (q,) = [q for q in first.questions if q.criteria == ["CA-001"]]
     aviso = next(o.id for o in first.obligations if "aviso" in o.excerpt)
     args = ["--projeto", str(app_python), "decidir", q.id, "--versao", q.version]
-    assert main([*args, "--obrigacao", f"{aviso}=liberado", "--por", "Pessoa Fictícia"]) == 0
+    monkeypatch.setattr("builtins.input", lambda _p="": q.id)
+    dec = [*args, "--obrigacao", f"{aviso}=liberado", "--por", "Pessoa Fictícia"]
+    assert main([*dec, "--justificativa", "aviso conferido"]) == 0
     assert "registrada" in capsys.readouterr().out
     second, llm = _analyze(app_python, fake_llm)
     crit = next(c for c in second.criterion_decisions if c.criterion_id == "CA-001")
@@ -67,4 +74,5 @@ def test_decisao_humana_reaproveitada_no_ciclo_seguinte(app_python: Path, fake_l
     # Decisão de pessoa não volta para o revisor.
     assert not any(t.startswith("revisao_semantica") for t, _ in llm.prompts)
     # Versão errada da pergunta é recusada.
-    assert main([*args[:-1], "outra", "--obrigacao", f"{aviso}=liberado", "--por", "X"]) != 0
+    wrong = [*args[:-1], "outra", "--obrigacao", f"{aviso}=liberado", "--por", "X"]
+    assert main([*wrong, "--justificativa", "j"]) != 0

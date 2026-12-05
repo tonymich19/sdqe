@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "spec": "requisitos.md",
+  "adapter": "python-pytest",
+  "source_paths": ["revisao-sdqe"],
+  "generated_tests_dir": "tests/sdqe",
+  "llm": {"model": "opus", "timeout_s": 900}
+}

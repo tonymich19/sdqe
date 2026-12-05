@@ -41,6 +41,15 @@ export const VALIDAS: Record<string, () => Doc> = {
     Object.assign(d.indicators.quality_gate.gate, { status: "aprovado", code: 0, reasons: [] });
     return d;
   },
+  "gate-aprovado-com-excecoes": () => {
+    const d = simulado();
+    Object.assign(d.indicators.quality_gate.gate, {
+      status: "aprovado_com_excecoes",
+      code: 0,
+      reasons: [{ code: "excecao_humana", artifact: "analysis.json", items: ["CA-001"] }],
+    });
+    return d;
+  },
   "gate-nulo": () => {
     const d = simulado();
     const g = d.indicators.quality_gate;

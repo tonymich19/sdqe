@@ -80,3 +80,24 @@ Qualidade demonstrada por evidências.
 
 **Human Governance**
 Autoridade e supervisão humanas.
+
+---
+
+<!-- Acréscimo autorizado pelo Tony em 05/12/2026 20:44 UTC (pedido 3 da HO-001, docs/human-override/README.md).
+O texto acima, transcrito da proposta, não foi alterado. -->
+
+## Acréscimo — Reclassificação humana de severidade (pós Human Override)
+
+Registrada como evolução separada do Human Override, que muda só a decisão de bloqueio
+(CONST-002, D-HO-08). Ainda não planejada nem implementada; exige nova decisão do mantenedor.
+
+- **Artigo V:** a reclassificação preserva a classificação original, a justificativa, a autoria e o
+  histórico; nenhum agente reclassifica ou simula a aprovação humana; uma exceção autorizada não
+  equivale à comprovação de qualidade.
+- **Artigo VI:** severidade, testabilidade e decisão de bloqueio continuam dimensões distintas;
+  reclassificar a severidade não libera nada por si.
+- **Artigo VII:** a severidade original continua visível nos relatórios; um Critical rebaixado
+  nunca é mascarado por indicadores agregados.
+- **Artigo XI:** a mudança é documentada, com testes e evidências proporcionais ao risco.
+- Pré-requisitos: Human Override na `main` e um mecanismo de identidade do responsável mais forte
+  que o registro de terminal (D-HO-03 não autentica a pessoa).

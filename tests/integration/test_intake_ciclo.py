@@ -54,7 +54,7 @@ def test_documento_desconhecido_nao_e_liberado(app_python: Path, fake_llm) -> No
     assert set(a.blocked_requirements) == set(a.requirements_found)
     assert any(al.code == "TIPO_FORA_DO_ESCOPO" for al in a.alerts)
     assert llm.prompts == []  # nenhum dado enviado à IA para um tipo fora do escopo
-    assert a.schema_version == "1.2"
+    assert a.schema_version == "1.3"
 
 
 def test_checklist_nao_recebe_alertas_funcionais(app_python: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]

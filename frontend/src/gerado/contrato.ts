@@ -1,5 +1,5 @@
 // GERADO por frontend/scripts/gerar-contrato.mjs a partir de docs/schemas/indicators.v1.schema.json
-// schema $id sdqe/indicators/1.0 · sha256 0bfeac970ce272b9a75040ddc1573de6e2cdd0938c8291c0caf715c1bbe615b1
+// schema $id sdqe/indicators/1.0 · sha256 e33b093404a18873ee53b4e8aca247139517bf1fd0d1a1ef3a11523c4cb53951
 // Não edite à mão: rode `npm run gerar`.
 /* eslint-disable */
 export type SchemaVersion = "1.0";
@@ -112,7 +112,7 @@ export type Items3 = string[];
 export type Evidence6 = string[];
 export type CriticalHistory = CriticalRecord[];
 export type Code1 = 0 | 1 | 2;
-export type Status1 = "aprovado" | "reprovado" | "incompleto";
+export type Status1 = "aprovado" | "aprovado_com_excecoes" | "reprovado" | "incompleto";
 export type Profile = "padrao" | "oficial";
 export type Code2 = string;
 /**
@@ -360,6 +360,9 @@ export interface Resolution {
 }
 /**
  * Gate calculado pelo núcleo, pela mesma função que define o código de saída (N-01).
+ *
+ * ``aprovado`` é aprovação integral. ``aprovado_com_excecoes`` (código 0, só no perfil padrão)
+ * é aprovação com exceções humanas autorizadas: nunca equivale a ``aprovado`` (D-HO-07).
  *
  * This interface was referenced by `IndicatorsDocument`'s JSON-Schema
  * via the `definition` "QualityGate".

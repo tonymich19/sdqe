@@ -71,6 +71,8 @@ def _answer(tmp_path: Path, fake_llm, **kw: object) -> tuple[Path, HumanDecision
         "by": "Pessoa Fictícia",
         "on": date(2026, 12, 5),
         "note": "aviso com o motivo, conferido com o time",
+        "justification": "aviso conferido com o time",
+        "origin": "terminal_interativo",
     }
     args.update(kw)
     dec = record_answer(path, doc, a, CTX, **args)  # type: ignore[arg-type]
@@ -158,6 +160,8 @@ def test_definicao_do_glossario_alterada_depois_da_aprovacao_invalida_o_reuso(  
         by="Pessoa Fictícia",
         on=date(2026, 12, 5),
         note="fictício",
+        justification="fictício",
+        origin="terminal_interativo",
     )
     assert (
         next(

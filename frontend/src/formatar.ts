@@ -48,8 +48,11 @@ export function origem(o: DataOrigin2): Visual {
   }
 }
 
-export const GATE: Record<"aprovado" | "reprovado" | "incompleto", Visual & { callout: string; botao: string }> = {
+// Human Override (D-HO-07): "Aprovado com exceções" é estado próprio, com ícone e cor diferentes de
+// "Aprovado" (aprovação integral); nunca é mostrado como aprovação integral.
+export const GATE: Record<"aprovado" | "aprovado_com_excecoes" | "reprovado" | "incompleto", Visual & { callout: string; botao: string }> = {
   aprovado: { texto: "Aprovado", icone: "bi-shield-check", enfase: "text-success-emphasis", callout: "callout-success", botao: "btn-outline-success" },
+  aprovado_com_excecoes: { texto: "Aprovado com exceções", icone: "bi-shield-fill-exclamation", enfase: "text-info-emphasis", callout: "callout-info", botao: "btn-outline-info" },
   reprovado: { texto: "Reprovado", icone: "bi-shield-x", enfase: "text-danger-emphasis", callout: "callout-danger", botao: "btn-outline-danger" },
   incompleto: { texto: "Incompleto", icone: "bi-shield-exclamation", enfase: "text-warning-emphasis", callout: "callout-warning", botao: "btn-outline-warning" },
 };

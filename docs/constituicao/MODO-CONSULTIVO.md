@@ -40,8 +40,8 @@ entregando, ou o CI do projeto avaliado não pode ser barrado pelo SDQE.
 **Como usar no CI:**
 1. Copie `exemplos/ci/sdqe-consultivo.yml` para `.github/workflows/` do projeto avaliado.
 2. AJUSTE 1: pasta do `sdqe.json` (e a mesma pasta nos caminhos do artefato).
-3. AJUSTE 2: mantenha o SDQE fixado no commit validado no ensaio geral (`58c5e9a`) ou no commit
-   da `main` que o Tony indicar para o evento.
+3. AJUSTE 2: mantenha o SDQE fixado no commit validado no ensaio geral (`e8a1951`, desde 05/12
+   ~21:50 UTC; antes `58c5e9a`) ou no commit da `main` que o Tony indicar para o evento.
 4. AJUSTE 3: o ciclo roda com `--sem-ia`. Para TS/Node, descomente o `setup-node`.
 5. Leia o aviso e o resumo do job e baixe o artefato `sdqe-evidencias`.
 
@@ -89,6 +89,12 @@ O passo `SDQE ciclo (consultivo)` foi extraído do YAML e executado com o SDQE i
 Em 05/12/2026 ~20:20 UTC, depois do merge da 0.2.0 na main, o modelo passou a fixar `58c5e9a`.
 O mesmo passo foi repetido com o SDQE instalado desse commit, na demo Python: código 1, passo com
 0, aviso e resumo gravados. Ensaio geral completo em `docs/evidencias/ensaio-hackathon-2026-12-05.md`.
+
+Em 05/12/2026 ~21:50 UTC, depois do merge do Human Override (PR #15), o modelo passou a fixar
+`e8a1951`. Execução no Actions com esse commit, na demo Python:
+https://github.com/tonymich19/sdqe/actions/runs/47573354892 (job verde, código real 1, aviso
+"reprovado", artefato `sdqe-evidencias` de 6.607 bytes). Ensaio em
+`docs/evidencias/ensaio-hackathon-2026-12-05-e8a1951.md`.
 
 ### Primeira execução no GitHub Actions (05/12/2026 20:18 UTC)
 

@@ -32,7 +32,7 @@ jobs:
         # AJUSTE 2: fixe o commit (ou a tag, quando houver) do SDQE validado para o evento.
         # O executor de testes precisa estar no mesmo Python do sdqe (python-pytest).
         run: |
-          pip install "sdqe @ git+https://github.com/tonymich19/sdqe@6b17187" pytest
+          pip install "sdqe @ git+https://github.com/tonymich19/sdqe@58c5e9a" pytest
 
       - name: SDQE ciclo (consultivo)
         id: sdqe

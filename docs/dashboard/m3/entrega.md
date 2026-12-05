@@ -1,15 +1,16 @@
 # Entrega do M3: Overview do dashboard do SDQE
 
-Data: 05/12/2026. Branch `claude/project-thread-ehkbha`. Status: **aguarda revisão do Tony**
-(sem merge, tag ou release).
+Data: 05/12/2026. Branch `claude/project-thread-ehkbha` (PR #9). Status: **M3 e hardening
+aprovados pelo Tony em 05/12/2026 04:40 UTC; mergeado na main** (sem tag nem release). Ver a
+seção 11.
 
 O Overview aprovado no M2 virou um painel funcional em `frontend/`, que lê qualquer documento
 `indicators.v1` válido e abre por `file://`, sem servidor e sem rede. O núcleo não foi alterado.
 
 ## 1. Critérios de aceitação
 
-[`requisitos.md`](requisitos.md): 14 requisitos (RF-000 a RF-013) e 79 critérios (CA-001 a
-CA-079), no formato que o próprio SDQE lê. Todo critério tem pelo menos um teste com o número
+[`requisitos.md`](requisitos.md), versão final v6: 14 requisitos (RF-000 a RF-013) e 85 critérios
+(CA-001 a CA-085, dos quais CA-080 a CA-085 vieram do hardening), no formato que o próprio SDQE lê. Todo critério tem pelo menos um teste com o número
 dele no nome (`grep -r CA-0NN frontend/testes`); CA-065 é conferido pelo próprio
 `npm run test:cobertura`.
 
@@ -58,9 +59,7 @@ Os Warning (arquivo JSON que não é objeto ou vazio, como conferir canvas desen
 cada rodada aparecem fronteiras mais finas, e Warning não bloqueia critério. O arquivo que não é
 objeto já é testado pela variante `nao-objeto`.
 
-A v5 passou na revisão estrutural (0/0/0). **Não rodei uma 5ª rodada com IA**: as mudanças da v5
-só tornam explícito o que o código e os testes já fazem, e cada rodada custa cerca de US$ 0,40.
-Se o Tony quiser a confirmação por IA, é uma execução a mais no computador dele.
+A v5 passou na revisão estrutural (0/0/0) e depois teve a 5ª rodada com IA, descrita em 2.2.
 
 ### 2.2 Rodada 5 (spec v5) e spec v6 do hardening
 
@@ -89,8 +88,9 @@ variante "estados", ambiente das capturas). O do ambiente das capturas (CA-067) 
 CA-085. Os demais ficam registrados; Warning não bloqueia critério.
 
 A v6 acrescenta os critérios do hardening (CA-080 a CA-085) e muda o CA-032. Passou na revisão
-estrutural (0/0/0). **Não rodei IA na v6** para não abrir um novo ciclo; se quiser, é uma
-execução no seu computador, cerca de US$ 0,50.
+estrutural (0/0/0). **A spec v6, versão final do M3, não passou por revisão semântica com IA.**
+A última revisão com IA foi a rodada 5, sobre a v5. Os critérios CA-080 a CA-085 e a nova
+redação do CA-032 só foram conferidos pela revisão estrutural (`--sem-ia`) e pelos testes.
 
 ## 2A. Hardening (05/12/2026)
 
@@ -176,7 +176,8 @@ violações no console.
 
 ### 4.1 CI do GitHub
 
-No commit `dcd1542`, os três jobs passaram (`verificar`, `painel` e `visual`):
+No último commit do PR (`ec4ed86`), os três jobs passaram (`verificar`, `painel` e `visual`), nos
+eventos push e pull_request. O mesmo já valia em `dcd1542`, o último commit com código:
 
 * `painel`: 154 testes Vitest com cobertura acima da meta; 60 testes Playwright no Chromium (a
   suíte sem as comparações com as referências locais); roteiro `@compat` no Firefox 155.0 e no
@@ -201,7 +202,7 @@ requisições externas fique vazia. No Chromium e no Firefox vale o modo offline
 * Teste CA-061: contexto do Chromium em modo offline, com toda requisição que não é `file://`
   abortada e registrada. O Overview abre completo (gate, 6 atalhos, 6 cards, 5 gráficos
   desenhados, situação dos dados) e nenhuma requisição sai de `file://`.
-* A suíte inteira (58 testes) rodou também dentro de `unshare -rn`, um namespace sem interface
+* A suíte inteira do Chromium (62 testes) rodou também dentro de `unshare -rn`, um namespace sem interface
   de rede (`curl https://example.com` falha lá dentro), e passou.
 * **Defeito do M2 achado aqui:** o pacote local declara a fonte como "Source Sans 3 Variable",
   mas o AdminLTE pede "Source Sans 3". No M2 a fonte local nunca era usada e o navegador caía na
@@ -233,9 +234,10 @@ A segunda coluna troca, só no teste, a fonte do M3 pela que o M2 renderizou, pa
 efeito da correção da fonte das mudanças de conteúdo.
 
 As regiões do M3 ficaram versionadas em `frontend/testes/e2e/referencias/` (claro e escuro), e o
-teste falha quando uma captura nova difere mais de 1%. Esse teste fica fora do CI do GitHub,
-porque a renderização de fonte do runner difere da do ambiente que gravou as referências; ele
-roda localmente e no `npm run verificar`.
+teste falha quando uma captura nova difere mais de 1%. Essas referências locais ficam fora do CI
+do GitHub, porque a renderização de fonte do runner difere da do ambiente que as gravou; elas
+rodam localmente e no `npm run verificar`. No CI, a regressão visual roda no job `visual`, contra
+as referências de `referencias-ci/`, gravadas na imagem fixada do Playwright (seção 4.1, CA-085).
 
 ## 7. Pendência do núcleo
 
@@ -294,4 +296,30 @@ Não corrigido: pede autorização específica.
 | `248c5f2` | referências novas do CI também no log do job |
 | `2e4a147` | WebKit com a rede bloqueada por rota |
 | `dcd1542` | referências da regressão visual do CI |
-| (último) | relatório final do hardening |
+| `ec4ed86` | relatório final do hardening |
+| (encerramento) | este relatório atualizado para o encerramento |
+
+## 11. Encerramento do M3
+
+* **Aprovação:** o Tony aprovou o M3 e o hardening em 05/12/2026 04:40 UTC e pediu o merge com
+  todos os jobs do CI aprovados. Merge por squash na `main`. **Sem tag e sem release.**
+* **CI:** `verificar`, `painel` e `visual` aprovados no último commit antes do merge (seção 4.1).
+* **Spec:** a versão final é a v6 (CA-001 a CA-085). **A v6 não passou por revisão semântica com
+  IA**; a última rodada com IA foi sobre a v5 (seção 2.2).
+* **Evidências e referências visuais preservadas no repositório:** `docs/dashboard/m3/capturas/`
+  (páginas inteiras claro e escuro, regiões do M2 e do M3, `m2-x-m3.json`, variante
+  `evidencia-quebrada`), `frontend/testes/e2e/referencias/` (referências locais),
+  `frontend/testes/e2e/referencias-ci/` (referências do CI) e `docs/dashboard/m3/revisao-sdqe/`
+  (projeto da revisão). Saídas completas das rodadas com IA em
+  `/mnt/project-files/sdqe-dashboard-m3/` e no computador do Tony em
+  `C:\repository\sdqe-validacao-020\m3-revisao\`.
+* **Pendências do núcleo que continuam abertas** (cada correção pede autorização):
+  1. Normalização dos IDs de teste: `sdqe rastrear` aceita o ID em forma de caminho, mas a
+     conformidade só reconhece a forma com pontos
+     ([`normalizacao-ids-rastreabilidade.md`](../../pendencias/normalizacao-ids-rastreabilidade.md),
+     teste `xfail(strict=True)`).
+  2. Conferidor de definições curtas: a regra `MIN_DEFINITION_WORDS = 3` recusa citações literais
+     com menos de 3 palavras e a mensagem diz que o trecho "não está literalmente na spec"
+     (CA-022 e CA-078;
+     [`conferidor-definicao-curta.md`](../../pendencias/conferidor-definicao-curta.md)).
+* **Próximo marco:** M4, relatórios detalhados, em branch própria.

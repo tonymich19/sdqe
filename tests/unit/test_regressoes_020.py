@@ -146,3 +146,17 @@ def test_empacotamento_recusa_arvore_suja(tmp_path: Path) -> None:
     )
     assert res.returncode == 2
     assert "não commitadas" in res.stderr
+
+
+# ------------------------------------------------------------------ OBS-WIN-01
+
+
+def test_atalho_cmd_do_windows_nao_e_chamado(tmp_path: Path) -> None:
+    shim = tmp_path / "claude.cmd"
+    shim.write_text("@echo off\n", "utf-8")
+    shim.chmod(0o755)
+    cli = _cli(str(shim))
+    with pytest.raises(LLMError) as exc:
+        cli.ask("dado", Eco, task="t")
+    assert exc.value.code == "cli_shim_windows"
+    assert "claude.exe" in exc.value.message

@@ -358,6 +358,11 @@ def _read_debug(path: Path, wait_for: str | None = None, wait_s: float = 2.0) ->
         time.sleep(0.1)
 
 
+def windows_shim(path: str) -> bool:
+    """Atalho .cmd/.bat do npm no Windows (OBS-WIN-01)."""
+    return path.lower().endswith((".cmd", ".bat"))
+
+
 @dataclass
 class ClaudeCLI:
     executable: str = "claude"
@@ -442,6 +447,15 @@ class ClaudeCLI:
         exe = shutil.which(self.executable)
         if exe is None:
             raise LLMError("cli_nao_encontrado", f"executável '{self.executable}' não está no PATH")
+        if windows_shim(exe):
+            # OBS-WIN-01: o cmd.exe limita a linha a 8191 caracteres e o perfil de isolamento
+            # (schema, prompt de sistema) não cabe. Nada é enviado.
+            raise LLMError(
+                "cli_shim_windows",
+                f"o executável '{exe}' é um atalho .cmd/.bat do Windows, que corta linhas longas; "
+                "aponte `llm.executable` para o claude.exe da mesma instalação "
+                "(node_modules/@anthropic-ai/claude-code/bin/claude.exe)",
+            )
         parent = self.parent_env if self.parent_env is not None else os.environ
         try:
             env = isolamento.build_env(parent, self.env_extra)

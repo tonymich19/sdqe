@@ -1,0 +1,12 @@
+# Execução real (SDQE_LIVE=1, CLI 2.1.336 em prefixo temporário) — 2026-12-05T00:20Z
+# Resultado: NÃO MEDIDO. O CLI deste container não está autenticado para processos filhos
+# (claude auth status: loggedIn=false, método none, também com o ambiente completo e com o CLI 2.1.337
+# instalado). Em 04/12 a credencial vinha do ambiente; hoje não vem. Não se copiou nenhuma credencial
+# nem se contornou o isolamento (regra da 0.1.1).
+
+E       AssertionError: assert 'falhou' == 'executada'
+tests/integration/test_live_cli.py:28: AssertionError
+E       AssertionError: [StepError(step='analise', code='cli_autenticacao', message='falha de autenticação do Claude CLI; rode `claude auth lo... se o sdqe.json repassa uma chave em `llm.env_extra`, confira essa chave', detail=Not logged in
+tests/integration/test_live_cli.py:55: AssertionError
+FAILED tests/integration/test_live_cli.py::test_revisao_semantica_real_aponta_termo_vago_como_critical
+FAILED tests/integration/test_live_cli.py::test_isolamento_real_020_e_sem_residuos

@@ -5,7 +5,13 @@ import { REAIS, VALIDAS } from "../variantes";
 import { abrir, divergencias, graficosDesenhados } from "./apoio";
 
 test.describe("@compat", () => {
-  test.use({ offline: true });
+  // No WebKit do Playwright, o contexto offline faz page.goto em file:// falhar com "internal
+  // error". Lá a rede fica bloqueada por rota (toda URL http/https é abortada e registrada pelo
+  // abrir()); no Chromium e no Firefox vale o modo offline do navegador.
+  test.use({ offline: async ({ browserName }, use) => use(browserName !== "webkit") });
+  test.beforeEach(async ({ page, browserName }) => {
+    if (browserName === "webkit") await page.route(/^(https?|wss?):/, (rota) => rota.abort());
+  });
 
   test("CA-084: Overview abre offline, completo, sem erro e sem sair de file://", async ({ page }) => {
     const r = await abrir(page, "simulado");

@@ -47,4 +47,8 @@ O passo `SDQE ciclo (consultivo)` foi extraído do YAML e executado com o SDQE i
 - Pasta com `sdqe.json` inválido: o SDQE saiu com **2**; o passo terminou com 0, gravou `codigo=2`
   e o aviso "incompleto".
 
+Em 05/12/2026 ~20:20 UTC, depois do merge da 0.2.0 na main, o modelo passou a fixar `58c5e9a`.
+O mesmo passo foi repetido com o SDQE instalado desse commit, na demo Python: código 1, passo com
+0, aviso e resumo gravados. Ensaio geral completo em `docs/evidencias/ensaio-hackathon-2026-12-05.md`.
+
 O workflow ainda não rodou no GitHub Actions de um projeto real: isso fica para o primeiro uso.

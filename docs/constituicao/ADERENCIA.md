@@ -4,6 +4,10 @@
 `verificar`, `painel`, `visual`). Onde a iniciativa 0.2.0 muda o quadro, a coluna cita o PR #7
 (branch `claude/project-thread-hogd83`, último commit `f27d24b`, estado **NO-GO**, não mergeado).
 
+> **Atualização de 05/12/2026 18:30 UTC:** o PR #7 (0.2.0) foi mergeado na `main` (`fae225f`).
+> A coluna "Com o PR #7" passou a descrever a `main`; a coluna "`main` (0.1.3)" descreve a base
+> anterior ao merge.
+
 Este documento é análise. Ele não muda o núcleo, o dashboard nem o texto constitucional.
 Os ajustes de texto da seção 4 são **sugestões** que dependem da aprovação do Tony (Artigo XI).
 

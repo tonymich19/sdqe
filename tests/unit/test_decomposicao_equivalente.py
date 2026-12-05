@@ -193,3 +193,20 @@ def test_instancias_do_mesmo_passo_passam() -> None:
     doc = _doc(text)
     exp = [{"excerpt": text, "decision": L, "testability": T}]
     assert _ok(_case(doc, exp), _report((text, L, T, []), (text, L, T, [])))
+
+
+def test_qualificador_igual_a_uma_esperada_nao_se_liga_a_esperada_maior() -> None:
+    text = "O app deve exibir rapidamente o aviso e gravar o log"
+    exp = [
+        {"excerpt": "exibir rapidamente o aviso", "decision": L, "testability": "parcial"},
+        {"excerpt": "gravar o log", "decision": L, "testability": T},
+        {"excerpt": "rapidamente", "decision": "bloqueado", "testability": "indeterminada"},
+    ]
+    rep = _report(
+        ("o aviso", L, "parcial", []),
+        ("gravar o log", L, T, []),
+        ("rapidamente", "bloqueado", "indeterminada", []),
+    )
+    checks = golden_v2.compare(_case(_doc(text + "."), exp), rep)
+    bad = [c.field for c in checks if c.status == "divergente"]
+    assert bad == ["coverage.extent"]  # só o agregado da fixture; obrigações equivalentes

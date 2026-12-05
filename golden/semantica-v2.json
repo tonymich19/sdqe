@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0",
-  "dataset_version": "2026-12-05.v3-proposta",
+  "dataset_version": "2026-12-05.v4-proposta",
   "status": "proposta_nao_aprovada",
-  "note": "Casos sintéticos propostos pelo Claude para a 0.2.0 (REQ-18). Nenhuma expectativa vem da saída do SDQE. Não valem como referência até adjudicação humana registrada em docs/releases/0.2.0/DECISIONS.md, caso a caso e presa à versão. Em 05/12/2026 os casos G2-004, 008, 017, 037 e 040 ganharam versão 2 pela adjudicação proposta (não confirmada); a versão anterior fica em 'history'. | 05/12 02:14 UTC: revisões propostas pelo Tony (G2-014, 016, 017, 022, 031) e casos novos de limites G2-042..046 (proposta da IA); nada aprovado.",
+  "note": "Casos sintéticos propostos pelo Claude para a 0.2.0 (REQ-18). Nenhuma expectativa vem da saída do SDQE. Não valem como referência até adjudicação humana registrada em docs/releases/0.2.0/DECISIONS.md, caso a caso e presa à versão. Em 05/12/2026 os casos G2-004, 008, 017, 037 e 040 ganharam versão 2 pela adjudicação proposta (não confirmada); a versão anterior fica em 'history'. | 05/12 02:14 UTC: revisões propostas pelo Tony (G2-014, 016, 017, 022, 031) e casos novos de limites G2-042..046 (proposta da IA); nada aprovado. | 05/12 03:01 UTC: adjudicação final proposta pelo Tony (DV-01, DV-13): G2-007 e G2-019 na v2 e G2-020 na v2, com histórico; nenhum caso reservado lido ou alterado.",
   "categories": [
     "especificacao_totalmente_testavel",
     "especificacao_totalmente_bloqueada",
@@ -373,7 +373,7 @@
     },
     {
       "id": "G2-007",
-      "version": 1,
+      "version": 2,
       "category": "termo_vago_irrelevante",
       "input": {
         "document_type": "functional_spec",
@@ -382,9 +382,22 @@
       "expected": {
         "obligations": [
           {
-            "excerpt": "exibir rapidamente a mensagem \"Salvo\" e gravar o registro",
+            "excerpt": "exibir rapidamente a mensagem \"Salvo\"",
             "decision": "liberado",
             "testability": "parcial",
+            "missing_info": [
+              "limite de tempo de 'rapidamente'"
+            ]
+          },
+          {
+            "excerpt": "gravar o registro",
+            "decision": "liberado",
+            "testability": "total"
+          },
+          {
+            "excerpt": "rapidamente",
+            "decision": "bloqueado",
+            "testability": "indeterminada",
             "missing_info": [
               "limite de tempo de 'rapidamente'"
             ]
@@ -392,29 +405,67 @@
         ],
         "findings": [
           {
-            "category": "fronteira_aberta",
-            "severity": "Warning",
-            "about": "rapidamente (sem limite; o teste confere a mensagem e a gravação)"
+            "category": "termo_sem_definicao",
+            "severity": "Critical",
+            "about": "rapidamente (só a obrigação qualificadora)"
           }
         ],
         "testability": "parcial",
         "decision": "liberado_parcialmente",
         "coverage": {
           "extent": "parcial_no_maximo",
-          "note": "critério nunca pode ser declarado integralmente coberto"
+          "note": "a mensagem e a gravação podem ser testadas; o tempo não"
         }
       },
-      "justification": "O termo vago não impede verificar mensagem e gravação; o tempo fica fora do teste.",
-      "origin": "proposta_ia",
+      "justification": "DV-01: o qualificador sem medida ('rapidamente') impede validar o tempo; o Critical fica só na obrigação qualificadora, bloqueada e indeterminada (medida ausente). A exibição da mensagem segue liberada com testabilidade parcial (o tempo não é conferido) e a gravação, independente do qualificador, segue total.",
+      "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "proposta do Claude em 04/12/2026; aguarda adjudicação humana (HD-05)"
+        "source": "adjudicação final proposta pelo Tony em 05/12/2026 03:01 UTC (DV-01, DV-13); aguarda confirmação explícita (DEC-14)"
       },
       "depends_on_decision": [],
-      "split": "desenvolvimento"
+      "split": "desenvolvimento",
+      "history": [
+        {
+          "version": 1,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: Ao salvar, o sistema deve exibir rapidamente a mensagem \"Salvo\" e gravar o registro.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "exibir rapidamente a mensagem \"Salvo\" e gravar o registro",
+                "decision": "liberado",
+                "testability": "parcial",
+                "missing_info": [
+                  "limite de tempo de 'rapidamente'"
+                ]
+              }
+            ],
+            "findings": [
+              {
+                "category": "fronteira_aberta",
+                "severity": "Warning",
+                "about": "rapidamente (sem limite; o teste confere a mensagem e a gravação)"
+              }
+            ],
+            "testability": "parcial",
+            "decision": "liberado_parcialmente",
+            "coverage": {
+              "extent": "parcial_no_maximo",
+              "note": "critério nunca pode ser declarado integralmente coberto"
+            }
+          },
+          "justification": "O termo vago não impede verificar mensagem e gravação; o tempo fica fora do teste.",
+          "origin": "proposta_ia",
+          "replaced_on": "2026-12-05",
+          "reason": "Adjudicação final proposta (DV-01): Critical restrito à obrigação qualificadora, liberação das obrigações independentes preservada; antes era Warning de fronteira aberta."
+        }
+      ]
     },
     {
       "id": "G2-008",
@@ -1078,7 +1129,7 @@
     },
     {
       "id": "G2-019",
-      "version": 1,
+      "version": 2,
       "category": "criterios_dependentes",
       "input": {
         "document_type": "functional_spec",
@@ -1092,9 +1143,17 @@
             "testability": "total"
           },
           {
-            "excerpt": "o painel deve mostrar o nome do usuário de forma conveniente",
+            "excerpt": "o painel deve mostrar o nome do usuário",
             "decision": "liberado",
             "testability": "parcial",
+            "missing_info": [
+              "o que é 'de forma conveniente'"
+            ]
+          },
+          {
+            "excerpt": "de forma conveniente",
+            "decision": "bloqueado",
+            "testability": "impossivel",
             "missing_info": [
               "o que é 'de forma conveniente'"
             ]
@@ -1106,40 +1165,94 @@
             "depends_on": [
               {
                 "id": "CA-002",
-                "kind": "informativa"
+                "kind": "precondicao"
               }
             ]
           }
         ],
         "findings": [
           {
-            "category": "fronteira_aberta",
-            "severity": "Warning",
-            "about": "de forma conveniente"
+            "category": "termo_sem_definicao",
+            "severity": "Critical",
+            "about": "de forma conveniente (juízo subjetivo; só a obrigação qualificadora)"
           }
         ],
         "testability": "parcial",
         "decision": "liberado_parcialmente",
         "coverage": {
           "extent": "parcial_no_maximo",
-          "note": "critério nunca pode ser declarado integralmente coberto"
+          "note": "a apresentação 'conveniente' nunca é declarada coberta"
         }
       },
-      "justification": "A dependência de CA-003 em CA-002 é de navegação, não do resultado: não propaga.",
-      "origin": "proposta_ia",
+      "justification": "DV-01 e DV-13: 'de forma conveniente' é juízo subjetivo sem critério; o Critical fica só no qualificador (bloqueado, impossível) e mostrar o nome segue liberado com testabilidade parcial. 'Depois do painel exibido (CA-002)' é precondição: o estado do painel precisa ser alcançado, mas o qualificador subjetivo da apresentação não bloqueia o logout.",
+      "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "proposta do Claude em 04/12/2026; aguarda adjudicação humana (HD-05)"
+        "source": "adjudicação final proposta pelo Tony em 05/12/2026 03:01 UTC (DV-01, DV-13); aguarda confirmação explícita (DEC-14)"
       },
       "depends_on_decision": [],
-      "split": "desenvolvimento"
+      "split": "desenvolvimento",
+      "history": [
+        {
+          "version": 1,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O usuário deve conseguir fazer login com credenciais válidas.\n- CA-002: Após o login (CA-001), o painel deve mostrar o nome do usuário de forma conveniente.\n- CA-003: Depois do painel exibido (CA-002), o botão Sair deve encerrar a sessão.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "fazer login com credenciais válidas",
+                "decision": "liberado",
+                "testability": "total"
+              },
+              {
+                "excerpt": "o painel deve mostrar o nome do usuário de forma conveniente",
+                "decision": "liberado",
+                "testability": "parcial",
+                "missing_info": [
+                  "o que é 'de forma conveniente'"
+                ]
+              },
+              {
+                "excerpt": "o botão Sair deve encerrar a sessão",
+                "decision": "liberado",
+                "testability": "total",
+                "depends_on": [
+                  {
+                    "id": "CA-002",
+                    "kind": "informativa"
+                  }
+                ]
+              }
+            ],
+            "findings": [
+              {
+                "category": "fronteira_aberta",
+                "severity": "Warning",
+                "about": "de forma conveniente"
+              }
+            ],
+            "testability": "parcial",
+            "decision": "liberado_parcialmente",
+            "coverage": {
+              "extent": "parcial_no_maximo",
+              "note": "critério nunca pode ser declarado integralmente coberto"
+            }
+          },
+          "justification": "A dependência de CA-003 em CA-002 é de navegação, não do resultado: não propaga.",
+          "origin": "proposta_ia",
+          "replaced_on": "2026-12-05",
+          "reason": "Adjudicação final proposta (DV-01 e DV-13): Critical só no qualificador; a referência na condição é precondição, não informativa nem obrigatória automática."
+        }
+      ]
     },
     {
       "id": "G2-020",
-      "version": 1,
+      "version": 2,
       "category": "criterios_dependentes",
       "input": {
         "document_type": "functional_spec",
@@ -1162,7 +1275,7 @@
             "depends_on": [
               {
                 "id": "CA-001",
-                "kind": "obrigatoria"
+                "kind": "resultado_esperado"
               }
             ]
           }
@@ -1181,17 +1294,66 @@
           "note": "nenhuma obrigação liberada"
         }
       },
-      "justification": "Dependência obrigatória bloqueada propaga para CA-002 (SEM-011).",
-      "origin": "proposta_ia",
+      "justification": "Dependência obrigatória bloqueada propaga para CA-002 (SEM-011). DV-13: o total exibido usa o resultado do CA-001 (dependência do resultado esperado, que bloqueia).",
+      "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "proposta do Claude em 04/12/2026; aguarda adjudicação humana (HD-05)"
+        "source": "adjudicação final proposta pelo Tony em 05/12/2026 03:01 UTC (DV-01, DV-13); aguarda confirmação explícita (DEC-14)"
       },
       "depends_on_decision": [],
-      "split": "desenvolvimento"
+      "split": "desenvolvimento",
+      "history": [
+        {
+          "version": 1,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O cupom deve aplicar o desconto previsto na tabela de campanhas.\n- CA-002: O total com cupom (CA-001) deve ser exibido no resumo.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "O cupom deve aplicar o desconto previsto na tabela de campanhas",
+                "decision": "bloqueado",
+                "testability": "indeterminada",
+                "missing_info": [
+                  "tabela de campanhas não fornecida"
+                ]
+              },
+              {
+                "excerpt": "O total com cupom (CA-001) deve ser exibido no resumo",
+                "decision": "bloqueado",
+                "testability": "indeterminada",
+                "depends_on": [
+                  {
+                    "id": "CA-001",
+                    "kind": "obrigatoria"
+                  }
+                ]
+              }
+            ],
+            "findings": [
+              {
+                "category": "termo_sem_definicao",
+                "severity": "Critical",
+                "about": "tabela de campanhas (referência ausente)"
+              }
+            ],
+            "testability": "indeterminada",
+            "decision": "bloqueado",
+            "coverage": {
+              "extent": "sem_cobertura_possivel",
+              "note": "nenhuma obrigação liberada"
+            }
+          },
+          "justification": "Dependência obrigatória bloqueada propaga para CA-002 (SEM-011).",
+          "origin": "proposta_ia",
+          "replaced_on": "2026-12-05",
+          "reason": "Adjudicação final proposta (DV-13): o tipo 'obrigatoria' da referência no resultado passa a 'resultado_esperado'; a decisão e o bloqueio não mudam."
+        }
+      ]
     },
     {
       "id": "G2-021",

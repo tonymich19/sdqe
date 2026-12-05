@@ -112,3 +112,19 @@ Ordem pedida pelo Tony, seguida dentro do limite de duas rodadas de correção (
    expectativas e comparadores (`evidence/m7c/congeladas.txt`).
 
 Só depois disso a reservada roda, uma vez, sem orientar desenvolvimento nem mudar expectativa.
+
+## 10. Rodada 3 excepcional (05/12/2026 03:01 UTC)
+
+Ordem pedida pelo Tony: decisões consolidadas (como proposta) → correções restritas (DEC-14)
+→ regressões → suíte completa → mutation testing do avaliador → isolamento real → matriz →
+congelamento (candidata, comparadores, prompts, expectativas) → uma rodada real dos casos de
+desenvolvimento → gates de desenvolvimento → **só se os gates passarem**, a reservada uma vez →
+benchmark → `FINAL_REPORT.md` → GO/NO-GO. Sem quarta rodada automática.
+
+Gates de desenvolvimento (antes da reservada): nenhum caso `fixture_invalida` nem
+`nao_avaliado`; nenhum defeito P0 aberto; nenhuma afirmação de cobertura integral indevida;
+isolamento confirmado na rodada. Sem expectativas aprovadas por pessoa (HD-07..HD-09), o
+placar oficial é vazio e todo resultado (inclusive o da reservada) é **indicativo** (D-21).
+As 13 expectativas reservadas foram escritas pelo Claude no M1 (`proposta_ia`): a
+independência delas em relação ao agente depende da revisão humana antes do uso oficial.
+Registro de versão e hashes: `evidence/m7d/reservada-registro.txt`.

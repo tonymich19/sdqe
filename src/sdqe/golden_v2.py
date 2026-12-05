@@ -506,9 +506,17 @@ def _groups(
             i = parent[i]
         return i
 
+    ne = [_norm(e.excerpt) for e in expected]
+    no = [_norm(o.excerpt) for o in obtained]
+    # Igualdade tem precedência: um trecho curto igual a uma esperada (ex.: o qualificador
+    # "rapidamente") não se liga às esperadas maiores que o contêm.
+    exact_e = {i for i in range(len(ne)) if ne[i] in no}
+    exact_o = {j for j in range(len(no)) if no[j] in ne}
     linked: set[int] = set()
     for i, e in enumerate(expected):
         for j, o in enumerate(obtained):
+            if (i in exact_e or j in exact_o) and ne[i] != no[j]:
+                continue
             if _related(_norm(e.excerpt), _norm(o.excerpt)):
                 parent[find(i)] = find(len(expected) + j)
                 linked |= {i, len(expected) + j}

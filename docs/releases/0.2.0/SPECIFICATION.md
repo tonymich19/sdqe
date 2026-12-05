@@ -379,6 +379,48 @@ Origem: proposta do Tony para G2-016, G2-022 e reconciliação com G2-017 (HD-08
    recebe `propriedade_atomica` com os cenários de falha, falha parcial, desfazimento e
    nenhuma alteração.
 
+## REQ-27 — Rodada 3 excepcional (autorizada pelo Tony em 05/12/2026 03:01 UTC)
+
+1. **DEF-RUN-003**: a conferência de trechos do avaliador vale só para obrigações ativas; o
+   critério não aplicável é conferido à parte: texto original (sem o marcador) e marcador
+   presentes na fonte, origem `marcado_na_spec` e nenhuma obrigação ativa (fora do
+   denominador). Reconhecimento, ID, motivo e aplicabilidade continuam nos checks do REQ-25.
+2. **DEF-GHK-001**: o critério de um Scenario Outline guarda as linhas de `Examples` (linha e
+   parâmetros). Obrigações com o mesmo trecho literal: conteúdo igual = comprovadamente
+   equivalentes, uma só (`obrigacao_duplicada`, Info); conteúdo diferente com linha de
+   Examples identificável = instâncias com ID próprio (a linha entra no hash) e `example`
+   (linha e parâmetros); sem linha que as distinga, ID pelo conteúdo e critério pendente
+   (`instancia_sem_distincao`). Em modo de instâncias, linha sem obrigação deixa pendente
+   (`exemplo_sem_obrigacao`) e linha repetida é registrada (`exemplo_repetido`, Info). Nenhum
+   ID se repete. Necessidade operacional citada no contexto do requisito (Background) é
+   conferida na descrição do requisito.
+3. **OBS-G2-RF-01**: a obrigação implícita segue as regras da explícita. Sem decomposição
+   resolvida, a testabilidade não é presumida (`indeterminada`). Parte não resolvida dentro de
+   implícita bloqueada por Critical conferido (ausência comprovada, contradição) passa a ser
+   dela (`parte_nao_resolvida_bloqueada`) e o critério fica bloqueado; sem Critical
+   (inconclusivo, Warning, falha do analisador, divergência do revisor) continua pendente.
+   Nenhum desses estados gera teste.
+4. **D-19 (avaliador)**: decomposição semanticamente equivalente passa sem quantidade
+   idêntica. Grupos pela relação "um trecho contém o outro" (igualdade tem precedência). O
+   grupo só é equivalente se: toda parte relacionada tem a decisão e a testabilidade
+   esperadas; o texto esperado não coberto pelas partes é só sujeito/modal ou condição comum
+   no início e conectivos entre as partes (nenhuma negação, quantificador ou exceção perdida;
+   nenhum resultado no início); a obtida não traz resultado além do esperado; propriedade
+   atômica não é partida; dependências e evidências batem na união do grupo. Obtida sem
+   relação com esperada reprova (`obrigacao_inventada`); IDs repetidos reprovam
+   (`ids_unicos`). A quantidade fica informativa.
+5. **DV-13 (dependências)**: tipos `documental` (remissão), `informativa` (declarada pela IA),
+   `precondicao` (referência na condição comum), `execucao` (a condição pede a execução do
+   outro critério), `resultado_esperado` (referência no resultado) e `obrigatoria`
+   (declarada pela IA entre obrigações). Documental e informativa nunca bloqueiam; as demais
+   seguem o estado das obrigações não qualificadoras do alvo. A IA não rebaixa referência
+   escrita.
+6. **DV-17 (atomicidade na cobertura)**: obrigação liberada com `propriedade_atomica` registra
+   os seis cenários exigidos, cada um `proposto` ou `implementado` (associação pelo nome do
+   teste), nunca `validado` nesta versão; com testes aprovados ela fica
+   `propriedade_nao_validada` e o critério fica `coberto_parcial` (extensão parcial): o SDQE
+   não afirma cobertura integral oficial de propriedade atômica.
+
 ---
 
 ## Fora do escopo da 0.2.0 (aprovado em HUM-015)

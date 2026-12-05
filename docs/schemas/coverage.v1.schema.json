@@ -344,10 +344,33 @@
             "nao_medida",
             "bloqueada",
             "pendente",
-            "nao_aplicavel"
+            "nao_aplicavel",
+            "propriedade_nao_validada"
           ],
           "title": "Status",
           "type": "string"
+        },
+        "property": {
+          "anyOf": [
+            {
+              "const": "atomica",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Propriedade que um teste aprovado não prova sozinho",
+          "title": "Property"
+        },
+        "scenarios": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ScenarioCoverage"
+          },
+          "title": "Scenarios",
+          "type": "array"
         }
       },
       "required": [
@@ -384,6 +407,39 @@
         "criteria"
       ],
       "title": "RequirementCoverage",
+      "type": "object"
+    },
+    "ScenarioCoverage": {
+      "additionalProperties": false,
+      "description": "Cenário exigido por uma propriedade (DV-17): proposto, implementado ou validado.\n\n\"implementado\" vem da associação pelo nome do teste; \"validado\" exige prova que o SDQE\nainda não produz de forma determinística (nunca é atribuído nesta versão).",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "proposto",
+            "implementado",
+            "validado"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "tests": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Tests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "state"
+      ],
+      "title": "ScenarioCoverage",
       "type": "object"
     },
     "TestOutcome": {

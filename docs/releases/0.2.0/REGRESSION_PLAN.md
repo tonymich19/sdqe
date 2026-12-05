@@ -50,3 +50,16 @@ relacionada → matriz atualizada (seção 24 do prompt).
    (`tests/unit/test_mutacao_avaliador.py`).
 9. Antes da reservada: `golden_v2.fixture_problems` sem problema em nenhum caso de
    desenvolvimento; matriz `RUNNER_AUDIT.md` cobrindo todo campo do modelo.
+
+## 6. Rodada 3 (05/12/2026, DEC-14)
+
+10. Regressões novas: `test_rodada3_runner.py`, `test_gherkin_exemplos.py`,
+    `test_implicita_classificacao.py`, `test_decomposicao_equivalente.py`,
+    `test_dependencias_tipos.py`, `test_cobertura_atomicidade.py`,
+    `test_variacoes_sinteticas.py` (AC-251..265). Cada uma começou vermelha
+    (`evidence/m7d/tdd-vermelho-*.txt`).
+11. `scripts/verificar.sh`: 1282 aprovados, 2 pulados, cobertura 94,02%
+    (`evidence/m7d/verificar-rodada3.txt`).
+12. `python scripts/mutacao_avaliador.py --comparar-com c3996f7`: 16/16; o avaliador de
+    c3996f7 reprova a própria base, então as detecções dele não valem
+    (`evidence/m7d/mutacao-avaliador.txt`).

@@ -729,6 +729,18 @@ class CriterionCoverage(_Strict):
     )
 
 
+class ScenarioCoverage(_Strict):
+    """Cenário exigido por uma propriedade (DV-17): proposto, implementado ou validado.
+
+    "implementado" vem da associação pelo nome do teste; "validado" exige prova que o SDQE
+    ainda não produz de forma determinística (nunca é atribuído nesta versão).
+    """
+
+    name: str
+    state: Literal["proposto", "implementado", "validado"]
+    tests: list[str] = []
+
+
 class ObligationCoverage(_Strict):
     id: str
     criterion_id: str
@@ -741,7 +753,12 @@ class ObligationCoverage(_Strict):
         "bloqueada",
         "pendente",
         "nao_aplicavel",
+        "propriedade_nao_validada",
     ]
+    property: Literal["atomica"] | None = Field(
+        default=None, description="Propriedade que um teste aprovado não prova sozinho"
+    )
+    scenarios: list[ScenarioCoverage] = []
 
 
 class RequirementCoverage(_Strict):

@@ -28,6 +28,16 @@
 - **RSK-20** — Atomicidade: a geração recebe os cenários, mas a cobertura não confere que eles
   foram escritos (LIM-ATOM-01).
 
+- **RSK-21** — Equivalência de decomposição (D-19) por cobertura textual e campos semânticos:
+  não é prova semântica completa; uma paráfrase fora do texto literal não passa. Mitigação: as
+  obrigações do SDQE são sempre trechos literais; 16 mutações do avaliador.
+- **RSK-22** — Instância de Examples identificada pelos valores escritos na proposta da IA; sem
+  valores, o critério fica pendente (conservador).
+- **RSK-23** — As 13 expectativas reservadas foram propostas pelo Claude (M1); sem revisão
+  humana a reservada só dá resultado indicativo (D-21).
+- **RSK-24** — Cenários atômicos associados pelo nome do teste: indica implementação, nunca
+  validação; a cobertura fica parcial (DV-17).
+
 ## Limitações já aceitas (herdadas)
 
 - Isolamento não é absoluto; `restricted_env` não é sandbox (HUM-005).

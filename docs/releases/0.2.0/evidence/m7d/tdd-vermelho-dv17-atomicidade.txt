@@ -1,0 +1,4 @@
+E   ImportError: cannot import name 'ATOMIC_SCENARIOS' from 'sdqe.agents.coverage_impact' (/home/user/sdqe/src/sdqe/agents/coverage_impact.py)
+=========================== short test summary info ============================
+ERROR tests/unit/test_cobertura_atomicidade.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!

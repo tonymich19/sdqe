@@ -96,3 +96,18 @@ Nenhum achado anterior foi retirado. Achados novos, separados pelo tipo pedido p
 
 Rodada final real anterior (0c2a28b): 22 passaram, 6 falharam, 0 não executados, contra
 expectativa não aprovada (`evidence/m7b/ia-real-rodada-final-2026-12-05.md`).
+
+## Rodada 3 excepcional (05/12/2026 03:01 UTC, DEC-14)
+
+Rodada final real sobre c3996f7: 19 passaram, 14 falharam, 0 não executados em 33
+(`evidence/m7c/ia-real-rodada-final2-2026-12-05.md`). Nada foi descartado; os achados novos e
+a disposição de cada um:
+
+| Tipo | Achados |
+| --- | --- |
+| Defeito do runner | DEF-RUN-003 (trecho da obrigação não aplicável conferido como ativo; causa confirmada no detalhe: o texto leva o marcador sem os dois-pontos) |
+| Defeito do motor | DEF-GHK-001 (mesmo ID para duas instâncias de Examples; causa confirmada no detalhe da rodada), OBS-G2-RF-01 (implícita ficava pendente com Critical conferido; confirmado em G2-003, 015, 040), DEF-DEP-DV13 (toda referência escrita era obrigatória) |
+| Defeito do avaliador | DEF-COMP-D19 (quantidade idêntica exigida; decomposição equivalente reprovada) |
+| Defeito da cobertura | DEF-ATOM-COV (propriedade atômica contada como verificada) |
+| Decisões humanas pendentes | HD-07, HD-08, HD-09 (DV-01..DV-17, D-19, D-21) e a revisão humana das 13 expectativas reservadas |
+| Divergências que seguem | DV-12 (G2-040, impossível × indeterminada), DV-14 (G2-014 v2 e G2-046), variação do revisor (DV-AVAL-01) |

@@ -226,3 +226,13 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
   - `scripts/verificar.sh`: 1220 passaram, 2 pulados, 93,94% (`evidence/m7c/verificar-rodada2.txt`).
   - Regras do motor 0.2.0-m7.2; congelamento em c3996f7 (`evidence/m7c/congeladas.txt`).
 - Rodada real dos 33 casos de desenvolvimento sobre c3996f7 pedida ao Windows do Tony.
+- 03:01 UTC: Tony autoriza a rodada 3 como exceção ao §29 e propõe a adjudicação final (HD-09,
+  DEC-14). Feito:
+  - DEF-RUN-003, DEF-GHK-001, OBS-G2-RF-01 com TDD (0216195); causas confirmadas no detalhe da
+    rodada c3996f7.
+  - Avaliador D-19 (decomposição equivalente), IDs únicos, mutações M13..M16: 16/16 (43331bc).
+  - Tipos de dependência DV-13 (e1204af); cobertura de propriedade atômica DV-17; variações
+    sintéticas; Golden v4 proposto (G2-007, 019, 020 com histórico).
+  - `scripts/verificar.sh`: 1282 aprovados, 2 pulados, 94,02% (`evidence/m7d/verificar-rodada3.txt`).
+  - Regras do motor 0.2.0-m7.3; congelamento em `evidence/m7d/congeladas.txt`.
+

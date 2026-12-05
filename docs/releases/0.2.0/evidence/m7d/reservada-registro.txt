@@ -1,0 +1,19 @@
+Registro do conjunto reservado (D-21), gerado sem exibir nem ler as expectativas
+Dataset: 2026-12-05.v4-proposta | arquivo golden/semantica-v2.json SHA-256 b26e7c397a8381cf52f77791bd15c5c220a6ff447678e3a9c27f0927b9e7d4c3
+Gerado em 2026-12-05 03:30 UTC sobre o commit de trabalho da rodada 3
+caso | versão | origem | aprovação | SHA-256 do caso (JSON canônico)
+G2-002 | 1 | proposta_ia | nao_aprovado | b7fdd5b128394b0c62e025033c042a7fce6511c4c3a17aaa597eebe679401924
+G2-005 | 1 | proposta_ia | nao_aprovado | 175f6f0fa1a34367dd08cbbc6ce8ea8720f4b42b3e40e87d0429278c7f77f6f3
+G2-010 | 1 | proposta_ia | nao_aprovado | 9c7dd6750531acb85032fd2abff192cdbe2672b6324ebdcb85f23a70bd8432eb
+G2-013 | 1 | proposta_ia | nao_aprovado | 9c8fc7cfc3503d0fb4b5fc98e0ea578593340483e2f17fd0529d92520357960e
+G2-018 | 1 | proposta_ia | nao_aprovado | fec95c96a313c81b83a710a7f52a1a806c1c4318f6917d5fd30ace527442f511
+G2-021 | 1 | proposta_ia | nao_aprovado | df9156832d93e96bd3210c3f223e203c4bb3942cc53838adeccdc098cbf53dc3
+G2-024 | 1 | proposta_ia | nao_aprovado | e0c1d52c219f820a9eec47399016ab99974a1632133ae3ad5b22825fe3dd82bc
+G2-027 | 1 | proposta_ia | nao_aprovado | ac66833a324aed387a68c393dc76aa11a2b0641bafbcb95ae31c682afd1748fb
+G2-030 | 1 | proposta_ia | nao_aprovado | 6ed07df61d2a3f1e23f8442259597ae2c81b65b3cd32b644dfeac35b38b045e1
+G2-032 | 1 | proposta_ia | nao_aprovado | c1807b6cf2cc53cc06a4c37ca969c306298362cc83f1487e6f2099517aa0756d
+G2-035 | 1 | proposta_ia | nao_aprovado | 50ee0f36da5eacb639cd4bee9f0b6c5bb5228efb4cfa6a50f47f16b4256be0f8
+G2-038 | 1 | proposta_ia | nao_aprovado | c0ee8d3e332ed4f90f4c24c8919348d5330de0a728b4bfb08bd0a3dd67a18645
+G2-041 | 1 | proposta_ia | nao_aprovado | 7121057c5ca70887a5412cc5260393443817373c8754531bb942c73a4981ae1d
+Aprovações humanas legítimas: nenhuma. Congelamento: junto com a candidata (congeladas.txt).
+Sem referência humana aprovada, qualquer execução da reservada é só indicativa (D-21).

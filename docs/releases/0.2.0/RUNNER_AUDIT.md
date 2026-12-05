@@ -72,9 +72,25 @@ quando fala. A tabela diz o que acontece em cada caso.
 | `split` | enum | — | desenvolvimento ou avaliação | a reservada só roda com `--incluir-reservada` | — | — | — | test_golden_v2_runner |
 | `justification` | texto | informativo | argumento da expectativa | nenhum | — | — | — | declarado no resumo |
 
+## Rodada 3 (05/12/2026, D-19 e DEF-RUN-003)
+
+| Campo / check | Tipo | Obrigação | Semântica | Comparador | Normalização | Ausente | Divergência | Teste |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `obligations` (lista) | lista | obrigatório | decomposição equivalente, não contagem | `_groups` + `_equivalence`: grupos por "um trecho contém o outro" (igualdade primeiro); por par, decisão e testabilidade iguais; texto esperado não coberto só pode ser sujeito/modal ou condição no início e conectivos entre partes; nenhuma negação, quantificador ou exceção perdida; obtida sem resultado extra; atômica não partida | `_norm` | esperada sem relação = `ausente` | `obligation:*` divergente | test_decomposicao_equivalente |
+| `obrigacoes:quantidade` | inteiro | **informativo** | só registro | igualdade | — | — | não reprova | test_decomposicao_equivalente |
+| `obrigacao_inventada:*` | — | obrigatório | obtida ativa sem relação com esperada | `_groups` | `_norm` | — | reprova | test_decomposicao_equivalente |
+| `ids_unicos` | — | obrigatório | nenhum ID de obrigação repetido | contagem | — | — | reprova | test_mutacao_avaliador (M16) |
+| `dependencias:*` | lista | quando declarado | união do grupo, tipos DV-13 | igualdade de conjuntos | — | `None` = não avaliado | reprova | test_decomposicao_equivalente |
+| `trechos_conferidos` | — | obrigatório | só obrigações ativas e evidências | substring | `_norm` | — | reprova | test_rodada3_runner |
+| `excluido_texto_original:*` | — | obrigatório para toda exclusão obtida | obrigação existe; texto sem o marcador e o marcador estão na fonte | substring | `_norm` | sem obrigação reprova | reprova | test_rodada3_runner (M13) |
+| `excluido_origem:*` | — | obrigatório | exclusão marcada na spec, nunca inferida | `marcado_na_spec` em `reasons` | — | — | reprova | test_rodada3_runner (M14) |
+| `excluido_fora_do_denominador:*` | — | obrigatório | nenhuma obrigação ativa no critério excluído | decisão | — | — | reprova | test_rodada3_runner |
+
 ## Campos que o Golden ainda não tem
 
 Contradições têm categoria própria de achado (`contradicao`, comparada como achado). Estado de
 revisão por obrigação é a decisão `pendente_revisao`. Comportamentos inseparáveis são
-conferidos pela quantidade de obrigações e pelo pareamento um a um (M12). Origem das
-evidências: `evidence_sources` e `trechos_conferidos`. Nenhum desses exige campo novo.
+conferidos pela equivalência do grupo (atômica não partida, M12/M15). Origem das evidências:
+`evidence_sources` e `trechos_conferidos`. Linha de Examples (`Obligation.example`) não é
+comparada: instâncias do mesmo passo são equivalentes ao passo esperado. A comparação textual
+sozinha nunca basta: decisão, testabilidade, dependências e evidências contam.

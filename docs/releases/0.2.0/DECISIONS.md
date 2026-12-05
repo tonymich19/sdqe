@@ -397,3 +397,56 @@ congelamento.
    (REQ-26).
 6. Golden `2026-12-05.v3-proposta`: revisões com histórico e casos G2-042..046; nenhum caso
    reservado lido ou alterado.
+
+## Adjudicação final proposta e autorização excepcional da rodada 3 (05/12/2026 03:01 UTC)
+
+Mensagem do Tony em 05/12 03:01 UTC. As decisões técnicas são **proposta para confirmação**
+("Não registrar aprovação humana sem confirmação explícita"): nenhum registro HUM foi criado,
+nenhum caso do Golden foi aprovado e HD-07/HD-08 continuam pendentes. A rodada 3 foi
+autorizada como **exceção ao limite de duas rodadas do §29** (título da mensagem: "autorização
+excepcional da rodada 3"), com escopo restrito e congelamento depois; não há quarta rodada
+automática.
+
+| Item | Direção proposta pelo Tony | O que foi feito |
+| --- | --- | --- |
+| HD-07 | confirmar a direção das adjudicações dos 15 casos; versões revisadas refletem as decisões; histórico preservado | histórico conferido (`history` em cada caso revisado); confirmação pendente |
+| HD-08 | confirmar a direção dos nove casos, com as ressalvas; falsos positivos antigos do avaliador não são evidência | registrado; o avaliador antigo reprova a própria base (DEF-RUN-003), então as aprovações antigas não contam |
+| DV-01 | Critical restrito à obrigação qualificadora; independentes liberadas; nem todo termo vago vira Critical | G2-007 e G2-019 na v2 (proposta, com histórico) |
+| DV-02..DV-11 | apresentar o conteúdo integral ao responsável; nada de confirmação em bloco pelo resumo | texto integral no doc de decisões (seção "Decisões em lote"); aguardam o Tony |
+| DV-12 | "rápido" é indeterminado (propriedade identificável, métrica ausente); sem asserção inventada | expectativa G2-040 v2 já diz `indeterminada`; motor não mudou (fora do escopo da rodada 3 até a confirmação) |
+| DV-13 | referência entre parênteses não é obrigatória automática; seis tipos; análise por obrigação | REQ-27.5; G2-019 v2 (precondição) e G2-020 v2 (resultado esperado), propostas |
+| DV-14 | G2-014 inclusivo como regra sintética proposta; limites explícitos respeitados; ambíguos sinalizados | sem mudança no motor; casos G2-042..046 apresentados por inteiro para revisão |
+| DV-15 | necessidade operacional separada da disponibilidade; nada inventado sem declaração do ambiente | já implementado (REQ-23); sem mudança |
+| DV-16 | achados canônicos aceitos se severidade, origem, impacto e gate forem preservados; lista de Critical não é limite arquitetural | tabela continua extensível (código novo entra com severidade própria); sem mudança |
+| DV-17 | atomicidade sem validação nunca é cobertura integral oficial | REQ-27.6 |
+| D-19 | decomposição equivalente aceita; avaliador confere materialidade, resultados, condições, dependências, exceções, negações, quantificadores, atomicidade | REQ-27.4 |
+| D-20 | rodada 3 restrita: DEF-RUN-003, DEF-GHK-001, OBS-G2-RF-01, D-19, dependências, atomicidade, decisões confirmadas | DEC-14 |
+| D-21 | reservada não aprovada antecipadamente; o responsável revisa sem mostrar o conteúdo ao agente; registrar versão, hashes, origem, aprovações e congelamento; sem referência humana o resultado é só indicativo | registro de hashes em `evidence/m7d/reservada-registro.txt`; conteúdo não lido |
+
+### HD-09 — Confirmar a direção da adjudicação final (DV-01, DV-12..DV-17, D-19, D-21) (pendente)
+
+Pedido ao Tony em 05/12/2026, junto com HD-07 e HD-08. Até a confirmação explícita dele:
+nenhum registro HUM, nenhum caso aprovado, release gate em NO-GO e qualquer resultado da
+reservada é só indicativo.
+
+### DEC-14 — Rodada 3 excepcional (05/12, escolha de implementação)
+
+Exceção ao §29 autorizada pelo Tony em 05/12 03:01 UTC. Nada além disto antes do
+congelamento. Motor `decision_rules_version` 0.2.0-m7.3.
+
+1. Avaliador: `trechos_conferidos` só com obrigações ativas; `excluido_texto_original`,
+   `excluido_origem`, `excluido_fora_do_denominador` (DEF-RUN-003). A base do mutation testing
+   ganhou a obrigação não aplicável como o motor a produz.
+2. Gherkin: `AcceptanceCriterion.examples`, `Obligation.example`, `_instances` e IDs únicos;
+   necessidade operacional conferida também na descrição do requisito (DEF-GHK-001).
+3. Implícita: `sem_decomposicao_resolvida` (testabilidade não presumida) e
+   `_absorb_unresolved` (OBS-G2-RF-01).
+4. Avaliador D-19 (`_groups`, `_equivalence`, `obrigacao_inventada`, `ids_unicos`);
+   quantidade informativa; mutações M13..M16 (16/16 detectadas).
+5. Tipos de dependência (DV-13). Testes antigos alterados por mudança de regra (registrado):
+   `test_dependencias_020.py` (resultado esperado e documental no lugar de obrigatória e
+   informativa; a decisão não muda).
+6. Cobertura: `ObligationCoverage.property`, `scenarios`, estado `propriedade_nao_validada`;
+   critério com obrigação atômica liberada fica `coberto_parcial` (DV-17).
+7. Golden `2026-12-05.v4-proposta`: G2-007 v2, G2-019 v2, G2-020 v2 (propostas, com
+   histórico). Os 13 reservados não foram lidos nem alterados (hash conferido).

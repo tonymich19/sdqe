@@ -23,6 +23,7 @@ Escolhas de implementação:
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -45,6 +46,7 @@ from sdqe.contracts import (
     ObligationCoverage,
     RequirementChange,
     RequirementCoverage,
+    ScenarioCoverage,
     Severity,
     SpecDocument,
     TestKind,
@@ -223,6 +225,11 @@ def coverage(  # noqa: PLR0915
                 for o in obs_by_crit.get(c.id, [])
                 if o.decision in ("bloqueado", "pendente_revisao")
             ]
+            atomic = [
+                o
+                for o in obs_by_crit.get(c.id, [])
+                if o.decision == "liberado" and "propriedade_atomica" in o.reasons
+            ]
             approved = approvals.get(c.id) if approvals is not None else None
             kind: TestKind | None = approved.decided if approved else kinds.get(c.id)
             approval: Literal["aprovada", "pendente", "nao_exigida"] = (
@@ -250,7 +257,7 @@ def coverage(  # noqa: PLR0915
                             doubts=doubts.get(c.id, []),
                         )
                     )
-            elif tests and (c.id in open_parts or retained):
+            elif tests and (c.id in open_parts or retained or atomic):
                 # Um teste que passa só nos casos inequívocos, ou só nas obrigações liberadas,
                 # não valida o critério inteiro (REQ-13.2).
                 status = "coberto_parcial"
@@ -264,6 +271,12 @@ def coverage(  # noqa: PLR0915
                     notes.append(
                         "obrigações sem teste por estarem bloqueadas ou pendentes: "
                         + "; ".join(f'"{o.excerpt}" ({o.decision})' for o in retained)
+                    )
+                if atomic:
+                    notes.append(
+                        "propriedade atômica sem validação demonstrada (teste aprovado não "
+                        "prova que os efeitos acontecem juntos ou nenhum acontece): "
+                        + "; ".join(f'"{o.excerpt}"' for o in atomic)
                     )
                 note = " | ".join(notes)
                 auto_total += 1
@@ -301,12 +314,7 @@ def coverage(  # noqa: PLR0915
             origin = _best_origin(tests, origins, rank) if tests else None
             all_passed = bool(tests) and all(t.outcome is TestOutcome.PASSED for t in tests)
             ob_cov += [
-                ObligationCoverage(
-                    id=o.id,
-                    criterion_id=c.id,
-                    decision=o.decision,
-                    status=_obligation_status(o.decision, measured, tests, all_passed),
-                )
+                _obligation_coverage(o, measured, tests, all_passed)
                 for o in obs_by_crit.get(c.id, [])
             ]
             items.append(
@@ -353,8 +361,13 @@ def coverage(  # noqa: PLR0915
         "bloqueadas": sum(o.status == "bloqueada" for o in applicable),
         "pendentes": sum(o.status == "pendente" for o in applicable),
     }
-    totals["nao_testadas"] = totals["aplicaveis"] - sum(
-        totals[k] for k in ("verificadas", "bloqueadas", "pendentes")
+    unproven = sum(o.status == "propriedade_nao_validada" for o in applicable)
+    if unproven:
+        totals["propriedade_nao_validada"] = unproven
+    totals["nao_testadas"] = (
+        totals["aplicaveis"]
+        - sum(totals[k] for k in ("verificadas", "bloqueadas", "pendentes"))
+        - unproven
     )
     return CoverageReport(
         schema_version="1.2",
@@ -387,6 +400,48 @@ _MATURITY: dict[str, Literal["experimental", "qualificada", "aprovada_humano", "
     "aprovado_humano": "aprovada_humano",
     "oficial": "oficial",
 }
+
+
+# DV-17: cenários da propriedade atômica (os mesmos pedidos na geração) e palavras do nome do
+# teste que indicam a implementação de cada um. Associação por nome = implementado, nunca
+# validado.
+ATOMIC_SCENARIOS: dict[str, tuple[str, ...]] = {
+    "os dois efeitos": ("dois_efeitos", "ambos", "both"),
+    "falha do segundo efeito": ("falha_segundo", "segundo_efeito", "second"),
+    "falha do primeiro efeito": ("falha_primeiro", "primeiro_efeito", "first"),
+    "falha parcial": ("falha_parcial", "partial"),
+    "desfazimento (rollback)": ("rollback", "desfaz"),
+    "nenhuma alteração": ("nenhuma_alteracao", "sem_alteracao", "no_change", "nada_muda"),
+}
+
+
+def _slug(text: str) -> str:
+    table = str.maketrans("áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ", "aaaaeeiooouc" + "aaaaeeiooouc")
+    return re.sub(r"[^a-z0-9]+", "_", text.translate(table).casefold())
+
+
+def _obligation_coverage(
+    o: Obligation, measured: bool, tests: list[TestResult], all_passed: bool
+) -> ObligationCoverage:
+    status = _obligation_status(o.decision, measured, tests, all_passed)
+    if o.decision != "liberado" or "propriedade_atomica" not in o.reasons:
+        return ObligationCoverage(
+            id=o.id, criterion_id=o.criterion_id, decision=o.decision, status=status
+        )
+    scenarios = []
+    for name, words in ATOMIC_SCENARIOS.items():
+        hits = [t.test_id for t in tests if any(w in _slug(f"{t.test_id} {t.name}") for w in words)]
+        scenarios.append(
+            ScenarioCoverage(name=name, state="implementado" if hits else "proposto", tests=hits)
+        )
+    return ObligationCoverage(
+        id=o.id,
+        criterion_id=o.criterion_id,
+        decision=o.decision,
+        status="propriedade_nao_validada" if status == "verificada" else status,
+        property="atomica",
+        scenarios=scenarios,
+    )
 
 
 def _obligation_status(

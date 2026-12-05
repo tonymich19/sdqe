@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>SDQE · Quality Report (proposta M4.1) · alertas Critical e evidência do AL-001</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script src="../../../../../design-system/adminlte-design-system/assets/sdqe/js/tema.js"></script>
+    <link rel="stylesheet" href="../../../../../design-system/adminlte-design-system/assets/sdqe/vendor/@fontsource-variable/source-sans-3/index.css" />
+    <link rel="stylesheet" href="../../../../../design-system/adminlte-design-system/assets/sdqe/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="../../../../../design-system/adminlte-design-system/assets/sdqe/css/sdqe.min.css" />
+  </head>
+  <!--
+    Proposta visual do Overview (M2.2). Não é o dashboard do M3.
+    Todo valor exibido vem do documento simulado dados/indicators.v1.simulado.json e carrega
+    data-campo com o JSON Pointer de onde veio; data-estado guarda o valor usado para a cor.
+    Nenhum número desta página é calculado: só copiado do documento.
+  -->
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <!--begin::Header (AdminLTE app-header)-->
+      <nav class="app-header navbar navbar-expand bg-body">
+        <div class="container-fluid">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Abrir ou fechar a barra lateral">
+                <i class="bi bi-list" aria-hidden="true"></i>
+              </a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <span class="nav-link">
+                Origem dos dados:
+                <span class="sdqe-selo"><i class="bi bi-question-diamond" aria-hidden="true"></i><span data-campo="/project/data_origin">nao_declarada</span></span>
+              </span>
+            </li>
+          </ul>
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item dropdown">
+              <button
+                class="btn btn-link nav-link"
+                type="button"
+                id="bd-theme"
+                aria-label="Trocar tema claro ou escuro"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="bi bi-sun-fill" data-lte-theme-icon="light" aria-hidden="true"></i>
+                <i class="bi bi-moon-fill d-none" data-lte-theme-icon="dark" aria-hidden="true"></i>
+                <i class="bi bi-circle-half d-none" data-lte-theme-icon="auto" aria-hidden="true"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme">
+                <li>
+                  <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="false">
+                    <i class="bi bi-sun-fill me-2" aria-hidden="true"></i>Claro<i class="bi bi-check-lg ms-auto d-none" aria-hidden="true"></i>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
+                    <i class="bi bi-moon-fill me-2" aria-hidden="true"></i>Escuro<i class="bi bi-check-lg ms-auto d-none" aria-hidden="true"></i>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="dropdown-item d-flex align-items-center active" data-bs-theme-value="auto" aria-pressed="true">
+                    <i class="bi bi-circle-half me-2" aria-hidden="true"></i>Automático<i class="bi bi-check-lg ms-auto d-none" aria-hidden="true"></i>
+                  </button>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </nav>
+      <!--end::Header-->
+
+      <!--begin::Sidebar (AdminLTE app-sidebar, cores do SDQE)-->
+      <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <div class="sidebar-brand">
+          <a href="../../../../../design-system/adminlte-design-system/assets/sdqe/index.html" class="brand-link">
+            <img src="../../../../../design-system/adminlte-design-system/assets/sdqe/img/logo-sdqe.svg" alt="" class="brand-image" />
+            <span class="brand-text fw-semibold">SDQE</span>
+          </a>
+        </div>
+        <div class="sidebar-wrapper">
+          <nav class="mt-2" aria-label="Relatórios do SDQE">
+            <ul class="nav sidebar-menu flex-column" id="navigation">
+              <li class="nav-item">
+                <a href="#/overview" class="nav-link">
+                  <i class="nav-icon bi bi-grid-1x2" aria-hidden="true"></i>
+                  <p>Overview</p>
+                </a>
+              </li>
+              <li class="nav-header">RELATÓRIOS (M4)</li>
+              <li class="nav-item">
+                <a href="#/qualidade" class="nav-link active" aria-current="page"><i class="nav-icon bi bi-clipboard-check" aria-hidden="true"></i><p>Quality Report</p></a>
+              </li>
+              <li class="nav-item">
+                <a href="#/rastreabilidade" class="nav-link"><i class="nav-icon bi bi-diagram-3" aria-hidden="true"></i><p>Traceability Matrix</p></a>
+              </li>
+              <li class="nav-item">
+                <a href="#/execucao" class="nav-link"><i class="nav-icon bi bi-play-circle" aria-hidden="true"></i><p>Test Execution</p></a>
+              </li>
+              <li class="nav-item">
+                <a href="#/mutacao-spec" class="nav-link"><i class="nav-icon bi bi-bug" aria-hidden="true"></i><p>Specification Mutation</p></a>
+              </li>
+              <li class="nav-item">
+                <a href="#/impacto" class="nav-link"><i class="nav-icon bi bi-arrow-left-right" aria-hidden="true"></i><p>Change Impact</p></a>
+              </li>
+              <li class="nav-item">
+                <a href="#/quality-gate" class="nav-link"><i class="nav-icon bi bi-shield-check" aria-hidden="true"></i><p>Quality Gate</p></a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+      <!--end::Sidebar-->
+
+      <main class="app-main"><div class="app-content-header"><div class="container-fluid"><div class="row"><div class="col-sm-7"><h1 class="mb-0 fs-3">Quality Report</h1><p class="text-body-secondary mb-0 small">Dados até <span class="sdqe-mono" data-campo="/as_of">2026-12-04T19:17:45.085689Z</span> · gerado por <span data-campo="/generator/name">sdqe</span> <span data-campo="/generator/version">0.1.3</span> · contrato <span class="sdqe-mono" data-campo="/indicators_version">indicators.v1</span></p></div><div class="col-sm-5"><nav aria-label="breadcrumb"><ol class="breadcrumb float-sm-end"><li class="breadcrumb-item"><a href="#/overview">SDQE</a></li><li class="breadcrumb-item active" aria-current="page">Quality Report</li></ol></nav></div></div></div></div><div class="app-content"><div class="container-fluid"><div class="alert alert-light border small" role="note"><i class="bi bi-question-diamond" aria-hidden="true"></i> Origem dos dados: <span class="sdqe-mono" data-campo="/project/data_origin">nao_declarada</span></div><div class="small text-body-secondary mb-3">Endereço desta visão: <span class="sdqe-mono">#/qualidade?indicador=specification_quality&amp;tipo=alerta&amp;severidade=Critical&amp;item=AL-001</span></div><nav class="nav nav-pills mb-4 gap-1" aria-label="Seções do relatório"><a class="nav-link active" href="#sq">Specification Quality</a><a class="nav-link disabled" href="#sc">Specification Compliance</a><a class="nav-link disabled" href="#cm">Code Mutation</a></nav><section id="sq" class="mb-5" aria-labelledby="titulo-sq"><div class="d-flex flex-wrap align-items-baseline gap-2 mb-3 border-bottom pb-2"><h2 class="fs-4 mb-0 me-auto" id="titulo-sq"><span data-campo="/indicators/specification_quality/label">Specification Quality</span></h2><span class="small"><a href="#sc">Specification Compliance</a> · <a href="#cm">Code Mutation</a> · <a href="#/overview"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao Overview</a></span></div><div class="row g-3 mb-3"><div class="col-lg-4"><div class="card card-outline card-danger h-100" data-estado-de="/indicators/specification_quality/classification" data-estado="critico"><div class="card-header"><h3 class="card-title">Resumo</h3></div><div class="card-body"><span class="sdqe-selo text-danger-emphasis" data-estado-de="/indicators/specification_quality/classification" data-estado="critico"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i>Crítico</span><div class="sdqe-valor mt-2" data-campo="/indicators/specification_quality/metric/display">96,4%</div><div class="text-body-secondary small mb-2"><span data-campo="/indicators/specification_quality/metric/label">Validation Readiness</span>: <span data-campo="/indicators/specification_quality/metric/numerator">81</span> de <span data-campo="/indicators/specification_quality/metric/denominator">84</span> critérios prontos</div><div class="sdqe-marcadores mb-2"><span class="sdqe-marcador" data-estado-de="/indicators/specification_quality/availability" data-estado="disponivel"><i class="bi bi-check2-circle" aria-hidden="true"></i>Disponível</span><span class="sdqe-marcador text-info-emphasis" data-estado-de="/indicators/specification_quality/freshness" data-estado="desatualizado"><i class="bi bi-clock-history" aria-hidden="true"></i>Desatualizado</span><span class="sdqe-marcador" data-estado-de="/indicators/specification_quality/data_origin" data-estado="nao_declarada"><i class="bi bi-question-diamond" aria-hidden="true"></i>Origem não declarada</span></div><div class="small mb-2">Entradas divergentes: <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/mismatched_inputs/0">spec_sha256</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/mismatched_inputs/1">config_sha256</span></span></div><button type="button" class="btn btn-outline-secondary btn-sm py-0 text-nowrap" aria-haspopup="dialog" data-evidencia-de="/indicators/specification_quality/metric/evidence"><i class="bi bi-file-earmark-code" aria-hidden="true"></i> Evidência</button><div class="small text-body-secondary mt-2">execução <span class="sdqe-mono"><span data-campo="/indicators/specification_quality/source/run_id">20261204T191515Z-7ff461</span></span> · comando <span class="sdqe-mono"><span data-campo="/indicators/specification_quality/source/command">analisar</span></span></div></div></div></div><div class="col-lg-8"><div class="row row-cols-2 row-cols-md-3 row-cols-xxl-4 g-2 mb-3"><div class="col"><div class="border rounded p-2 h-100 bg-body"><div class="small text-body-secondary">Critérios</div><div class="fs-4 fw-semibold"><span data-campo="/indicators/specification_quality/counts/criteria">84</span></div><div class="small sdqe-mono text-body-secondary text-break">counts.criteria</div></div></div><div class="col"><div class="border rounded p-2 h-100 bg-body"><div class="small text-body-secondary">Critérios bloqueados</div><div class="fs-4 fw-semibold"><span data-campo="/indicators/specification_quality/counts/blocked">3</span></div><div class="small sdqe-mono text-body-secondary text-break">counts.blocked</div></div></div><div class="col"><div class="border rounded p-2 h-100 bg-body"><div class="small text-body-secondary">Alertas</div><div class="fs-4 fw-semibold"><span data-campo="/indicators/specification_quality/counts/alerts">15</span></div><div class="small sdqe-mono text-body-secondary text-break">counts.alerts</div></div></div></div><div class="row g-2"><div class="col-md-6"><div class="card h-100"><div class="card-header"><h3 class="card-title fs-6">Alertas Critical: critérios citados</h3></div><div class="card-body small"><span class="badge text-bg-danger sdqe-mono">CA-047</span> <span class="badge text-bg-danger sdqe-mono">CA-075</span> <span class="badge text-bg-danger sdqe-mono">CA-082</span></div></div></div><div class="col-md-6"><div class="card h-100"><div class="card-header"><h3 class="card-title fs-6">Critérios bloqueados</h3></div><div class="card-body small"><div class="fs-4 fw-semibold"><span data-campo="/indicators/specification_quality/counts/blocked">3</span></div>O documento não lista quais critérios estão bloqueados. A lista está no artefato de análise (ponteiro <span class="sdqe-mono">/blocked_criteria</span>).</div></div></div><div class="col-12"><div class="card"><div class="card-header"><h3 class="card-title fs-6">Ambiguidades e inconsistências</h3></div><div class="card-body small"><span class="sdqe-valor-na fw-semibold">N/A</span> · categoria do alerta não disponibilizada no documento</div></div></div></div></div></div><div class="card mb-3"><div class="card-header"><h3 class="card-title">Motivos e limitações</h3></div><div class="card-body"><ul class="list-unstyled small mb-0"><li class="mb-1"><span class="sdqe-mono fw-semibold"><span data-campo="/indicators/specification_quality/reasons/0/code">critical</span></span>: <span data-campo="/indicators/specification_quality/reasons/0/message">alerta Critical na spec</span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/0/items/0">CA-047</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/0/items/1">CA-075</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/0/items/2">CA-082</span></span> <button type="button" class="btn btn-outline-secondary btn-sm py-0 text-nowrap" aria-haspopup="dialog" data-evidencia-de="/indicators/specification_quality/reasons/0/evidence"><i class="bi bi-file-earmark-code" aria-hidden="true"></i> Evidência</button></li><li class="mb-1"><span class="sdqe-mono fw-semibold"><span data-campo="/indicators/specification_quality/reasons/1/code">warning</span></span>: <span data-campo="/indicators/specification_quality/reasons/1/message">alertas Warning na spec</span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/1/items/0">AL-004</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/1/items/1">AL-005</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/1/items/2">AL-006</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/1/items/3">AL-007</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/1/items/4">AL-008</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/1/items/5">AL-009</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/1/items/6">AL-010</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/1/items/7">AL-011</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/1/items/8">AL-012</span></span> <span class="badge bg-body-tertiary text-body border sdqe-mono"><span data-campo="/indicators/specification_quality/reasons/1/items/9">AL-013</span></span> <button type="button" class="btn btn-outline-secondary btn-sm py-0 text-nowrap" aria-haspopup="dialog" data-evidencia-de="/indicators/specification_quality/reasons/1/evidence"><i class="bi bi-file-earmark-code" aria-hidden="true"></i> Evidência</button></li></ul></div></div><div class="card"><div class="card-header"><h3 class="card-title">Alertas da spec</h3></div><div class="card-body"><div class="alert alert-secondary small py-2 d-flex gap-2" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i><div>O documento não traz a mensagem, o código nem o critério de cada alerta. O detalhe está no artefato de análise indicado na evidência.</div></div><form class="row g-2 align-items-end mb-2" role="search" aria-label="Filtros de sq"><div class="col-md-5"><label class="form-label small mb-1" for="busca-sq">Pesquisar por ID ou motivo</label><div class="input-group input-group-sm"><span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span><input class="form-control" id="busca-sq" type="search" value="" placeholder="ex.: CA-004, sem_teste"></div></div><div class="col-md-3"><label class="form-label small mb-1" for="estado-sq">Severidade</label><select class="form-select form-select-sm" id="estado-sq"><option>Todos</option><option selected>Critical</option><option>Warning</option><option>Info</option></select></div><div class="col-md-2"><label class="form-label small mb-1" for="ordem-sq">Ordenar</label><select class="form-select form-select-sm" id="ordem-sq"><option>Ordem do documento</option><option>ID ↑</option><option>ID ↓</option><option>Estado ↑</option><option>Estado ↓</option></select></div><div class="col-md-2"><a class="btn btn-outline-secondary btn-sm w-100" href="#/qualidade">Limpar filtros</a></div></form><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0"><caption class="visually-hidden">Alertas da spec</caption><thead><tr><th scope="col" aria-sort="none">ID</th><th scope="col">Severidade</th><th scope="col">Linha</th><th scope="col">Evidência</th></tr></thead><tbody><tr><td class="sdqe-mono"><span data-campo="/indicators/specification_quality/items/0/id">AL-001</span></td><td><span class="sdqe-selo text-danger-emphasis"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i><span data-campo="/indicators/specification_quality/items/0/state">Critical</span></span></td><td><span data-campo="/evidence/11/line">125</span></td><td><button type="button" class="btn btn-outline-secondary btn-sm py-0 text-nowrap" aria-haspopup="dialog" data-evidencia-de="/indicators/specification_quality/items/0/evidence"><i class="bi bi-file-earmark-code" aria-hidden="true"></i> Evidência</button></td></tr><tr><td class="sdqe-mono"><span data-campo="/indicators/specification_quality/items/1/id">AL-002</span></td><td><span class="sdqe-selo text-danger-emphasis"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i><span data-campo="/indicators/specification_quality/items/1/state">Critical</span></span></td><td><span data-campo="/evidence/6/line">128</span></td><td><button type="button" class="btn btn-outline-secondary btn-sm py-0 text-nowrap" aria-haspopup="dialog" data-evidencia-de="/indicators/specification_quality/items/1/evidence"><i class="bi bi-file-earmark-code" aria-hidden="true"></i> Evidência</button></td></tr><tr><td class="sdqe-mono"><span data-campo="/indicators/specification_quality/items/2/id">AL-003</span></td><td><span class="sdqe-selo text-danger-emphasis"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i><span data-campo="/indicators/specification_quality/items/2/state">Critical</span></span></td><td><span data-campo="/evidence/13/line">149</span></td><td><button type="button" class="btn btn-outline-secondary btn-sm py-0 text-nowrap" aria-haspopup="dialog" data-evidencia-de="/indicators/specification_quality/items/2/evidence"><i class="bi bi-file-earmark-code" aria-hidden="true"></i> Evidência</button></td></tr></tbody></table></div></div></div></section></div></div></main><div class="offcanvas offcanvas-end show" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="painel-titulo"><div class="offcanvas-header border-bottom"><h2 class="offcanvas-title fs-5" id="painel-titulo">Evidências de <span class="sdqe-mono">AL-001</span></h2><button type="button" class="btn-close" aria-label="Fechar"></button></div><div class="offcanvas-body"><p class="small text-body-secondary">Hash registrado pelo núcleo; o painel não verificou o arquivo.</p><div class="card mb-2"><div class="card-body small"><dl class="row mb-0 sdqe-evidencia"><dt>evidência</dt><dd><span class="sdqe-mono" data-campo="/evidence/11/id">ev-baeaea74fddb</span></dd><dt>artifact</dt><dd><span class="sdqe-mono" data-campo="/evidence/11/artifact">20261204T191515Z-7ff461/analysis</span></dd><dt>kind</dt><dd><span class="sdqe-mono" data-campo="/artifacts/0/kind">analysis</span></dd><dt>run_id</dt><dd><span class="sdqe-mono" data-campo="/artifacts/0/run_id">20261204T191515Z-7ff461</span></dd><dt>path</dt><dd><span class="sdqe-mono text-break" data-campo="/artifacts/0/path">.sdqe/runs/20261204T191515Z-7ff461/analysis.json</span></dd><dt>sha256</dt><dd><span class="sdqe-mono text-break small" data-campo="/artifacts/0/sha256">753b9c38534bb6b2167d1c6eff4684e0eda8d2e53f92b868cf6b1804c9f8af9e</span></dd><dt>pointer</dt><dd><span class="sdqe-mono" data-campo="/evidence/11/pointer">/alerts/0</span></dd><dt>line</dt><dd><span data-campo="/evidence/11/line">125</span></dd><dt>excerpt</dt><dd><span class="text-body-secondary">trecho não disponibilizado no documento</span></dd></dl></div></div></div></div><div class="offcanvas-backdrop fade show"></div>
+
+      <footer class="app-footer small">
+        <div class="float-end d-none d-sm-inline">Proposta visual do M4.1 · esboço estático para aprovação</div>
+        SDQE · tema sobre o AdminLTE 4.10.4 (MIT)
+      </footer>
+    </div>
+
+    <script src="../../../../../design-system/adminlte-design-system/assets/sdqe/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="../../../../../design-system/adminlte-design-system/assets/sdqe/vendor/admin-lte/adminlte.min.js"></script>
+    <script src="../../../../../design-system/adminlte-design-system/assets/sdqe/vendor/chart.js/chart.umd.min.js"></script>
+    <script src="../../../../../design-system/adminlte-design-system/assets/sdqe/js/chart-tema.js"></script>
+        <script src="./graficos-proposta.js"></script>
+  </body>
+</html>

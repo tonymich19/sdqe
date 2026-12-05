@@ -41,6 +41,8 @@ from sdqe.contracts import (
     InputVersions,
     ManualExecutionReport,
     ManualResult,
+    Obligation,
+    ObligationCoverage,
     RequirementChange,
     RequirementCoverage,
     Severity,
@@ -145,6 +147,16 @@ def coverage(  # noqa: PLR0915
     manual_results = {m.criterion_id: m for m in (manual.results if manual else [])}
     blocked_reqs = set(analysis.blocked_requirements)
     blocked_crit = set(analysis.blocked_criteria)
+    # 0.2.0: não aplicável sai do denominador; obrigação retida deixa o critério parcial.
+    na_reason = {
+        c.criterion_id: c.not_applicable_reason or ""
+        for c in analysis.criterion_decisions
+        if c.decision == "nao_aplicavel"
+    }
+    obs_by_crit: dict[str, list[Obligation]] = {}
+    for o in analysis.obligations:
+        obs_by_crit.setdefault(o.criterion_id, []).append(o)
+    ob_cov: list[ObligationCoverage] = []
     doubts: dict[str, list[str]] = {}
     for a in analysis.alerts:
         if a.severity is Severity.WARNING and a.location.requirement_id:
@@ -186,9 +198,31 @@ def coverage(  # noqa: PLR0915
                 "avaliacao_humana",
                 "bloqueado_critical",
                 "nao_medido",
+                "nao_aplicavel",
             ]
             note: str | None
             tests = by_crit.get(c.id, [])
+            if c.id in na_reason:
+                items.append(
+                    CriterionCoverage(
+                        criterion_id=c.id,
+                        text=c.text,
+                        status="nao_aplicavel",
+                        note=f"não aplicável (marcado na spec): {na_reason[c.id]}",
+                    )
+                )
+                ob_cov += [
+                    ObligationCoverage(
+                        id=o.id, criterion_id=c.id, decision=o.decision, status="nao_aplicavel"
+                    )
+                    for o in obs_by_crit.get(c.id, [])
+                ]
+                continue
+            retained = [
+                o
+                for o in obs_by_crit.get(c.id, [])
+                if o.decision in ("bloqueado", "pendente_revisao")
+            ]
             approved = approvals.get(c.id) if approvals is not None else None
             kind: TestKind | None = approved.decided if approved else kinds.get(c.id)
             approval: Literal["aprovada", "pendente", "nao_exigida"] = (
@@ -216,12 +250,22 @@ def coverage(  # noqa: PLR0915
                             doubts=doubts.get(c.id, []),
                         )
                     )
-            elif tests and c.id in open_parts:
-                # Um teste que passa só nos casos inequívocos não valida o critério inteiro.
+            elif tests and (c.id in open_parts or retained):
+                # Um teste que passa só nos casos inequívocos, ou só nas obrigações liberadas,
+                # não valida o critério inteiro (REQ-13.2).
                 status = "coberto_parcial"
-                note = "testado só nos casos inequívocos; fronteira não escrita na spec: " + (
-                    ", ".join(f'"{t}"' for t in open_parts[c.id])
-                )
+                notes = []
+                if c.id in open_parts:
+                    notes.append(
+                        "testado só nos casos inequívocos; fronteira não escrita na spec: "
+                        + ", ".join(f'"{t}"' for t in open_parts[c.id])
+                    )
+                if retained:
+                    notes.append(
+                        "obrigações sem teste por estarem bloqueadas ou pendentes: "
+                        + "; ".join(f'"{o.excerpt}" ({o.decision})' for o in retained)
+                    )
+                note = " | ".join(notes)
                 auto_total += 1
                 partial.append(c.id)
             elif tests:
@@ -254,6 +298,17 @@ def coverage(  # noqa: PLR0915
                         doubts=doubts.get(c.id, []),
                     )
                 )
+            origin = _best_origin(tests, origins, rank) if tests else None
+            all_passed = bool(tests) and all(t.outcome is TestOutcome.PASSED for t in tests)
+            ob_cov += [
+                ObligationCoverage(
+                    id=o.id,
+                    criterion_id=c.id,
+                    decision=o.decision,
+                    status=_obligation_status(o.decision, measured, tests, all_passed),
+                )
+                for o in obs_by_crit.get(c.id, [])
+            ]
             items.append(
                 CriterionCoverage(
                     criterion_id=c.id,
@@ -265,7 +320,9 @@ def coverage(  # noqa: PLR0915
                     approval=approval,
                     manual_result=mres,
                     open_parts=open_parts.get(c.id, []),
-                    origin=_best_origin(tests, origins, rank) if tests else None,
+                    origin=origin,
+                    extent=_extent(status, measured, mres),
+                    maturity=_MATURITY.get(origin) if origin else None,
                 )
             )
         reqs.append(RequirementCoverage(requirement_id=req.id, title=req.title, criteria=items))
@@ -289,7 +346,21 @@ def coverage(  # noqa: PLR0915
             manual_summary += f", {counts['invalido']} sem evidência válida"
         if counts["desatualizado"]:
             manual_summary += f", {counts['desatualizado']} desatualizados"
+    applicable = [o for o in ob_cov if o.status != "nao_aplicavel"]
+    totals = {
+        "aplicaveis": len(applicable),
+        "verificadas": sum(o.status == "verificada" for o in applicable),
+        "bloqueadas": sum(o.status == "bloqueada" for o in applicable),
+        "pendentes": sum(o.status == "pendente" for o in applicable),
+    }
+    totals["nao_testadas"] = totals["aplicaveis"] - sum(
+        totals[k] for k in ("verificadas", "bloqueadas", "pendentes")
+    )
     return CoverageReport(
+        schema_version="1.2",
+        obligations=ob_cov,
+        obligation_totals=totals if ob_cov else {},
+        not_applicable=sorted(na_reason),
         spec_sha256=doc.sha256,
         requirements=reqs,
         automatable_total=auto_total,
@@ -308,6 +379,42 @@ def coverage(  # noqa: PLR0915
         origin_counts=origin_counts,
         experimental_only=experimental_only,
     )
+
+
+_MATURITY: dict[str, Literal["experimental", "qualificada", "aprovada_humano", "oficial"]] = {
+    "experimental": "experimental",
+    "qualificada": "qualificada",
+    "aprovado_humano": "aprovada_humano",
+    "oficial": "oficial",
+}
+
+
+def _obligation_status(
+    decision: str, measured: bool, tests: list[TestResult], all_passed: bool
+) -> Literal["verificada", "falhou", "nao_testada", "nao_medida", "bloqueada", "pendente"]:
+    if decision == "bloqueado":
+        return "bloqueada"
+    if decision == "pendente_revisao":
+        return "pendente"
+    if not measured:
+        return "nao_medida"
+    if not tests:
+        return "nao_testada"
+    return "verificada" if all_passed else "falhou"
+
+
+def _extent(
+    status: str, measured: bool, manual: ManualResult | None
+) -> Literal["nao_medida", "sem_cobertura", "parcial", "integral"]:
+    if status == "avaliacao_humana":
+        return "integral" if manual is not None and manual.status == "passou" else "sem_cobertura"
+    if status == "coberto":
+        return "integral"
+    if status == "coberto_parcial":
+        return "parcial"
+    if not measured or status == "nao_medido":
+        return "nao_medida"
+    return "sem_cobertura"
 
 
 def _best_origin(

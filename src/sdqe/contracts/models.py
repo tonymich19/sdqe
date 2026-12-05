@@ -621,7 +621,11 @@ class CriterionCoverage(_Strict):
         "avaliacao_humana",
         "bloqueado_critical",
         "nao_medido",
-    ] = Field(description="nao_medido: nenhum teste foi executado nesta execução")
+        "nao_aplicavel",
+    ] = Field(
+        description="nao_medido: nenhum teste foi executado nesta execução; nao_aplicavel "
+        "(0.2.0): a spec marca o critério como não aplicável, fora do denominador"
+    )
     tests: list[TestResult] = []
     open_parts: list[str] = Field(
         default=[],
@@ -639,6 +643,28 @@ class CriterionCoverage(_Strict):
         "atual; não é aprovação), aprovado_humano (arquivo aprovado por pessoa) ou oficial "
         "(suíte aprovada)",
     )
+    extent: Literal["nao_medida", "sem_cobertura", "parcial", "integral"] | None = Field(
+        default=None,
+        description="0.2.0 (REQ-13): integral só com todas as obrigações aplicáveis verificadas",
+    )
+    maturity: Literal["experimental", "qualificada", "aprovada_humano", "oficial"] | None = Field(
+        default=None, description="0.2.0: maturidade da evidência, separada da extensão"
+    )
+
+
+class ObligationCoverage(_Strict):
+    id: str
+    criterion_id: str
+    decision: ObligationDecision
+    status: Literal[
+        "verificada",
+        "falhou",
+        "nao_testada",
+        "nao_medida",
+        "bloqueada",
+        "pendente",
+        "nao_aplicavel",
+    ]
 
 
 class RequirementCoverage(_Strict):
@@ -648,6 +674,7 @@ class RequirementCoverage(_Strict):
 
 
 class CoverageReport(Envelope):
+    schema_version: AnalysisSchemaVersion = "1.0"  # type: ignore[assignment]
     kind: Literal["coverage"] = "coverage"
     spec_sha256: str
     requirements: list[RequirementCoverage]
@@ -680,6 +707,13 @@ class CoverageReport(Envelope):
     experimental_only: list[str] = Field(
         default=[], description="critérios cobertos só por testes ainda não aprovados por pessoa"
     )
+    obligations: list[ObligationCoverage] = Field(
+        default=[],
+        description="0.2.0: cobertura por obrigação. A verificação é atribuída pelos testes do "
+        "critério, que só recebem as obrigações liberadas (os testes não citam OB-ids).",
+    )
+    obligation_totals: dict[str, int] = {}
+    not_applicable: list[str] = []
 
 
 class ChangeKind(StrEnum):

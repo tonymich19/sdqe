@@ -1081,26 +1081,33 @@ def _apply_decisions(
 ) -> tuple[list[str], list[str]]:
     """Critérios sem testes e requisitos sem nenhum critério liberado (sentido da 0.1.3).
 
-    Até a geração por obrigação (M5), recebem testes o critério ``liberado`` e o
-    ``liberado_parcialmente`` em que todas as obrigações estão liberadas (testabilidade
-    parcial: os testes cobrem os casos inequívocos, como na 0.1.3). Bloqueado, pendente de
-    revisão, não aplicável e o parcial com obrigação retida ficam em ``blocked_criteria``.
+    0.2.0 (M5): recebem testes o critério ``liberado`` e o ``liberado_parcialmente`` (este só
+    das obrigações liberadas; ver ``test_generator.generation_restrictions``). Bloqueado e
+    pendente de revisão ficam em ``blocked_criteria``. Não aplicável não recebe testes e sai do
+    denominador da cobertura, mas não conta como bloqueado.
     """
-    legacy_reqs, legacy_crits = blocked_sets(doc, alerts)
-    held: set[str] = set()
-    for c in decisions.criteria:
-        if c.decision == "liberado":
-            continue
-        obs = decisions.obligations_of(c.criterion_id)
-        if c.decision == "liberado_parcialmente" and all(o.decision == "liberado" for o in obs):
-            continue
-        held.add(c.criterion_id)
-    # Decisão humana reaproveitada (REQ-16) prevalece sobre o bloqueio do alerta de origem.
+    _, legacy_crits = blocked_sets(doc, alerts)
+    structural = {
+        a.location.requirement_id
+        for a in alerts
+        if a.severity is Severity.CRITICAL
+        and a.location.requirement_id
+        and not a.location.criterion_id
+        and a.source != "semantica"
+    }
+    held = {
+        c.criterion_id
+        for c in decisions.criteria
+        if c.decision in ("bloqueado", "pendente_revisao")
+    }
+    out_of_scope = {c.criterion_id for c in decisions.criteria if c.decision == "nao_aplicavel"}
+    partial = {c.criterion_id for c in decisions.criteria if c.decision == "liberado_parcialmente"}
     human = {c.criterion_id for c in decisions.criteria if c.decision_origin == "reaproveitada"}
-    blocked_criteria = sorted(held | (set(legacy_crits) - human))
-    reqs = set(legacy_reqs)
+    # O alerta de origem já foi aplicado por obrigação: o parcial não volta a ser bloqueado.
+    blocked_criteria = sorted(held | (set(legacy_crits) - human - partial - out_of_scope))
+    reqs = set(structural)
     for r in doc.requirements:
-        ids = {c.id for c in r.criteria}
+        ids = {c.id for c in r.criteria} - out_of_scope
         if ids and ids <= set(blocked_criteria):
             reqs.add(r.id)
     return sorted(reqs), blocked_criteria

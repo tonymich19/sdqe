@@ -108,7 +108,8 @@ def specification_quality(run: Run, reg: Registry) -> Measurement:  # noqa: PLR0
     rep: AnalysisReport = run.load("analysis").model
     aid = reg.artifact(run, "analysis")
     m.artifacts.append(aid)
-    found = list(rep.criteria_found)
+    # 0.2.0: critério marcado como não aplicável na spec sai do denominador (REQ-14).
+    found = [c for c in rep.criteria_found if c not in set(rep.not_applicable_criteria)]
     blocked = sorted(set(rep.blocked_criteria) & set(found))
     criticals: list[str] = []
     critical_ev: list[str] = []
@@ -201,6 +202,7 @@ def _criteria(cov: CoverageReport) -> list[tuple[str, CriterionCoverage]]:
         (f"/requirements/{i}/criteria/{j}", cc)
         for i, rc in enumerate(cov.requirements)
         for j, cc in enumerate(rc.criteria)
+        if cc.status != "nao_aplicavel"  # 0.2.0: fora do denominador (REQ-14)
     ]
 
 

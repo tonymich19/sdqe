@@ -47,8 +47,8 @@ O formato da tabela é lido por `scripts/verificar_rastreabilidade.py`: não mud
 | AC-070 | REQ-09 | Dependência obrigatória bloqueada propaga; informativa não | U | tests/unit/test_gate_obrigacoes.py::test_dependencia_obrigatoria_propaga_e_informativa_nao |
 | AC-071 | REQ-09 | Ciclo de dependências fica `pendente_revisao` | U | tests/unit/test_gate_obrigacoes.py::test_ciclo_de_dependencias |
 | AC-072 | REQ-09 | Com nenhum critério liberado o console não diz "os demais seguem" | U | tests/unit/test_gate_obrigacoes.py::test_bloqueio_total_nao_diz_que_os_demais_seguem; tests/integration/test_ciclo_obrigacoes.py::test_console_diz_a_situacao_real |
-| AC-073 | REQ-09 | `--exigir-oficial` reprova critério com cobertura parcial de obrigações | U | planejado:tests/unit/test_gate_obrigacoes.py::test_gate_oficial_reprova_cobertura_parcial |
-| AC-074 | REQ-09 | A geração recebe só obrigações liberadas | U,M | tests/integration/test_ciclo_obrigacoes.py::test_geracao_so_de_obrigacoes_liberadas; planejado:tests/integration/test_ciclo_obrigacoes.py::test_geracao_parcial_recebe_so_obrigacoes_liberadas |
+| AC-073 | REQ-09 | `--exigir-oficial` reprova critério com cobertura parcial de obrigações | U | tests/unit/test_gate_obrigacoes.py::test_gate_oficial_reprova_cobertura_parcial |
+| AC-074 | REQ-09 | A geração recebe só obrigações liberadas | U,M | tests/integration/test_ciclo_obrigacoes.py::test_geracao_so_de_obrigacoes_liberadas; tests/integration/test_ciclo_obrigacoes.py::test_geracao_parcial_recebe_so_obrigacoes_liberadas |
 | AC-080 | REQ-10 | Só decisões sensíveis vão ao revisor | U | tests/unit/test_revisor.py::test_selecao_de_decisoes_sensiveis |
 | AC-081 | REQ-10 | O prompt do revisor não contém a decisão inicial | U,M | tests/unit/test_revisor.py::test_revisor_nao_ve_a_decisao_inicial |
 | AC-082 | REQ-10 | Divergência material registra as duas avaliações e o motivo, preserva obrigações independentes e manda o resto para pessoa | U,M | tests/unit/test_revisor.py::test_divergencia_vai_para_pessoa |
@@ -63,13 +63,13 @@ O formato da tabela é lido por `scripts/verificar_rastreabilidade.py`: não mud
 | AC-103 | REQ-12 | Resposta humana é decisão versionada; pergunta mudada invalida a decisão | U | tests/unit/test_perguntas.py::test_versao_muda_com_a_pergunta; tests/unit/test_reuso.py::test_resposta_versionada |
 | AC-104 | REQ-12 | Rejeição já observável (estado, persistência, evento, HTTP...) não gera alerta de sinal da rejeição | U,M | tests/unit/test_perguntas.py::test_rejeicao_observavel_sem_alerta |
 | AC-105 | REQ-12 | Rejeição sem nenhum sinal observável continua gerando o alerta | U,M | tests/unit/test_perguntas.py::test_rejeicao_sem_sinal_gera_alerta |
-| AC-110 | REQ-13 | Extensão e maturidade da cobertura são campos separados | C | planejado:tests/unit/test_cobertura_obrigacoes.py::test_extensao_e_maturidade_separadas |
-| AC-111 | REQ-13 | 3 obrigações, 2 verificadas e 1 bloqueada dão critério parcial, nunca integral | U | planejado:tests/unit/test_cobertura_obrigacoes.py::test_parcial_nunca_vira_integral |
-| AC-112 | REQ-13 | Obrigações bloqueadas ficam no denominador | U | planejado:tests/unit/test_cobertura_obrigacoes.py::test_bloqueadas_no_denominador |
-| AC-113 | REQ-13 | Propriedade: nenhuma combinação com obrigação aplicável não verificada dá `integral` | U | planejado:tests/unit/test_cobertura_obrigacoes.py::test_propriedade_parcial_nunca_integral |
-| AC-114 | REQ-13 | Obrigação intestável continua bloqueada mesmo com os outros testes do critério passando | U | planejado:tests/unit/test_cobertura_obrigacoes.py::test_intestavel_permanece_bloqueada |
+| AC-110 | REQ-13 | Extensão e maturidade da cobertura são campos separados | C | tests/unit/test_cobertura_obrigacoes.py::test_extensao_e_maturidade_separadas |
+| AC-111 | REQ-13 | 3 obrigações, 2 verificadas e 1 bloqueada dão critério parcial, nunca integral | U | tests/unit/test_cobertura_obrigacoes.py::test_exemplo_tres_obrigacoes |
+| AC-112 | REQ-13 | Obrigações bloqueadas ficam no denominador | U | tests/unit/test_cobertura_obrigacoes.py::test_bloqueadas_no_denominador |
+| AC-113 | REQ-13 | Propriedade: nenhuma combinação com obrigação aplicável não verificada dá `integral` | U | tests/unit/test_cobertura_obrigacoes.py::test_combinacoes_nunca_dao_integral_com_obrigacao_nao_verificada |
+| AC-114 | REQ-13 | Obrigação intestável continua bloqueada mesmo com os outros testes do critério passando | U | tests/unit/test_cobertura_obrigacoes.py::test_obrigacao_intestavel_continua_bloqueada |
 | AC-115 | REQ-13 | Regressões de cobertura da 0.1.x continuam (não medida, experimental, qualificada, oficial) | U,I | tests/unit/test_estados.py::test_gate_nao_aceita_cobertura_nao_medida; tests/unit/test_estados.py::test_qualificada_nao_e_oficial_no_gate; tests/integration/test_aprovacao_testes.py::test_cobertura_experimental_ate_aprovacao_humana |
-| AC-120 | REQ-14 | Critério marcado como não aplicável com motivo sai do denominador e é listado com o motivo | U | tests/unit/test_nao_aplicavel.py::test_marcacao_explicita |
+| AC-120 | REQ-14 | Critério marcado como não aplicável com motivo sai do denominador e é listado com o motivo | U | tests/unit/test_nao_aplicavel.py::test_marcacao_explicita; tests/unit/test_cobertura_obrigacoes.py::test_nao_aplicavel_fora_do_denominador |
 | AC-121 | REQ-14 | Marcação sem motivo é Warning e o critério continua no denominador | U | tests/unit/test_nao_aplicavel.py::test_marcacao_sem_motivo |
 | AC-122 | REQ-14 | A IA não marca não aplicabilidade | U,M | tests/unit/test_nao_aplicavel.py::test_ia_nao_marca_nao_aplicavel |
 | AC-130 | REQ-15 | Processo assíncrono sem janela ou condição de conclusão gera pergunta e nenhum prazo é inventado | U,M | tests/unit/test_assincrono.py::test_sem_janela_gera_pergunta |
@@ -89,8 +89,8 @@ O formato da tabela é lido por `scripts/verificar_rastreabilidade.py`: não mud
 | AC-170 | REQ-19 | O benchmark relata as métricas do §25 com numerador, denominador e inconclusivos | I,B | planejado:tests/integration/test_benchmark_020.py::test_metricas_com_denominadores |
 | AC-171 | REQ-19 | A proporção de `pendente_revisao` é relatada | I,B | planejado:tests/integration/test_benchmark_020.py::test_proporcao_pendente |
 | AC-172 | REQ-19 | Problemas de conversão são contados à parte | I,B | planejado:tests/integration/test_benchmark_020.py::test_conversao_separada |
-| AC-180 | REQ-20 | `indicators.v1` das demos continua válido no schema publicado, sem mudança no schema | C | planejado:tests/unit/test_compat_020.py::test_indicators_v1_inalterado |
-| AC-181 | REQ-20 | Artefatos 0.1.2/0.1.3 continuam legíveis e com a mesma interpretação | C | planejado:tests/unit/test_compat_020.py::test_artefatos_antigos_legiveis |
+| AC-180 | REQ-20 | `indicators.v1` das demos continua válido no schema publicado, sem mudança no schema | C | tests/unit/test_compat_020.py::test_indicators_v1_inalterado |
+| AC-181 | REQ-20 | Artefatos 0.1.2/0.1.3 continuam legíveis e com a mesma interpretação | C | tests/unit/test_compat_020.py::test_artefatos_antigos_legiveis |
 | AC-182 | REQ-20 | Schemas publicados atualizados | C | tests/unit/test_schemas.py::test_schema_publicado_esta_atualizado |
 | AC-190 | REQ-21 | ZIP reprodutível com BUILD; instalação limpa e reinstalação registradas | U,E | tests/unit/test_estados.py::test_build_empacotado_no_pacote; planejado:tests/unit/test_regressoes_020.py::test_empacotamento_reprodutivel |
 | AC-191 | REQ-21 | CI verde com `scripts/verificar.sh`, incluindo o verificador da matriz | E | tests/unit/test_rastreabilidade_020.py::test_verificar_sh_roda_o_verificador |

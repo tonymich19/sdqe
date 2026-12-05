@@ -11,7 +11,8 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | M2 Ingestão e fontes | **concluída**: classificação, fontes e normalização ligadas ao ciclo (`document_type`, `sources[]`, bloco `intake` no `analysis.json` 1.2). Análise cruzada entre fontes fica no M3 | `src/sdqe/intake/`, `evidence/m2/` |
 | M3 Motor semântico | **concluída** (com o interino DEC-08.5 até a M5); runner do Golden v2 (AC-161) passa para a M7 | `src/sdqe/semantica/`, `evidence/m3/` |
 | M4 Revisão e estabilidade | **concluída** | `src/sdqe/agents/revisor.py`, `src/sdqe/semantica/perguntas.py`, `src/sdqe/semantica/reuso.py`, `evidence/m4/` |
-| M5..M8 | não iniciadas | — |
+| M5 Ciclo de qualidade | **concluída** (DEC-09; interino DEC-08.5 removido) | `src/sdqe/agents/test_generator.py`, `src/sdqe/agents/coverage_impact.py`, `evidence/m5/` |
+| M6..M8 | não iniciadas | — |
 
 ## M0 — feito
 
@@ -113,6 +114,25 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
   revisor foram escritos antes do módulo, mas só rodaram depois dele (sem vermelho registrado).
 - Fim do M4: 1.066 aprovados, 1 pulado, 93,83% (`evidence/m4/verificar-fim-m4.txt`).
 
+## M5 — feito
+
+- Geração por obrigação: `generation_restrictions` manda à IA `testar_somente` (obrigações
+  liberadas) e `nao_testar` (retidas) por critério; a impressão digital da geração inclui as
+  restrições. Critério parcial agora recebe testes só do que foi liberado (fim do DEC-08.5).
+  Critério não aplicável não é gerado.
+- Cobertura por obrigação (`coverage.json` 1.2): `obligations[]` com estado por obrigação,
+  `obligation_totals`, `not_applicable`; critério com obrigação retida fica `coberto_parcial`
+  mesmo com todos os testes passando; `extent` (integral/parcial/nenhuma) separado de
+  `maturity` (experimental/qualificada/oficial). Não aplicável sai do denominador e dos
+  indicadores (Validation Readiness).
+- Gate: `--exigir-oficial` reprova com `cobertura_parcial`; o gate de qualidade lista
+  `obrigacao_retida`.
+- Compatibilidade: hash do schema `indicators.v1` conferido em teste (`test_compat_020.py`);
+  relatórios 1.0/1.1 continuam legíveis.
+- TDD: vermelho registrado em `evidence/m5/tdd-vermelho-cobertura.txt`.
+- Risco novo RSK-14: sem OB-id no teste, a verificação é atribuída pelo critério.
+- Fim do M5: 1.076 aprovados, 1 pulado, 93,89% (`evidence/m5/verificar-fim-m5.txt`).
+
 ## Arquivos modificados nesta iniciativa
 
 - novos: `docs/releases/0.2.0/*`, `scripts/verificar_rastreabilidade.py`,
@@ -130,6 +150,7 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 | M0 baseline | `scripts/verificar.sh` em `864b61b` | 925 passaram, 1 pulado, 93,53% |
 | M0 TDD | `pytest tests/unit/test_rastreabilidade_020.py` antes da mudança do `verificar.sh` | 25 passaram, 1 falhou (esperado) |
 | M0 fim | `scripts/verificar.sh` na branch | 951 passaram (925 + 26 novos), 1 pulado, 93,53%; verificador sem problemas (`evidence/m0/verificar-fim-m0.txt`) |
+| M5 fim | `scripts/verificar.sh` (inclui pytest) | 1076 passaram, 1 pulado, 93,89% (`evidence/m5/verificar-fim-m5.txt`) |
 | M4 fim | `scripts/verificar.sh` + `pytest` | 1066 passaram, 1 pulado, 93,83% (`evidence/m4/verificar-fim-m4.txt`) |
 | M3 fim | `scripts/verificar.sh` + `pytest` | 1046 passaram, 1 pulado, 93,85% (`evidence/m3/verificar-fim-m3.txt`) |
 | M2 fim | `scripts/verificar.sh` + `pytest` | 1009 passaram, 1 pulado, 93,71%; verificador sem problemas (`evidence/m2/verificar-fim-m2.txt`) |

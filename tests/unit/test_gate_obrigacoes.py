@@ -62,3 +62,32 @@ def test_bloqueio_total_nao_diz_que_os_demais_seguem() -> None:
     alguns = decide(DOC, {}, [critical("CA-001")])
     assert "os demais seguem" in gate_message(alguns)
     assert gate_message(decide(DOC, {}, [])) == ""
+
+
+def test_gate_oficial_reprova_cobertura_parcial() -> None:
+    from sdqe.contracts import CoverageReport, CriterionCoverage, RequirementCoverage
+    from sdqe.pipeline import _official_reasons
+
+    def cov(status: str, extent: str) -> CoverageReport:
+        cc = CriterionCoverage(
+            criterion_id="CA-001",
+            text="x",
+            status=status,  # type: ignore[arg-type]
+            extent=extent,  # type: ignore[arg-type]
+            origin="oficial",
+        )
+        return CoverageReport(
+            spec_sha256="s",
+            requirements=[RequirementCoverage(requirement_id="RF-001", title="t", criteria=[cc])],
+            automatable_total=1,
+            automatable_with_test=0,
+            human_review=0,
+            blocked=0,
+            uncovered_criteria=[],
+            partial_criteria=["CA-001"] if extent == "parcial" else [],
+            summary="",
+        )
+
+    reasons = _official_reasons(cov("coberto_parcial", "parcial"))
+    assert [(r.code, r.items) for r in reasons] == [("cobertura_parcial", ["CA-001"])]
+    assert _official_reasons(cov("coberto", "integral")) == []

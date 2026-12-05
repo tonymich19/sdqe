@@ -6,10 +6,12 @@ IA SIMULADA (FakeLLM): prova as regras do SDQE, não a qualidade da decomposiç�
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
-from sdqe.agents.test_generator import validated_requirement
+from sdqe.agents.test_generator import generation_restrictions, validated_requirement
 from sdqe.contracts import AnalysisReport
+from sdqe.llm.claude_cli import LLMError
 from sdqe.pipeline import build_context, run_cycle, summarize
 from sdqe.spec.parser import parse_file
 
@@ -79,14 +81,39 @@ def test_obrigacoes_no_relatorio(app_python: Path, fake_llm) -> None:  # type: i
 
 
 def test_geracao_so_de_obrigacoes_liberadas(app_python: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
-    """Até a geração por obrigação (M5), o critério com obrigação retida não recebe testes."""
+    """M5: o critério parcial segue para a geração, com a obrigação retida fora dela."""
     _, _, a, doc = _run(app_python, fake_llm)
     rf001 = doc.requirement("RF-001")
     assert rf001 is not None
     allowed = validated_requirement(rf001, a)
     assert allowed is not None
-    assert [c.id for c in allowed.criteria] == ["CA-002"]
-    assert "CA-001" in a.blocked_criteria
+    assert [c.id for c in allowed.criteria] == ["CA-001", "CA-002"]
+    assert "CA-001" not in a.blocked_criteria
+    restricted = generation_restrictions(a)
+    assert restricted == {
+        "CA-001": {
+            "testar_somente": ["a reserva deve ser recusada"],
+            "nao_testar": ["o aviso deve ser adequado"],
+        }
+    }
+
+
+def test_geracao_parcial_recebe_so_obrigacoes_liberadas(app_python: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
+    spec = app_python / "spec" / "requisitos.md"
+    spec.write_text(spec.read_text("utf-8").replace(CA001_OLD, CA001_NEW), "utf-8")
+
+    def gen(prompt: str) -> object:
+        raise LLMError("sem_roteiro", "só o prompt interessa")
+
+    shutil.rmtree(app_python / "tests" / "sdqe", ignore_errors=True)  # testes escritos por pessoa
+    llm = fake_llm({"analise_semantica": _review, "gerar_testes": gen})
+    ctx = build_context(app_python, "ciclo", llm=llm)
+    run_cycle(ctx, generate=True, execute=False)
+    prompts = {t: p for t, p in llm.prompts if t.startswith("gerar_testes")}
+    rf001 = prompts["gerar_testes:RF-001"]
+    assert '"testar_somente"' in rf001
+    assert '"nao_testar"' in rf001
+    assert "o aviso deve ser adequado" in rf001.split('"nao_testar"', 1)[1]
 
 
 def test_console_diz_a_situacao_real(app_python: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]

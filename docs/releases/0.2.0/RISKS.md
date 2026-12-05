@@ -15,6 +15,7 @@
 | RSK-11 | Classificação documental por heurística erra em documentos híbridos | análise errada | tipo declarado prevalece; híbrido por seção; `unknown` nunca liberado | aberto |
 | RSK-12 | Prompt injection em documentos de entrada | decisão manipulada | documento como dado delimitado, decisão só no Python, achado `instrucao_no_documento` (AC-150) | aberto |
 | RSK-13 | Escopo grande para uma iniciativa | atraso / corte silencioso | plano por etapas, backlog explícito (HD-06), gate sem retirada silenciosa | aberto |
+| RSK-14 | Quando o teste não cita o OB-id, a verificação da obrigação é atribuída pelo critério | cobertura por obrigação superestimada | geração recebe só `testar_somente`; obrigação retida nunca conta como coberta; `extent` e `maturity` separados; teste humano sem OB-id fica como evidência experimental | aberto |
 
 ## Limitações já aceitas (herdadas)
 

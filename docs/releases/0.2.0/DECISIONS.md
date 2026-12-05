@@ -181,3 +181,17 @@ Escolhas de implementação (não são decisões de negócio; revisáveis pelo T
 6. Assíncrono detectado sem IA por lista curta de marcadores ("processo agendado", "em segundo
    plano", "assincronamente"…); sem janela escrita ("em até N minutos"), a obrigação fica
    `bloqueado` com pergunta e nenhum prazo é sugerido.
+
+### DEC-09 — Geração e cobertura por obrigação (M5; substitui DEC-08.5)
+1. O critério `liberado_parcialmente` recebe testes: o prompt da geração leva, por critério,
+   `testar_somente` (obrigações liberadas) e `nao_testar` (bloqueadas ou pendentes). O
+   fingerprint inclui essas listas: mudou a liberação, o teste é regenerado.
+2. `blocked_criteria` volta ao sentido "não recebem testes": bloqueado e pendente de revisão.
+   Não aplicável não recebe testes, sai do denominador e não conta como bloqueado.
+3. Cobertura: critério com obrigação retida e teste passando fica `coberto_parcial`, extensão
+   `parcial`, nunca `integral`. A verificação de cada obrigação liberada é atribuída pelos
+   testes do critério (os testes ainda não citam OB-ids): limitação registrada em RISKS.
+4. Gate: `obrigacao_retida` (padrão) e `cobertura_parcial` (`--exigir-oficial`). O parcial só
+   por fronteira aberta continua como na 0.1.3 (não reprova o gate padrão).
+5. `coverage.json` passa a 1.2 (status `nao_aplicavel`, `extent`, `maturity`, `obligations`,
+   `obligation_totals`, `not_applicable`); `indicators.v1` não muda e ignora os não aplicáveis.

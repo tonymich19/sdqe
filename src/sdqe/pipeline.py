@@ -45,6 +45,7 @@ from sdqe.agents import (
     testability,
 )
 from sdqe.agents.spec_analyzer import PrdContext
+from sdqe.agents.test_generator import generation_restrictions
 from sdqe.build_info import build_id
 from sdqe.contracts import (
     AnalysisReport,
@@ -914,7 +915,14 @@ def _official_reasons(cov: object) -> list[GateReason]:
         for cc in rc.criteria
         if cc.tests and cc.origin != "oficial"
     ]
-    return [_reason("sem_teste_oficial", "coverage.json", not_official)] if not_official else []
+    out = [_reason("sem_teste_oficial", "coverage.json", not_official)] if not_official else []
+    # 0.2.0 (REQ-09.4): o gate oficial exige cobertura integral das obrigações aplicáveis.
+    partial = [
+        cc.criterion_id for rc in cov.requirements for cc in rc.criteria if cc.extent == "parcial"
+    ]
+    if partial:
+        out.append(_reason("cobertura_parcial", "coverage.json", partial))
+    return out
 
 
 def _quality_reasons(ctx: RunContext) -> list[GateReason]:
@@ -928,6 +936,10 @@ def _quality_reasons(ctx: RunContext) -> list[GateReason]:
                 "critical_bloqueio", "analysis.json", a.blocked_criteria + a.blocked_requirements
             )
         )
+    if isinstance(a, AnalysisReport) and (held := sorted(generation_restrictions(a))):
+        # Obrigação bloqueada ou pendente num critério liberado em parte: o gate não aprova
+        # (na 0.1.3 o critério inteiro entrava em critical_bloqueio).
+        out.append(_reason("obrigacao_retida", "analysis.json", held))
     pr = ctx.reports.get("prd_analysis")
     if isinstance(pr, PrdAnalysisReport):
         if pr.pending_rules:

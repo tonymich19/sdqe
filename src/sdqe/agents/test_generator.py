@@ -95,6 +95,8 @@ automatable=false (roteiro manual), sempre com motivo (também quando automátic
 dependências. Critério manual precisa de
 manual_script com condições iniciais, passos e resultado esperado tirado do critério.
 Não invente valores de negócio ausentes.
+Quando um critério trouxer "testar_somente", escreva testes só desses comportamentos e nunca
+dos listados em "nao_testar": eles estão bloqueados ou pendentes de esclarecimento.
 {approved}
 {guidance}
 
@@ -108,13 +110,22 @@ CONTEXTO DA APLICAÇÃO (interfaces; use apenas para saber como chamar o código
 {feedback}"""
 
 
-def fingerprint(req: Requirement, approved: dict[str, TestKind] | None = None) -> str:
+def fingerprint(
+    req: Requirement,
+    approved: dict[str, TestKind] | None = None,
+    restrictions: dict[str, dict[str, list[str]]] | None = None,
+) -> str:
     data: dict[str, object] = {
         "id": req.id,
         "title": req.title,
         "description": req.description,
         "criteria": [[c.id, c.text] for c in req.criteria],
     }
+    mine_r = {
+        c.id: restrictions[c.id] for c in req.criteria if restrictions and c.id in restrictions
+    }
+    if mine_r:
+        data["restrictions"] = mine_r
     mine = {c.id: approved[c.id] for c in req.criteria if approved and c.id in approved}
     if mine:
         data["approved"] = mine
@@ -363,6 +374,7 @@ def _generate_one(
     context: str,
     fp: str,
     approved: dict[str, TestKind],
+    restrictions: dict[str, dict[str, list[str]]] | None = None,
 ) -> tuple[GeneratedTestFile, list[StepError]]:
     target = project.generated_dir / adapter.test_file_name(req.id)
     rel = target.relative_to(project.root).as_posix()
@@ -374,7 +386,10 @@ def _generate_one(
             "id": req.id,
             "titulo": req.title,
             "descricao": req.description,
-            "criterios": [{"id": c.id, "texto": c.text} for c in req.criteria],
+            "criterios": [
+                {"id": c.id, "texto": c.text, **(restrictions or {}).get(c.id, {})}
+                for c in req.criteria
+            ],
         },
         ensure_ascii=False,
         indent=1,
@@ -463,11 +478,29 @@ def _generate_one(
     ), errors
 
 
+def generation_restrictions(analysis: AnalysisReport) -> dict[str, dict[str, list[str]]]:
+    """Critérios liberados só em parte: o que testar e o que não testar (REQ-09.1).
+
+    Só entram critérios com obrigação retida (bloqueada ou pendente). O parcial por
+    testabilidade (fronteira aberta) segue como na 0.1.3: casos inequívocos.
+    """
+    out: dict[str, dict[str, list[str]]] = {}
+    for cid in analysis.partially_released_criteria:
+        obs = [o for o in analysis.obligations if o.criterion_id == cid]
+        held = [o.excerpt for o in obs if o.decision in ("bloqueado", "pendente_revisao")]
+        if held:
+            out[cid] = {
+                "testar_somente": [o.excerpt for o in obs if o.decision == "liberado"],
+                "nao_testar": held,
+            }
+    return out
+
+
 def validated_requirement(req: Requirement, analysis: AnalysisReport) -> Requirement | None:
     """O requisito só com os critérios liberados pela validação, ou None se nada sobrou."""
     if req.id in analysis.blocked_requirements:
         return None
-    blocked = set(analysis.blocked_criteria)
+    blocked = set(analysis.blocked_criteria) | set(analysis.not_applicable_criteria)
     allowed = tuple(c for c in req.criteria if c.id not in blocked)
     if not allowed:
         return None
@@ -509,6 +542,7 @@ def generate(
     proposals: list[ClassificationProposal] = []
     context: str | None = None
     skipped_criteria: list[str] = []
+    restrictions = generation_restrictions(analysis)
     for original in doc.requirements:
         req = validated_requirement(original, analysis)
         skipped_criteria += [
@@ -516,7 +550,7 @@ def generate(
         ]
         if req is None:
             continue
-        fp = fingerprint(req, approved)
+        fp = fingerprint(req, approved, restrictions)
         target = project.generated_dir / adapter.test_file_name(req.id)
         rel = target.relative_to(project.root).as_posix()
         header = read_header(target) if target.exists() else None
@@ -551,7 +585,7 @@ def generate(
             continue
         if context is None:
             context = app_context(project, adapter)
-        f, errs = _generate_one(req, project, adapter, llm, context, fp, approved)
+        f, errs = _generate_one(req, project, adapter, llm, context, fp, approved, restrictions)
         files.append(f)
         errors += errs
         proposals += _proposals(req, f.criteria)

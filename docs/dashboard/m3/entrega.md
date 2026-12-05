@@ -1,0 +1,190 @@
+# Entrega do M3: Overview do dashboard do SDQE
+
+Data: 05/12/2026. Branch `claude/project-thread-ehkbha`. Status: **aguarda revisão do Tony**
+(sem merge, tag ou release).
+
+O Overview aprovado no M2 virou um painel funcional em `frontend/`, que lê qualquer documento
+`indicators.v1` válido e abre por `file://`, sem servidor e sem rede. O núcleo não foi alterado.
+
+## 1. Critérios de aceitação
+
+[`requisitos.md`](requisitos.md): 14 requisitos (RF-000 a RF-013) e 79 critérios (CA-001 a
+CA-079), no formato que o próprio SDQE lê. Todo critério tem pelo menos um teste com o número
+dele no nome (`grep -r CA-0NN frontend/testes`); CA-065 é conferido pelo próprio
+`npm run test:cobertura`.
+
+## 2. Revisão da spec pelo SDQE
+
+Projeto de revisão em [`revisao-sdqe/`](revisao-sdqe/) (`sdqe.json`, `spec/contexto.md`; a spec
+é copiada para `spec/requisitos.md`). A revisão com IA rodou no computador do Tony (Claude CLI
+2.1.336, a versão validada; o CLI do container não tem login e é 2.1.337).
+
+| Rodada | Spec | Critérios | Critical | Warning | Info | Custo (estimado, preço de tabela) |
+|---|---|---|---|---|---|---|
+| estrutural (`--sem-ia`) | v1 a v4 | 67 a 79 | 0 | 0 | 0 | sem IA |
+| IA 1 | v1 | 67 | 2 | 10 | 0 | US$ 0,3883 |
+| IA 2 | v2 | 67 | 0 | 10 | 1 | US$ 0,3865 |
+| IA 3 | v3 | 75 | 0 | 18 | 1 | US$ 0,5274 |
+| IA 4 | v4 | 79 | ver seção 2.1 | | | |
+
+* Rodada 1: os dois Critical (CA-027 "na ordem descrita" e CA-053 "reconhecidos") vieram do
+  conferidor do motor, porque a IA citou a definição com "..." e não literalmente. A v2 escreveu
+  a ordem dentro do CA-027 e definiu filtro reconhecido e ignorado na descrição do RF-010.
+* Rodadas 2 e 3: só Warning. Cada rodada pediu fronteiras mais finas (limite exato de 20 MB,
+  texto das mensagens, chave repetida nos filtros, o que é "exibido completo", tema Automático,
+  limite de 992 px da sidebar). A v3 e a v4 incorporaram todos, com critérios novos
+  (CA-068 a CA-079). O número de Warning não converge para zero: a cada critério novo a IA
+  revisa de novo os vizinhos. Warning não bloqueia critério.
+* Saídas completas: `/mnt/project-files/sdqe-dashboard-m3/revisao-sdqe/` (`saida-analisar-*.txt`,
+  `requisitos-v1.md` a `requisitos-v4.md`) e, no computador do Tony,
+  `C:\repository\sdqe-validacao-020\m3-revisao\`.
+
+### 2.1 Rodada 4
+
+(preenchida quando a rodada terminar)
+
+## 3. Arquitetura
+
+| Peça | Escolha |
+|---|---|
+| Código | TypeScript estrito, compilado pelo esbuild para **um** script clássico (IIFE), que roda em `file://` |
+| Estilo | Sass: `estilos/painel.scss` importa o `sdqe.scss` aprovado no M2 sem mudança |
+| Gráficos | Chart.js 4.6.2 com o preset de tema do AdminLTE (`chart-tema.js` do M2, copiado) |
+| Contrato | `npm run gerar` gera `src/gerado/contrato.ts` (json-schema-to-typescript) e `src/gerado/validador.js` (Ajv 2020 standalone, sem `eval` nem `new Function`) a partir de `docs/schemas/indicators.v1.schema.json`; `npm run gerar:conferir` falha se o schema mudar e os gerados não |
+| Dados | `dados.js` (`window.SDQE_INDICADORES`, escapado) ou seletor de arquivo (até 20 MB); validação inteira antes de mostrar qualquer coisa |
+| DOM | uma função `h()` que só cria nós de texto e recusa atributos `on*` e links que não sejam `#/...` ou `./...`; nenhum `innerHTML` no código (teste CA-002) |
+| Independência | o painel não lê nada de `src/sdqe` e o núcleo não cita `frontend/` (teste CA-003) |
+| Tamanho | `dist/` 1,7 MB: `painel.js` 158 KB (o validador gerado é a maior parte), CSS 318 KB, resto é vendor e fonte |
+
+Regras de dados aplicadas: o painel não soma, não divide e não reclassifica; todo número exibido
+tem o JSON Pointer em `data-campo` e um teste confere cada um contra o documento (CA-001), em
+todos os documentos de teste; N/A aparece com o motivo, nunca 0; métrica secundária nula mostra
+"motivo não disponibilizado no documento" (o contrato não liga a secundária a um motivo);
+mutante sobrevivente aparece como "Lacuna nos testes, não defeito confirmado"; falha de teste
+como "ainda não é defeito confirmado"; confirmada por pessoa, em investigação e não verificado
+ficam separados; classificação, disponibilidade, atualidade, origem e inferência têm canais
+visuais próprios.
+
+**Integridade das evidências (novo, RF-003).** O painel confere se cada id citado em
+`metric.evidence`, `secondary_metrics[].evidence`, `reasons[].evidence`,
+`availability_reason.evidence`, `items[].evidence`, `source.artifacts`,
+`source.complementary` e `critical_history[].resolution.evidence` existe em `evidence[]` ou
+`artifacts[]`. Referência quebrada aparece em "Situação dos dados" com o caminho; não muda
+indicador nem recusa o documento.
+
+## 4. Resultados dos testes
+
+| Suíte | Resultado |
+|---|---|
+| Vitest (unidade, contrato, telas no jsdom) | **148 passaram** |
+| Cobertura do frontend (`src/`, sem `src/gerado/`) | **100% linhas, 100% funções, 94,04% ramos** |
+| Playwright no Chromium por `file://` (E2E, acessibilidade, offline, XSS, navegação, visual) | **58 passaram** |
+| Playwright com a rede do sistema desligada (`unshare -rn`, sem interface de rede) | **58 passaram** |
+| `scripts/verificar.sh` do núcleo (ruff, mypy strict, pytest) | **926 passaram, 1 pulado, 1 xfail**; cobertura **93,53%** (mínimo 90%) |
+
+Documentos usados: o simulado do M2; as demos Python e TypeScript geradas agora por
+`sdqe indicadores` (0.1.3, `testes/dados/`); 11 variantes válidas (gate incompleto, aprovado e
+nulo, 12 itens no gate, cobertura ausente, estados incompleto/inválido/não se aplica/inferido,
+origem real e não declarada, desatualizado com `as_of` nulo e completude falsa, evidência
+quebrada, XSS) e 6 inválidas (versão errada, ausente + adequado, sem snapshot, incompleto +
+adequado, valor sem evidência, não objeto).
+
+**Meta de cobertura proposta para o frontend:** 90% de linhas, 90% de funções e 85% de ramos em
+`frontend/src`, sem o código gerado. Está nos `thresholds` do `vitest.config.ts`; abaixo disso
+`npm run test:cobertura` sai com erro. Ramos ficam em 85% porque parte deles são defesas para
+campos opcionais do contrato (`?? []`) que o schema já garante.
+
+**Acessibilidade.** axe-core (wcag2a, wcag2aa, wcag21a, wcag21aa), temas claro e escuro, sem
+violações em: Overview com o simulado, a demo Python, a variante de estados e o gate nulo; sem
+dados; documento inválido; página provisória; página não encontrada; carregamento. Todo elemento
+com estado (`data-estado-de`) tem o rótulo do estado em texto (CA-075).
+
+**Segurança.** XSS com `<img onerror>`, `</script><script>`, `javascript:` e U+2028 em `as_of`,
+labels, mensagens, códigos, itens e `run_id`, por `dados.js` e pelo seletor: nada executa, o
+único `img` é o logo e o texto aparece literal. Filtro malicioso no hash vira texto. `dados.js`
+não contém `</script` e volta igual ao original. CSP sem `unsafe-inline` e sem `eval`, sem
+violações no console.
+
+## 5. Funcionamento offline
+
+* Teste CA-061: contexto do Chromium em modo offline, com toda requisição que não é `file://`
+  abortada e registrada. O Overview abre completo (gate, 6 atalhos, 6 cards, 5 gráficos
+  desenhados, situação dos dados) e nenhuma requisição sai de `file://`.
+* A suíte inteira (58 testes) rodou também dentro de `unshare -rn`, um namespace sem interface
+  de rede (`curl https://example.com` falha lá dentro), e passou.
+* **Defeito do M2 achado aqui:** o pacote local declara a fonte como "Source Sans 3 Variable",
+  mas o AdminLTE pede "Source Sans 3". No M2 a fonte local nunca era usada e o navegador caía na
+  fonte do sistema. O painel do M3 corrige isso em `estilos/painel.scss` (só a família da fonte);
+  o teste offline confere que a Source Sans 3 e os ícones carregam (`document.fonts`). As
+  páginas do Design System do M2 continuam como foram aprovadas.
+
+## 6. Capturas
+
+* [`capturas/overview-claro.png`](capturas/overview-claro.png) e
+  [`capturas/overview-escuro.png`](capturas/overview-escuro.png): página inteira, 1440 × 900,
+  escala 2, documento simulado.
+* `capturas/m2-*.png` e `capturas/m3-*.png`: as quatro regiões lado a lado.
+
+## Regressão visual
+
+Overview do M3 contra o Overview aprovado no M2 (`design-system/.../sdqe/index.html`), mesmo
+documento simulado, 1440 × 900, tema claro, pixelmatch com limiar 0,1 (área diferente de
+tamanho conta como diferente). Números em `capturas/m2-x-m3.json`.
+
+| Região | Pixels diferentes | Com a fonte que o M2 usou de fato | Por quê |
+|---|---|---|---|
+| Quality Gate | 10,50% | 1,35% | fonte; o resto é a quebra de linha dos selos dos itens |
+| Atalhos | 10,13% | **0,00%** | só a fonte: os seis atalhos saem idênticos ao aprovado |
+| Indicadores | 9,11% | 8,61% | os cards de mutação mostram as métricas secundárias (Proporção classificada e pontuável), que a anatomia aprovada pede (item 4) e a página do M2 omitiu; a altura muda e desloca o resto |
+| Situação dos dados | 38,93% | 40,51% | linha nova da integridade das evidências (RF-003) e a completude que lista `missing`, `incomplete` e `invalid` com os valores do documento |
+
+A segunda coluna troca, só no teste, a fonte do M3 pela que o M2 renderizou, para separar o
+efeito da correção da fonte das mudanças de conteúdo.
+
+As regiões do M3 ficaram versionadas em `frontend/testes/e2e/referencias/` (claro e escuro), e o
+teste falha quando uma captura nova difere mais de 1%. Esse teste fica fora do CI do GitHub,
+porque a renderização de fonte do runner difere da do ambiente que gravou as referências; ele
+roda localmente e no `npm run verificar`.
+
+## 7. Pendência do núcleo
+
+[`docs/pendencias/normalizacao-ids-rastreabilidade.md`](../../pendencias/normalizacao-ids-rastreabilidade.md):
+causa (comparação por inclusão de texto entre a forma de caminho aceita por `sdqe rastrear` e
+a forma com pontos do `execution.json`), impacto, teste de reprodução
+(`tests/unit/test_pendencia_normalizacao_ids.py`, `xfail(strict=True)`) e proposta de correção.
+Não corrigido: pede autorização específica.
+
+## 8. Limitações conhecidas
+
+1. **Telas do M4 não existem.** As rotas mostram a página provisória com os filtros
+   reconhecidos e ignorados.
+2. **Sem `sdqe painel` (M5).** A pasta do painel é montada por `node scripts/build.mjs --dados`;
+   quem usa o SDQE ainda precisa de Node para gerar a pasta, ou recebe a pasta pronta.
+3. **Métrica secundária nula não tem motivo próprio no contrato.** O painel diz "motivo não
+   disponibilizado no documento" e mostra a lista de motivos do indicador logo abaixo, sem
+   ligar um ao outro. Ligar exige mudar o contrato (decisão do Tony).
+4. **Contagens por severidade dos alertas, críticos sem resolução e tentativas que falharam**
+   ficam para os relatórios do M4.
+5. **Fonte:** o painel corrige a família da fonte; as páginas do Design System do M2 não foram
+   mudadas.
+6. **Referências visuais** dependem da renderização de fonte do ambiente; fora do CI.
+7. **Mensagens do Ajv** sem tradução específica aparecem como "palavra-chave: mensagem em inglês".
+8. **Navegadores testados:** só Chromium (Playwright). Firefox e Safari não foram testados.
+
+## 9. Custos de IA
+
+| Uso | Custo |
+|---|---|
+| Revisão da spec pelo SDQE com IA (3 rodadas, opus, `claude-opus-5-5`) | US$ 1,3022 estimado (preço de tabela), mais a rodada 4 |
+| Tokens das 3 rodadas | entrada 63.799, saída 45.184 |
+| Implementação e testes (esta sessão do Claude Code) | não medido pelo SDQE; o painel em si não usa IA |
+
+## 10. Commits
+
+| Commit | O que é |
+|---|---|
+| `48b281e` | spec v1, projeto de revisão e registro da pendência do núcleo |
+| `283bb55` | spec v2 (rodada 1 da IA) |
+| `8d47b2d` | spec v3 (rodada 2) |
+| `16bf44d` | painel, testes, CI, spec v4 e capturas |
+| (último) | este relatório |

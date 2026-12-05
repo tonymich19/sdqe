@@ -51,6 +51,14 @@ jobs:
       - name: regiões do Overview contra as referências do CI
         run: npx playwright test --trace off --grep "batem com a referência"
         env: { SDQE_REFERENCIAS: "ci", HOME: /root }
+      - name: referências novas do CI no log (base64), para quem não consegue baixar o artefato
+        if: failure()
+        run: |
+          if [ -d testes/e2e/referencias-ci ]; then
+            echo "=== INICIO REFERENCIAS-CI ==="
+            tar -czf - testes/e2e/referencias-ci | base64 -w 0; echo
+            echo "=== FIM REFERENCIAS-CI ==="
+          fi
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

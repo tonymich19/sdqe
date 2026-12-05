@@ -27,6 +27,8 @@ Projeto de revisão em [`revisao-sdqe/`](revisao-sdqe/) (`sdqe.json`, `spec/cont
 | IA 3 | v3 | 75 | 0 | 18 | 1 | US$ 0,5274 |
 | IA 4 | v4 | 79 | 4 | 8 | 1 | US$ 0,4309 |
 | estrutural (`--sem-ia`) | v5 | 79 | 0 | 0 | 0 | sem IA |
+| IA 5 | v5 | 79 | 1 | 12 | 2 | US$ 0,5332 |
+| estrutural (`--sem-ia`) | v6 | 85 | 0 | 0 | 0 | sem IA |
 
 * Rodada 1: os dois Critical (CA-027 "na ordem descrita" e CA-053 "reconhecidos") vieram do
   conferidor do motor, porque a IA citou a definição com "..." e não literalmente. A v2 escreveu
@@ -59,6 +61,54 @@ objeto já é testado pela variante `nao-objeto`.
 A v5 passou na revisão estrutural (0/0/0). **Não rodei uma 5ª rodada com IA**: as mudanças da v5
 só tornam explícito o que o código e os testes já fazem, e cada rodada custa cerca de US$ 0,40.
 Se o Tony quiser a confirmação por IA, é uma execução a mais no computador dele.
+
+### 2.2 Rodada 5 (spec v5) e spec v6 do hardening
+
+A rodada 5 (HEAD `84aa494`, execução `20261205T040300Z-e48539`, isolada) deu 1 Critical,
+12 Warning e 2 Info, com 23.916 tokens de entrada, 19.301 de saída e US$ 0,5332. Saiu com
+código 1 porque o gate da própria análise reprovou (`critical_bloqueio` em CA-022).
+
+**Investigação dos Critical, rodadas 1 a 5**
+
+| Rodada | Critical | Origem | Problema real da spec? |
+|---|---|---|---|
+| 1 | CA-027, CA-053 | conferidor: a IA citou a definição com "..." | Não; trecho citado não era literal. Corrigido na v2 mesmo assim |
+| 4 | CA-062 × CA-076 | revisão da IA | **Sim**, contradição. Corrigida na v5 |
+| 4 | CA-075 | revisão da IA | **Sim**, rótulos faltando. Corrigido na v5 |
+| 4 | CA-078 | conferidor: trecho `cobertura: criterio_sem_teste` | Não. O trecho **está** na spec; foi recusado por ter 2 palavras (mínimo 3) |
+| 5 | CA-022 | conferidor: trecho `quality_gate.source.run_id` | Não. O trecho **está** na spec (RF-004); foi recusado por ter 1 palavra |
+
+Os dois casos do conferidor das rodadas 4 e 5 têm a mesma causa no motor: a regra de
+`MIN_DEFINITION_WORDS = 3` recusa a definição curta, mas a mensagem diz "não está literalmente
+na spec". Registrei isso como pendência do núcleo, com reprodução e proposta, em
+`docs/pendencias/conferidor-definicao-curta.md`. O núcleo não foi alterado. Na v6, o CA-022
+escreve o valor esperado (`20261204T220143Z-03a533`) no próprio critério.
+
+Os Warning da rodada 5 pedem fronteiras mais finas (992 px, href `javascript:`, o logo, a
+variante "estados", ambiente das capturas). O do ambiente das capturas (CA-067) foi tratado pelo
+CA-085. Os demais ficam registrados; Warning não bloqueia critério.
+
+A v6 acrescenta os critérios do hardening (CA-080 a CA-085) e muda o CA-032. Passou na revisão
+estrutural (0/0/0). **Não rodei IA na v6** para não abrir um novo ciclo; se quiser, é uma
+execução no seu computador, cerca de US$ 0,50.
+
+## 2A. Hardening (05/12/2026)
+
+| Pedido | O que mudou | Critérios e testes |
+|---|---|---|
+| Aviso no indicador afetado por referência quebrada | O card mostra, acima da classificação, "Integridade da evidência não confirmada." e "A classificação mostrada é a recebida do núcleo, sem alteração, mas não deve ser tratada como plenamente confiável." O atalho mostra "Evidência não confirmada". Afetado = a quebra sai do indicador, ou ele cita uma evidência cujo artifact não existe | CA-080, CA-081 (unit), CA-084 (E2E) |
+| Classificação preservada | `data-estado`, selo e cor continuam os do documento | CA-080 |
+| Mutantes sobreviventes | "Possível lacuna nos testes — requer investigação", no atalho e no motivo do card | CA-032 |
+| Integridade referencial × hash | O quadro chama a conferência de "Integridade referencial" e diz que o painel "não verificou criptograficamente os hashes (sha256)", porque não tem acesso aos artefatos | CA-083 |
+| Quality Gate com aviso | Com referência quebrada no documento, o gate mostra "O documento tem referências de evidência quebradas… não foi recalculada pelo painel", e "inclusive ligadas ao próprio Quality Gate" quando é o caso; vale também para o gate nulo | CA-082 |
+| Firefox e WebKit offline | Testes `@compat` (contexto offline, console, CSP, requisições, hash, seletor de arquivo, aviso, XSS). Rodam no CI; aqui o download dos navegadores é bloqueado pela rede do ambiente | CA-084 |
+| Regressão visual no CI | Job `visual` na imagem `mcr.microsoft.com/playwright:v1.63.0-noble`, com referências próprias em `frontend/testes/e2e/referencias-ci` | CA-085 |
+
+Os avisos não trazem contagens: o número de quebras não é campo do documento (CA-001). A lista
+completa fica em "Situação dos dados". Nenhum outro componente foi redesenhado; só os avisos são
+novos, com o `alert-warning` do Bootstrap.
+
+Captura da variante `evidencia-quebrada`: `docs/dashboard/m3/capturas/evidencia-quebrada.png`.
 
 ## 3. Arquitetura
 
@@ -93,10 +143,12 @@ indicador nem recusa o documento.
 
 | Suíte | Resultado |
 |---|---|
-| Vitest (unidade, contrato, telas no jsdom) | **148 passaram** |
-| Cobertura do frontend (`src/`, sem `src/gerado/`) | **100% linhas, 100% funções, 94,04% ramos** |
-| Playwright no Chromium por `file://` (E2E, acessibilidade, offline, XSS, navegação, visual) | **58 passaram** |
-| Playwright com a rede do sistema desligada (`unshare -rn`, sem interface de rede) | **58 passaram** |
+| Vitest (unidade, contrato, telas no jsdom) | **154 passaram** (148 antes do hardening) |
+| Cobertura do frontend (`src/`, sem `src/gerado/`) | **100% linhas, 100% funções, 92,44% ramos** (meta 90/90/85) |
+| Playwright no Chromium por `file://` (E2E, acessibilidade, offline, XSS, navegação, visual, `@compat`) | **62 passaram** |
+| Playwright com a rede do sistema desligada (`unshare -rn`, sem interface de rede) | **62 passaram** |
+| Firefox e WebKit, roteiro `@compat` offline (CI do GitHub) | ver seção 4.1 |
+| Regressão visual no CI, imagem fixada (job `visual`) | ver seção 4.1 |
 | `scripts/verificar.sh` do núcleo (ruff, mypy strict, pytest) | **926 passaram, 1 pulado, 1 xfail**; cobertura **93,53%** (mínimo 90%) |
 
 Documentos usados: o simulado do M2; as demos Python e TypeScript geradas agora por
@@ -121,6 +173,10 @@ labels, mensagens, códigos, itens e `run_id`, por `dados.js` e pelo seletor: na
 único `img` é o logo e o texto aparece literal. Filtro malicioso no hash vira texto. `dados.js`
 não contém `</script` e volta igual ao original. CSP sem `unsafe-inline` e sem `eval`, sem
 violações no console.
+
+### 4.1 CI do GitHub
+
+(preenchida com o resultado do CI do hardening)
 
 ## 5. Funcionamento offline
 
@@ -184,16 +240,25 @@ Não corrigido: pede autorização específica.
    ficam para os relatórios do M4.
 5. **Fonte:** o painel corrige a família da fonte; as páginas do Design System do M2 não foram
    mudadas.
-6. **Referências visuais** dependem da renderização de fonte do ambiente; fora do CI.
+6. **Referências visuais:** as de `referencias/` valem para o ambiente de desenvolvimento e
+   ficam fora do CI. O CI usa as de `referencias-ci/`, gravadas na imagem fixada do Playwright.
 7. **Mensagens do Ajv** sem tradução específica aparecem como "palavra-chave: mensagem em inglês".
-8. **Navegadores testados:** só Chromium (Playwright). Firefox e Safari não foram testados.
+8. **Navegadores:** a suíte inteira roda no Chromium. Firefox e WebKit rodam só o roteiro
+   `@compat`, e só no CI (aqui o download é bloqueado). WebKit do Playwright não é o Safari do
+   macOS; Safari real e Edge não foram testados.
+9. **Integridade referencial não é verificação criptográfica.** O painel não lê os artefatos e
+   não confere hashes; a atualidade e os hashes vêm do que o núcleo registrou.
+10. **Revisão semântica:** o conferidor do motor recusa definições curtas com mensagem enganosa
+    (pendência registrada). A v6 da spec não teve rodada com IA.
+11. **Pendências do núcleo sem correção:** normalização dos IDs de teste e mensagem do
+    conferidor. Ambas pedem autorização.
 
 ## 9. Custos de IA
 
 | Uso | Custo |
 |---|---|
-| Revisão da spec pelo SDQE com IA (4 rodadas, opus, `claude-opus-5-5`) | US$ 1,7331 estimado (preço de tabela) |
-| Tokens das 4 rodadas | entrada 87.507, saída 59.452 |
+| Revisão da spec pelo SDQE com IA (5 rodadas, opus, `claude-opus-5-5`) | US$ 2,2663 estimado (preço de tabela) |
+| Tokens das 5 rodadas | entrada 111.423, saída 78.753 |
 | Implementação e testes (esta sessão do Claude Code) | não medido pelo SDQE; o painel em si não usa IA |
 
 ## 10. Commits
@@ -204,4 +269,7 @@ Não corrigido: pede autorização específica.
 | `283bb55` | spec v2 (rodada 1 da IA) |
 | `8d47b2d` | spec v3 (rodada 2) |
 | `16bf44d` | painel, testes, CI, spec v4 e capturas |
-| (último) | este relatório |
+| `0ded314` | relatório de entrega |
+| `84aa494` | spec v5 (rodada 4) |
+| `5446295` | hardening: avisos de integridade, texto dos mutantes, spec v6, `@compat`, job visual, pendência do conferidor |
+| (último) | relatório do hardening e referências do CI |

@@ -41,7 +41,7 @@ from sdqe.intake.normalizacao import lost_reference
 from sdqe.semantica import texto
 from sdqe.semantica.proposta import Decomposition, ObligationProposal
 
-DECISION_RULES_VERSION = "0.2.0-m7.1"
+DECISION_RULES_VERSION = "0.2.0-m7.2"  # DEC-13: atomicidade, operacional, observabilidade
 
 _SEVERITY_ORDER = {Severity.CRITICAL: 0, Severity.WARNING: 1, Severity.INFO: 2}
 # Problemas do critério inteiro: a decomposição não pode ser usada como está.

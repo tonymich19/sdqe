@@ -1,0 +1,20 @@
+Congelamento da candidata 0.2.0 depois da rodada 2 (DEC-13), 05/12/2026 — antes da rodada real final
+commit d5b50a8c42fec2d20c343a0f90d7e990f3c55dae
+decision_rules_version 0.2.0-m7.1
+PROMPT_VERSION (análise) fc1f12f17901
+prompt da geração sha256 fe6880a68ec21fab91bf59163984d38e4c08ddd92bf2f7ef47e1c23ee448ec56
+golden/semantica-v2.json 2bf8375cc74e6cccb215a224e038fbb3793198ee65d6d6497d521e66ed9ff01b
+src/sdqe/semantica/motor.py 8b45510dd9e773760ce8d1bff5fd667b6c89be0b357cbf6bbf6befae905e7bdc
+src/sdqe/semantica/texto.py 78689b4fd9f5fc2f65c5f98fbdb9b5c0b57a21150a613b47eef52b1043858491
+src/sdqe/agents/spec_analyzer.py 4cbc22a19865751832b381f2eac0dd4712f439cb485ba082fdef36a2b0375ae2
+src/sdqe/agents/test_generator.py 354124e29e2f6e3f5adf051ee912400c937f996bd5505aae2e776c3255a24417
+src/sdqe/golden_v2.py 4749e273021b4b2cf2d8ab66d3e46a17913d6caed99ad9999ae696eefd035cd9
+src/sdqe/golden_mutacao.py 4037d5da3abfafca0ddd783154f1ed557c27d382ec931628b0bffdc07854a7e5
+src/sdqe/contracts/achados.py d68cd9a76fd44242d07223d616945daa0253274fc12075cea481c4f9ecc703ec
+src/sdqe/contracts/models.py aeab3c50221148060f6a7961186d3e724551507f5485f3a540ae660cf56d4b34
+src/sdqe/spec/parser.py 043c02f0cc4b17adfe73433a354e9da5826ad92ad5835467c5944acac70f5b3c
+src/sdqe/intake/normalizacao.py 2eb283447bfa1fd8e9a2d7e77016b8676dc25c5cf426266cb249140ac356b5de
+docs/releases/0.2.0/RUNNER_AUDIT.md 679c9068a960aaa34d1ffb3b9989868de998eba941078980571fecda3a153323
+Expectativas: versão atual de cada caso (history guarda as anteriores); nenhuma aprovada (HD-07, HD-08).
+Comparadores: matriz RUNNER_AUDIT.md; mutation testing do avaliador 12/12 (evidence/m7c/mutacao-avaliador.txt).
+Reservada (13 casos): não executada nem lida para ajuste.

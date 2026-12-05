@@ -658,6 +658,11 @@ class GenerationReport(Envelope):
         default=None, description="Versão da spec validada usada como única fonte dos testes."
     )
     errors: list[StepError] = []
+    awaiting_test_spec: list[str] = Field(
+        default=[],
+        description="P1 (D-TS-04): critérios sem Test Spec aprovada por pessoa, retidos porque "
+        "test_spec.exigir_aprovacao=true; não recebem teste e nunca contam como cobertos",
+    )
 
 
 # ---------------------------------------------------------------- Agente 3

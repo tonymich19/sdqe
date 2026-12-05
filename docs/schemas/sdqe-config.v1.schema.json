@@ -386,6 +386,37 @@
       },
       "title": "SpecMutationConfig",
       "type": "object"
+    },
+    "TestSpecConfig": {
+      "additionalProperties": false,
+      "description": "P1 — Test Specification (Art. III): arquivos e trava opcional da geração (D-TS-02/04).",
+      "properties": {
+        "file": {
+          "default": "sdqe-test-spec.json",
+          "description": "fonte editável e versionada",
+          "title": "File",
+          "type": "string"
+        },
+        "approvals_file": {
+          "default": "sdqe-test-spec-aprovacoes.json",
+          "title": "Approvals File",
+          "type": "string"
+        },
+        "markdown": {
+          "default": "test-spec/TEST-SPEC.md",
+          "description": "leitura; refeito",
+          "title": "Markdown",
+          "type": "string"
+        },
+        "exigir_aprovacao": {
+          "default": false,
+          "description": "true: só critério com Test Spec aprovada por pessoa recebe teste gerado",
+          "title": "Exigir Aprovacao",
+          "type": "boolean"
+        }
+      },
+      "title": "TestSpecConfig",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -528,6 +559,9 @@
         }
       ],
       "default": null
+    },
+    "test_spec": {
+      "$ref": "#/$defs/TestSpecConfig"
     },
     "manual_tests_dir": {
       "default": "testes-manuais",

@@ -109,6 +109,19 @@ class ApprovalConfig(BaseModel):
     )
 
 
+class TestSpecConfig(BaseModel):
+    """P1 — Test Specification (Art. III): arquivos e trava opcional da geração (D-TS-02/04)."""
+
+    model_config = ConfigDict(extra="forbid")
+    file: str = Field(default="sdqe-test-spec.json", description="fonte editável e versionada")
+    approvals_file: str = "sdqe-test-spec-aprovacoes.json"
+    markdown: str = Field(default="test-spec/TEST-SPEC.md", description="leitura; refeito")
+    exigir_aprovacao: bool = Field(
+        default=False,
+        description="true: só critério com Test Spec aprovada por pessoa recebe teste gerado",
+    )
+
+
 class ProjectConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal["1.0"] = "1.0"
@@ -126,6 +139,7 @@ class ProjectConfig(BaseModel):
     command: CommandConfig | None = None
     prd: PrdConfig | None = None
     approval: ApprovalConfig | None = None
+    test_spec: TestSpecConfig = Field(default_factory=TestSpecConfig)
     manual_tests_dir: str = "testes-manuais"
     # Configuração de execução de um roteiro manual (ex.: papel, navegador), por critério.
     # Vale só para o teste: entra no roteiro, nunca no critério nem na spec.
@@ -179,6 +193,9 @@ class Project:
                 else []
             ),
             config.approval.file if config.approval else ".",
+            config.test_spec.file,
+            config.test_spec.approvals_file,
+            config.test_spec.markdown,
         ]:
             self.inside(rel)
         try:

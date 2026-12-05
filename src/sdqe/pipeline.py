@@ -32,7 +32,7 @@ from typing import Literal, TypeVar
 
 from pydantic import BaseModel
 
-from sdqe import __version__, approvals, decision_log, failure_reviews
+from sdqe import __version__, approvals, decision_log, failure_reviews, test_spec
 from sdqe.adapters import TechAdapter, get_adapter
 from sdqe.agents import (
     coverage_impact,
@@ -418,13 +418,22 @@ def run_cycle(  # noqa: PLR0915
         ctx.steps["impact"] = "nao_aplicavel"  # primeiro ciclo: nada para comparar
 
     approved = _approved_kinds(project, doc)
+    ts_scenarios, ts_held = test_spec.generation_inputs(project, doc)
     generation: GenerationReport | None = None
     if generate and analysis is not None and ctx.llm is not None:
         llm = ctx.llm
         generation = ctx.step(
             "generation",
             lambda: test_generator.generate(
-                doc, analysis, project, adapter, llm, force=changed, approved=approved
+                doc,
+                analysis,
+                project,
+                adapter,
+                llm,
+                force=changed,
+                approved=approved,
+                scenarios=ts_scenarios,
+                held=ts_held,
             ),
         )
         if generation is not None:
@@ -819,6 +828,11 @@ def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
             lines.append(f"Testes {f.requirement_id}: {head}{extra}")
         if g.skipped_blocked:
             lines.append(f"Sem testes por alerta Critical: {', '.join(g.skipped_blocked)}")
+        if g.awaiting_test_spec:
+            lines.append(
+                "Sem testes até a Test Spec ser aprovada por pessoa (não contam como cobertos): "
+                + ", ".join(g.awaiting_test_spec)
+            )
         for prop in g.proposals:
             deps = f"; depende de: {', '.join(prop.dependencies)}" if prop.dependencies else ""
             lines.append(

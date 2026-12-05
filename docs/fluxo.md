@@ -96,6 +96,15 @@ Termos de conjunto, lista, limite ou formato ("não permitido", "formato válido
 | não escreve, mas há casos inequívocos que o teste pode usar | fronteira aberta | Warning `fronteira_aberta`; o critério fica como **teste parcial** na cobertura, nunca como completamente coberto |
 | não escreve e não há caso inequívoco, ou a definição citada não está na spec | sem definição | Critical `termo_sem_definicao` |
 
+## Test Specification e recomendações (P1, opcional)
+
+Entre a validação da spec (etapa 4) e a geração (etapa 5) pode entrar a Test Specification
+(Constituição, Art. III): `sdqe especificar-testes` propõe os cenários de cada critério liberado,
+uma pessoa revisa e aprova com `sdqe aprovar-test-spec`, e só então os cenários aprovados guiam
+a geração. Com `test_spec.exigir_aprovacao`, critério sem Test Spec aprovada não recebe teste.
+Depois da execução, `sdqe recomendar` lista lacunas e testes manuais, exploratórios e E2E/API
+sugeridos. Detalhes: `docs/test-spec/README.md`.
+
 ## O que o SDQE não faz
 
 - Não escreve a spec. A etapa 3 é da IA do time. Pôr a redação dentro do SDQE seria uma responsabilidade nova, fora dos cinco agentes, e precisa de decisão.

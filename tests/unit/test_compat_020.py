@@ -14,8 +14,29 @@ DOCS = Path(__file__).resolve().parents[2] / "docs" / "schemas"
 INDICATORS_V1_SHA256 = "0bfeac970ce272b9a75040ddc1573de6e2cdd0938c8291c0caf715c1bbe615b1"
 
 
+# Human Override (D-HO-07, aprovada pelo Tony em 05/12/2026, HO-001): a única mudança autorizada
+# no indicators.v1 é o status "aprovado_com_excecoes" do gate (e a descrição dele).
+GATE_DESC_OLD = (
+    '"description": "Gate calculado pelo núcleo, pela mesma função que define o código de saída '
+    '(N-01).",'
+)
+GATE_DESC_NEW = (
+    '"description": "Gate calculado pelo núcleo, pela mesma função que define o código de saída '
+    "(N-01).\\n\\n``aprovado`` é aprovação integral. ``aprovado_com_excecoes`` (código 0, só no "
+    "perfil padrão)\\né aprovação com exceções humanas autorizadas: nunca equivale a ``aprovado`` "
+    '(D-HO-07).",'
+)
+
+
 def test_indicators_v1_inalterado() -> None:
-    raw = (DOCS / "indicators.v1.schema.json").read_bytes()
+    """Fora a mudança autorizada do Human Override, o schema é byte a byte o da 0.1.3."""
+    text = (DOCS / "indicators.v1.schema.json").read_text("utf-8")
+    assert GATE_DESC_NEW in text
+    assert '            "aprovado_com_excecoes",\n' in text
+    old = text.replace(GATE_DESC_NEW, GATE_DESC_OLD).replace(
+        '            "aprovado_com_excecoes",\n', ""
+    )
+    raw = old.encode("utf-8")
     assert hashlib.sha256(raw).hexdigest() == INDICATORS_V1_SHA256
     assert json.loads(raw)["title"]  # ainda é o documento publicado, legível
     assert "IndicatorsDocument" in IndicatorsDocument.__name__

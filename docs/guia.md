@@ -301,6 +301,17 @@ Não há meta mínima de score. Um score alto não prova ausência de defeitos, 
 - A classificação de cada critério (automático ou manual) é proposta pelo SDQE e aprovada com `sdqe aprovar`, presa ao hash do critério.
 - Esclarecimentos de Critical são perguntas para a pessoa responsável pela spec. O SDQE nunca altera a spec nem os resultados esperados dos testes oficiais.
 - No Golden Dataset, a aprovação de um caso guarda a versão aprovada; um caso alterado volta a pendente.
+- **Human Override (contestar um Critical):** `sdqe decidir QS-… --versao <v> --obrigacao OB-…=liberado --por "Nome" --justificativa "…"`.
+  A justificativa é obrigatória para liberar. Num terminal, o comando pede o ID da pergunta como
+  confirmação; fora de um terminal, a decisão fica "não confirmada" e não muda nada até
+  `sdqe decidir --confirmar DH-…` num terminal. **Limitação:** isso registra o canal do ato e não
+  autentica a pessoa; um agente ou script pode operar um pseudoterminal, e `--por` é texto
+  declarado. Agentes não devem rodar `decidir` nem `--confirmar` (Constituição, Art. V).
+  A liberação é uma exceção: a severidade original continua, o critério não conta como cobertura
+  e o gate sai "aprovado com exceções" (código 0) no perfil padrão e "reprovado" com
+  `--exigir-oficial`. `sdqe excecoes` lista o histórico (ativa, não confirmada, expirada,
+  revogada, substituída). Qualquer mudança na spec (fora espaços em branco), nas fontes, na
+  configuração ou no modelo faz a exceção expirar. Spec e decisões em `docs/human-override/`.
 
 ## Integração com SDD
 

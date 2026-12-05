@@ -1123,6 +1123,7 @@ def _aggregate(
         obligations=[o.id for o in obs],
         unresolved=unresolved,
         reasons=reasons,
+        override_obligations=sorted(o.id for o in obs if o.override is not None),
     )
 
 

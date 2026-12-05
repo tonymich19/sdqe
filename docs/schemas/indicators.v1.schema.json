@@ -918,7 +918,7 @@
     },
     "QualityGate": {
       "additionalProperties": false,
-      "description": "Gate calculado pelo núcleo, pela mesma função que define o código de saída (N-01).",
+      "description": "Gate calculado pelo núcleo, pela mesma função que define o código de saída (N-01).\n\n``aprovado`` é aprovação integral. ``aprovado_com_excecoes`` (código 0, só no perfil padrão)\né aprovação com exceções humanas autorizadas: nunca equivale a ``aprovado`` (D-HO-07).",
       "properties": {
         "code": {
           "enum": [
@@ -932,6 +932,7 @@
         "status": {
           "enum": [
             "aprovado",
+            "aprovado_com_excecoes",
             "reprovado",
             "incompleto"
           ],

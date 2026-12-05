@@ -41,6 +41,17 @@ describe("Quality Gate (RF-004)", () => {
     expect(texto("#gate")).toContain("Aprovado");
     expect(texto("#gate")).toContain("nenhum motivo");
   });
+  it("Human Override CA-037/CA-045: aprovado com exceções é estado próprio, nunca 'Aprovado'", () => {
+    montar(VALIDAS["gate-aprovado-com-excecoes"]!());
+    const g = $("#gate")!;
+    expect(g.dataset.estado).toBe("aprovado_com_excecoes");
+    expect(texto("#gate .sdqe-gate-status")).toBe("Aprovado com exceções");
+    expect(g.className).toContain("callout-info");
+    expect(g.className).not.toContain("callout-success");
+    expect(g.querySelector(".bi-shield-fill-exclamation")).not.toBeNull();
+    expect(g.querySelector(".bi-shield-check")).toBeNull();
+    expect(texto("#gate")).toContain("excecao_humana em analysis.json: CA-001");
+  });
   it("CA-025: gate nulo mostra N/A e o motivo", () => {
     montar(VALIDAS["gate-nulo"]!());
     const g = $("#gate")!;

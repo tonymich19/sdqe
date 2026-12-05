@@ -1269,7 +1269,7 @@ def analyze(
         questions=questions,
         cause_groups=causes,
         semantic_summary=summary,
-        schema_version="1.2",
+        schema_version="1.3",
         obligations=decisions.obligations,
         criterion_decisions=decisions.criteria,
         partially_released_criteria=decisions.partially_released,

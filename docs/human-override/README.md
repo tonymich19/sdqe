@@ -1,7 +1,8 @@
 # Human Override (P0/P1 do roadmap) — spec e decisões de desenho
 
-**Status:** D-HO-01 a D-HO-09 aprovadas pelo Tony em 05/12/2026 20:44 UTC (HO-001), com a
-implementação condicionada à conclusão satisfatória da revisão da spec v2 pelo SDQE (Constituição, Artigo XI: decisões arquiteturais
+**Status:** D-HO-01 a D-HO-09 aprovadas pelo Tony em 05/12/2026 20:44 UTC (HO-001). A revisão
+da spec v2 pelo SDQE foi satisfatória e a implementação foi feita com TDD (ver `EVIDENCIAS.md`).
+Aguarda a revisão do Tony; sem merge (Constituição, Artigo XI: decisões arquiteturais
 relevantes são documentadas; nenhum agente simula aprovação humana).
 
 **Base:** `main` em `791af5f` (Constituição 1.0.0 aprovada, CONST-001; C-1 decidida, CONST-002).

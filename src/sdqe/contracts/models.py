@@ -8,7 +8,7 @@ dos campos e a versão ``1.0`` são escolhas de implementação.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Literal
 
@@ -23,7 +23,7 @@ SCHEMA_VERSION_1_1 = "1.1"
 SchemaVersion = Literal["1.0", "1.1"]
 # 1.2 (0.2.0, DEC-06): só o analysis.json, que ganha o bloco opcional ``intake``. Os demais
 # artefatos seguem em 1.0/1.1 e continuam recusando versões desconhecidas (N-09).
-AnalysisSchemaVersion = Literal["1.0", "1.1", "1.2"]
+AnalysisSchemaVersion = Literal["1.0", "1.1", "1.2", "1.3"]
 DataOrigin = Literal["real", "simulado", "nao_declarada"]
 
 
@@ -227,6 +227,32 @@ class ObligationEvidence(_Strict):
     line: int | None = Field(default=None, ge=1)
 
 
+HumanOrigin = Literal["terminal_interativo", "nao_interativo"]
+
+
+class ObligationOverride(_Strict):
+    """Exceção humana (Human Override, D-HO-05): a pessoa liberou o que a análise não liberou.
+
+    É exceção autorizada, nunca comprovação de qualidade (Constituição, Art. V): a severidade e
+    os alertas continuam os da análise automática (CONST-002). ``origin`` descreve o canal em que
+    o ato foi registrado; não autentica quem o praticou (D-HO-03).
+    """
+
+    decision_id: str
+    by: str = Field(description="Quem decidiu, como declarado em --por (texto não autenticado)")
+    on: date
+    justification: str
+    origin: HumanOrigin = Field(
+        description="Canal do registro (terminal com confirmação digitada ou não); não prova "
+        "que uma pessoa agiu"
+    )
+    confirmed_by: str | None = Field(
+        default=None, description="ID da linha de confirmação, quando confirmada depois"
+    )
+    original_decision: ObligationDecision
+    original_severity: Severity | None = None
+
+
 class Obligation(_Strict):
     """Comportamento verificável de um critério (REQ-06). A decisão é sempre do Python."""
 
@@ -270,6 +296,10 @@ class Obligation(_Strict):
     reused_from: str | None = Field(
         default=None, description="ID da decisão humana reaproveitada (REQ-16)"
     )
+    override: ObligationOverride | None = Field(
+        default=None,
+        description="Human Override: liberada por pessoa quando a análise não liberou (exceção)",
+    )
 
 
 class SemanticProblem(_Strict):
@@ -295,6 +325,9 @@ class CriterionDecision(_Strict):
     not_applicable_reason: str | None = None
     reasons: list[str] = []
     decision_origin: Literal["nova", "reaproveitada"] = "nova"
+    override_obligations: list[str] = Field(
+        default=[], description="Human Override: obrigações liberadas por exceção humana"
+    )
 
 
 class QuestionSource(_Strict):
@@ -436,6 +469,16 @@ class AnalysisReport(Envelope):
     semantic_summary: SemanticSummary | None = None
     reviews: list[ReviewRecord] = []
     reuse_context: ReuseContext | None = None
+    unconfirmed_decisions: list[str] = Field(
+        default=[],
+        description="Human Override: decisões gravadas fora de terminal e ainda não confirmadas "
+        "(não mudam nada)",
+    )
+    expired_decisions: list[str] = Field(
+        default=[],
+        description="Human Override: decisões confirmadas que deixaram de valer porque a chave "
+        "do critério ou a versão da pergunta mudou",
+    )
     findings: list[Finding] = Field(
         default=[],
         description="0.2.0: lista canônica de achados (alertas e problemas, com severidade e "
@@ -740,6 +783,11 @@ class CriterionCoverage(_Strict):
     maturity: Literal["experimental", "qualificada", "aprovada_humano", "oficial"] | None = Field(
         default=None, description="0.2.0: maturidade da evidência, separada da extensão"
     )
+    exception: bool = Field(
+        default=False,
+        description="Human Override: critério com obrigação liberada por exceção humana. Continua "
+        "elegível e nunca conta como coberto, mesmo com todos os testes passando (D-HO-06)",
+    )
 
 
 class ScenarioCoverage(_Strict):
@@ -770,6 +818,10 @@ class ObligationCoverage(_Strict):
     ]
     property: Literal["atomica"] | None = Field(
         default=None, description="Propriedade que um teste aprovado não prova sozinho"
+    )
+    exception: bool = Field(
+        default=False,
+        description="Human Override: obrigação liberada por exceção; não conta como verificada",
     )
     scenarios: list[ScenarioCoverage] = []
 
@@ -821,6 +873,11 @@ class CoverageReport(Envelope):
     )
     obligation_totals: dict[str, int] = {}
     not_applicable: list[str] = []
+    exception_criteria: list[str] = Field(
+        default=[],
+        description="Human Override: critérios com exceção humana (fora do numerador da "
+        "cobertura, no denominador)",
+    )
 
 
 class ChangeKind(StrEnum):
@@ -1059,11 +1116,18 @@ class GateReason(_Strict):
     items: list[str] = Field(description="critérios, requisitos, regras, testes ou etapas")
 
 
+GateStatus = Literal["aprovado", "aprovado_com_excecoes", "reprovado", "incompleto"]
+
+
 class QualityGate(_Strict):
-    """Gate calculado pelo núcleo, pela mesma função que define o código de saída (N-01)."""
+    """Gate calculado pelo núcleo, pela mesma função que define o código de saída (N-01).
+
+    ``aprovado`` é aprovação integral. ``aprovado_com_excecoes`` (código 0, só no perfil padrão)
+    é aprovação com exceções humanas autorizadas: nunca equivale a ``aprovado`` (D-HO-07).
+    """
 
     code: Literal[0, 1, 2]
-    status: Literal["aprovado", "reprovado", "incompleto"]
+    status: GateStatus
     profile: Literal["padrao", "oficial"]
     reasons: list[GateReason]
 

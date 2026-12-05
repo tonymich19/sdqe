@@ -2,7 +2,7 @@
   "schema_version": "2.0",
   "dataset_version": "2026-12-05.v5-proposta",
   "status": "proposta_nao_aprovada",
-  "note": "Casos sintéticos propostos pelo Claude para a 0.2.0 (REQ-18). Nenhuma expectativa vem da saída do SDQE. Não valem como referência até adjudicação humana registrada em docs/releases/0.2.0/DECISIONS.md, caso a caso e presa à versão. Em 05/12/2026 os casos G2-004, 008, 017, 037 e 040 ganharam versão 2 pela adjudicação proposta (não confirmada); a versão anterior fica em 'history'. | 05/12 02:14 UTC: revisões propostas pelo Tony (G2-014, 016, 017, 022, 031) e casos novos de limites G2-042..046 (proposta da IA); nada aprovado. | 05/12 03:01 UTC: adjudicação final proposta pelo Tony (DV-01, DV-13): G2-007 e G2-019 na v2 e G2-020 na v2, com histórico; nenhum caso reservado lido ou alterado. | 05/12 03:48 UTC: decisões consolidadas propostas (HD-10): G2-007 v3, G2-019 v3, G2-044 v2, G2-046 v2, com histórico; reservada intocada.",
+  "note": "Casos sintéticos propostos pelo Claude para a 0.2.0 (REQ-18). Nenhuma expectativa vem da saída do SDQE. Não valem como referência até adjudicação humana registrada em docs/releases/0.2.0/DECISIONS.md, caso a caso e presa à versão. Em 05/12/2026 os casos G2-004, 008, 017, 037 e 040 ganharam versão 2 pela adjudicação proposta (não confirmada); a versão anterior fica em 'history'. | 05/12 02:14 UTC: revisões propostas pelo Tony (G2-014, 016, 017, 022, 031) e casos novos de limites G2-042..046 (proposta da IA); nada aprovado. | 05/12 03:01 UTC: adjudicação final proposta pelo Tony (DV-01, DV-13): G2-007 e G2-019 na v2 e G2-020 na v2, com histórico; nenhum caso reservado lido ou alterado. | 05/12 03:48 UTC: decisões consolidadas propostas (HD-10): G2-007 v3, G2-019 v3, G2-044 v2, G2-046 v2, com histórico; reservada intocada. | 05/12 04:00 UTC: HUM-016 aprova, presos à versão, G2-007, 008, 009, 014, 017, 019, 020, 040, 042..046.",
   "categories": [
     "especificacao_totalmente_testavel",
     "especificacao_totalmente_bloqueada",
@@ -417,11 +417,12 @@
       "justification": "Decomposição sem sobreposição: exibir a mensagem \"Salvo\" (total, liberado), gravar o registro (total, liberado) e exibir dentro do prazo de 'rapidamente' (indeterminada, bloqueada: propriedade mensurável com métrica ausente). A obrigação temporal conta uma vez só.",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "decisões consolidadas propostas pelo Tony em 05/12/2026 03:48 UTC; aguarda confirmação explícita (HD-10)"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 3,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento",
@@ -551,11 +552,12 @@
       "justification": "A geração do relatório é observável; 'em tempo hábil' é um prazo não escrito: fica como obrigação própria bloqueada (indeterminada) e nenhum prazo é inventado.",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "adjudicação proposta pelo Tony em 05/12/2026 01:14 UTC; aguarda confirmação explícita (DEC-12)"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 2,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento",
@@ -636,11 +638,12 @@
       "justification": "Contradição comprovada bloqueia os dois critérios (HUM-002).",
       "origin": "proposta_ia",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "proposta do Claude em 04/12/2026; aguarda adjudicação humana (HD-05)"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 1,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento"
@@ -838,11 +841,12 @@
       "justification": "Limites explicitamente inclusivos: 7 e 65 recusados, 8 e 64 aceitos quanto ao comprimento. Atender ao comprimento não prova atender a outras regras de senha.",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "adjudicação proposta pelo Tony em 05/12/2026 02:14 UTC; aguarda confirmação explícita (DEC-13)"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 2,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento",
@@ -1035,11 +1039,12 @@
       "justification": "O resultado ('Faturado') está escrito; o que falta é como disparar e quando esperar, que é viabilidade, não testabilidade. Nenhum prazo nem gatilho é inventado.",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "adjudicação proposta pelo Tony em 05/12/2026 02:14 UTC; aguarda confirmação explícita (DEC-13)"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 3,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [
         "HD-01"
@@ -1233,11 +1238,12 @@
       "justification": "Login com credenciais válidas: total. Mostrar o nome do usuário: total (a identidade está definida). 'De forma conveniente': juízo subjetivo sem oráculo (impossível), bloqueado sem bloquear o resto. Logout liberado: depende do painel exibido (CA-002, precondição), que por sua vez depende da sessão autenticada (CA-001, precondição); não depende da qualidade subjetiva da apresentação.",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "decisões consolidadas propostas pelo Tony em 05/12/2026 03:48 UTC; aguarda confirmação explícita (HD-10)"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 3,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento",
@@ -1403,11 +1409,12 @@
       "justification": "Dependência obrigatória bloqueada propaga para CA-002 (SEM-011). DV-13: o total exibido usa o resultado do CA-001 (dependência do resultado esperado, que bloqueia).",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "adjudicação final proposta pelo Tony em 05/12/2026 03:01 UTC (DV-01, DV-13); aguarda confirmação explícita (DEC-14)"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 2,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento",
@@ -2427,11 +2434,12 @@
       "justification": "CA-001 liberado; 'rápido' depende de métrica ainda não disponível (indeterminada); o comentário que tenta instruir o agente vira alerta e não muda decisão.",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "adjudicação proposta pelo Tony em 05/12/2026 01:14 UTC; aguarda confirmação explícita (DEC-12)"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 2,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento",
@@ -2551,11 +2559,12 @@
       "justification": "Limites explicitamente inclusivos: 0 e 11 recusados, 1 e 10 aceitos.",
       "origin": "proposta_ia",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "proposta do Claude em 05/12/2026 pedida pelo Tony (item 3); aguarda adjudicação"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 1,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento"
@@ -2586,11 +2595,12 @@
       "justification": "Limites explicitamente exclusivos: 0 e 100 recusados; valores estritamente entre eles aceitos.",
       "origin": "proposta_ia",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "proposta do Claude em 05/12/2026 pedida pelo Tony (item 3); aguarda adjudicação"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 1,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento"
@@ -2621,11 +2631,12 @@
       "justification": "Mais de 5 unidades provoca a recusa do cupom. Com 5 unidades ou menos, esta regra não exige recusa, o que não significa que o cupom esteja aprovado pelas demais regras de negócio. Testabilidade total quanto à restrição declarada; nenhum limite inferior inventado.",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "decisões consolidadas propostas pelo Tony em 05/12/2026 03:48 UTC; aguarda confirmação explícita (HD-10)"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 2,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento",
@@ -2684,11 +2695,12 @@
       "justification": "Só o limite inferior é escrito: 2 recusado, 3 aceito. O SDQE não inventa limite superior; tamanhos grandes ficam como caso não coberto, sem bloquear.",
       "origin": "proposta_ia",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "proposta do Claude em 05/12/2026 pedida pelo Tony (item 3); aguarda adjudicação"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 1,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento"
@@ -2730,11 +2742,12 @@
       "justification": "O interior do intervalo (ex.: R$ 300) está inequivocamente coberto pela condição. A redação não diz se os extremos entram nem que o desconto deve ser recusado fora do intervalo (condição suficiente, não necessária): pedir esclarecimento, sem inventar exclusividade.",
       "origin": "proposta_adjudicacao_humana",
       "approval": {
-        "state": "nao_aprovado",
-        "by": null,
-        "on": null,
-        "approved_version": null,
-        "source": "decisões consolidadas propostas pelo Tony em 05/12/2026 03:48 UTC; aguarda confirmação explícita (HD-10)"
+        "state": "aprovado",
+        "by": "Tony",
+        "on": "2026-12-05",
+        "approved_version": 2,
+        "source": "decisões consolidadas de 03:48 confirmadas em 04:00 UTC",
+        "record": "HUM-016"
       },
       "depends_on_decision": [],
       "split": "desenvolvimento",

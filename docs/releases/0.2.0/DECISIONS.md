@@ -66,6 +66,11 @@ Registro: mesmo cartão, 04/12/2026 22:52 UTC. O Tony adjudica o Golden v2; corp
 ### HUM-015 — HD-06 aprovada: backlog fora da 0.2.0
 Registro: mesmo cartão, 04/12/2026 22:52 UTC. OBS-R4-02, OBS-R4-03, OBS-R4-07, OBS-M1-03/04 fora da 0.2.0; V1, V2, V8, V11 continuam pendências externas.
 
+
+### HUM-016 — HD-10 confirmada e rodada 4 autorizada (05/12/2026 04:00 UTC)
+Registro: mensagem do Tony em 05/12/2026 04:00 UTC na thread do SDQE 0.2.0: "Confirmo as decisões técnicas consolidadas na HD-10, incluindo as ressalvas, correções semânticas e alterações de expectativas explicitamente discutidas. Registre esta mensagem como minha autorização humana para essas decisões." e "Autorizo excepcionalmente a rodada 4, restrita às mudanças MUD-01 a MUD-06."
+Vale o conteúdo da seção "Decisões consolidadas propostas (05/12/2026 03:48 UTC)" (DV-01..DV-17, D-19..D-21). Expectativas aprovadas, presas à versão atual: os casos citados por nome na mensagem de 03:48 (G2-007 v3, G2-008 v2, G2-009 v1, G2-014 v2, G2-017 v3, G2-019 v3, G2-020 v2, G2-040 v2, G2-042 v1, G2-043 v1, G2-044 v2, G2-045 v1, G2-046 v2). Os demais casos de desenvolvimento seguem sem aprovação caso a caso (HD-07, HD-08 e HD-09 ficam cobertas só no que a HD-10 repete). Os 13 reservados **não** estão aprovados e ficam intactos até a revisão do Tony. Sem quinta rodada automática; sem merge nem publicação sem ordem dele.
+
 ---
 
 ## Decisões humanas pedidas ao Tony em 04/12/2026 (todas aprovadas em 22:52 UTC: HUM-010..015)
@@ -473,7 +478,7 @@ nenhum caso aprovado. Junto com HD-07..HD-09, fica pendente como HD-10.
 | DV-15, DV-16, DV-17, D-19, D-21 | confirmar | já implementados (REQ-23, REQ-24, REQ-27) |
 | D-20 | rodada 3 como terceira e última | já executada (DEC-14) |
 
-### HD-10 — Confirmar as decisões consolidadas de 03:48 (pendente)
+### HD-10 — Confirmar as decisões consolidadas de 03:48 (aprovada: HUM-016, 05/12 04:00 UTC)
 
 Até a confirmação explícita: nenhum registro HUM, nenhum caso aprovado. As mudanças MUD-01..06
 **não foram implementadas**: a rodada 3 foi a última autorizada e a mensagem pede não iniciar

@@ -147,6 +147,12 @@
           "default": null,
           "description": "0.2.0: maturidade da evidência, separada da extensão",
           "title": "Maturity"
+        },
+        "exception": {
+          "default": false,
+          "description": "Human Override: critério com obrigação liberada por exceção humana. Continua elegível e nunca conta como coberto, mesmo com todos os testes passando (D-HO-06)",
+          "title": "Exception",
+          "type": "boolean"
         }
       },
       "required": [
@@ -364,6 +370,12 @@
           "description": "Propriedade que um teste aprovado não prova sozinho",
           "title": "Property"
         },
+        "exception": {
+          "default": false,
+          "description": "Human Override: obrigação liberada por exceção; não conta como verificada",
+          "title": "Exception",
+          "type": "boolean"
+        },
         "scenarios": {
           "default": [],
           "items": {
@@ -526,7 +538,8 @@
       "enum": [
         "1.0",
         "1.1",
-        "1.2"
+        "1.2",
+        "1.3"
       ],
       "title": "Schema Version",
       "type": "string"
@@ -684,6 +697,15 @@
         "type": "string"
       },
       "title": "Not Applicable",
+      "type": "array"
+    },
+    "exception_criteria": {
+      "default": [],
+      "description": "Human Override: critérios com exceção humana (fora do numerador da cobertura, no denominador)",
+      "items": {
+        "type": "string"
+      },
+      "title": "Exception Criteria",
       "type": "array"
     }
   },

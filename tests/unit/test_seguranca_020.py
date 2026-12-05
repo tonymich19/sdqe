@@ -252,6 +252,8 @@ def test_segredos_fora_dos_artefatos_novos(app_python: Path, fake_llm, capsys) -
                 "Pessoa Fictícia",
                 "--nota",
                 f"senha={SECRET_NOTE}",
+                "--justificativa",
+                f"senha={SECRET_NOTE}",
             ]
         )
         == 0

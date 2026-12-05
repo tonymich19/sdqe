@@ -152,19 +152,32 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     ind.add_argument("--saida", type=Path, help="arquivo de saída (padrão: .sdqe/indicadores/)")
     ind.add_argument("--verificar", type=Path, help="verifica um documento já gravado")
     dc = sub.add_parser(
-        "decidir", help="responde a uma pergunta da análise (decisão humana reaproveitável)"
+        "decidir",
+        help="responde a uma pergunta da análise (decisão humana reaproveitável)",
+        description=DECIDIR_DESCRIPTION,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    dc.add_argument("pergunta", help="ID da pergunta, ex.: QS-1a2b3c4d")
-    dc.add_argument("--versao", required=True, help="versão da pergunta que você leu")
+    dc.add_argument("pergunta", nargs="?", help="ID da pergunta, ex.: QS-1a2b3c4d")
+    dc.add_argument("--versao", help="versão da pergunta que você leu")
     dc.add_argument(
         "--obrigacao",
         action="append",
-        required=True,
         metavar="OB=liberado|bloqueado",
         help="decisão para uma obrigação da pergunta (repita para várias)",
     )
-    dc.add_argument("--por", required=True, help="pessoa que decide")
-    dc.add_argument("--nota", help="motivo ou referência da decisão")
+    dc.add_argument("--por", help="pessoa que decide (texto declarado, não autenticado)")
+    dc.add_argument("--nota", help="referência da decisão (opcional)")
+    dc.add_argument("--justificativa", help="obrigatória para liberar: por que a exceção é aceita")
+    dc.add_argument(
+        "--confirmar",
+        metavar="DH-…",
+        help="confirma, num terminal, uma decisão gravada como não confirmada",
+    )
+    sub.add_parser(
+        "excecoes",
+        help="lista as decisões humanas que liberam obrigações e o estado de cada uma",
+        description=EXCECOES_DESCRIPTION,
+    )
     n = sub.add_parser("iniciar", help=f"cria um {CONFIG_NAME} de exemplo")
     n.add_argument("--integracao", choices=sorted(REGISTRY), required=True)
     return p
@@ -217,17 +230,56 @@ def _approve(root: Path, args: argparse.Namespace) -> int:
     return 0
 
 
+DECIDIR_DESCRIPTION = """Registra a decisão de uma pessoa sobre obrigações de uma pergunta.
+
+Liberar uma obrigação que a análise bloqueou é uma exceção (Human Override): exige
+--justificativa, nunca conta como cobertura e não muda a severidade original.
+
+Num terminal, o comando pede que você digite o ID da pergunta para confirmar; a decisão
+fica com origem "terminal_interativo". Fora de um terminal, ela é gravada como
+"não confirmada" e não muda nada até 'sdqe decidir --confirmar DH-…' num terminal.
+
+Limitação: esse registro identifica um ato feito em terminal e não autentica quem
+digitou. Um agente ou script pode operar um pseudoterminal; --por é texto declarado.
+O registro não é garantia de que uma pessoa agiu."""
+
+MISMATCH = "Confirmação não confere com o ID da pergunta; nada foi gravado."
+EXCECOES_DESCRIPTION = (
+    "Uma linha por decisão que libera obrigações, na ordem do arquivo, com o estado: ativa, "
+    "nao_confirmada, expirada ou revogada. A origem descreve o canal do registro e não "
+    "autentica quem decidiu."
+)
+
+
+def _terminal_interativo() -> bool:
+    """Entrada e saída padrão são um terminal. Nenhuma opção ou variável de ambiente muda isto
+    (CA-011); um pseudoterminal também passa (limitação declarada, D-HO-03)."""
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def _confirma_digitando(question_id: str) -> bool:
+    try:
+        typed = input(f"Para confirmar, digite o ID da pergunta ({question_id}): ")
+    except EOFError:
+        return False
+    return typed.strip() == question_id
+
+
 def _latest_analysis(project: Project) -> AnalysisReport:
     runs = project.state_dir / "runs"
-    for d in sorted(runs.iterdir(), reverse=True) if runs.is_dir() else []:
-        path = d / "analysis.json"
-        if path.is_file():
-            return AnalysisReport.model_validate_json(path.read_text(encoding="utf-8"))
-    raise ConfigError("nenhuma análise registrada; rode 'sdqe analisar' antes")
+    found = [d / "analysis.json" for d in runs.iterdir()] if runs.is_dir() else []
+    found = [p for p in found if p.is_file()]
+    if not found:
+        raise ConfigError("nenhuma análise registrada; rode 'sdqe analisar' antes")
+    # Duas execuções no mesmo segundo têm o mesmo prefixo de data no ID: desempata pela hora
+    # de gravação do arquivo.
+    path = max(found, key=lambda p: (p.parent.name[:16], p.stat().st_mtime_ns))
+    return AnalysisReport.model_validate_json(path.read_text(encoding="utf-8"))
 
 
 def _decide(root: Path, args: argparse.Namespace) -> int:
-    """REQ-12.4 / REQ-16: resposta de pessoa, presa à versão da pergunta e à chave completa."""
+    """REQ-12.4 / REQ-16 e Human Override (RF-001, RF-002): resposta de pessoa, presa à versão
+    da pergunta e à chave completa, com justificativa e origem registradas."""
     project = Project.load(root)
     analysis = _latest_analysis(project)
     if analysis.reuse_context is None:
@@ -235,33 +287,125 @@ def _decide(root: Path, args: argparse.Namespace) -> int:
     doc = read_spec(project).document
     if doc.sha256 != analysis.spec_sha256:
         raise ConfigError("a spec mudou desde a última análise; rode 'sdqe analisar' antes")
+    rc = analysis.reuse_context
+    key_ctx = reuso.KeyContext(rc.config_sha256, rc.prompt_version, rc.model, rc.sources_sha256)
+    log = project.state_dir / reuso.LOG_NAME
+    today = datetime.now(UTC).date()
+    if args.confirmar:
+        return _confirm(log, doc, analysis, key_ctx, args.confirmar, today)
+    missing = [
+        flag
+        for flag, value in (
+            ("PERGUNTA", args.pergunta),
+            ("--versao", args.versao),
+            ("--obrigacao", args.obrigacao),
+            ("--por", args.por),
+        )
+        if not value
+    ]
+    if missing:
+        raise ConfigError(f"faltam: {', '.join(missing)}")
     chosen: dict[str, Literal["liberado", "bloqueado"]] = {}
     for item in args.obrigacao:
         ob, _, value = item.partition("=")
         if value not in {"liberado", "bloqueado"}:
             raise ConfigError(f"use OB=liberado ou OB=bloqueado (recebido: {item})")
         chosen[ob.strip()] = value
-    rc = analysis.reuse_context
+    if "liberado" in chosen.values() and not (args.justificativa or "").strip():
+        raise ConfigError("toda liberação exige --justificativa (texto com algo além de espaços)")
+    q = next((q for q in analysis.questions if q.id == args.pergunta), None)
+    if q is None:
+        raise ConfigError(f"pergunta {args.pergunta} não existe na última análise")
+    if q.version != args.versao:
+        raise ConfigError(
+            f"a versão da pergunta {q.id} mudou ({args.versao} -> {q.version}); "
+            "leia a pergunta atual antes de responder"
+        )
+    origin: Literal["terminal_interativo", "nao_interativo"] = "nao_interativo"
+    if _terminal_interativo():
+        if not _confirma_digitando(q.id):
+            print(MISMATCH, file=sys.stderr)
+            return 2
+        origin = "terminal_interativo"
     try:
         dec = reuso.record_answer(
-            project.state_dir / reuso.LOG_NAME,
+            log,
             doc,
             analysis,
-            reuso.KeyContext(rc.config_sha256, rc.prompt_version, rc.model, rc.sources_sha256),
+            key_ctx,
             question_id=args.pergunta,
             question_version=args.versao,
             obligations=chosen,
             by=args.por,
-            on=datetime.now(UTC).date(),
+            on=today,
             note=args.nota,
+            justification=args.justificativa,
+            origin=origin,
+        )
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
+    if dec.status == "confirmada":
+        print(
+            f"{dec.id}: decisão de {dec.by} para {dec.criterion_id} registrada em terminal "
+            f"(pergunta {dec.question_id} v{dec.question_version}). Vale enquanto a chave do "
+            "critério não mudar. O registro não autentica quem decidiu."
+        )
+    else:
+        print(
+            f"{dec.id}: decisão gravada como não confirmada (origem: nao_interativo). Ela não "
+            f"muda nada até alguém rodar 'sdqe decidir --confirmar {dec.id}' num terminal."
+        )
+    return 0
+
+
+def _confirm(
+    log: Path,
+    doc: object,
+    analysis: AnalysisReport,
+    key_ctx: reuso.KeyContext,
+    decision_id: str,
+    today: object,
+) -> int:
+    """CA-010, CA-031, CA-046: só num terminal, digitando o ID da pergunta da decisão."""
+    target = next((d for d in reuso.load(log) if d.id == decision_id), None)
+    if target is None:
+        raise ConfigError(f"decisão {decision_id} não existe em {reuso.LOG_NAME}")
+    if not _terminal_interativo():
+        print("--confirmar só funciona num terminal interativo; nada foi gravado.", file=sys.stderr)
+        return 2
+    if not _confirma_digitando(target.question_id):
+        print(MISMATCH, file=sys.stderr)
+        return 2
+    try:
+        conf, _ = reuso.record_confirmation(
+            log,
+            doc,  # type: ignore[arg-type]
+            analysis,
+            key_ctx,
+            decision_id=decision_id,
+            on=today,  # type: ignore[arg-type]
         )
     except ValueError as exc:
         raise ConfigError(str(exc)) from exc
     print(
-        f"{dec.id}: decisão de {dec.by} para {dec.criterion_id} registrada "
-        f"(pergunta {dec.question_id} v{dec.question_version}). Vale enquanto a chave do "
-        "critério não mudar."
+        f"{conf.id}: decisão {decision_id} confirmada em terminal. Ela passa a valer na próxima "
+        "análise. O registro não autentica quem confirmou."
     )
+    return 0
+
+
+def _exceptions(root: Path) -> int:
+    """RF-006: histórico das exceções humanas, com o estado de cada uma."""
+    project = Project.load(root)
+    analysis = _latest_analysis(project)
+    entries = reuso.load_entries(project.state_dir / reuso.LOG_NAME)
+    rows = reuso.exception_history(entries, analysis)
+    if not rows:
+        print("Nenhuma decisão humana libera obrigações.")
+        return 0
+    for r in rows:
+        print(r.line())
+    print("A origem descreve o canal do registro; não autentica quem decidiu.")
     return 0
 
 
@@ -497,6 +641,8 @@ def main(argv: list[str] | None = None) -> int:
             return _approve(root, args)
         if args.cmd == "decidir":
             return _decide(root, args)
+        if args.cmd == "excecoes":
+            return _exceptions(root)
         if args.cmd == "aprovar-testes":
             return _approve_tests(root, args.arquivos, args.por)
         if args.cmd == "aprovar-suite":

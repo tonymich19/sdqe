@@ -28,7 +28,7 @@ from sdqe.intake.normalizacao import normalize, parse_by_type
 from sdqe.project import Project
 from sdqe.spec.parser import ParseResult
 
-SCHEMA_VERSION = "1.2"
+SCHEMA_VERSION = "1.3"
 
 
 def parse_spec_text(project: Project, text: str, path: str | None = None) -> ParseResult:

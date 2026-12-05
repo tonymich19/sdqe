@@ -163,7 +163,16 @@ def _question(doc: SpecDocument, g: _Group) -> ClarificationQuestion:
     excerpt = first.text if first else g.key
     return ClarificationQuestion(
         id=f"QS-{_h(g.key)}",
-        version=_h(missing, why, decision, criteria, obligations, excerpt, n=12),
+        # Espaços em branco não mudam a pergunta (Human Override, CA-043).
+        version=_h(
+            " ".join(missing.split()),
+            " ".join(why.split()),
+            " ".join(decision.split()),
+            criteria,
+            obligations,
+            " ".join(excerpt.split()),
+            n=12,
+        ),
         group_key=g.key,
         missing=missing,
         why=why,

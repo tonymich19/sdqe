@@ -367,6 +367,15 @@
           ],
           "title": "Decision Origin",
           "type": "string"
+        },
+        "override_obligations": {
+          "default": [],
+          "description": "Human Override: obrigações liberadas por exceção humana",
+          "items": {
+            "type": "string"
+          },
+          "title": "Override Obligations",
+          "type": "array"
         }
       },
       "required": [
@@ -917,6 +926,18 @@
           "default": null,
           "description": "ID da decisão humana reaproveitada (REQ-16)",
           "title": "Reused From"
+        },
+        "override": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObligationOverride"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Human Override: liberada por pessoa quando a análise não liberou (exceção)"
         }
       },
       "required": [
@@ -1025,6 +1046,83 @@
         "values"
       ],
       "title": "ObligationExample",
+      "type": "object"
+    },
+    "ObligationOverride": {
+      "additionalProperties": false,
+      "description": "Exceção humana (Human Override, D-HO-05): a pessoa liberou o que a análise não liberou.\n\nÉ exceção autorizada, nunca comprovação de qualidade (Constituição, Art. V): a severidade e\nos alertas continuam os da análise automática (CONST-002). ``origin`` descreve o canal em que\no ato foi registrado; não autentica quem o praticou (D-HO-03).",
+      "properties": {
+        "decision_id": {
+          "title": "Decision Id",
+          "type": "string"
+        },
+        "by": {
+          "description": "Quem decidiu, como declarado em --por (texto não autenticado)",
+          "title": "By",
+          "type": "string"
+        },
+        "on": {
+          "format": "date",
+          "title": "On",
+          "type": "string"
+        },
+        "justification": {
+          "title": "Justification",
+          "type": "string"
+        },
+        "origin": {
+          "description": "Canal do registro (terminal com confirmação digitada ou não); não prova que uma pessoa agiu",
+          "enum": [
+            "terminal_interativo",
+            "nao_interativo"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "confirmed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ID da linha de confirmação, quando confirmada depois",
+          "title": "Confirmed By"
+        },
+        "original_decision": {
+          "enum": [
+            "liberado",
+            "bloqueado",
+            "pendente_revisao",
+            "nao_aplicavel"
+          ],
+          "title": "Original Decision",
+          "type": "string"
+        },
+        "original_severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "decision_id",
+        "by",
+        "on",
+        "justification",
+        "origin",
+        "original_decision"
+      ],
+      "title": "ObligationOverride",
       "type": "object"
     },
     "OperationalNeed": {
@@ -1607,7 +1705,8 @@
       "enum": [
         "1.0",
         "1.1",
-        "1.2"
+        "1.2",
+        "1.3"
       ],
       "title": "Schema Version",
       "type": "string"
@@ -1837,6 +1936,24 @@
         }
       ],
       "default": null
+    },
+    "unconfirmed_decisions": {
+      "default": [],
+      "description": "Human Override: decisões gravadas fora de terminal e ainda não confirmadas (não mudam nada)",
+      "items": {
+        "type": "string"
+      },
+      "title": "Unconfirmed Decisions",
+      "type": "array"
+    },
+    "expired_decisions": {
+      "default": [],
+      "description": "Human Override: decisões confirmadas que deixaram de valer porque a chave do critério ou a versão da pergunta mudou",
+      "items": {
+        "type": "string"
+      },
+      "title": "Expired Decisions",
+      "type": "array"
     },
     "findings": {
       "default": [],

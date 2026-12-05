@@ -155,6 +155,10 @@ def coverage(  # noqa: PLR0915
         for c in analysis.criterion_decisions
         if c.decision == "nao_aplicavel"
     }
+    # Human Override (D-HO-06): exceção humana nunca conta como cobertura.
+    exc_crit = {c.criterion_id for c in analysis.criterion_decisions if c.override_obligations}
+    exc_obs = {o.id for o in analysis.obligations if o.override is not None}
+    exceptions: list[str] = []
     obs_by_crit: dict[str, list[Obligation]] = {}
     for o in analysis.obligations:
         obs_by_crit.setdefault(o.criterion_id, []).append(o)
@@ -281,6 +285,10 @@ def coverage(  # noqa: PLR0915
                 note = " | ".join(notes)
                 auto_total += 1
                 partial.append(c.id)
+            elif tests and c.id in exc_crit:
+                status = "coberto"
+                note = "liberado por exceção humana: não conta como cobertura (D-HO-06)"
+                auto_total += 1
             elif tests:
                 status, note = "coberto", None
                 auto_total += 1
@@ -314,9 +322,13 @@ def coverage(  # noqa: PLR0915
             origin = _best_origin(tests, origins, rank) if tests else None
             all_passed = bool(tests) and all(t.outcome is TestOutcome.PASSED for t in tests)
             ob_cov += [
-                _obligation_coverage(o, measured, tests, all_passed)
+                _obligation_coverage(o, measured, tests, all_passed).model_copy(
+                    update={"exception": o.id in exc_obs}
+                )
                 for o in obs_by_crit.get(c.id, [])
             ]
+            if c.id in exc_crit:
+                exceptions.append(c.id)
             items.append(
                 CriterionCoverage(
                     criterion_id=c.id,
@@ -331,6 +343,7 @@ def coverage(  # noqa: PLR0915
                     origin=origin,
                     extent=_extent(status, measured, mres),
                     maturity=_MATURITY.get(origin) if origin else None,
+                    exception=c.id in exc_crit,
                 )
             )
         reqs.append(RequirementCoverage(requirement_id=req.id, title=req.title, criteria=items))
@@ -344,6 +357,8 @@ def coverage(  # noqa: PLR0915
     summary += f"; {human} para avaliação humana"
     if n_blocked:
         summary += f"; {n_blocked} bloqueados por alerta Critical"
+    if exceptions:
+        summary += f"; {len(exceptions)} liberados por exceção humana (não contam como cobertura)"
     manual_summary = None
     if human:
         manual_summary = (
@@ -357,23 +372,28 @@ def coverage(  # noqa: PLR0915
     applicable = [o for o in ob_cov if o.status != "nao_aplicavel"]
     totals = {
         "aplicaveis": len(applicable),
-        "verificadas": sum(o.status == "verificada" for o in applicable),
+        "verificadas": sum(o.status == "verificada" and not o.exception for o in applicable),
         "bloqueadas": sum(o.status == "bloqueada" for o in applicable),
         "pendentes": sum(o.status == "pendente" for o in applicable),
     }
     unproven = sum(o.status == "propriedade_nao_validada" for o in applicable)
     if unproven:
         totals["propriedade_nao_validada"] = unproven
+    by_exception = sum(o.exception for o in applicable)
+    if by_exception:
+        totals["excecao_humana"] = by_exception
     totals["nao_testadas"] = (
         totals["aplicaveis"]
         - sum(totals[k] for k in ("verificadas", "bloqueadas", "pendentes"))
         - unproven
+        - sum(o.exception and o.status == "verificada" for o in applicable)
     )
     return CoverageReport(
-        schema_version="1.2",
+        schema_version="1.3",
         obligations=ob_cov,
         obligation_totals=totals if ob_cov else {},
         not_applicable=sorted(na_reason),
+        exception_criteria=sorted(exceptions),
         spec_sha256=doc.sha256,
         requirements=reqs,
         automatable_total=auto_total,

@@ -212,3 +212,17 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
 - `scripts/verificar.sh`: 1149 passaram, 2 pulados, 93,75%.
 - Rodada real dos casos de desenvolvimento enviada ao Windows do Tony (Remote Control).
 
+
+## 05/12/2026 — Rodada final real e rodada 2 de correção (M7c)
+
+- ~03:10 UTC: rodada real sobre a candidata 0c2a28b: 22 passaram, 6 falharam, 0 não executados
+  (`evidence/m7b/ia-real-rodada-final-2026-12-05.md`).
+- 02:14 UTC: Tony propõe a adjudicação dos 9 casos que passaram e pede a auditoria do avaliador
+  (HD-08, DV-12..18, DEC-13). Rodada 2 de 2 do §29:
+  - DEF-GOLDEN-001 parser (4c9af7e); achados canônicos (REQ-24); viabilidade operacional (REQ-23).
+  - Avaliador: matriz `RUNNER_AUDIT.md`, estados novos, campos comparados; mutation testing do
+    avaliador 12/12 (antes 5/12) (a9e423e).
+  - Regressões G2-006, 023, 033, 039 (4b83fcf); Golden v3 proposto (d5b50a8).
+  - `scripts/verificar.sh`: 1220 passaram, 2 pulados, 93,94% (`evidence/m7c/verificar-rodada2.txt`).
+  - Regras do motor 0.2.0-m7.2; congelamento em c3996f7 (`evidence/m7c/congeladas.txt`).
+- Rodada real dos 33 casos de desenvolvimento sobre c3996f7 pedida ao Windows do Tony.

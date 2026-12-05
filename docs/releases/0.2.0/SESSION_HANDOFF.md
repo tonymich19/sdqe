@@ -8,27 +8,22 @@
 4. Rodar os testes da etapa atual (hoje: `pytest tests/unit/test_obrigacoes.py tests/unit/test_dimensoes.py tests/unit/test_motor_testabilidade.py tests/unit/test_gate_obrigacoes.py tests/integration/test_ciclo_obrigacoes.py tests/unit/test_cobertura_obrigacoes.py tests/unit/test_compat_020.py`).
 5. Retomar a primeira atividade não concluída abaixo.
 
-## Onde parou (05/12/2026, ~02:30 UTC)
+## Onde parou (05/12/2026, ~04:00 UTC)
 
-- Branch `claude/project-thread-hogd83` (PR #7 rascunho, sem merge). Último commit: 92bf869.
-- Tony mandou em 05/12 01:14 UTC a adjudicação do Golden v2 como **proposta** e 7 causas raiz.
-  Registrado em DECISIONS.md (seção da adjudicação, HD-07 pendente, DV-01..DV-11, DEC-12),
-  SPECIFICATION REQ-22 (TAX-01..06), AC-200..215, matriz RC-01..07 e OBS-G2-NE-01..03.
-- Correções feitas e testadas (1149 testes, 93,75%): `semantica/motor.py` (0.2.0-m7.1),
-  `semantica/texto.py`, prompts da análise e da geração, `intake/normalizacao.parse_by_type`,
-  `intake/aplicacao.read_spec`, runner `golden_v2.py` (não funcional sem IA, resposta simulada
-  no contrato, `history`).
-- Rodada real dos 28 casos de desenvolvimento pedida ao Remote Control no Windows do Tony com
-  `scripts/golden_v2_detalhado.py` (saída em `C:\repository\sdqe-validacao-020\evidencias-ia-real\rodada-rc-0512`).
+- Branch `claude/project-thread-hogd83` (PR #7 rascunho, sem merge). Candidata congelada em
+  c3996f7 (`evidence/m7c/congeladas.txt`); a rodada 2 de 2 do §29 foi usada (DEC-13).
+- Adjudicações do Tony de 01:14 e 02:14 UTC registradas só como proposta (HD-07, HD-08);
+  divergências DV-01..DV-18 em DECISIONS.md. Nada aprovado; placar 0/0.
+- Rodada real dos 33 casos de desenvolvimento sobre c3996f7 pedida ao Windows do Tony (saída em
+  `C:\repository\sdqe-validacao-020\evidencias-ia-real\rodada-final2-0512`).
 
 ## Próxima ação concreta
 
-1. Transcrever a rodada real para `evidence/m7b/` e analisar sem mudar expectativas.
-2. Folha dos 9 casos que passaram na rodada de 00:45 (G2-006, 014, 016, 022, 023, 025, 031,
-   033, 039) com entrada, esperado, obtido e justificativa.
-3. Validação consolidada (BENCHMARK_PROTOCOL §8), congelamento em `evidence/m7b/congeladas.txt`.
-4. Pedido em lote ao Tony: HD-07 (adjudicação + DV-01..11 + aprovação das 13 reservadas).
-5. Só depois: reservada uma vez, benchmark, M8 com GO/NO-GO.
+1. Transcrever a rodada para `evidence/m7c/` sem mudar código nem expectativa (não há rodada 3).
+2. Pedir ao Tony, em lote: HD-07 + HD-08 (adjudicações, DV-01..18, Golden v3, casos G2-042..046)
+   e a aprovação das 13 expectativas reservadas (sem que o Claude as leia).
+3. Só depois: reservada uma vez, benchmark, M8 `FINAL_REPORT.md` com GO/NO-GO. Se os gates não
+   forem atingidos: NO-GO, sem ajustar expectativas.
 
 ## Cuidados
 

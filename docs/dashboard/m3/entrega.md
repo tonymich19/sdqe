@@ -147,8 +147,8 @@ indicador nem recusa o documento.
 | Cobertura do frontend (`src/`, sem `src/gerado/`) | **100% linhas, 100% funções, 92,44% ramos** (meta 90/90/85) |
 | Playwright no Chromium por `file://` (E2E, acessibilidade, offline, XSS, navegação, visual, `@compat`) | **62 passaram** |
 | Playwright com a rede do sistema desligada (`unshare -rn`, sem interface de rede) | **62 passaram** |
-| Firefox e WebKit, roteiro `@compat` offline (CI do GitHub) | ver seção 4.1 |
-| Regressão visual no CI, imagem fixada (job `visual`) | ver seção 4.1 |
+| Firefox e WebKit, roteiro `@compat` offline (CI do GitHub) | **8 passaram** (4 em cada) |
+| Regressão visual no CI, imagem fixada (job `visual`) | **2 passaram** (8 regiões, claro e escuro) |
 | `scripts/verificar.sh` do núcleo (ruff, mypy strict, pytest) | **926 passaram, 1 pulado, 1 xfail**; cobertura **93,53%** (mínimo 90%) |
 
 Documentos usados: o simulado do M2; as demos Python e TypeScript geradas agora por
@@ -176,7 +176,25 @@ violações no console.
 
 ### 4.1 CI do GitHub
 
-(preenchida com o resultado do CI do hardening)
+No commit `dcd1542`, os três jobs passaram (`verificar`, `painel` e `visual`):
+
+* `painel`: 154 testes Vitest com cobertura acima da meta; 60 testes Playwright no Chromium (a
+  suíte sem as comparações com as referências locais); roteiro `@compat` no Firefox 155.0 e no
+  WebKit 26.6 do Playwright 1.63.0, 4 testes em cada, todos aprovados.
+* `visual`: as 8 regiões (gate, atalhos, cards e situação, claro e escuro) batem com as
+  referências de `referencias-ci/`, com tolerância de 1% dos pixels.
+
+**Como as referências do CI foram feitas.** A primeira execução do job na imagem
+`mcr.microsoft.com/playwright:v1.63.0-noble` gravou as capturas. Como a rede deste ambiente não
+baixa artefatos do GitHub, o job também as imprime no log (tar + base64), e eu as tirei de lá.
+Elas têm o mesmo tamanho das referências locais e diferem delas em 2,9% a 4,7% dos pixels por
+região, só por renderização de fonte. Por isso ficam em pasta própria: uma referência só vale
+para o ambiente em que foi gravada.
+
+**WebKit e modo offline.** No WebKit do Playwright, o contexto offline faz `page.goto` em
+`file://` falhar com "internal error" (visto na primeira execução no CI). Lá o roteiro roda com
+toda URL http, https, ws e wss abortada por rota e registrada; o teste exige que a lista de
+requisições externas fique vazia. No Chromium e no Firefox vale o modo offline do navegador.
 
 ## 5. Funcionamento offline
 
@@ -245,7 +263,8 @@ Não corrigido: pede autorização específica.
 7. **Mensagens do Ajv** sem tradução específica aparecem como "palavra-chave: mensagem em inglês".
 8. **Navegadores:** a suíte inteira roda no Chromium. Firefox e WebKit rodam só o roteiro
    `@compat`, e só no CI (aqui o download é bloqueado). WebKit do Playwright não é o Safari do
-   macOS; Safari real e Edge não foram testados.
+   macOS; Safari real e Edge não foram testados. No WebKit, a rede é bloqueada por rota, não
+   pelo modo offline do navegador (ver 4.1).
 9. **Integridade referencial não é verificação criptográfica.** O painel não lê os artefatos e
    não confere hashes; a atualidade e os hashes vêm do que o núcleo registrou.
 10. **Revisão semântica:** o conferidor do motor recusa definições curtas com mensagem enganosa
@@ -272,4 +291,7 @@ Não corrigido: pede autorização específica.
 | `0ded314` | relatório de entrega |
 | `84aa494` | spec v5 (rodada 4) |
 | `5446295` | hardening: avisos de integridade, texto dos mutantes, spec v6, `@compat`, job visual, pendência do conferidor |
-| (último) | relatório do hardening e referências do CI |
+| `248c5f2` | referências novas do CI também no log do job |
+| `2e4a147` | WebKit com a rede bloqueada por rota |
+| `dcd1542` | referências da regressão visual do CI |
+| (último) | relatório final do hardening |

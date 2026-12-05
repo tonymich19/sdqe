@@ -135,11 +135,20 @@ o `diagnosticar --avisar` é só para o diagnóstico de isolamento.
 - v2 (45 critérios): definições do M1 trazidas para o RF-005, textos exatos das linhas do resumo,
   critérios para `pendente_revisao`, `--confirmar` recusado, ajuda "não autentica", mudança de
   configuração, resumo do `ciclo`, formato do `sdqe excecoes`, sequências fechadas no CA-027 e o
-  status `aprovado_com_excecoes`. Estrutural: 0 alertas; revisão com IA real da v2: pendente.
+  status `aprovado_com_excecoes`. Estrutural: 0 alertas. Com IA real (execução
+  `20261205T204133Z-c7661a`, commit `c6e8fcd`, 37 critérios, US$ 0,85): **0 Critical**, 9 Warning,
+  2 Info, nenhum critério bloqueado, nenhum esclarecimento pedido.
+- v3 (46 critérios): pedidos da HO-001 (CA-040..045) e correção dos 9 Warning e 2 Info da v2
+  (conteúdo da linha do CA-004, `--confirmar` com ID inexistente/confirmado/expirado (CA-046),
+  CA-014 com `blocked_criteria` e `obrigacao_retida`, configuração normalizada, regra da
+  Specification Quality citada, CA-024 nos três lugares, ordem e data do `sdqe excecoes`, o que
+  N conta, IA fixa no CA-027, contradição do CA-009, rótulo exato do painel).
+  Observação da v2: o motivo `critical_bloqueio` do gate também cobre critérios
+  `pendente_revisao` sem Critical (comportamento atual da `main`); fica como risco residual.
 
 ## Spec
 
-`requisitos.md` (RF-001 a RF-006, CA-001 a CA-045), no formato que o próprio SDQE analisa.
+`requisitos.md` (RF-001 a RF-006, CA-001 a CA-046), no formato que o próprio SDQE analisa.
 Revisões do SDQE em `revisao-sdqe/`.
 
 ## Registro de decisões humanas

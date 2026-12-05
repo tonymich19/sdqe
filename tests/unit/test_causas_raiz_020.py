@@ -66,7 +66,8 @@ def test_qualificador_vago_fora_do_trecho_fica_retido_e_o_resultado_segue() -> N
     d = decide(doc, decomp, [critical("CA-001", term="em tempo hábil")])
     gerado, prazo = d.obligations_of("CA-001")
     assert gerado.decision == "liberado"
-    assert gerado.testability == "parcial"
+    # MUD-04 (HUM-016): o qualificador retido não rebaixa a obrigação independente
+    assert gerado.testability == "total"
     assert "qualificador_retido" in gerado.reasons
     assert prazo.excerpt == "em tempo hábil"
     assert prazo.decision == "bloqueado"

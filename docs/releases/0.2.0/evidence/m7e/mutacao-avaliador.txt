@@ -1,0 +1,31 @@
+Base aprovada pelo avaliador atual: sim
+Base aprovada pelo avaliador 0b90477: sim
+| Mutação | Descrição | Avaliador atual | Campos que reprovaram | Avaliador em 0b90477 |
+| --- | --- | --- | --- | --- |
+| M01 | Remover um critério excluído | detectada | criterios_reconhecidos, obrigacoes:quantidade, obrigacao_inventada:[não aplicável: o envio do comprovante por SMS saiu do escop, trechos_conferidos, excluidos, motivo_exclusao:CA-003 | detectada |
+| M02 | Alterar a severidade de um conflito | detectada | finding:conflito_entre_fontes | detectada |
+| M03 | Trocar testabilidade total por parcial | detectada | obligation:debitar a conta de origem e creditar a de destino na mesma o | detectada |
+| M04 | Trocar bloqueado por liberado | detectada | obligation:A tela de transferência deve ser agradável | detectada |
+| M05 | Remover uma dependência obrigatória | detectada | dependencias:o extrato deve mostrar o lançamento | detectada |
+| M06 | Alterar a viabilidade operacional | detectada | necessidades_operacionais, disponibilidade_ambiente | NÃO detectada |
+| M07 | Remover uma obrigação | detectada | obrigacoes:quantidade, obligation:O código de confirmação deve expirar 5 minutos após o envio, evidencias:O código de confirmação deve expirar 5 minutos apó, necessidades_operacionais | detectada |
+| M08 | Fabricar cobertura integral | detectada | decision, testability, coverage.extent, obligation:A transferência deve ser registrada em BRL, obligation:A tela de transferência deve ser agradável | detectada |
+| M09 | Remover uma evidência | detectada | evidencias:O código de confirmação deve expirar 5 minutos apó | NÃO detectada |
+| M10 | Inserir referência textual inexistente | detectada | trechos_conferidos | detectada |
+| M11 | Remover o motivo de exclusão | detectada | motivo_exclusao:CA-003 | detectada |
+| M12 | Dividir incorretamente uma obrigação atômica | detectada | obrigacoes:quantidade, obligation:debitar a conta de origem e creditar a de destino na mesma o | detectada |
+| M13 | Alterar o texto original de um critério excluído | detectada | excluido_texto_original:CA-003 | detectada |
+| M14 | Exclusão sem marca na especificação | detectada | excluido_origem:CA-003 | detectada |
+| M15 | Decomposição que perde a negação | detectada | obligation:debitar a conta de origem e creditar a de destino na mesma o | detectada |
+| M16 | Duas obrigações com o mesmo ID | detectada | ids_unicos | detectada |
+
+Avaliador atual: 16/16 mutações materiais detectadas
+Avaliador 0b90477: 14/16
+
+Nota da rodada 4: o avaliador (src/sdqe/golden_v2.py e golden_mutacao.py) não mudou desde
+0b90477 (`git diff 0b90477 -- src/sdqe/golden_v2.py src/sdqe/golden_mutacao.py` vazio). A
+coluna de comparação remove do caso esperado os campos novos (expected.criteria,
+expected.operational, evidence_sources) antes de chamar o avaliador antigo, para comparar com
+versões que não os conheciam; por isso M06 (viabilidade) e M09 (evidência) aparecem como não
+detectadas na coluna mesmo com o avaliador idêntico (comparar com HEAD dá o mesmo 14/16). É
+artefato do comparador, não regressão. Resultado que vale: avaliador atual 16/16.

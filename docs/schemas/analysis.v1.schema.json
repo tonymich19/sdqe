@@ -849,6 +849,24 @@
         "operational": {
           "$ref": "#/$defs/OperationalProfile"
         },
+        "condition_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "suficiente",
+                "necessaria",
+                "necessaria_e_suficiente"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Tipo da condição escrita no critério (MUD-06); None = sem condição",
+          "title": "Condition Kind"
+        },
         "example": {
           "anyOf": [
             {
@@ -931,6 +949,19 @@
           ],
           "title": "Kind",
           "type": "string"
+        },
+        "reference_excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Trecho do critério que diz qual parte do alvo é usada (MUD-05); None = a referência não diz",
+          "title": "Reference Excerpt"
         }
       },
       "required": [

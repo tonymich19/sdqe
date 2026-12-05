@@ -105,6 +105,10 @@ Quando um critério trouxer "propriedade_atomica", os efeitos só valem juntos. 
 sucesso de os dois efeitos juntos; falha do segundo efeito depois do primeiro;
 falha do primeiro efeito; falha parcial; desfazimento (rollback); e confira nenhuma alteração
 nos dois lados quando a operação falha. Nunca teste um efeito isolado como se bastasse.
+Quando um critério trouxer "tipo_de_condicao": "suficiente" = teste o efeito dentro da
+condição e nunca afirme o complemento (o que acontece fora dela a spec não diz);
+"necessaria" = teste que fora da condição o efeito não acontece e não afirme que a condição,
+sozinha, basta; "necessaria_e_suficiente" = teste os dois lados, dentro e fora.
 {approved}
 {guidance}
 
@@ -513,6 +517,28 @@ def generation_restrictions(analysis: AnalysisReport) -> dict[str, dict[str, lis
     return out
 
 
+def condition_restrictions(analysis: AnalysisReport) -> dict[str, dict[str, list[str]]]:
+    """Tipo da condição de cada critério com obrigação liberada (MUD-06, DV-14).
+
+    Orienta a geração (o que testar fora da condição) e não é obrigação retida: fica fora de
+    ``generation_restrictions``, que alimenta o gate.
+    """
+    out: dict[str, dict[str, list[str]]] = {}
+    for o in analysis.obligations:
+        if o.decision == "liberado" and o.condition_kind is not None:
+            kinds = out.setdefault(o.criterion_id, {}).setdefault("tipo_de_condicao", [])
+            if o.condition_kind not in kinds:
+                kinds.append(o.condition_kind)
+    return out
+
+
+def _merged_restrictions(analysis: AnalysisReport) -> dict[str, dict[str, list[str]]]:
+    out = generation_restrictions(analysis)
+    for cid, extra in condition_restrictions(analysis).items():
+        out.setdefault(cid, {}).update(extra)
+    return out
+
+
 def validated_requirement(req: Requirement, analysis: AnalysisReport) -> Requirement | None:
     """O requisito só com os critérios liberados pela validação, ou None se nada sobrou."""
     if req.id in analysis.blocked_requirements:
@@ -559,7 +585,7 @@ def generate(
     proposals: list[ClassificationProposal] = []
     context: str | None = None
     skipped_criteria: list[str] = []
-    restrictions = generation_restrictions(analysis)
+    restrictions = _merged_restrictions(analysis)
     for original in doc.requirements:
         req = validated_requirement(original, analysis)
         skipped_criteria += [

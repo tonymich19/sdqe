@@ -1,0 +1,85 @@
+# TDD vermelho da rodada 4 em 33a58f0 (antes de implementar MUD-01..06)
+E       AssertionError: assert 'indeterminada' == 'total'
+E         
+E         - total
+E         + indeterminada
+E       AssertionError: assert 'indeterminada' == 'total'
+E         
+E         - total
+E         + indeterminada
+E       AssertionError: assert 'Warning' == 'Critical'
+E         
+E         - Critical
+E         + Warning
+E       AssertionError: assert 'causa potencial' in 'provável perda na conversão (cita uma tabela que não está no documento): fictício é preciso recuperar a fonte original; o documento original não é considerado defeituoso por isso.'
+E        +  where 'provável perda na conversão (cita uma tabela que não está no documento): fictício é preciso recuperar a fonte original; o documento original não é considerado defeituoso por isso.' = <built-in method casefold of str object at 0x7f4f86abcf30>()
+E        +    where <built-in method casefold of str object at 0x7f4f86abcf30> = 'Provável perda na conversão (cita uma tabela que não está no documento): fictício É preciso recuperar a fonte original; o documento original não é considerado defeituoso por isso.'.casefold
+E       AssertionError: assert 'Warning' == 'Critical'
+E         
+E         - Critical
+E         + Warning
+E       AssertionError: assert 'total' == 'parcial'
+E         
+E         - parcial
+E         + total
+E       AssertionError: assert 'detalhe_exigido_no_resultado' in ['detalhe_de_implementacao_nao_reduz']
+E        +  where ['detalhe_de_implementacao_nao_reduz'] = Obligation(id='OB-CA-001-7e7cf1f6', criterion_id='CA-001', requirement_id='RF-001', excerpt='a API deve responder 422 ..., example=None, reasons=['detalhe_de_implementacao_nao_reduz'], alert_ids=[], decision_origin='nova', reused_from=None).reasons
+E       AssertionError: assert 'total' == 'parcial'
+E         
+E         - parcial
+E         + total
+E       AssertionError: assert 'parcial' == 'total'
+E         
+E         - total
+E         + parcial
+E       AssertionError: assert ('parcial', 'parcial') == ('total', 'total')
+E         
+E         At index 0 diff: 'parcial' != 'total'
+E         Use -v to get more diff
+E       AssertionError: assert 'pendente_revisao' == 'liberado'
+E         
+E         - liberado
+E         + pendente_revisao
+E       AssertionError: assert 'pendente_revisao' == 'bloqueado'
+E         
+E         - bloqueado
+E         + pendente_revisao
+E       AttributeError: module 'sdqe.semantica.texto' has no attribute 'condition_kind'
+E       AttributeError: module 'sdqe.semantica.texto' has no attribute 'condition_kind'
+E       AttributeError: module 'sdqe.semantica.texto' has no attribute 'condition_kind'
+E       AttributeError: module 'sdqe.semantica.texto' has no attribute 'condition_kind'
+E       AttributeError: module 'sdqe.semantica.texto' has no attribute 'condition_kind'
+E       AttributeError: module 'sdqe.semantica.texto' has no attribute 'condition_kind'
+E       AttributeError: module 'sdqe.semantica.texto' has no attribute 'condition_kind'
+E       AttributeError: module 'sdqe.semantica.texto' has no attribute 'condition_kind'
+E       AttributeError: module 'sdqe.semantica.texto' has no attribute 'condition_kind'
+E       AttributeError: module 'sdqe.semantica.texto' has no attribute 'condition_kind'
+E                   AttributeError: 'Obligation' object has no attribute 'condition_kind'
+E       ImportError: cannot import name 'condition_restrictions' from 'sdqe.agents.test_generator' (/home/user/sdqe/src/sdqe/agents/test_generator.py)
+PASSED tests/unit/test_rodada4.py::test_mud01_resultado_esperado_bloqueado_fica_indeterminado
+PASSED tests/unit/test_rodada4.py::test_mud03_detalhe_nao_escrito_na_spec_continua_dispensavel
+PASSED tests/unit/test_rodada4.py::test_mud05_parte_usada_nao_localizavel_fica_pendente
+FAILED tests/unit/test_rodada4.py::test_mud01_precondicao_bloqueada_nao_muda_a_testabilidade
+FAILED tests/unit/test_rodada4.py::test_mud01_execucao_bloqueada_nao_muda_a_testabilidade
+FAILED tests/unit/test_rodada4.py::test_mud02_qualificador_vago_independente_da_referencia_continua_critical
+FAILED tests/unit/test_rodada4.py::test_mud02_conversao_suspeita_e_causa_potencial_sem_origem_demonstrada
+FAILED tests/unit/test_rodada4.py::test_mud02_critical_preservado_bloqueia_mesmo_com_referencia_perdida
+FAILED tests/unit/test_rodada4.py::test_mud03_detalhe_exigido_pela_spec_fora_do_resultado_nao_e_dispensavel
+FAILED tests/unit/test_rodada4.py::test_mud03_detalhe_exigido_pela_spec_no_resultado_esperado_nao_reduz
+FAILED tests/unit/test_rodada4.py::test_mud03_mensagem_com_texto_na_spec_e_resultado_esperado
+FAILED tests/unit/test_rodada4.py::test_mud04_qualificador_retido_nao_rebaixa_obrigacao_independente
+FAILED tests/unit/test_rodada4.py::test_mud04_tres_obrigacoes_sem_sobreposicao
+FAILED tests/unit/test_rodada4.py::test_mud05_alvo_parcial_com_parte_usada_liberada_libera_o_dependente
+FAILED tests/unit/test_rodada4.py::test_mud05_alvo_parcial_com_parte_usada_bloqueada_bloqueia_o_dependente
+FAILED tests/unit/test_rodada4.py::test_mud06_tipo_de_condicao[O cupom deve ser recusado quando o pedido tiver mais de 5 unidades.-suficiente]
+FAILED tests/unit/test_rodada4.py::test_mud06_tipo_de_condicao[O desconto deve valer para compras entre R$ 100 e R$ 500.-suficiente]
+FAILED tests/unit/test_rodada4.py::test_mud06_tipo_de_condicao[Se o saldo for negativo, o extrato deve mostrar um alerta.-suficiente]
+FAILED tests/unit/test_rodada4.py::test_mud06_tipo_de_condicao[O b\xf4nus s\xf3 pode ser pago se a meta for atingida.-necessaria]
+FAILED tests/unit/test_rodada4.py::test_mud06_tipo_de_condicao[O acesso deve ser liberado somente quando o crach\xe1 estiver ativo.-necessaria]
+FAILED tests/unit/test_rodada4.py::test_mud06_tipo_de_condicao[A senha deve ter de 8 a 64 caracteres, inclusive; fora desse intervalo deve ser recusada.-necessaria_e_suficiente]
+FAILED tests/unit/test_rodada4.py::test_mud06_tipo_de_condicao[O alarme dispara se e somente se a porta abrir.-necessaria_e_suficiente]
+FAILED tests/unit/test_rodada4.py::test_mud06_tipo_de_condicao[Quando o estoque acabar, o item deve ficar indispon\xedvel; caso contr\xe1rio, deve ficar \xe0 venda.-necessaria_e_suficiente]
+FAILED tests/unit/test_rodada4.py::test_mud06_tipo_de_condicao[O apelido deve ter pelo menos 3 letras; apelidos mais curtos devem ser recusados.-necessaria_e_suficiente]
+FAILED tests/unit/test_rodada4.py::test_mud06_tipo_de_condicao[O recibo deve mostrar o total.-None]
+FAILED tests/unit/test_rodada4.py::test_mud06_obrigacao_carrega_o_tipo_de_condicao
+FAILED tests/unit/test_rodada4.py::test_mud06_geracao_recebe_o_tipo_de_condicao_e_o_gate_nao_muda

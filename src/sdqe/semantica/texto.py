@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from sdqe.contracts.models import ConditionKind
+
 _I = re.IGNORECASE
 
 _CONDITION_START = re.compile(
@@ -237,3 +239,48 @@ def atomic_span(text: str) -> Span | None:
     if not found:
         return None
     return found[0].start(), found[-1].end()
+
+
+# MUD-06 (DV-14): condição suficiente, necessária ou necessária e suficiente, pelo texto.
+_IFF = re.compile(
+    r"\b(se\s+e\s+somente\s+se|if\s+and\s+only\s+if|caso\s+contr[áa]rio|otherwise|"
+    r"sen[ãa]o|nos\s+demais\s+casos|fora\s+(d[eo]ss[ea]|d[eo]st[ea]|d[oa])\s+"
+    r"(intervalo|faixa|limite|per[íi]odo|hor[áa]rio|prazo)\w*)\b",
+    _I,
+)
+# complemento explícito numa segunda oração: "; nomes mais curtos devem ser recusados"
+_COMPLEMENT = re.compile(
+    r"[;.]\s*[^;.]*\b(deve|devem|dever[áa]|dever[ãa]o|ser[áa]|ser[ãa]o|[ée]|s[ãa]o|must|"
+    r"should|will|are|is)\s+(ser\s+|be\s+)?(recusad|rejeitad|negad|bloquead|refused|"
+    r"rejected|denied|blocked)\w*",
+    _I,
+)
+_NECESSARY = re.compile(
+    r"\b(somente|apenas|s[óo]|exclusivamente|unicamente|only)\b(\s+\w+){0,4}?\s+"
+    r"(se|quando|caso|para|ap[óo]s|depois|if|when|for|after)\b",
+    _I,
+)
+_SUFFICIENT = re.compile(
+    r"(^|,\s*)se\b|\b(quando|caso|sempre\s+que|ao|aos|ap[óo]s|depois\s+d[eoa]s?|"
+    r"acima\s+de|abaixo\s+de|a\s+partir\s+de|mais\s+de|menos\s+de|when|whenever|if|"
+    r"after|upon|above|below)\b|\bentre\b[^.;]{1,40}?\b(e|and)\b",
+    _I,
+)
+
+
+def condition_kind(text: str) -> ConditionKind | None:
+    """``suficiente``, ``necessaria``, ``necessaria_e_suficiente`` ou None (sem condição).
+
+    Os dois lados escritos (se e somente se, caso contrário, fora do intervalo, complemento
+    recusado) fazem a condição necessária e suficiente; "somente/apenas/só ... se/quando/para"
+    a faz necessária; os demais marcadores de condição (quando, se, ao, após, entre ... e,
+    acima de) só a fazem suficiente: o que acontece fora dela a spec não diz.
+    """
+    clean = strip_not_applicable(text)
+    if _IFF.search(clean) or _COMPLEMENT.search(clean):
+        return "necessaria_e_suficiente"
+    if _NECESSARY.search(clean):
+        return "necessaria"
+    if _SUFFICIENT.search(clean) or read_criterion(clean).condition is not None:
+        return "suficiente"
+    return None

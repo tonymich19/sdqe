@@ -191,6 +191,10 @@ class OperationalProfile(_Strict):
 DependencyKind = Literal[
     "obrigatoria", "informativa", "documental", "precondicao", "execucao", "resultado_esperado"
 ]
+# MUD-06 (DV-14): tipo da condição que o critério escreve. Suficiente: dentro dela o efeito
+# acontece, fora dela a spec não diz. Necessária: fora dela o efeito não acontece. Necessária e
+# suficiente: os dois lados são escritos.
+ConditionKind = Literal["suficiente", "necessaria", "necessaria_e_suficiente"]
 # DV-13: documental e informativa nunca bloqueiam; as demais seguem o estado do alvo.
 BLOCKING_DEPENDENCIES: frozenset[str] = frozenset(
     {"obrigatoria", "precondicao", "execucao", "resultado_esperado"}
@@ -202,6 +206,11 @@ class ObligationDependency(_Strict):
     kind: DependencyKind = Field(
         description="obrigatoria (entre obrigações, declarada), informativa, documental "
         "(remissão), precondicao, execucao ou resultado_esperado (DV-13)"
+    )
+    reference_excerpt: str | None = Field(
+        default=None,
+        description="Trecho do critério que diz qual parte do alvo é usada (MUD-05); None = "
+        "a referência não diz",
     )
 
 
@@ -247,6 +256,10 @@ class Obligation(_Strict):
     decision: ObligationDecision
     feasibility: Feasibility = "nao_determinada"
     operational: OperationalProfile = Field(default_factory=OperationalProfile)
+    condition_kind: ConditionKind | None = Field(
+        default=None,
+        description="Tipo da condição escrita no critério (MUD-06); None = sem condição",
+    )
     example: ObligationExample | None = Field(
         default=None,
         description="Linha de Examples desta instância; None = vale para o cenário inteiro",

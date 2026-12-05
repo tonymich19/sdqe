@@ -45,7 +45,7 @@ from sdqe.intake.normalizacao import lost_reference
 from sdqe.semantica import texto
 from sdqe.semantica.proposta import Decomposition, ObligationProposal
 
-DECISION_RULES_VERSION = "0.2.0-m7.3"  # rodada 3: instâncias, implícitas, tipos de dependência
+DECISION_RULES_VERSION = "0.2.0-m7.4"  # rodada 4: MUD-01..06 (HUM-016)
 
 _SEVERITY_ORDER = {Severity.CRITICAL: 0, Severity.WARNING: 1, Severity.INFO: 2}
 # Problemas do critério inteiro: a decomposição não pode ser usada como está.
@@ -89,6 +89,42 @@ _IMPLEMENTATION_DETAIL = re.compile(
     r"http\s+(status|code)|logs?|evento\s+interno|eventos\s+internos)\b",
     re.IGNORECASE,
 )
+
+
+# MUD-03 (DV-08): categorias de detalhe técnico. Quando o trecho da obrigação (ou a condição)
+# escreve a categoria com um valor literal (número, texto entre aspas, código), o detalhe é
+# exigido pela spec e faz parte do resultado esperado.
+_DETAIL_CATEGORIES: tuple[tuple[re.Pattern[str], re.Pattern[str]], ...] = (
+    (
+        re.compile(r"\b(http|status|c[óo]digo\w*|code)\b", re.IGNORECASE),
+        re.compile(r"\b(http|status|c[óo]digo\w*|code|respond\w*|retorn\w*)\b", re.IGNORECASE),
+    ),
+    (
+        re.compile(r"\b(mensage\w*|message\w*|texto|text|aviso)\b", re.IGNORECASE),
+        re.compile(r"\b(mensage\w*|message\w*|texto|text|aviso\w*|alerta\w*)\b", re.IGNORECASE),
+    ),
+    (
+        re.compile(r"\b(logs?|eventos?|events?)\b", re.IGNORECASE),
+        re.compile(r"\b(logs?|evento\w*|event\w*|auditori\w*)\b", re.IGNORECASE),
+    ),
+    (
+        re.compile(r"\b(endpoint\w*|rota\w*|route\w*|url\w*)\b", re.IGNORECASE),
+        re.compile(r"\b(endpoint\w*|rota\w*|route\w*|url\w*)\b", re.IGNORECASE),
+    ),
+)
+
+
+def _demanded_literals(item: str, ob: Obligation) -> list[str]:
+    """Literais que a spec escreve para a categoria de detalhe citada em ``item`` (MUD-03)."""
+    text = " ".join(t for t in (ob.condition_excerpt, ob.excerpt) if t)
+    # sigla só de letras ("API", "CPF") nomeia algo; não é valor exigido
+    lits = [x for x in texto.literals(text) if not (x.isalpha() and x.isupper())]
+    if not lits:
+        return []
+    for item_rx, text_rx in _DETAIL_CATEGORIES:
+        if item_rx.search(item) and text_rx.search(text):
+            return lits
+    return []
 
 
 def critical_testability(alert: Alert, current: Testability) -> Testability:
@@ -266,6 +302,7 @@ def _new_obligation(
         testability=p.testability if p else "indeterminada",
         decision="liberado",
         feasibility=p.feasibility if p else "nao_determinada",
+        condition_kind=texto.condition_kind(crit.text),
     )
 
 
@@ -588,6 +625,20 @@ def _check_proposal(ctx: _Ctx, d: _Draft, clarifying: str) -> None:
                 + ", ".join(missing),
             )
     detail = [m for m in ob.missing_info if _IMPLEMENTATION_DETAIL.search(m)]
+    demanded = [m for m in detail if _demanded_literals(m, ob)]
+    for m in demanded:
+        # MUD-03 (DV-08): a spec escreve o detalhe (código, mensagem, rota, evento): ele é
+        # resultado esperado, não detalhe de implementação. Só deixa de faltar se o
+        # resultado esperado proposto o contiver.
+        detail.remove(m)
+        result = p.expected_result or ""
+        if all(texto.literal_in(lit, result) for lit in _demanded_literals(m, ob)):
+            ob.missing_info = [x for x in ob.missing_info if x != m]
+            _reason(ob, "detalhe_exigido_no_resultado")
+        else:
+            _reason(ob, "detalhe_exigido_pela_spec")
+    if demanded and not ob.missing_info and ob.testability == "parcial":
+        ob.testability = "total"
     if detail:
         # RC-01: falta de seletor, rota, tabela, código interno ou texto de erro não reduz a
         # testabilidade semântica; vira observação para quem escreve o teste.
@@ -651,7 +702,7 @@ def _retained_qualifier(
 
     Só vale para Critical com termo de juízo de valor ou de medida ausente, escrito no
     resultado (fora da condição comum), quando há obrigações propostas que não o contêm. Aí o
-    qualificador vira obrigação própria, bloqueada, e o resto segue com testabilidade parcial.
+    qualificador vira obrigação própria, bloqueada; o resto mantém a testabilidade (MUD-04).
     Qualquer outro termo (valor, referência, regra) continua atingindo todas as obrigações.
     """
     if alert.severity is not Severity.CRITICAL or alert.code == "CONTRADICAO" or not alert.term:
@@ -695,8 +746,8 @@ def _apply_alerts(
             ob.testability = critical_testability(a, "indeterminada")
             _reason(ob, "qualificador_retido")
             for d in drafts:
-                if not d.qualifier and d.ob.testability == "total":
-                    d.ob.testability = "parcial"
+                # MUD-04 (DV-01): o qualificador retido é obrigação própria e bloqueada; não
+                # rebaixa as obrigações independentes (o critério segue parcial pela agregação).
                 _reason(d.ob, "qualificador_retido")
             drafts.append(_Draft(ob, None, span, qualifier=True))
             targets = [drafts[-1]]
@@ -901,6 +952,44 @@ def _textual_kind(text: str, pos: int, ct: texto.CriterionText) -> DependencyKin
     return "resultado_esperado"
 
 
+_PHRASE_START = re.compile(r"[,;:.]\s*")
+# MUD-05: palavras que não dizem qual parte do alvo é usada.
+_REFERENCE_STOPWORDS = frozenset(
+    {
+        *("depois", "antes", "após", "apos", "durante", "quando", "desde", "então", "entao"),
+        *("disso", "disto", "isso", "isto", "desse", "deste", "dessa", "desta", "daquele"),
+        *("daquela", "aquele", "aquela", "mesmo", "mesma", "conforme", "segundo", "pelo"),
+        *("pela", "after", "before", "once", "upon", "when", "with", "that", "this", "then"),
+        *("same", "following"),
+    }
+)
+
+
+def _reference_phrase(text: str, pos: int) -> str | None:
+    """Trecho que precede a referência ``(CA-nnn)``, desde a última pontuação (MUD-05)."""
+    before = text[:pos].rstrip(" (")
+    cut = 0
+    for m in _PHRASE_START.finditer(before):
+        cut = m.end()
+    phrase = before[cut:].strip()
+    return phrase or None
+
+
+def _content_words(text: str) -> set[str]:
+    words = re.findall(r"\w+", texto.norm(text).casefold())
+    return {w[:5] for w in words if len(w) >= 4 and w not in _REFERENCE_STOPWORDS}
+
+
+def _located(dep: ObligationDependency, drafts: list[_Draft]) -> list[_Draft]:
+    """Obrigações do alvo que a referência descreve (MUD-05, DV-05); vazio = não localizável."""
+    if not dep.reference_excerpt:
+        return []
+    words = _content_words(dep.reference_excerpt)
+    if not words:
+        return []
+    return [d for d in drafts if words & _content_words(d.ob.excerpt)]
+
+
 def _textual_dependencies(
     ctx: _Ctx, crit: AcceptanceCriterion, drafts: list[_Draft], ct: texto.CriterionText
 ) -> None:
@@ -930,11 +1019,15 @@ def _textual_dependencies(
                 )
                 continue
             current = [x for x in d.ob.depends_on if x.criterion_id == ref]
+            phrase = _reference_phrase(text, m.start())
             if not current:
-                d.ob.depends_on.append(ObligationDependency(criterion_id=ref, kind=kind))
+                d.ob.depends_on.append(
+                    ObligationDependency(criterion_id=ref, kind=kind, reference_excerpt=phrase)
+                )
             elif kind in BLOCKING_DEPENDENCIES:
                 for x in current:  # a IA não rebaixa uma referência escrita
                     x.kind = kind
+                    x.reference_excerpt = x.reference_excerpt or phrase
             _reason(d.ob, "dependencia_textual")
 
 
@@ -944,13 +1037,15 @@ def _textual_dependencies(
 def conversion_losses(
     doc: SpecDocument, full_text: str, alerts: Sequence[Alert]
 ) -> tuple[list[Alert], dict[str, str]]:
-    """Critério que cita tabela ou definição interna ausente: provável perda na conversão.
+    """Critério que cita tabela ou definição interna ausente: causa potencial de perda.
 
-    A informação perdida não é atribuída ao documento original: os Critical de termo sem
-    definição desse critério viram aviso ``CONVERSAO_SUSPEITA`` (pedindo a fonte original) e o
-    critério fica pendente de revisão no motor. Contradição e resultado ausente não mudam.
-    Referência a um documento externo não fornecido ("tabela de campanhas") não é perda de
-    conversão: continua termo/referência sem definição (Critical).
+    A referência perdida é causa potencial, nunca origem demonstrada (MUD-02, DV-07). Só os
+    Critical de termo sem definição que podem vir dela (valor, faixa, referência) viram aviso
+    ``CONVERSAO_SUSPEITA`` (pedindo a fonte original), e o critério fica pendente de revisão
+    no motor. Qualificador vago (juízo de valor ou medida ausente) não depende da referência:
+    continua Critical. Contradição e resultado ausente não mudam. Referência a um documento
+    externo não fornecido ("tabela de campanhas") não é perda de conversão: continua
+    termo/referência sem definição (Critical).
     """
     lost: dict[str, str] = {}
     for _, crit in doc.all_criteria():
@@ -961,7 +1056,8 @@ def conversion_losses(
     for a in alerts:
         cid = a.location.criterion_id
         lost_here = cid in lost and a.severity is Severity.CRITICAL
-        if not (lost_here and a.code == "TERMO_SEM_DEFINICAO"):
+        independent = a.term is not None and _vague_qualifier(a.term)
+        if not (lost_here and a.code == "TERMO_SEM_DEFINICAO") or independent:
             out.append(a)
             continue
         out.append(
@@ -969,9 +1065,9 @@ def conversion_losses(
                 update={
                     "severity": Severity.WARNING,
                     "code": "CONVERSAO_SUSPEITA",
-                    "message": f"Provável perda na conversão ({lost[cid or '']}): {a.message} "
-                    "É preciso recuperar a fonte original; o documento original não é "
-                    "considerado defeituoso por isso.",
+                    "message": f"Causa potencial: perda na conversão ({lost[cid or '']}); "
+                    f"origem não demonstrada. {a.message} É preciso recuperar a fonte "
+                    "original; o documento original não é considerado defeituoso por isso.",
                 }
             )
         )
@@ -1082,21 +1178,36 @@ def _dependencies(ctx: _Ctx, per_crit: _PerCrit) -> None:
     # Alvo com todas as obrigações liberadas satisfaz a dependência (mesmo com testabilidade
     # parcial); nenhuma liberada bloqueia; mistura deixa pendente, porque não se sabe qual parte
     # do alvo o dependente usa (RC-06).
-    def target_state(cid: str) -> str:
-        if criterion_decision(cid).decision in {"pendente_revisao", "nao_aplicavel"}:
-            return "nenhuma"
-        obs = {d.ob.decision for d in per_crit[cid][2] if not d.qualifier}
+    # MUD-05 (DV-05): quando o texto diz qual parte do alvo é usada e ela é localizável
+    # (subconjunto próprio das obrigações não qualificadoras), vale o estado só dessa parte.
+    def state_of(obs: set[str]) -> str:
         if obs == {"liberado"}:
             return "todas"
         return "algumas" if "liberado" in obs else "nenhuma"
 
+    def target_state(dep: ObligationDependency) -> str | None:
+        cid = dep.criterion_id
+        if cid not in per_crit:
+            return None
+        if criterion_decision(cid).decision in {"pendente_revisao", "nao_aplicavel"}:
+            return "nenhuma"
+        own = [d for d in per_crit[cid][2] if not d.qualifier]
+        located = _located(dep, own)
+        used = located if located and len(located) < len(own) else own
+        return state_of({d.ob.decision for d in used})
+
     for _ in range(len(per_crit) + 1):
         changed = False
-        state = {cid: target_state(cid) for cid in per_crit}
+        state = {
+            id(dep): target_state(dep)
+            for _, _, drafts, _, _ in per_crit.values()
+            for d in drafts
+            for dep in d.ob.depends_on
+        }
         for cid, (_, _, drafts, _, _) in per_crit.items():
             for d in drafts:
                 for dep in d.ob.depends_on:
-                    target = state.get(dep.criterion_id)
+                    target = state.get(id(dep))
                     if (
                         dep.kind not in BLOCKING_DEPENDENCIES
                         or target in {None, "todas"}
@@ -1107,8 +1218,13 @@ def _dependencies(ctx: _Ctx, per_crit: _PerCrit) -> None:
                     if target == "nenhuma":
                         d.ob.decision = "bloqueado"
                         _reason(d.ob, f"bloqueado_por_dependencia:{dep.criterion_id}")
-                        if d.ob.testability in {"total", "parcial"}:
-                            # o resultado depende do que o alvo ainda não define (RC-03)
+                        if dep.kind == "resultado_esperado" and d.ob.testability in {
+                            "total",
+                            "parcial",
+                        }:
+                            # MUD-01 (DV-06): só quando o resultado esperado usa o do alvo, a
+                            # dependência impede determinar o resultado. Precondição, execução e
+                            # obrigatória bloqueiam a decisão sem mudar a testabilidade semântica.
                             d.ob.testability = "indeterminada"
                     else:
                         _pending(

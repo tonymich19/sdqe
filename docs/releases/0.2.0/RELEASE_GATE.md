@@ -43,7 +43,8 @@ Lista mantida em sincronia com a matriz; o verificador reprova se um P0 aberto f
 | RC-06 | dependência escrita no critério não propagava o bloqueio | correção feita (DEC-12); falta IA real e confirmação (HD-07) |
 | DEF-GOLDEN-001 | critério não aplicável sumia do parser (G2-031) | correção feita (DEC-13); falta rodada real e confirmação (HD-08) |
 | DEF-GOLDEN-002 | avaliador aprovava sem comparar exclusões, viabilidade e dependências | correção e mutation testing do avaliador feitos (12/12); falta confirmação (HD-08) |
+| DEF-RUN-003 | avaliador reprova resultado correto de critério não aplicável (G2-031) | achado na rodada final; correção depende de autorização (§29 esgotado) |
 
 ## Recomendação
 
-Estado atual: **NO-GO** (2ª e última rodada de correção feita, DEC-13; falta rodada real da candidata congelada, confirmação HD-07 e HD-08, reservada e benchmark). A recomendação final sai no `FINAL_REPORT.md` (M8).
+Estado atual: **NO-GO**. Rodada real da candidata c3996f7: 19/14/0 em 33 casos de desenvolvimento contra expectativa não aprovada (`evidence/m7c/ia-real-rodada-final2-2026-12-05.md`); dois defeitos novos (DEF-RUN-003, DEF-GHK-001) e as rodadas de correção do §29 esgotadas. Falta: decisão do Tony (HD-07, HD-08, rodada 3), reservada e benchmark. A recomendação final sai no `FINAL_REPORT.md` (M8).

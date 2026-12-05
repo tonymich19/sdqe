@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from sdqe.contracts import AcceptanceCriterion, Requirement, SpecDocument
+from sdqe.contracts.spec import ExampleRow
 from sdqe.spec.parser import ParseResult, parse_text, sha256_text
 
 ElementKind = Literal[
@@ -378,6 +379,31 @@ def _block_text(lines: list[str], start: int, end: int) -> str:
     return "\n".join(lines[start - 1 : end]).strip("\n")
 
 
+_PLACEHOLDER_NAME = re.compile(r"<([^<>\s]+)>")
+
+
+def _example_rows(lines: list[str], norm: Normalized, scenario_id: str) -> tuple[ExampleRow, ...]:
+    """Linhas de dados das tabelas ``Examples`` do cenário, com a linha e os parâmetros.
+
+    Tabela de dados de passo (sem ``Examples:`` antes) não entra. Linhas repetidas ficam: a
+    deduplicação é decisão do motor, com registro (DEF-GHK-001).
+    """
+    out: list[ExampleRow] = []
+    for t in norm.elements:
+        if t.kind != "table" or t.parent != scenario_id:
+            continue
+        prev = next(
+            (lines[n - 1] for n in range(t.line_start - 1, 0, -1) if lines[n - 1].strip()), ""
+        )
+        if not _EXAMPLES.match(prev):
+            continue
+        header = _cells(lines[t.line_start - 1])
+        for n in range(t.line_start + 1, t.line_end + 1):
+            cells = _cells(lines[n - 1])
+            out.append(ExampleRow(line=n, values=dict(zip(header, cells, strict=False))))
+    return tuple(out)
+
+
 def _gherkin_view(text: str, norm: Normalized, path: str) -> SpecDocument:
     """Um requisito por cenário; cada ``Then`` é um critério com o passo literal (G2/RC: REQ-04).
 
@@ -399,11 +425,18 @@ def _gherkin_view(text: str, norm: Normalized, path: str) -> SpecDocument:
             bnext = min((s for s in starts if s > bg.line_start), default=len(lines) + 1)
             background = _block_text(lines, bg.line_start, bnext - 1) + "\n\n"
         crits: list[AcceptanceCriterion] = []
+        rows = _example_rows(lines, norm, sc.id)
         for e in norm.elements:
             if e.kind == "acceptance_criterion" and e.parent == sc.id:
                 n_ca += 1
+                used = set(_PLACEHOLDER_NAME.findall(e.excerpt))
                 crits.append(
-                    AcceptanceCriterion(id=f"CA-{n_ca:03d}", text=e.excerpt, line=e.line_start)
+                    AcceptanceCriterion(
+                        id=f"CA-{n_ca:03d}",
+                        text=e.excerpt,
+                        line=e.line_start,
+                        examples=rows if used & {k for r in rows for k in r.values} else (),
+                    )
                 )
         reqs.append(
             Requirement(

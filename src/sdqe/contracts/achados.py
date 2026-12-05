@@ -43,7 +43,11 @@ PROBLEM_SEVERITY: dict[str, FindingSeverity] = {
     "perda_de_conversao": "Warning",
     "atomicidade_partida": "Warning",
     "trecho_nao_conferido": "Warning",
+    "instancia_sem_distincao": "Warning",
+    "exemplo_sem_obrigacao": "Warning",
     "revisao_pulada_teto": "Info",
+    "obrigacao_duplicada": "Info",
+    "exemplo_repetido": "Info",
 }
 # Código sem entrada na tabela: Warning, e o achado diz que a severidade é a padrão.
 DEFAULT_PROBLEM_SEVERITY: FindingSeverity = "Warning"

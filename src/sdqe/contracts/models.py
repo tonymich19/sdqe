@@ -193,6 +193,13 @@ class ObligationDependency(_Strict):
     kind: Literal["obrigatoria", "informativa"]
 
 
+class ObligationExample(_Strict):
+    """Instância de um Scenario Outline: a linha de Examples e os parâmetros (DEF-GHK-001)."""
+
+    line: int = Field(ge=1)
+    values: dict[str, str]
+
+
 class ObligationEvidence(_Strict):
     source_id: str
     excerpt: str
@@ -228,6 +235,10 @@ class Obligation(_Strict):
     decision: ObligationDecision
     feasibility: Feasibility = "nao_determinada"
     operational: OperationalProfile = Field(default_factory=OperationalProfile)
+    example: ObligationExample | None = Field(
+        default=None,
+        description="Linha de Examples desta instância; None = vale para o cenário inteiro",
+    )
     reasons: list[str] = Field(default=[], description="Códigos que explicam a decisão")
     alert_ids: list[str] = []
     decision_origin: Literal["nova", "reaproveitada"] = "nova"

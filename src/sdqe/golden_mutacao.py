@@ -142,6 +142,13 @@ def base_report() -> AnalysisReport:
             "total",
             depends_on=[ObligationDependency(criterion_id="CA-001", kind="obrigatoria")],
         ),
+        # Como o motor produz: o marcador fica no texto do critério excluído (DEF-RUN-003).
+        _ob(
+            "CA-003",
+            f"[não aplicável: {REASON}] O comprovante deve ser enviado por SMS.",
+            "nao_aplicavel",
+            "nao_aplicavel",
+        ),
         _ob("CA-004", "A transferência deve ser registrada em BRL", "pendente_revisao", "total"),
         _ob(
             "CA-005",
@@ -158,7 +165,13 @@ def base_report() -> AnalysisReport:
     criteria = [
         _crit("CA-001", "liberado", "total"),
         _crit("CA-002", "liberado", "total"),
-        _crit("CA-003", "nao_aplicavel", "nao_aplicavel", not_applicable_reason=REASON),
+        _crit(
+            "CA-003",
+            "nao_aplicavel",
+            "nao_aplicavel",
+            not_applicable_reason=REASON,
+            reasons=["marcado_na_spec"],
+        ),
         _crit("CA-004", "pendente_revisao", "total"),
         _crit("CA-005", "liberado", "total"),
         _crit("CA-006", "bloqueado", "impossivel"),
@@ -191,7 +204,7 @@ def base_report() -> AnalysisReport:
             SemanticProblem(
                 code="conflito_entre_fontes",
                 criterion_id="CA-004",
-                obligation_id=obligations[2].id,
+                obligation_id=obligations[3].id,
                 message="A fonte openapi diz 'currency: enum [USD]'.",
             )
         ],

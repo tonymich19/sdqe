@@ -849,6 +849,18 @@
         "operational": {
           "$ref": "#/$defs/OperationalProfile"
         },
+        "example": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObligationExample"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Linha de Examples desta instância; None = vale para o cenário inteiro"
+        },
         "reasons": {
           "default": [],
           "description": "Códigos que explicam a decisão",
@@ -953,6 +965,30 @@
         "excerpt"
       ],
       "title": "ObligationEvidence",
+      "type": "object"
+    },
+    "ObligationExample": {
+      "additionalProperties": false,
+      "description": "Instância de um Scenario Outline: a linha de Examples e os parâmetros (DEF-GHK-001).",
+      "properties": {
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "values": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "line",
+        "values"
+      ],
+      "title": "ObligationExample",
       "type": "object"
     },
     "OperationalNeed": {

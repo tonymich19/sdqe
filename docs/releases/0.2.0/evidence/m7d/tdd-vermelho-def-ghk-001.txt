@@ -1,0 +1,12 @@
+
+tests/unit/test_gherkin_exemplos.py:163: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_gherkin_exemplos.py::test_criterio_do_outline_guarda_as_linhas_de_examples
+FAILED tests/unit/test_gherkin_exemplos.py::test_uma_obrigacao_por_linha_tem_ids_distintos_e_rastreia_a_linha
+FAILED tests/unit/test_gherkin_exemplos.py::test_obrigacoes_equivalentes_sao_juntadas_com_registro
+FAILED tests/unit/test_gherkin_exemplos.py::test_mesmo_trecho_com_conteudo_diferente_sem_linha_fica_pendente
+FAILED tests/unit/test_gherkin_exemplos.py::test_linha_de_examples_sem_obrigacao_deixa_pendente
+FAILED tests/unit/test_gherkin_exemplos.py::test_linhas_repetidas_de_examples_viram_uma_instancia_registrada
+FAILED tests/unit/test_gherkin_exemplos.py::test_varios_cenarios_mantem_identidades_separadas
+FAILED tests/unit/test_gherkin_exemplos.py::test_ids_de_obrigacao_sao_unicos_em_qualquer_decisao
+FAILED tests/unit/test_gherkin_exemplos.py::test_necessidade_citando_o_background_e_conferida_na_descricao

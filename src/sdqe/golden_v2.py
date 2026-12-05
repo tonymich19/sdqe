@@ -461,10 +461,20 @@ def _evidence_check(ob: ExpectedObligation, got: Obligation) -> FieldCheck:
     )
 
 
+def _na_criteria(report: AnalysisReport) -> set[str]:
+    return {c.criterion_id for c in report.criterion_decisions if c.decision == "nao_aplicavel"}
+
+
 def _literal_check(case: Case, report: AnalysisReport) -> FieldCheck:
-    """Todo trecho obtido (obrigação e evidência) existe literalmente na fonte que cita."""
+    """Todo trecho de obrigação ativa (e toda evidência) existe literalmente na fonte que cita.
+
+    DEF-RUN-003: a obrigação de critério não aplicável leva o marcador no texto; ela é
+    conferida à parte em ``_excluded_trace_checks``, sem sair da rastreabilidade.
+    """
     srcs = {k: _norm(v) for k, v in _sources(case).items()}
-    bad = [o.excerpt for o in report.obligations if _norm(o.excerpt) not in srcs["spec"]]
+    na = _na_criteria(report)
+    active = [o for o in report.obligations if o.criterion_id not in na]
+    bad = [o.excerpt for o in active if _norm(o.excerpt) not in srcs["spec"]]
     for o in report.obligations:
         for e in o.evidence:
             text = srcs.get(e.source_id)
@@ -473,6 +483,48 @@ def _literal_check(case: Case, report: AnalysisReport) -> FieldCheck:
     return _check(
         "trechos_conferidos", "todos na fonte", "; ".join(bad) or "todos na fonte", not bad
     )
+
+
+_LEADING_MARK = re.compile(r"^\s*(\[[^\]]*\])\s*:?\s*")
+
+
+def _excluded_trace_checks(case: Case, report: AnalysisReport) -> list[FieldCheck]:
+    """Critério excluído continua rastreável (DEF-RUN-003): texto original, origem e
+    denominador. Vale para toda exclusão obtida, esperada ou não."""
+    spec = _norm(_sources(case)["spec"])
+    out: list[FieldCheck] = []
+    for c in report.criterion_decisions:
+        if c.decision != "nao_aplicavel":
+            continue
+        cid = c.criterion_id
+        obs = [o for o in report.obligations if o.criterion_id == cid]
+        bad: list[str] = []
+        for o in obs:
+            m = _LEADING_MARK.match(o.excerpt)
+            mark, body = (m.group(1), o.excerpt[m.end() :]) if m else ("", o.excerpt)
+            if _norm(body) not in spec or (mark and _norm(mark) not in spec):
+                bad.append(o.excerpt)
+        out += [
+            _check(
+                f"excluido_texto_original:{cid}",
+                "obrigação com o texto da spec",
+                "; ".join(bad) or ("sem obrigação" if not obs else "texto da spec"),
+                bool(obs) and not bad,
+            ),
+            _check(
+                f"excluido_origem:{cid}",
+                "marcado_na_spec",
+                ", ".join(c.reasons) or "nenhuma",
+                "marcado_na_spec" in c.reasons,
+            ),
+            _check(
+                f"excluido_fora_do_denominador:{cid}",
+                "nenhuma obrigação ativa",
+                ", ".join(o.id for o in obs if o.decision != "nao_aplicavel") or "nenhuma",
+                all(o.decision == "nao_aplicavel" for o in obs),
+            ),
+        ]
+    return out
 
 
 def _excluded_checks(case: Case, report: AnalysisReport) -> list[FieldCheck]:
@@ -625,6 +677,7 @@ def compare(case: Case, report: AnalysisReport) -> list[FieldCheck]:
             _check(f"descartado:{gone}", "ausente", ", ".join(kept) or "ausente", not kept)
         )
     checks += _excluded_checks(case, report)
+    checks += _excluded_trace_checks(case, report)
     checks += _operational_checks(case, report)
     expected_codes = set()
     for f in exp.findings:

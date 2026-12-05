@@ -23,6 +23,7 @@ from sdqe.contracts import (
     Obligation,
     ObligationDependency,
     ObligationEvidence,
+    ObligationExample,
     Requirement,
     SemanticProblem,
     Severity,
@@ -36,6 +37,7 @@ from sdqe.contracts.models import (
     OperationalProfile,
     Testability,
 )
+from sdqe.contracts.spec import ExampleRow
 from sdqe.intake.fontes import SourceRegistry
 from sdqe.intake.normalizacao import lost_reference
 from sdqe.semantica import texto
@@ -46,6 +48,8 @@ DECISION_RULES_VERSION = "0.2.0-m7.2"  # DEC-13: atomicidade, operacional, obser
 _SEVERITY_ORDER = {Severity.CRITICAL: 0, Severity.WARNING: 1, Severity.INFO: 2}
 # Problemas do critério inteiro: a decomposição não pode ser usada como está.
 _CRITERION_PROBLEMS = {
+    "instancia_sem_distincao",
+    "exemplo_sem_obrigacao",
     "trecho_nao_conferido",
     "condicao_partida",
     "obrigacao_sem_resultado",
@@ -107,8 +111,12 @@ _REMISSION = re.compile(r"(?:\bver|\bveja|\bvide|\bcf\.|\bconsulte|\bsee)\s*$", 
 _SEMANTIC_SPEC_ID = "spec"
 
 
-def obligation_id(criterion_id: str, excerpt: str) -> str:
+def obligation_id(criterion_id: str, excerpt: str, instance: str | None = None) -> str:
+    """ID estável: hash do trecho normalizado; ``instance`` distingue instâncias do mesmo
+    trecho (linha de Examples ou conteúdo), sem mudar o ID de quem não colide."""
     key = texto.norm(excerpt).rstrip(".;:,").casefold()
+    if instance is not None:
+        key += "\x1f" + instance
     return f"OB-{criterion_id}-{hashlib.sha256(key.encode('utf-8')).hexdigest()[:8]}"
 
 
@@ -315,6 +323,130 @@ def _atomic_merge(
     return _Draft(ob, merged, (start, end))
 
 
+# ---------------------------------------------------------------- instâncias (DEF-GHK-001)
+
+
+def _content_key(p: ObligationProposal | None) -> tuple[str, ...]:
+    if p is None:
+        return ("",)
+    parts = [p.precondition or "", p.action or "", p.expected_result or "", *sorted(p.constraints)]
+    return (*(texto.norm(x).rstrip(".;:,").casefold() for x in parts), p.testability)
+
+
+def _row_of(crit: AcceptanceCriterion, p: ObligationProposal | None) -> ExampleRow | None:
+    """Linha de Examples descrita pela proposta: os valores dos parâmetros do passo aparecem
+    nos campos da proposta. Empate entre linhas com valores diferentes = sem linha."""
+    if p is None or not crit.examples:
+        return None
+    used = set(re.findall(r"<([^<>\s]+)>", crit.text))
+    blob = " ".join(
+        [p.precondition or "", p.action or "", p.expected_result or "", *p.constraints]
+    ).casefold()
+
+    def has(v: str) -> bool:
+        return bool(v) and re.search(rf"(?<!\w){re.escape(v.casefold())}(?!\w)", blob) is not None
+
+    scored: list[tuple[int, ExampleRow]] = []
+    for row in crit.examples:
+        keys = [k for k in row.values if k in used]
+        if keys and all(has(row.values[k]) for k in keys):
+            scored.append((sum(has(v) for v in row.values.values()), row))
+    if not scored:
+        return None
+    best = max(n for n, _ in scored)
+    top = [r for n, r in scored if n == best]
+    return top[0] if len({tuple(sorted(r.values.items())) for r in top}) == 1 else None
+
+
+def _instances(ctx: _Ctx, crit: AcceptanceCriterion, drafts: list[_Draft]) -> list[_Draft]:
+    """Obrigações com o mesmo trecho literal (DEF-GHK-001).
+
+    Conteúdo igual: comprovadamente equivalentes, ficam uma só (registro
+    ``obrigacao_duplicada``). Conteúdo diferente: cada uma é instância, com ID próprio; a linha
+    de Examples entra no ID e na obrigação quando a proposta a descreve. Sem linha que as
+    distinga, o critério fica pendente (``instancia_sem_distincao``). Em modo de instâncias,
+    linha de Examples sem obrigação também deixa pendente.
+    """
+    groups: dict[str, list[_Draft]] = {}
+    for d in drafts:
+        groups.setdefault(d.ob.id, []).append(d)
+    out: list[_Draft] = []
+    for oid, group in groups.items():
+        if len(group) == 1:
+            out.append(group[0])
+            continue
+        unique: dict[tuple[str, ...], _Draft] = {}
+        for d in group:
+            key = _content_key(d.proposal)
+            if key in unique:
+                ctx.problem(
+                    "obrigacao_duplicada",
+                    crit.id,
+                    f"Obrigação repetida com o mesmo trecho e o mesmo conteúdo: "
+                    f"{d.ob.excerpt!r} (mantida uma, {oid}).",
+                    oid,
+                )
+            else:
+                unique[key] = d
+        kept = list(unique.values())
+        rows = {id(d): _row_of(crit, d.proposal) for d in kept}
+        if len(kept) == 1 and rows[id(kept[0])] is None:
+            out.append(kept[0])
+            continue
+        if all(rows[id(d)] is not None for d in kept) and len(
+            {r.line for r in rows.values() if r}
+        ) == len(kept):
+            for d in kept:
+                row = rows[id(d)]
+                if row is None:  # pragma: no cover - garantido pelo all() acima
+                    continue
+                d.ob.example = ObligationExample(line=row.line, values=dict(row.values))
+                d.ob.id = obligation_id(crit.id, d.ob.excerpt, f"L{row.line}")
+                _reason(d.ob, "instancia_de_exemplo")
+            out += kept
+            seen = {tuple(sorted(r.values.items())) for r in rows.values() if r}
+            for row in crit.examples:
+                vals = tuple(sorted(row.values.items()))
+                if vals in seen and not any(r and r.line == row.line for r in rows.values()):
+                    ctx.problem(
+                        "exemplo_repetido",
+                        crit.id,
+                        f"Linha {row.line} de Examples repete os valores de outra linha; "
+                        "coberta pela mesma instância.",
+                    )
+                elif vals not in seen:
+                    ctx.problem(
+                        "exemplo_sem_obrigacao",
+                        crit.id,
+                        f"Linha {row.line} de Examples sem obrigação: {dict(row.values)}.",
+                    )
+            continue
+        for d in kept:
+            d.ob.id = obligation_id(crit.id, d.ob.excerpt, "|".join(_content_key(d.proposal)))
+            _reason(d.ob, "instancia_sem_distincao")
+        ctx.problem(
+            "instancia_sem_distincao",
+            crit.id,
+            f"{len(kept)} obrigações com o mesmo trecho {kept[0].ob.excerpt!r} e conteúdos "
+            "diferentes, sem linha de Examples que as distinga; uma pessoa confirma.",
+        )
+        out += kept
+    return out
+
+
+def _unique_ids(crit: AcceptanceCriterion, drafts: list[_Draft]) -> list[_Draft]:
+    """Identidade única sempre: nunca dois registros com o mesmo ID (DEF-GHK-001)."""
+    taken: set[str] = set()
+    for d in drafts:
+        n = 1
+        base = d.ob.id
+        while d.ob.id in taken:
+            n += 1
+            d.ob.id = obligation_id(crit.id, d.ob.excerpt, f"{base}#{n}")
+        taken.add(d.ob.id)
+    return drafts
+
+
 def _decompose(
     ctx: _Ctx, req: Requirement, crit: AcceptanceCriterion, dec: Decomposition | None
 ) -> tuple[list[_Draft], list[str]]:
@@ -366,6 +498,7 @@ def _decompose(
     if located and (atomic := _atomic_merge(ctx, req, crit, ct, drafts, located)):
         drafts = [atomic]
         covered.append(atomic.span)
+    drafts = _unique_ids(crit, _instances(ctx, crit, drafts))
     unresolved: list[str] = []
     for u in dec.unresolved:
         span = texto.locate(text, u)
@@ -399,8 +532,11 @@ def _decompose(
             "Marcadores lógicos do critério fora das obrigações: " + ", ".join(lost),
         )
     if not drafts:
-        # Nada sobrou: o critério inteiro fica como obrigação implícita (já pendente).
+        # Nada sobrou: o critério inteiro fica como obrigação implícita. Sem decomposição
+        # resolvida, a testabilidade não é presumida (OBS-G2-RF-01).
         ob = _new_obligation(req, crit, ct, text, implicit=True, proposal=None)
+        if unresolved:
+            _reason(ob, "sem_decomposicao_resolvida")
         drafts.append(_Draft(ob, None, whole))
     return drafts, unresolved
 
@@ -578,7 +714,38 @@ def _apply_alerts(
 
 def _implicit_testability(d: _Draft, semantic_ran: bool) -> None:
     if d.proposal is None:
-        d.ob.testability = "total" if semantic_ran else "indeterminada"
+        resolved = semantic_ran and "sem_decomposicao_resolvida" not in d.ob.reasons
+        d.ob.testability = "total" if resolved else "indeterminada"
+
+
+def _absorb_unresolved(drafts: list[_Draft], unresolved: list[str], text: str) -> list[str]:
+    """OBS-G2-RF-01: parte não resolvida dentro de obrigação implícita bloqueada por Critical.
+
+    A obrigação implícita segue as regras da explícita: com ausência comprovada (Critical
+    conferido que a atinge), ela é bloqueada e a parte não resolvida passa a ser dela
+    (registrado em ``reasons``). Sem isso, a parte continua pendente de revisão.
+    """
+    left: list[str] = []
+    for u in unresolved:
+        span = texto.locate(text, u)
+        owner = next(
+            (
+                d
+                for d in drafts
+                if span is not None
+                and d.ob.implicit
+                and d.ob.decision == "bloqueado"
+                and "critical_atinge_obrigacao" in d.ob.reasons
+                and d.span[0] <= span[0]
+                and span[1] <= d.span[1]
+            ),
+            None,
+        )
+        if owner is None:
+            left.append(u)
+        else:
+            _reason(owner.ob, "parte_nao_resolvida_bloqueada")
+    return left
 
 
 def _proposal_without_finding(ctx: _Ctx, d: _Draft) -> None:
@@ -597,7 +764,7 @@ def _proposal_without_finding(ctx: _Ctx, d: _Draft) -> None:
 # ---------------------------------------------------------------- assíncrono (REQ-15)
 
 
-def _operational(ctx: _Ctx, d: _Draft, crit: AcceptanceCriterion) -> None:
+def _operational(ctx: _Ctx, d: _Draft, crit: AcceptanceCriterion, req: Requirement) -> None:
     """Necessidades operacionais da obrigação (REQ-23), separadas da testabilidade.
 
     Léxico fixo sobre a condição comum e o trecho; a proposta da IA só entra com trecho
@@ -618,6 +785,13 @@ def _operational(ctx: _Ctx, d: _Draft, crit: AcceptanceCriterion) -> None:
                 )
     for n in d.proposal.operational_needs if d.proposal else ():
         span = texto.locate(crit.text, n.excerpt)
+        if span is None and (ctx_span := texto.locate(req.description, n.excerpt)):
+            # Contexto do mesmo requisito (ex.: Background do Gherkin), escrito pela pessoa.
+            excerpt = req.description[ctx_span[0] : ctx_span[1]]
+            if (n.kind, excerpt.casefold()) not in seen:
+                seen.add((n.kind, excerpt.casefold()))
+                needs.append(OperationalNeed(kind=n.kind, excerpt=excerpt, origin="ia"))
+            continue
         if span is None:
             ctx.problem(
                 "trecho_nao_conferido",
@@ -969,10 +1143,11 @@ def decide(
             ct,
             partial(_new_obligation, req, crit, ct, implicit=False, proposal=None),
         )
+        unresolved = _absorb_unresolved(drafts, unresolved, crit.text)
         for d in drafts:
             _proposal_without_finding(ctx, d)
             _check_async(ctx, d, crit, req)
-            _operational(ctx, d, crit)
+            _operational(ctx, d, crit, req)
         _check_conflicts(ctx, drafts, decompositions.get(crit.id))
         _textual_dependencies(ctx, crit, drafts, ct)
         if lost_references and crit.id in lost_references:

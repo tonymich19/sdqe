@@ -34,7 +34,7 @@ from sdqe.contracts.spec import AcceptanceCriterion, Requirement
 from sdqe.llm.claude_cli import LLMError, StructuredLLM
 from sdqe.project import ConfigError, Project
 
-PROMPT_VERSION = "test-spec-1"
+PROMPT_VERSION = "test-spec-2"
 
 Behavior = Literal[
     "caminho_feliz",
@@ -192,6 +192,13 @@ Regras:
 - strategy é COMO executar, independente do comportamento: manual, exploratorio, unitario,
   componente, integracao, api, e2e.
 - expected vem só da spec, nunca do código.
+- preconditions e steps usam só entidades, ações e dados que a spec escreve. Não crie fluxo de
+  tela, carrinho, login, cadastro, registro ou persistência que a spec não descreve.
+- Não repita o mesmo cenário com outro rótulo: um cenário por comportamento distinto.
+- behavior: recusa, rejeição ou bloqueio = negativo; use valor_limite só quando o cenário
+  verifica o ponto exato de uma fronteira escrita na spec.
+- strategy: na dúvida entre níveis, prefira o mais baixo que a spec permite (unitario); só use
+  api ou e2e quando a spec descrever essa interface ou esse fluxo de ponta a ponta.
 - Responda com todos os critérios listados, cada um com pelo menos um cenário.
 
 REQUISITO:
@@ -230,10 +237,20 @@ def load(project: Project) -> TestSpecDocument:
 def save(project: Project, doc: TestSpecDocument) -> None:
     path = project.inside(project.config.test_spec.file)
     path.parent.mkdir(parents=True, exist_ok=True)
+    criteria = sorted(doc.criteria, key=lambda c: _id_key(c.criterion_id))
+    if path.is_file():
+        # Arquivo versionado: sem mudança de conteúdo, não regrava (o diff fica limpo).
+        try:
+            before = TestSpecDocument.model_validate_json(path.read_text(encoding="utf-8"))
+        except ValidationError:
+            before = None
+        if before is not None and before.criteria == criteria:
+            return
     doc = doc.model_copy(
         update={
-            "criteria": sorted(doc.criteria, key=lambda c: _id_key(c.criterion_id)),
+            "criteria": criteria,
             "generated_at": datetime.now(UTC),
+            "prompt_version": PROMPT_VERSION,
         }
     )
     path.write_text(doc.model_dump_json(indent=2) + "\n", encoding="utf-8")

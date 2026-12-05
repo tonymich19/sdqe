@@ -423,3 +423,46 @@ def test_schemas_publicados(name: str) -> None:
     spec.loader.exec_module(mod)
     published = json.loads((root / "docs" / "schemas" / f"{name}.v1.schema.json").read_text())
     assert published == mod.schema_for(name), "rode scripts/exportar_schemas.py"
+
+
+# ------------------------------------------------------------------ achados do teste com IA real
+
+
+def test_sem_mudanca_nao_regrava_o_arquivo_versionado(app_python: Path) -> None:
+    _analyze(app_python)
+    project, doc, analysis = _ctx(app_python)
+    propose(project, doc, analysis, None)
+    path = app_python / "sdqe-test-spec.json"
+    before = path.read_bytes()
+    propose(project, doc, analysis, None)
+    assert path.read_bytes() == before
+
+
+def test_criterio_bloqueado_aparece_nas_recomendacoes(app_python: Path) -> None:
+    spec = app_python / "spec" / "requisitos.md"
+    spec.write_text(
+        spec.read_text("utf-8")
+        + "\n## RF-009 — Sem critérios\n\n### Descrição\nAlgo.\n\n### Critérios de aceite\n"
+        + "- CA-009: [não aplicável] reservado\n",
+        encoding="utf-8",
+    )
+    _analyze(app_python)
+    project, doc, analysis = _ctx(app_python)
+    blocked = analysis.model_copy(update={"blocked_criteria": ["CA-002"]})
+    run = app_python / ".sdqe" / "runs" / "99991231T000000Z-ffffff"
+    run.mkdir(parents=True)
+    (run / "analysis.json").write_text(blocked.model_dump_json(), encoding="utf-8")
+    rep = recommend(project, doc)
+    assert ("bloqueado_critical", "CA-002") in {(i.code, i.criterion_id) for i in rep.items}
+    assert ("sem_test_spec", "CA-002") not in {(i.code, i.criterion_id) for i in rep.items}
+
+
+def test_prompt_proibe_fluxo_inventado(app_python: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
+    _analyze(app_python)
+    project, doc, analysis = _ctx(app_python)
+    llm = fake_llm({"especificar_testes": _ia_handler})
+    propose(project, doc, analysis, llm)
+    prompt = llm.prompts[0][1]
+    assert "Não crie fluxo de" in prompt
+    assert "prefira o mais baixo" in prompt
+    assert load(project).prompt_version == "test-spec-2"

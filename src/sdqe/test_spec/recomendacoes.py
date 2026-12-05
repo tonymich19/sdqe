@@ -203,6 +203,17 @@ def recommend(project: Project, spec: SpecDocument) -> RecommendationsReport:  #
 
     with_ts = {e.criterion_id for e in ts.criteria}
     for _, c in spec.all_criteria():
+        if c.id in blocked:
+            items.append(
+                Recommendation(
+                    kind="lacuna",
+                    code="bloqueado_critical",
+                    criterion_id=c.id,
+                    message="bloqueado por Critical na análise da spec: sem Test Spec e sem "
+                    "teste até o esclarecimento",
+                    source=a_path or project.config.spec,
+                )
+            )
         if c.id not in with_ts and c.id not in blocked:
             items.append(
                 Recommendation(

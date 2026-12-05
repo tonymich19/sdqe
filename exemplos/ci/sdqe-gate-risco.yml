@@ -31,9 +31,9 @@ jobs:
       # - run: npm ci
 
       - name: Instalar o SDQE e o executor de testes
-        # AJUSTE 2: fixe o commit validado do SDQE que tem --gate-risco (o commit do merge do P2).
+        # AJUSTE 2: commit do merge do P2 (9558eff); troque pelo commit validado no ensaio, se for outro.
         run: |
-          pip install "sdqe @ git+https://github.com/tonymich19/sdqe@COMMIT_VALIDADO" pytest
+          pip install "sdqe @ git+https://github.com/tonymich19/sdqe@9558eff" pytest
 
       - name: SDQE ciclo (gate por risco)
         id: sdqe

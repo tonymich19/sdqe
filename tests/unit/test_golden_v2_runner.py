@@ -184,10 +184,11 @@ def test_cli_detecta_o_formato_v2(tmp_path: Path, capsys: pytest.CaptureFixture[
 
 def test_cli_aceita_executavel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     seen: dict[str, object] = {}
+    original = golden_v2.run
 
     def fake_run(gf, llm, include_held_out=False):  # type: ignore[no-untyped-def]
         seen["exe"] = llm.executable
-        return golden_v2.run(gf, None)
+        return original(gf, None)
 
     monkeypatch.setattr(golden_v2, "run", fake_run)
     path = _file(tmp_path, _case("G2-911"))

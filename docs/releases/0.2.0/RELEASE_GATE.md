@@ -43,8 +43,8 @@ Lista mantida em sincronia com a matriz; o verificador reprova se um P0 aberto f
 | RC-06 | dependência escrita no critério não propagava o bloqueio | correção feita (DEC-12); falta IA real e confirmação (HD-07) |
 | DEF-GOLDEN-001 | critério não aplicável sumia do parser (G2-031) | correção feita (DEC-13); falta rodada real e confirmação (HD-08) |
 | DEF-GOLDEN-002 | avaliador aprovava sem comparar exclusões, viabilidade e dependências | correção e mutation testing do avaliador feitos (12/12); falta confirmação (HD-08) |
-| DEF-RUN-003 | avaliador reprova resultado correto de critério não aplicável (G2-031) | correção feita na rodada 3 excepcional (DEC-14); falta rodada real e confirmação (HD-08, HD-09) |
+| DEF-RUN-003 | avaliador reprova resultado correto de critério não aplicável (G2-031) | corrigido e confirmado na rodada real 0b90477; falta confirmação humana (HD-08, HD-09) |
 
 ## Recomendação
 
-Estado atual: **NO-GO**. Rodada 3 excepcional (DEC-14) implementada; suíte completa 1282 aprovados, 2 pulados, cobertura 94,02% (`evidence/m7d/verificar-rodada3.txt`); avaliador 16/16 mutações. Falta: congelar, rodada real dos casos de desenvolvimento, gates de desenvolvimento e, só se passarem, a reservada (indicativa enquanto não houver referência humana: D-21). Nenhuma expectativa está aprovada (HD-07, HD-08, HD-09 pendentes), então G-12 impede GO oficial. A recomendação final sai no `FINAL_REPORT.md` (M8).
+Estado: **NO-GO**. Rodada real da candidata congelada 0b90477: 24/9/0 em 33 casos de desenvolvimento, todas as falhas na direção conservadora, isolamento confirmado (`evidence/m7d/ia-real-rodada3-2026-12-05.md`). Os gates de tolerância zero do desenvolvimento passaram (nenhuma liberação indevida, nenhum parcial declarado integral, nenhum resultado inventado, nenhuma fixture inválida). Mas G-12 (aprovações humanas: HD-07, HD-08, HD-09) e a referência humana da reservada (D-21) estão abertas, então um GO oficial não é possível; a reservada não foi executada para não gastar a execução única antes da revisão humana. Detalhes em `FINAL_REPORT.md`.

@@ -31,3 +31,31 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --trace off --grep-invert "batem com a referência"
+      - run: npx playwright install --with-deps firefox webkit
+      - name: compatibilidade offline no Firefox e no WebKit (testes @compat)
+        run: npx playwright test --trace off --project=firefox --project=webkit
+        env: { SDQE_NAVEGADORES: "firefox,webkit" }
+
+  visual:
+    # Regressão visual (CA-085) com ambiente fixado: imagem oficial do Playwright 1.63.0, que traz
+    # o Chromium e as bibliotecas de fonte da versão. As fontes do painel são locais (woff2).
+    # As referências deste job ficam em frontend/testes/e2e/referencias-ci, gravadas na mesma imagem.
+    runs-on: ubuntu-latest
+    container: { image: "mcr.microsoft.com/playwright:v1.63.0-noble" }
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run build
+      - name: regiões do Overview contra as referências do CI
+        run: npx playwright test --trace off --grep "batem com a referência"
+        env: { SDQE_REFERENCIAS: "ci", HOME: /root }
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-ci-capturas
+          path: |
+            frontend/test-results/
+            frontend/testes/e2e/referencias-ci/
+          retention-days: 7

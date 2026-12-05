@@ -43,3 +43,43 @@ export function conferirReferencias(doc: IndicatorsDocument): Quebra[] {
   }
   return quebras;
 }
+
+/**
+ * Indicadores afetados por referências quebradas: a quebra sai do próprio indicador
+ * (/indicators/<nome>/...) ou de uma evidência citada por ele cujo artifact não existe.
+ * Só agrupa as quebras; não muda classificação nem valor de nenhum indicador.
+ */
+export function quebrasPorIndicador(doc: IndicatorsDocument, quebras: readonly Quebra[]): Map<string, Quebra[]> {
+  const mapa = new Map<string, Quebra[]>();
+  const somar = (nome: string, q: Quebra) => {
+    const lista = mapa.get(nome) ?? [];
+    if (!lista.includes(q)) lista.push(q);
+    mapa.set(nome, lista);
+  };
+  const evidenciaSemArtefato = new Map<string, Quebra>();
+  for (const q of quebras) {
+    const m = /^\/indicators\/([^/]+)\//.exec(q.caminho);
+    if (m) somar(m[1]!, q);
+    const e = /^\/evidence\/(\d+)\/artifact$/.exec(q.caminho);
+    const ev = e ? doc.evidence[Number(e[1])] : undefined;
+    if (ev) evidenciaSemArtefato.set(ev.id, q);
+  }
+  if (evidenciaSemArtefato.size) {
+    for (const [nome, ind] of Object.entries(doc.indicators) as [string, Indicator1][]) {
+      const citadas = [
+        ...(ind.metric.evidence ?? []),
+        ...(ind.secondary_metrics ?? []).flatMap((m) => m.evidence ?? []),
+        ...(ind.reasons ?? []).flatMap((r) => r.evidence ?? []),
+        ...(ind.availability_reason?.evidence ?? []),
+        ...(ind.items ?? []).flatMap((it) => it.evidence ?? []),
+        ...(ind.source?.complementary ?? []).flatMap((c) => c.evidence ?? []),
+        ...(ind.critical_history ?? []).flatMap((c) => c.resolution?.evidence ?? []),
+      ];
+      for (const id of citadas) {
+        const q = evidenciaSemArtefato.get(id);
+        if (q) somar(nome, q);
+      }
+    }
+  }
+  return mapa;
+}

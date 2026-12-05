@@ -112,9 +112,10 @@ describe("atalhos (RF-005)", () => {
     expect(b.querySelector("h3")!.textContent).toBe("N/A");
     expect(b.textContent).toContain("cobertura não medida: nenhum teste executado");
   });
-  it("CA-032: lacuna nos testes, nunca defeito confirmado", () => {
+  it("CA-032: mutante sobrevivente é possível lacuna, nunca defeito confirmado", () => {
     montar(REAIS.simulado!());
-    expect(atalhoTxt("code_mutation_score")).toContain("Lacuna nos testes, não defeito confirmado");
+    expect(atalhoTxt("code_mutation_score")).toContain("Possível lacuna nos testes — requer investigação");
+    expect(texto("#conteudo")).not.toContain("Lacuna nos testes, não defeito confirmado");
     expect(atalhoTxt("test_pass_rate")).toContain("falha de teste ainda não é defeito confirmado");
     for (const b of $$("#atalhos .small-box")) {
       const sem = (b.textContent ?? "").replace(/não é defeito confirmado|não defeito confirmado/g, "");
@@ -226,7 +227,7 @@ describe("cards (RF-006)", () => {
   });
   it("anotações por tipo de motivo", () => {
     montar(REAIS.simulado!());
-    expect(card("code_mutation_score").textContent).toContain("(lacuna de teste, não defeito)");
+    expect(card("code_mutation_score").textContent).toContain("(possível lacuna nos testes — requer investigação)");
     expect($('[data-motivos="specification_compliance"] [data-code="nao_conforme_confirmado"]')!.textContent).toContain("Revisada");
     expect($('[data-motivos="requirement_coverage"] [data-code="evidencia_experimental"]')!.textContent).toContain("Experimental");
     expect($('[data-motivos="specification_compliance"] [data-code="falha_em_investigacao"] .bi-search')).not.toBeNull();
@@ -276,6 +277,54 @@ describe("situação dos dados (RF-008)", () => {
     expect($('[data-quebra="/evidence/0/artifact"]')).not.toBeNull();
     expect(card("test_pass_rate").querySelector(".sdqe-valor")!.textContent).toBe("60,0%");
     expect(card("test_pass_rate").dataset.estado).toBe("critico");
+  });
+  it("CA-080: aviso de integridade no card afetado, com a classificação preservada", () => {
+    const d = VALIDAS["evidencia-quebrada"]!();
+    montar(d);
+    const aviso = card("test_pass_rate").querySelector('[data-integridade="nao-confirmada"]')!;
+    expect(aviso.textContent).toContain("Integridade da evidência não confirmada.");
+    expect(aviso.textContent).toContain("A classificação mostrada é a recebida do núcleo, sem alteração");
+    expect(aviso.textContent).toContain("não deve ser tratada como plenamente confiável");
+    expect(card("test_pass_rate").dataset.estado).toBe("critico");
+    expect(card("test_pass_rate").textContent).toContain("Crítico");
+    // a evidência citada por code_mutation_score aponta para um artifact inexistente: afeta por tabela
+    expect(card("code_mutation_score").querySelector('[data-integridade="nao-confirmada"]')).not.toBeNull();
+    expect(card("code_mutation_score").dataset.estado).toBe(String(d.indicators.code_mutation_score.classification));
+    expect(card("requirement_coverage").querySelector("[data-integridade]")).toBeNull();
+    expect(atalhoTxt("test_pass_rate")).toContain("Evidência não confirmada");
+    expect($('[data-atalho="requirement_coverage"] [data-integridade]')).toBeNull();
+  });
+  it("CA-081: documento íntegro não mostra aviso de integridade", () => {
+    for (const f of Object.values(REAIS)) {
+      montar(f());
+      expect($$("[data-integridade], [data-aviso-gate]")).toHaveLength(0);
+    }
+  });
+  it("CA-082: Quality Gate com aviso e decisão do núcleo preservada", () => {
+    const d = VALIDAS["evidencia-quebrada"]!();
+    montar(d);
+    const aviso = $('#gate [data-aviso-gate="integridade"]')!;
+    expect(aviso.textContent).toContain("O documento tem referências de evidência quebradas");
+    expect(aviso.textContent).toContain("não foi recalculada pelo painel");
+    expect(aviso.textContent).not.toContain("ligadas ao próprio Quality Gate");
+    expect(texto("#gate .sdqe-gate-status")).toBe("Reprovado");
+    expect($("#gate")!.dataset.estado).toBe("reprovado");
+    const g = VALIDAS["evidencia-quebrada"]!();
+    g.indicators.quality_gate.metric.evidence = ["ev-gate-inexistente"];
+    montar(g);
+    expect(texto('#gate [data-aviso-gate="integridade"]')).toContain("inclusive ligadas ao próprio Quality Gate");
+    const n = VALIDAS["gate-nulo"]!();
+    n.indicators.test_pass_rate.metric.evidence = ["ev-inexistente"];
+    montar(n);
+    expect($('#gate [data-aviso-gate="integridade"]')).not.toBeNull();
+  });
+  it("CA-083: integridade referencial não se apresenta como verificação de hash", () => {
+    for (const d of [REAIS.simulado!(), VALIDAS["evidencia-quebrada"]!()]) {
+      montar(d);
+      expect(texto("#integridade")).toContain("Integridade referencial");
+      expect(texto("#sem-verificacao-hash")).toContain("não verificou criptograficamente os hashes (sha256)");
+      expect(texto("#conteudo")).not.toMatch(/hash(es)? (verificad|conferid)|verificamos|integridade (criptográfica )?confirmada/i);
+    }
   });
   it("classificações ausentes no snapshot", () => {
     const d = REAIS.simulado!();

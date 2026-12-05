@@ -60,7 +60,7 @@ export interface DefAtalho {
   rodape: { texto: string; rota: NomeRota; filtros: Record<string, readonly string[]> };
 }
 
-export const LACUNA = "Lacuna nos testes, não defeito confirmado";
+export const LACUNA = "Possível lacuna nos testes — requer investigação";
 export const FALHA_NAO_DEFEITO = "falha de teste ainda não é defeito confirmado";
 
 export const ATALHOS: readonly DefAtalho[] = [

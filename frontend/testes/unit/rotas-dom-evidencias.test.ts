@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AtributoProibido, h, hrefSeguro, icone } from "../../src/dom";
-import { conferirReferencias } from "../../src/evidencias";
+import { conferirReferencias, quebrasPorIndicador } from "../../src/evidencias";
 import { atualidade, origem, percentual } from "../../src/formatar";
 import { hrefRota, lerHash } from "../../src/rotas";
 import { REAIS, VALIDAS } from "../variantes";
@@ -87,6 +87,29 @@ describe("integridade das referências (RF-003)", () => {
     const q = conferirReferencias(VALIDAS["evidencia-quebrada"]!());
     expect(q).toContainEqual({ caminho: "/indicators/test_pass_rate/metric/evidence/0", id: "ev-inexistente", alvo: "evidence" });
     expect(q).toContainEqual({ caminho: "/evidence/0/artifact", id: "run-x/inexistente", alvo: "artifacts" });
+  });
+  it("CA-080: quebras agrupadas por indicador, direto ou pela evidência citada", () => {
+    const d = VALIDAS["evidencia-quebrada"]!();
+    const m = quebrasPorIndicador(d, conferirReferencias(d));
+    expect([...m.keys()].sort()).toEqual(["code_mutation_score", "test_pass_rate"]);
+    expect(m.get("test_pass_rate")!.map((q) => q.caminho)).toEqual(["/indicators/test_pass_rate/metric/evidence/0"]);
+    expect(m.get("code_mutation_score")!.map((q) => q.caminho)).toEqual(["/evidence/0/artifact"]);
+    expect(quebrasPorIndicador(REAIS.simulado!(), [])).toEqual(new Map());
+  });
+  it("CA-080: evidência sem artifact afeta quem a cita em qualquer campo, sem repetir", () => {
+    const d = REAIS.simulado!();
+    const id = d.evidence[0]!.id;
+    d.evidence[0]!.artifact = "nao/existe";
+    d.indicators.specification_quality.reasons[0].evidence = [id, id];
+    d.indicators.specification_quality.secondary_metrics = [{ ...d.indicators.test_pass_rate.secondary_metrics[0], evidence: [id] }];
+    d.indicators.specification_quality.items = [{ ...d.indicators.test_pass_rate.items[0], evidence: [id] }];
+    d.indicators.specification_mutation_score.availability_reason.evidence = [id];
+    d.indicators.test_pass_rate.source.complementary = [{ run_id: "r", artifact: d.artifacts[0]!.id, purpose: "p", hashes_checked: [], evidence: [id] }];
+    d.indicators.test_pass_rate.critical_history[0].resolution = { kind: "revalidado", run_id: "r", items: [], evidence: [id] };
+    const m = quebrasPorIndicador(d, conferirReferencias(d));
+    expect(m.get("specification_quality")).toHaveLength(1);
+    expect(m.has("specification_mutation_score")).toBe(true);
+    expect(m.has("test_pass_rate")).toBe(true);
   });
   it("confere fontes, complementos, motivos e histórico", () => {
     const d = REAIS.simulado!();

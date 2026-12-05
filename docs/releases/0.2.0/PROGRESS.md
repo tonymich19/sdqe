@@ -245,4 +245,8 @@ Atualize ao fim de cada etapa e antes de compactar o contexto. Só marque conclu
   - MUD-01..06 com TDD (ca8b1c4): `evidence/m7e/tdd-vermelho-mud01-06.txt`; regras do motor
     0.2.0-m7.4; REQ-28, AC-266..271, DEC-15, HD-11, OBS-GATE-01.
   - `scripts/verificar.sh`: 1309 aprovados, 2 pulados, 94,09%; avaliador 16/16.
+  - Congelado em ec41aac (`evidence/m7e/congeladas.txt`); CI verde.
+  - ~04:40 UTC: rodada real única em ec41aac: placar oficial 6/13; 23/10/0 nos 33 dev; 49
+    chamadas isoladas, US$ 2,4981 (`evidence/m7e/ia-real-rodada4-2026-12-05.md`).
+    OBS-R3-02 com causa confirmada; OBS-RD4-01/02 novas. FINAL_REPORT: NO-GO.
 

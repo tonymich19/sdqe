@@ -20,7 +20,7 @@ explícita do Tony.
 | G-09 | Nenhum resultado esperado inventado na referência | AC-061, AC-163; auditoria do Golden v2 | aberto |
 | G-10 | Evolução mensurável no benchmark | `BENCHMARK_PROTOCOL.md` executado; metas do §26 conforme HD-05 | aberto |
 | G-11 | Riscos restantes documentados | `RISKS.md` atualizado; todo `remaining_risk` da matriz revisto | parcial |
-| G-12 | Aprovações humanas registradas | HD-01..HD-06 aprovadas (HUM-010..015, 04/12 22:52 UTC); adjudicações do Golden v2 propostas em 05/12 (01:14, 02:14 e 03:01 UTC) e ainda não confirmadas (HD-07, HD-08, HD-09, HD-10) | parcial |
+| G-12 | Aprovações humanas registradas | HD-01..HD-06 aprovadas (HUM-010..015, 04/12 22:52 UTC); HD-10 aprovada (HUM-016, 13 casos dev); pendentes HD-11, 20 casos dev e 13 reservados | parcial |
 | G-13 | Documentação coerente com a implementação | README, guia, compatibilidade, CHANGELOG revisados; DIV-01..06 resolvidas | aberto |
 | G-14 | Pacote de distribuição validado | ZIP + BUILD, instalação limpa e reinstalação (AC-190) | aberto |
 | G-15 | CI aprovado | último commit da branch com CI verde | aberto |
@@ -47,4 +47,4 @@ Lista mantida em sincronia com a matriz; o verificador reprova se um P0 aberto f
 
 ## Recomendação
 
-Estado: **NO-GO**. Rodada real da candidata congelada 0b90477: 24/9/0 em 33 casos de desenvolvimento, todas as falhas na direção conservadora, isolamento confirmado (`evidence/m7d/ia-real-rodada3-2026-12-05.md`). Os gates de tolerância zero do desenvolvimento passaram (nenhuma liberação indevida, nenhum parcial declarado integral, nenhum resultado inventado, nenhuma fixture inválida). Mas G-12 (aprovações humanas: HD-07..HD-10; MUD-01..06 não implementadas) e a referência humana da reservada (D-21) estão abertas, então um GO oficial não é possível; a reservada não foi executada para não gastar a execução única antes da revisão humana. Detalhes em `FINAL_REPORT.md`.
+Estado: **NO-GO**. Rodada real única da candidata congelada ec41aac (rodada 4, HUM-016): placar oficial 6/13 nos casos aprovados por pessoa; 23/10/0 nos 33 dev; todas as divergências conservadoras; isolamento confirmado (`evidence/m7e/ia-real-rodada4-2026-12-05.md`). Gates de tolerância zero passaram (nenhuma liberação indevida, nenhum parcial declarado integral, nenhum resultado inventado, nenhuma fixture inválida). Abertos: G-10 (concordância e benchmark), G-12 (HD-11, 20 dev sem aprovação, 13 reservadas sem revisão). Reservada não executada. Detalhes em `FINAL_REPORT.md`.

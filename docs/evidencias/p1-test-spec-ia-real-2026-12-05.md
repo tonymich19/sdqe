@@ -23,7 +23,7 @@ valor numérico inventado: 5, 6, 99, 100 e 150 estão na spec.
 | Achado | Tratamento |
 | --- | --- |
 | Passos e pré-condições sem respaldo na spec ("item cadastrado", "verificar registro de reserva", fluxo de carrinho com login) | Prompt `test-spec-2`: só entidades, ações e dados escritos na spec; proíbe fluxo de tela, carrinho, login, cadastro ou persistência não descritos. A revisão humana continua sendo a barreira (D-TS-03). |
-| Estratégia `api`/`e2e` para funções puras, gerando sugestões E2E sem sentido | Prompt: na dúvida, o nível mais baixo; `api`/`e2e` só quando a spec descreve essa interface ou fluxo. Decisão pendente: passar o `app_context` (interfaces) à Test Spec. |
+| Estratégia `api`/`e2e` para funções puras, gerando sugestões E2E sem sentido | Prompt: na dúvida, o nível mais baixo; `api`/`e2e` só quando a spec descreve essa interface ou fluxo. Tony decidiu em 05/12 23:22 UTC: a Test Spec continua vendo só a spec, sem `app_context` (D-TS-06). |
 | Recusa classificada como `valor_limite` em vez de `negativo`; cenário repetido com outro rótulo | Prompt: recusa = `negativo`; `valor_limite` só no ponto exato de fronteira escrita; um cenário por comportamento. |
 | CA-005 (bloqueado) some do `RECOMENDACOES.md` | Nova lacuna `bloqueado_critical`. |
 | `sdqe-test-spec.json` regravado sem mudança (só `generated_at`) | Sem mudança de conteúdo, o arquivo não é regravado. |

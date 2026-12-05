@@ -1,6 +1,6 @@
 # Human Override (P0/P1 do roadmap) — spec e decisões de desenho
 
-**Status:** proposta. Nada aqui foi implementado. A implementação começa depois que o Tony
+**Status:** proposta v2. Nada aqui foi implementado. A implementação começa depois que o Tony
 aprovar as decisões D-HO-01 a D-HO-09 (Constituição, Artigo XI: decisões arquiteturais
 relevantes são documentadas; nenhum agente simula aprovação humana).
 
@@ -25,31 +25,115 @@ hackathon de 07/12/2026 sem autorização explícita do Tony.
   distingue um ato humano de um processo; a liberação aparece só como `decision_origin =
   "reaproveitada"` e conta como cobertura normal; não há como listar o histórico.
 
-## Decisões de desenho para o Tony
+## Decisões de desenho (versão 2, com os ajustes do Tony de 05/12/2026 20:40 UTC)
 
-| # | Decisão | Recomendação | Alternativa |
-|---|---|---|---|
-| D-HO-01 | Onde fica a contestação | Estender o `sdqe decidir` (mesmo log, mesma chave de reaproveitamento). | Comando novo `sdqe contestar`. |
-| D-HO-02 | Justificativa | `--justificativa` obrigatória em toda liberação (`OB=liberado`); manter bloqueado não exige. `--nota` continua como referência opcional. | Obrigatória só quando a obrigação tem Critical. |
-| D-HO-03 | Origem do ato humano (C-2) | Registrar `origin`. Só vale `terminal_interativo` quando stdin e stdout são terminal **e** a pessoa digita o ID da pergunta. Fora disso, a decisão é gravada como `nao_confirmada` e **não libera nada** até `sdqe decidir --confirmar DH-…` num terminal. Nenhuma opção ou variável de ambiente força a origem. Limitação declarada: isso identifica um ato em terminal, **não autentica** a pessoa. | Aceitar qualquer origem e só marcar `nao_interativo` (liberaria mesmo sem confirmação). |
-| D-HO-04 | Decisões já gravadas sem `origin` | Tratadas como `nao_confirmada`: precisam de `--confirmar` para voltar a valer. | Manter valendo como antes, marcadas `nao_declarada`. |
-| D-HO-05 | Marca de exceção | Registro `override` na obrigação (`decision_id`, `by`, `on`, `justification`, `origin`, `original_decision`, `original_severity`) e `override_obligations` no critério. Mudança **aditiva** no `analysis.json` (schema 1.2 → 1.3). Severidade, alertas e pergunta respondida ficam como estão (CONST-002). | Só `decision_origin = "excecao_humana"`, sem detalhes. |
-| D-HO-06 | Exceção ≠ comprovação (Art. V) | No `coverage.json`, critério com override leva `exception: true`, fica no denominador da Requirement Coverage e **nunca** no numerador. No `indicators.v1`: `counts.exception`, motivo `excecao_humana` (classificação nunca "adequado") e, na conformidade, nunca "conforme" (no máximo "indicio_conformidade"). Falhas de teste continuam contando como falhas. Mudança aditiva no `coverage.json` e no `indicators.v1`. | Tirar o critério com exceção do denominador (como N/A). |
-| D-HO-07 | Quality Gate | Perfil padrão: motivo `excecao_humana` visível no manifest, que **não reprova sozinho** (a pessoa assumiu o risco). Perfil oficial (`--exigir-oficial`): reprova, código 1. O Critical continua contando na Specification Quality ("critico"). | Reprovar sempre (código 1) enquanto houver exceção. |
-| D-HO-08 | Escopo desta entrega | Só o Critical semântico por obrigação, que já tem pergunta. Fora: Critical estrutural do requisito inteiro, `achado_critical` de conflito entre fontes, reclassificação de severidade (ato separado, nova decisão, CONST-002) e exibição no dashboard (fica para o M4). | Incluir o Critical estrutural. |
-| D-HO-09 | Entrada na `main` | PR em rascunho até depois de 07/12; merge só com ordem do Tony. | Mergear antes do evento (risco abaixo). |
+Tony escolheu "aprovar com ajustes" e pediu: (1) D-HO-03 não pode ser apresentada como garantia
+de que o ato é humano, porque agentes também operam pseudoterminais; (2) D-HO-06 mantém que
+critério liberado por exceção não conta como cobertura; (3) D-HO-07 distingue explicitamente
+aprovação integral de aprovação com exceções, inclusive nos relatórios e no Quality Gate.
+As nove decisões abaixo aguardam a revisão dele. **Nenhuma está aprovada ainda.**
+
+### D-HO-01 — Onde fica a contestação
+Estender o `sdqe decidir` já existente, sem comando novo de contestação. A contestação usa o
+mesmo log (`.sdqe/decisoes-humanas.jsonl`), a mesma pergunta versionada e a mesma chave de
+reaproveitamento. Ganha `--justificativa` e `--confirmar DH-…`. Spec: RF-001.
+
+### D-HO-02 — Justificativa obrigatória
+`--justificativa` é obrigatória em toda liberação (`OB=liberado`) de obrigação que a análise
+deixou `bloqueado` ou `pendente_revisao`, com pelo menos um caractere que não seja espaço. Manter
+bloqueado não exige. `--nota` continua como referência opcional. A linha grava a justificativa e,
+por obrigação, `original_decision`, `original_severity` e `alert_ids`. Spec: RF-001, CA-001..006,
+CA-028..030.
+
+### D-HO-03 — Registro da origem do ato (sem garantia de autenticidade)
+O SDQE grava `origin`. Vale `terminal_interativo` só quando stdin e stdout são terminal e a pessoa
+digita o ID da pergunta; fora disso, `nao_interativo`, e a decisão fica `nao_confirmada`: gravada,
+mas sem efeito, até `sdqe decidir --confirmar DH-…` num terminal. Nenhuma opção nem variável de
+ambiente força a origem.
+
+**Limitação, declarada na ajuda do comando, no guia e nos relatórios:** isso é uma barreira
+contra o uso automático acidental, **não** uma prova de que uma pessoa agiu. Um agente pode abrir
+um pseudoterminal e digitar a confirmação. O campo `origin` descreve o canal do ato, nunca a
+identidade de quem o praticou, e `--por` continua sendo texto declarado. Nenhum texto do SDQE
+chama a decisão de "autenticada" ou "verificada". A proteção real contra simulação continua sendo
+de processo (Art. V): agentes do projeto não rodam `decidir` nem `--confirmar`. Autenticação de
+verdade (por exemplo, commit assinado ou aprovação no GitHub) fica fora desta entrega.
+Spec: RF-002, CA-007..012, CA-031..032.
+
+### D-HO-04 — Decisões gravadas antes desta versão
+Linhas sem `origin` passam a valer como `nao_confirmada` e precisam de `--confirmar` para voltar a
+ter efeito. Muda o comportamento de quem já usou `sdqe decidir` na `main` (desde 05/12, PR #7).
+Spec: CA-012.
+
+### D-HO-05 — Marca de exceção na análise
+A obrigação liberada por pessoa quando a análise não a liberou ganha `override` (`decision_id`,
+`by`, `on`, `justification`, `origin`, `original_decision`, `original_severity`); o critério ganha
+`override_obligations`. Severidade, alertas e a pergunta (respondida) não mudam (CONST-002). Se a
+chave do critério muda, a exceção expira e aparece como "exceção expirada" no resumo. Decisão mais
+abaixo no arquivo prevalece (revogar = `OB=bloqueado`). Mudança aditiva: `analysis.json` 1.2 → 1.3.
+Spec: RF-003, CA-013..017, CA-033.
+
+### D-HO-06 — Exceção não conta como cobertura (mantida)
+Critério com override leva `exception: true` no `coverage.json`, continua elegível (no
+denominador da Requirement Coverage) e **nunca** entra no numerador, mesmo com todos os testes
+passando. No `indicators.v1`: `counts.exception`, motivo `excecao_humana`, classificação nunca
+"adequado"; na Specification Compliance, nunca "conforme" (no máximo "indicio_conformidade" com
+`excecao_humana`). Falhas de teste desses critérios contam como falhas. O Critical continua
+contando na Specification Quality ("critico"). Spec: RF-004, RF-005, CA-018..022, CA-034.
+
+### D-HO-07 — Aprovação integral × aprovação com exceções
+Novo status do Quality Gate: `aprovado_com_excecoes` (código 0) no perfil padrão, quando o único
+motivo é `excecao_humana`. `aprovado` fica reservado para execução completa sem nenhum motivo. No
+perfil oficial (`--exigir-oficial`), exceção reprova (código 1, `reprovado`). O mesmo status
+aparece no `manifest.json`, no resumo do terminal ("Quality Gate: aprovado com exceções" + os
+critérios), no indicador `quality_gate` do `indicators.v1` e no painel, com rótulo e visual
+próprios, diferentes de "Aprovado". Para quem usa só o código de saída, 0 continua 0: a
+distinção está no status e no resumo. **Contrato:** o enum `status` do gate muda em `run.v1`
+e `indicators.v1`; o painel valida o schema de forma estrita, então o PR regenera o validador e
+o mapa `GATE` do frontend (um documento novo não abre num painel antigo). Spec: RF-005,
+CA-023, CA-024, CA-036, CA-037.
+
+### D-HO-08 — Escopo
+Só o Critical semântico por obrigação, que já tem pergunta. Ficam fora: Critical estrutural do
+requisito inteiro, `achado_critical` de conflito entre fontes, reclassificação de severidade
+(ato separado, exige nova decisão pela CONST-002) e telas novas do dashboard além do estado do
+gate (o detalhe das exceções fica para o M4). Spec: RF-006 (só histórico e resumo), CA-025..027,
+CA-035.
+
+### D-HO-09 — Entrada na `main` e versão do hackathon
+Branch própria, PR em rascunho, TDD, sem merge, tag ou release até ordem explícita do Tony; a
+`main` (`791af5f`, ensaio geral do PR #12 e modo consultivo dos PRs #11 e #13) fica intocada para o
+evento de 07/12. Recomendação: mergear só depois do hackathon.
 
 ### Risco de entrar na `main` antes do hackathon
 
 A mudança toca o núcleo (`cli.py`, `semantica/reuso.py`, `spec_analyzer.py`,
-`coverage_impact.py`, `pipeline.py`) e três contratos (`analysis.json`, `coverage.json`,
-`indicators.v1`, todos de forma aditiva). A `main` acabou de passar pelo ensaio geral (PR #12) e
-pelo modo consultivo no Actions (PR #13). Um merge agora invalida esse ensaio: seria preciso
-repetir o `verificar.sh` completo e o ensaio com IA real no Windows antes de segunda. A D-HO-04
-também muda o comportamento de quem já usou `sdqe decidir`. Por isso a recomendação é não
-mergear antes do evento.
+`coverage_impact.py`, `pipeline.py`, `indicadores/`), três contratos (`analysis.json`,
+`coverage.json`, `indicators.v1`) e o enum do gate (`run.v1`, painel). Um merge agora invalida o
+ensaio geral: seria preciso repetir o `verificar.sh`, o build do painel e o ensaio com IA real no
+Windows antes de segunda. A D-HO-04 também muda o comportamento de quem já usou `sdqe decidir`.
+
+## Advisory Mode sem mexer no núcleo (pergunta de 05/12 20:40 UTC)
+
+Sim, a `main` atual já tem. É o modo consultivo pelo CI (PRs #11 e #13), sem mudança no núcleo:
+`exemplos/ci/sdqe-consultivo.yml` roda `sdqe ciclo --sem-ia`, captura o código real (0, 1 ou 2),
+publica aviso, resumo e `.sdqe/runs/` como artefato, e o job nunca barra. Guia em
+`docs/constituicao/MODO-CONSULTIVO.md`. Rodou no Actions em 05/12 20:18 UTC (job verde, aviso
+código 1, artefato publicado). Localmente, o mesmo efeito vem de tratar o código de saída
+(`sdqe ciclo ...; echo $?`) sem usar o resultado como gate. Não existe flag `--consultivo` no CLI;
+o `diagnosticar --avisar` é só para o diagnóstico de isolamento.
+
+## Revisão da spec pelo SDQE
+
+- v1 (27 critérios), estrutural: 0 alertas. Com IA real (Windows, `claude-opus-5-5`, execução
+  `20261205T203550Z-5296cf`, US$ 0,63): 3 Critical, 14 Warning, 1 Info. Os Critical pediam a
+  definição de "critério elegível", "evidência revisada" e "revisão das asserções".
+- v2 (37 critérios): definições do M1 trazidas para o RF-005, textos exatos das linhas do resumo,
+  critérios para `pendente_revisao`, `--confirmar` recusado, ajuda "não autentica", mudança de
+  configuração, resumo do `ciclo`, formato do `sdqe excecoes`, sequências fechadas no CA-027 e o
+  status `aprovado_com_excecoes`. Estrutural: 0 alertas; revisão com IA real da v2: pendente.
 
 ## Spec
 
-`requisitos.md` (RF-001 a RF-006, CA-001 a CA-027), no formato que o próprio SDQE analisa.
+`requisitos.md` (RF-001 a RF-006, CA-001 a CA-037), no formato que o próprio SDQE analisa.
 Revisões do SDQE em `revisao-sdqe/`.

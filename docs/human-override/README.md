@@ -1,7 +1,7 @@
 # Human Override (P0/P1 do roadmap) — spec e decisões de desenho
 
-**Status:** proposta v2. Nada aqui foi implementado. A implementação começa depois que o Tony
-aprovar as decisões D-HO-01 a D-HO-09 (Constituição, Artigo XI: decisões arquiteturais
+**Status:** D-HO-01 a D-HO-09 aprovadas pelo Tony em 05/12/2026 20:44 UTC (HO-001), com a
+implementação condicionada à conclusão satisfatória da revisão da spec v2 pelo SDQE (Constituição, Artigo XI: decisões arquiteturais
 relevantes são documentadas; nenhum agente simula aprovação humana).
 
 **Base:** `main` em `791af5f` (Constituição 1.0.0 aprovada, CONST-001; C-1 decidida, CONST-002).
@@ -31,7 +31,7 @@ Tony escolheu "aprovar com ajustes" e pediu: (1) D-HO-03 não pode ser apresenta
 de que o ato é humano, porque agentes também operam pseudoterminais; (2) D-HO-06 mantém que
 critério liberado por exceção não conta como cobertura; (3) D-HO-07 distingue explicitamente
 aprovação integral de aprovação com exceções, inclusive nos relatórios e no Quality Gate.
-As nove decisões abaixo aguardam a revisão dele. **Nenhuma está aprovada ainda.**
+As nove decisões abaixo foram aprovadas em 05/12/2026 20:44 UTC (registro HO-001 no fim deste arquivo).
 
 ### D-HO-01 — Onde fica a contestação
 Estender o `sdqe decidir` já existente, sem comando novo de contestação. A contestação usa o
@@ -132,12 +132,37 @@ o `diagnosticar --avisar` é só para o diagnóstico de isolamento.
 - v1 (27 critérios), estrutural: 0 alertas. Com IA real (Windows, `claude-opus-5-5`, execução
   `20261205T203550Z-5296cf`, US$ 0,63): 3 Critical, 14 Warning, 1 Info. Os Critical pediam a
   definição de "critério elegível", "evidência revisada" e "revisão das asserções".
-- v2 (39 critérios): definições do M1 trazidas para o RF-005, textos exatos das linhas do resumo,
+- v2 (45 critérios): definições do M1 trazidas para o RF-005, textos exatos das linhas do resumo,
   critérios para `pendente_revisao`, `--confirmar` recusado, ajuda "não autentica", mudança de
   configuração, resumo do `ciclo`, formato do `sdqe excecoes`, sequências fechadas no CA-027 e o
   status `aprovado_com_excecoes`. Estrutural: 0 alertas; revisão com IA real da v2: pendente.
 
 ## Spec
 
-`requisitos.md` (RF-001 a RF-006, CA-001 a CA-039), no formato que o próprio SDQE analisa.
+`requisitos.md` (RF-001 a RF-006, CA-001 a CA-045), no formato que o próprio SDQE analisa.
 Revisões do SDQE em `revisao-sdqe/`.
+
+## Registro de decisões humanas
+
+### HO-001 — D-HO-01..09 aprovadas, com condições (05/12/2026 20:44 UTC)
+
+Mensagem do Tony no thread do projeto. Aprovou as nove decisões, condicionando o início da
+implementação à conclusão satisfatória da revisão da spec v2, e pediu:
+
+1. **D-HO-05:** mudança semântica relevante invalida a exceção mesmo com o mesmo ID de critério.
+   Atendido na spec (RF-003, CA-040..044): a chave é calculada sobre o conteúdo (texto do
+   critério, descrição do requisito, texto das dependências obrigatórias, trechos das obrigações,
+   fontes, configuração, versões e modelo) e a versão da pergunta; só a diferença de espaços em
+   branco não invalida. Limite: texto da spec fora do requisito (introdução, glossário solto) não
+   entra na chave; ver riscos residuais no PR.
+2. **D-HO-07:** testar a propagação de `aprovado_com_excecoes` em todos os consumidores, sem
+   nunca virar aprovação integral. Atendido na spec (CA-045): código de saída, manifest, resumo,
+   `indicators.v1`, `sdqe indicadores --verificar`, painel e o modelo de CI consultivo.
+3. **D-HO-08:** reclassificação humana de severidade registrada no roadmap e vinculada à
+   Constituição. Atendido em `docs/constituicao/ROADMAP.md` (acréscimo marcado, Arts. V, VI e XI).
+4. Documentar o Advisory Mode existente como contingência do hackathon, com limitações e
+   instruções. Atendido em `docs/constituicao/MODO-CONSULTIVO.md`, seção "Contingência para o
+   hackathon".
+
+Condições que continuam valendo: TDD na branch do PR #15; `main` e versão validada para o
+hackathon preservadas; sem merge, publicação ou tag sem autorização explícita do Tony.

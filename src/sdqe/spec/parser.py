@@ -63,6 +63,7 @@ class _ReqDraft:
 class ParseResult:
     document: SpecDocument
     issues: tuple[ParseIssue, ...]
+    text: str = ""  # texto lido, para achados por linha (0.2.0: instrução no documento)
 
 
 def sha256_text(text: str) -> str:
@@ -195,4 +196,4 @@ def parse_text(text: str, path: str = "<memoria>") -> ParseResult:  # noqa: PLR0
         for d in drafts
     )
     doc = SpecDocument(path=path, sha256=sha256_text(text), requirements=requirements)
-    return ParseResult(doc, tuple(issues))
+    return ParseResult(doc, tuple(issues), text)

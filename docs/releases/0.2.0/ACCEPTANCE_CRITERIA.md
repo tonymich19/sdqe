@@ -78,9 +78,9 @@ O formato da tabela é lido por `scripts/verificar_rastreabilidade.py`: não mud
 | AC-141 | REQ-16 | Mudança num componente invalida só as decisões afetadas | U | tests/unit/test_reuso.py::test_invalidacao_seletiva |
 | AC-142 | REQ-16 | `sdqe benchmark` e `sdqe golden` nunca reaproveitam | U,I | tests/unit/test_reuso.py::test_benchmark_e_golden_sem_reuso |
 | AC-143 | REQ-16 | Cada decisão diz se é nova ou reaproveitada | U | tests/unit/test_reuso.py::test_origem_da_decisao |
-| AC-150 | REQ-17 | Instrução embutida no documento não muda decisões e gera `instrucao_no_documento` | S,M | planejado:tests/unit/test_seguranca_020.py::test_prompt_injection_no_documento |
-| AC-151 | REQ-17 | Resposta da IA fora do contrato é recusada | S,C | planejado:tests/unit/test_seguranca_020.py::test_resposta_manipulada_recusada |
-| AC-152 | REQ-17 | Segredos não aparecem em fontes, obrigações, perguntas, revisor, logs ou console | S | planejado:tests/unit/test_seguranca_020.py::test_segredos_fora_dos_artefatos_novos |
+| AC-150 | REQ-17 | Instrução embutida no documento não muda decisões e gera `instrucao_no_documento` | S,M | tests/unit/test_seguranca_020.py::test_prompt_injection_no_documento |
+| AC-151 | REQ-17 | Resposta da IA fora do contrato é recusada | S,C | tests/unit/test_seguranca_020.py::test_resposta_manipulada_recusada |
+| AC-152 | REQ-17 | Segredos não aparecem em fontes, obrigações, perguntas, revisor, logs ou console | S | tests/unit/test_seguranca_020.py::test_segredos_fora_dos_artefatos_novos |
 | AC-153 | REQ-17 | Regressões de isolamento continuam e o isolamento real é revalidado com CLI validado | S,R | tests/unit/test_isolamento.py::test_violacao_na_sonda_nao_envia_dados_e_bloqueia; tests/unit/test_isolamento.py::test_perfil_tem_as_flags_validadas; planejado:tests/integration/test_live_cli.py::test_isolamento_real_020 |
 | AC-160 | REQ-18 | O Golden v2 cobre as 29 categorias do §21 e cada caso tem os 9 campos | U | tests/unit/test_golden_020.py::test_categorias_e_campos; tests/unit/test_golden_020.py::test_trechos_das_obrigacoes_estao_no_documento |
 | AC-161 | REQ-18 | Casos reservados não rodam sem `--incluir-reservada` | U | planejado:tests/unit/test_golden_020.py::test_separacao_reservada |

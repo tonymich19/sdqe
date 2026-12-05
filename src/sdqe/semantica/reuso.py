@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from sdqe.agents import spec_analyzer as sa
 from sdqe.contracts import AnalysisReport, SpecDocument
+from sdqe.redaction import redact
 from sdqe.semantica.motor import Decisions, reaggregate
 from sdqe.semantica.perguntas import build_questions
 
@@ -143,9 +144,9 @@ def record_answer(
         question_version=question_version,
         criterion_id=cid,
         obligations=obligations,
-        by=by,
+        by=redact(by),
         on=on,
-        note=note,
+        note=redact(note) if note else note,
         key=key,
     )
     path.parent.mkdir(parents=True, exist_ok=True)

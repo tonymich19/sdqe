@@ -42,7 +42,8 @@ Lista mantida em sincronia com a matriz; o verificador reprova se um P0 aberto f
 | HIST-013 | Quickstart reproduzível só validado manualmente | M6 (AC-002) |
 | HIST-028 | instalação limpa e reinstalação sem teste | M6 (AC-002) |
 | D-16 | dica de `env_extra` na falha de autenticação sem teste | M6 (AC-002) |
+| OBS-SEC-01 | instrução no documento: achado e regra no prompt feitos; efeito sobre o modelo real não medido | M6 (IA real) / M7 |
 
 ## Recomendação
 
-Estado atual: **NO-GO** (iniciativa no M1). A recomendação final sai no `FINAL_REPORT.md` (M8).
+Estado atual: **NO-GO** (iniciativa no M6). A recomendação final sai no `FINAL_REPORT.md` (M8).

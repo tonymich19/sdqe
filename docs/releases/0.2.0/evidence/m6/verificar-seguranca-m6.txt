@@ -1,0 +1,15 @@
+# M6 segurança — 2026-12-05T00:18Z
+# bash scripts/verificar.sh (ruff, format, mypy strict, rastreabilidade, pytest+cobertura): código 0
+All checks passed!
+131 files already formatted
+Success: no issues found in 66 source files
+Rastreabilidade (padrão): 0 problema(s); 37 achado(s) abertos; 11 teste(s) planejados.
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+src/sdqe/agents/coverage_impact.py      242     12    138     14    93%
+Required test coverage of 90% reached. Total coverage: 93.95%
+1090 passed, 1 skipped in 107.87s (0:01:47)
+
+# pytest tests/unit/test_seguranca_020.py tests/unit/test_rastreabilidade_020.py
+40 passed in 0.44s
+# IA SIMULADA (FakeLLM e CLI falso): prova as regras do SDQE, não o comportamento de um modelo real.

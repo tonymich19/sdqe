@@ -195,3 +195,20 @@ Escolhas de implementação (não são decisões de negócio; revisáveis pelo T
    por fronteira aberta continua como na 0.1.3 (não reprova o gate padrão).
 5. `coverage.json` passa a 1.2 (status `nao_aplicavel`, `extent`, `maturity`, `obligations`,
    `obligation_totals`, `not_applicable`); `indicators.v1` não muda e ignora os não aplicáveis.
+
+### DEC-10 — Segurança do caminho novo (M6, escolha de implementação)
+
+1. Instrução no documento (REQ-17.2): detecção sem IA por lista curta e genérica
+   (`semantica/instrucao.py`), na spec inteira (inclui comentários HTML) e nas fontes que vão
+   à IA (`esclarece`, `contexto`). Vira `INSTRUCAO_NO_DOCUMENTO` (Warning, estrutural) e não
+   muda decisão. "Marcar como aprovado" só conta quando o alvo é critério, requisito, alerta
+   ou teste, para não pegar regra de negócio.
+2. O prompt da análise (e do revisor, que usa o mesmo) diz que o documento é dado, não
+   instrução. Isso muda `PROMPT_VERSION` e invalida chaves de reaproveitamento antigas: é o
+   efeito esperado da chave completa (HUM-011).
+3. Resposta fora do contrato: continua recusada por `extra=forbid` + `model_validate`
+   (`resposta_invalida`). Com a análise semântica falha, o comportamento da 0.1.2 fica
+   (análise parcial, ciclo não oficial, P-10); nenhuma testabilidade é confirmada.
+4. Segredos: o prompt é mascarado na fronteira com a IA (`ClaudeCLI`), os JSON passam por
+   `redact_obj`, e agora a nota e o autor de `sdqe decidir` também são mascarados. A cópia
+   de trabalho da spec em `.sdqe/estado/` continua sendo a entrada como veio (0.1.x).

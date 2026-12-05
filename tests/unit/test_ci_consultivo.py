@@ -15,6 +15,28 @@ import pytest
 YML = Path(__file__).resolve().parents[2] / "exemplos" / "ci" / "sdqe-consultivo.yml"
 
 
+def _find_bash() -> str | None:
+    """Um bash que funcione. No Windows, `bash` no PATH pode ser o stub do WSL sem
+    distribuição (System32), então o Git Bash vem primeiro e cada candidato é testado."""
+    candidates: list[str | None] = []
+    if os.name == "nt":
+        git = shutil.which("git")
+        if git:
+            root = Path(git).resolve().parents[1]
+            candidates += [str(root / "bin" / "bash.exe"), str(root / "usr" / "bin" / "bash.exe")]
+    candidates.append(shutil.which("bash"))
+    for cand in candidates:
+        if not cand or not Path(cand).exists():
+            continue
+        probe = subprocess.run([cand, "-c", "exit 0"], capture_output=True, check=False)
+        if probe.returncode == 0:
+            return cand
+    return None
+
+
+BASH = _find_bash()
+
+
 def _step_script() -> str:
     text = YML.read_text("utf-8")
     block = text.split("- name: SDQE ciclo (consultivo)", 1)[1].split("- name:", 1)[0]
@@ -40,21 +62,21 @@ def _run(tmp_path: Path, code: int, status: str | None) -> tuple[str, str, str]:
         "GITHUB_OUTPUT": str(out),
         "GITHUB_STEP_SUMMARY": str(summary),
     }
-    bash = shutil.which("bash")
-    assert bash is not None
+    assert BASH is not None
     res = subprocess.run(
-        [bash, "-e", "-c", _step_script()],
+        [BASH, "-e", "-c", _step_script()],
         cwd=tmp_path,
         env=env,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     assert res.returncode == 0, res.stderr  # o job nunca barra
     return out.read_text("utf-8"), summary.read_text("utf-8"), res.stdout
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="bash ausente")
+@pytest.mark.skipif(BASH is None, reason="bash funcional ausente")
 def test_aprovado_com_excecoes_nao_vira_aprovado(tmp_path: Path) -> None:
     out, summary, stdout = _run(tmp_path, 0, "aprovado_com_excecoes")
     assert "codigo=0" in out
@@ -63,7 +85,7 @@ def test_aprovado_com_excecoes_nao_vira_aprovado(tmp_path: Path) -> None:
     assert "::warning title=SDQE consultivo::aprovado com exceções" in stdout
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="bash ausente")
+@pytest.mark.skipif(BASH is None, reason="bash funcional ausente")
 def test_aprovado_integral_sem_aviso(tmp_path: Path) -> None:
     out, summary, stdout = _run(tmp_path, 0, "aprovado")
     assert "gate=aprovado\n" in out
@@ -71,7 +93,7 @@ def test_aprovado_integral_sem_aviso(tmp_path: Path) -> None:
     assert "::warning" not in stdout
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="bash ausente")
+@pytest.mark.skipif(BASH is None, reason="bash funcional ausente")
 def test_reprovado_continua_aviso(tmp_path: Path) -> None:
     out, summary, stdout = _run(tmp_path, 1, "reprovado")
     assert "codigo=1" in out

@@ -63,3 +63,25 @@ comportamento do SDQE, não que uma pessoa agiu. Nenhum agente registrou decisã
 
 Leitores antigos: um painel ou script da `main` que valida o schema de forma estrita **recusa** um
 documento com `aprovado_com_excecoes`. Por isso o merge precisa levar painel e núcleo juntos.
+
+## Ensaio com IA real no Windows do Tony (commit 52b31a5, 05/12/2026 ~21:20 UTC)
+
+Venv novo `venv-ho` (Python 3.12.10), CLI 2.1.336 isolado, modelo efetivo `claude-opus-5-5`.
+Entrada padrão de todos os comandos vinda de `NUL`: nenhum `--confirmar`, nenhuma digitação,
+nenhum terminal simulado. `ensaio-0512` e `rpg-extraction` intocados. Saídas em
+`C:\repository\sdqe-validacao-020\human-override-revisao\` (`ho-*.txt`, `demo-ho\.sdqe\`).
+
+| Passo | Código | Resultado |
+|---|---|---|
+| pytest (45 testes do HO) | 0 | 45/45 com Git Bash e UTF-8. Sem isso, 3 falhas só de ambiente em `test_ci_consultivo.py` (stub `bash.exe` do WSL e decodificação cp1252), corrigidas no teste depois do ensaio |
+| `analisar` (demo-ho, CA-001 com "adequado") | 1 | 2 Critical; `OB-CA-001-e6006fb2` bloqueada (AL-001); US$ 0,21 |
+| `decidir ... =liberado --justificativa ...` sem terminal | 0 | `DH-a2f57baa` gravada como `nao_confirmada`, origem `nao_interativo`, originais (bloqueado, Critical, AL-001) |
+| `analisar` de novo | 1 | Critical mantido; obrigação segue bloqueada, sem override; linha "aguardando confirmação humana: DH-a2f57baa"; US$ 0,19 |
+| `excecoes` | 0 | lista `DH-a2f57baa nao_confirmada ...` e o aviso "A origem descreve o canal do registro; não autentica quem decidiu." |
+| `ciclo --sem-ia` | 1 | gate `reprovado` (padrão), nenhuma exceção ativa, aviso de confirmação pendente |
+
+Total: 6 chamadas de IA, 0 falhas, US$ 0,40.
+
+Observação (fora do escopo do HO): sem IA, o termo subjetivo "adequado" não vira Critical e o
+CA-001 conta como coberto. O CI consultivo roda `--sem-ia`, então esse tipo de Critical só aparece
+com a revisão semântica com IA.

@@ -193,3 +193,52 @@ def test_fonte_auxiliar_nao_sobrescreve_spec(root: Path) -> None:
     d = decide(doc, {"CA-001": Decomposition(conflicts=(falso,))}, [], registry=reg)
     assert d.criterion("CA-001").decision == "pendente_revisao"
     assert "referencia_fabricada" in [p.code for p in d.problems]
+
+
+# ---------------------------------------------------------------- G2-023: autoridade (AC-243..245)
+
+
+def _two_defs(*written: tuple[str | None, str]) -> dict[str, object]:
+    review = _premium_review(None, "x")
+    crit = review["criteria"][0]  # type: ignore[index]
+    crit["written_terms"] = [  # type: ignore[index]
+        {"term": "cliente premium", "definition_excerpt": e, **({"source_id": s} if s else {})}
+        for s, e in written
+    ]
+    return review
+
+
+def test_definicoes_contraditorias_nao_resolvem_o_termo(root: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
+    (root / "docs" / "glossario.md").write_text(
+        "Cliente premium: cliente com 5 pedidos pagos.\n"
+        "Cliente premium: cliente com assinatura anual ativa.\n",
+        "utf-8",
+    )
+    rep, _ = _analyze(
+        root,
+        fake_llm,
+        "esclarece",
+        _two_defs(
+            ("glossario", "Cliente premium: cliente com 5 pedidos pagos."),
+            ("glossario", "Cliente premium: cliente com assinatura anual ativa."),
+        ),
+    )
+    (alerta,) = rep.alerts
+    assert alerta.code == "TERMO_SEM_DEFINICAO"
+    assert "definições diferentes" in alerta.message
+    assert rep.blocked_criteria == ["CA-001"]
+
+
+def test_mesma_definicao_citada_duas_vezes_continua_valendo(root: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
+    trecho = "Cliente premium: cliente com 5 pedidos pagos."
+    rep, _ = _analyze(
+        root, fake_llm, "esclarece", _two_defs(("glossario", trecho), ("glossario", trecho))
+    )
+    assert rep.alerts == []
+
+
+def test_referencia_a_fonte_inexistente_nao_define(root: Path, fake_llm) -> None:  # type: ignore[no-untyped-def]
+    trecho = "Cliente premium: cliente com 5 pedidos pagos."
+    rep, _ = _analyze(root, fake_llm, "esclarece", _premium_review("wiki_interna", trecho))
+    assert [a.code for a in rep.alerts] == ["TERMO_SEM_DEFINICAO"]
+    assert "não está registrada" in rep.alerts[0].message

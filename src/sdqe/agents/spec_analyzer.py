@@ -415,9 +415,34 @@ def _checks_to_findings(
             )
         )
         undefined = {normalize(t.term) for t in chk.undefined_terms}
+        # Duas definições diferentes para o mesmo termo (mesma fonte ou fontes diferentes):
+        # nenhuma vale sozinha; o termo conta como sem definição (G2-023, AC-243).
+        defs: dict[str, set[tuple[str, str]]] = {}
+        for w in chk.written_terms:
+            defs.setdefault(normalize(w.term), set()).add(
+                (w.source_id or SPEC_SOURCE_ID, normalize(w.definition_excerpt))
+            )
+        reported: set[str] = set()
         for w in chk.written_terms:
             if normalize(w.term) in undefined:
                 continue  # a classificação mais restritiva vale
+            variants = defs[normalize(w.term)]
+            if len({e for _, e in variants}) > 1:
+                if normalize(w.term) not in reported:
+                    reported.add(normalize(w.term))
+                    srcs = ", ".join(sorted({src for src, _ in variants}))
+                    out.append(
+                        SemanticFinding(
+                            category="termo_sem_definicao",
+                            message=f'"{w.term}": definições diferentes citadas ({srcs}); '
+                            "nenhuma vale sozinha até uma pessoa decidir.",
+                            suggestion=f'Qual definição de "{w.term}" vale?',
+                            excerpt=w.term,
+                            term=w.term,
+                            **base,
+                        )
+                    )
+                continue
             ok, why = _definition_ok(w, spec_text, registry)
             if not ok:
                 # Sem a definição conferida na spec, o termo não está escrito nela.

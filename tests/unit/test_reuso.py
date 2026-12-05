@@ -135,3 +135,41 @@ def test_origem_da_decisao(fake_llm) -> None:  # type: ignore[no-untyped-def]
     _, a = _analysis(fake_llm)
     assert {o.decision_origin for o in a.obligations} == {"nova"}
     assert {c.decision_origin for c in a.criterion_decisions} == {"nova"}
+
+
+def test_definicao_do_glossario_alterada_depois_da_aprovacao_invalida_o_reuso(  # type: ignore[no-untyped-def]
+    tmp_path: Path, fake_llm
+) -> None:
+    # G2-023 (AC-245): decisão humana tomada com uma versão do glossário não vale para outra.
+    antes = KeyContext("cfg", "p1", "opus", {"spec": "s1", "glossario": "g1"})
+    depois = KeyContext("cfg", "p1", "opus", {"spec": "s1", "glossario": "g2"})
+    doc, a = _analysis(fake_llm)
+    (q,) = [q for q in a.questions if "CA-001" in q.criteria]
+    aviso = next(o.id for o in a.obligations if "aviso" in o.excerpt)
+    path = tmp_path / "decisoes-humanas.jsonl"
+    record_answer(
+        path,
+        doc,
+        a,
+        antes,
+        question_id=q.id,
+        question_version=q.version,
+        obligations={aviso: "liberado"},
+        by="Pessoa Fictícia",
+        on=date(2026, 12, 5),
+        note="fictício",
+    )
+    assert (
+        next(
+            c
+            for c in apply_reuse(doc, a, load(path), antes).criterion_decisions
+            if c.criterion_id == "CA-001"
+        ).decision_origin
+        == "reaproveitada"
+    )
+    crit = next(
+        c
+        for c in apply_reuse(doc, a, load(path), depois).criterion_decisions
+        if c.criterion_id == "CA-001"
+    )
+    assert crit.decision_origin == "nova"

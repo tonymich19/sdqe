@@ -101,6 +101,10 @@ Quando um critério trouxer "execucao_condicionada", a spec não escreve a janel
 conclusão do processo assíncrono: escreva o cenário lógico disparando o processamento de forma
 explícita no teste e verificando o estado final; nunca invente prazo, espera, tolerância ou
 gatilho que a spec não escreve.
+Quando um critério trouxer "propriedade_atomica", os efeitos só valem juntos. Escreva:
+sucesso de os dois efeitos juntos; falha do segundo efeito depois do primeiro;
+falha do primeiro efeito; falha parcial; desfazimento (rollback); e confira nenhuma alteração
+nos dois lados quando a operação falha. Nunca teste um efeito isolado como se bastasse.
 {approved}
 {guidance}
 
@@ -490,6 +494,9 @@ def generation_restrictions(analysis: AnalysisReport) -> dict[str, dict[str, lis
     """
     out: dict[str, dict[str, list[str]]] = {}
     for o in analysis.obligations:
+        if o.decision == "liberado" and "propriedade_atomica" in o.reasons:
+            entry = out.setdefault(o.criterion_id, {})
+            entry.setdefault("propriedade_atomica", []).append(o.excerpt)  # G2-039
         if o.decision == "liberado" and "assincrono_incompleto" in o.reasons:
             entry = out.setdefault(o.criterion_id, {})
             entry.setdefault("execucao_condicionada", []).append(o.excerpt)  # RC-05

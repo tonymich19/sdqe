@@ -1,0 +1,8 @@
+FAILED tests/unit/test_observabilidade.py::test_detalhe_de_implementacao_nao_reduz_testabilidade[C\xf3digo HTTP da recusa-interface]
+FAILED tests/unit/test_observabilidade.py::test_detalhe_de_implementacao_nao_reduz_testabilidade[C\xf3digo HTTP da recusa-api]
+FAILED tests/unit/test_observabilidade.py::test_detalhe_de_implementacao_nao_reduz_testabilidade[Linha de log gravada-interface]
+FAILED tests/unit/test_observabilidade.py::test_detalhe_de_implementacao_nao_reduz_testabilidade[Linha de log gravada-api]
+FAILED tests/unit/test_observabilidade.py::test_detalhe_de_implementacao_nao_reduz_testabilidade[Evento interno disparado-interface]
+FAILED tests/unit/test_observabilidade.py::test_detalhe_de_implementacao_nao_reduz_testabilidade[Evento interno disparado-api]
+FAILED tests/unit/test_observabilidade.py::test_detalhe_de_implementacao_nao_reduz_testabilidade[C\xf3digo de status da resposta-interface]
+FAILED tests/unit/test_observabilidade.py::test_detalhe_de_implementacao_nao_reduz_testabilidade[C\xf3digo de status da resposta-api]

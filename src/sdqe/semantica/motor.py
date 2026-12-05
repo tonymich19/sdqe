@@ -78,7 +78,9 @@ _IMPLEMENTATION_DETAIL = re.compile(
     r"mensagem\s+de\s+erro|texto\s+do\s+erro|error\s+(message|text)|id\s+do\s+elemento|"
     r"nome\s+do\s+campo\s+no\s+banco|schema\s+do\s+banco|classe\s+css|css|"
     r"sinaliz\w*|forma\s+de\s+consultar|como\s+consultar|meio\s+de\s+(consulta|observa\w*)|"
-    r"corpo\s+da\s+resposta|formato\s+da\s+resposta)\b",
+    r"corpo\s+da\s+resposta|formato\s+da\s+resposta|"
+    r"c[óo]digo\s+(http|de\s+status|de\s+erro|de\s+retorno)|status\s+(http|code)|"
+    r"http\s+(status|code)|logs?|evento\s+interno|eventos\s+internos)\b",
     re.IGNORECASE,
 )
 
@@ -257,6 +259,62 @@ def _new_obligation(
     )
 
 
+_WORST: tuple[Testability, ...] = ("impossivel", "indeterminada", "parcial", "total")
+
+
+def _atomic_merge(
+    ctx: _Ctx,
+    req: Requirement,
+    crit: AcceptanceCriterion,
+    ct: texto.CriterionText,
+    drafts: list[_Draft],
+    located: list[tuple[texto.Span, ObligationProposal]],
+) -> _Draft | None:
+    """Propriedade atômica (G2-039): os efeitos formam uma obrigação só.
+
+    Quando o critério diz que os efeitos acontecem juntos ou nenhum acontece, a divisão
+    proposta é desfeita e a obrigação vai até o fim do marcador. Testabilidade: a pior das
+    partes. Sem marcador, nada muda.
+    """
+    text = crit.text
+    marker = texto.atomic_span(text)
+    if marker is None:
+        return None
+    # Vale todo trecho proposto e localizado, mesmo o recusado por não ter verbo próprio
+    # ("debitar a conta de origem"): ele é parte da propriedade, não obrigação solta.
+    start = min(sp[0] for sp, _ in located)
+    end = max(*(sp[1] for sp, _ in located), marker[1])
+    if len(drafts) == 1 and len(located) == 1 and drafts[0].span[1] >= marker[1]:
+        _reason(drafts[0].ob, "propriedade_atomica")
+        return None
+    excerpt = text[start:end].rstrip(" .;,")
+    props = [p for _, p in located]
+    worst = min((p.testability for p in props), key=_WORST.index, default="indeterminada")
+    base = props[0] if props else None
+    merged = (
+        base.model_copy(
+            update={
+                "excerpt": excerpt,
+                "testability": worst,
+                "missing_info": [m for p in props for m in p.missing_info],
+            }
+        )
+        if base
+        else None
+    )
+    ob = _new_obligation(req, crit, ct, excerpt, implicit=False, proposal=merged)
+    _reason(ob, "propriedade_atomica")
+    if len(located) > 1:
+        ctx.problem(
+            "atomicidade_partida",
+            crit.id,
+            f"O critério exige os efeitos juntos ({text[marker[0] : marker[1]]!r}); a divisão "
+            "em obrigações independentes foi desfeita.",
+            ob.id,
+        )
+    return _Draft(ob, merged, (start, end))
+
+
 def _decompose(
     ctx: _Ctx, req: Requirement, crit: AcceptanceCriterion, dec: Decomposition | None
 ) -> tuple[list[_Draft], list[str]]:
@@ -268,6 +326,7 @@ def _decompose(
         ob = _new_obligation(req, crit, ct, text, implicit=implicit, proposal=None)
         return [_Draft(ob, None, whole)], []
     drafts: list[_Draft] = []
+    located: list[tuple[texto.Span, ObligationProposal]] = []
     covered: list[texto.Span] = []
     for p in dec.obligations:
         span = texto.locate(text, p.excerpt)
@@ -279,6 +338,7 @@ def _decompose(
             )
             continue
         excerpt = text[span[0] : span[1]]
+        located.append((span, p))
         oid = obligation_id(crit.id, excerpt)
         if ct.condition and ct.condition[0] <= span[0] and span[1] <= ct.condition[1]:
             ctx.problem(
@@ -303,6 +363,9 @@ def _decompose(
         ob = _new_obligation(req, crit, ct, excerpt, implicit=False, proposal=p)
         drafts.append(_Draft(ob, p, span))
         covered.append(span)
+    if located and (atomic := _atomic_merge(ctx, req, crit, ct, drafts, located)):
+        drafts = [atomic]
+        covered.append(atomic.span)
     unresolved: list[str] = []
     for u in dec.unresolved:
         span = texto.locate(text, u)

@@ -219,3 +219,21 @@ def operational_needs(text: str) -> list[tuple[str, str]]:
             if (kind, m.group(0)) not in out:
                 out.append((kind, m.group(0)))
     return out
+
+
+# Propriedade atômica (G2-039): efeitos que só valem juntos.
+_ATOMIC = re.compile(
+    r"\b(na mesma (opera[çc][ãa]o|transa[çc][ãa]o)|em uma (única|só) (opera[çc][ãa]o|"
+    r"transa[çc][ãa]o)|ou n[ãa]o (fazer|faz|realizar|realiza|executar|executa|aplicar|"
+    r"aplica) nenhum[a]? d[oa]s? (dois|duas|efeitos)|ou nenhum[a]? d[oa]s? (dois|duas)|"
+    r"tudo ou nada|atomicamente|de forma at[ôo]mica|at[ôo]mic[oa]s?)\b",
+    _I,
+)
+
+
+def atomic_span(text: str) -> Span | None:
+    """Do início do primeiro ao fim do último marcador de atomicidade, se houver."""
+    found = list(_ATOMIC.finditer(text))
+    if not found:
+        return None
+    return found[0].start(), found[-1].end()

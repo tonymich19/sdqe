@@ -231,6 +231,28 @@ Estados das etapas no `manifest.json`: `ok` (concluída), `falhou` (tentou e nã
 
 Origem da cobertura: **não medida** (nenhum teste executado), **experimental** (gerado, sem revisão), **qualificada** (passou em `sdqe qualificar` com o conteúdo atual; decisão automática, não é aprovação), **aprovado por pessoa** (`sdqe aprovar-testes`) e **oficial** (`sdqe aprovar-suite`). Só **oficial** passa no gate `--exigir-oficial`. com `--avisar` sempre 0 (só informa; os outros comandos continuam sem enviar dados enquanto o isolamento falhar).
 
+## Novidades da 0.2.0 (branch da iniciativa)
+
+- **Obrigações:** cada critério é dividido em comportamentos verificáveis. Um termo vago numa
+  parte bloqueia só essa parte; o resto recebe testes e a cobertura do critério fica parcial.
+- **Tipo do documento e fontes:** `"document_type"` (por exemplo `functional_spec`,
+  `process_checklist`) e `"sources"` no `sdqe.json`. Só uma fonte com autoridade
+  `esclarece` pode definir um termo, e o trecho é conferido. Fonte `contexto` só aponta
+  conflito; código (`implementation`) nunca define o resultado esperado.
+- **Perguntas e decisões:** `analysis.json` traz perguntas agrupadas por causa. A resposta de
+  uma pessoa fica registrada com
+  `sdqe decidir QS-001 --versao <v> --obrigacao OB-...=liberado --por "Nome" [--nota "..."]`
+  e é reaproveitada enquanto o texto, as fontes, o modelo e as regras não mudarem.
+- **Revisor:** decisões sensíveis passam por uma segunda análise isolada (`llm.revisao`,
+  teto de 20 chamadas). Concordância não é aprovação; divergência vira pergunta.
+- **Não aplicável:** só quando a própria spec marca o critério, com motivo; ele sai do
+  denominador da cobertura.
+- **Instrução no documento:** frases que tentam instruir a IA viram o aviso
+  `INSTRUCAO_NO_DOCUMENTO` e não mudam nenhuma decisão.
+- **Golden v2:** `sdqe golden --arquivo golden/semantica-v2.json --com-ia [--executavel X]`.
+  A divisão reservada só roda com `--incluir-reservada`; só casos aprovados por pessoa contam
+  no placar.
+
 ## Artefatos
 
 Cada execução grava em `.sdqe/runs/<id>/` um `manifest.json` (hashes da spec, do código e dos testes, commit, estado `completa` ou `incompleta`, build do SDQE, chamadas à IA com modelo efetivo, tokens e custo estimado por etapa, veredito de isolamento da IA com versão do CLI, flags e nomes das variáveis repassadas) e um JSON por etapa (`analysis.json`, `execution.json`, `coverage.json`, `spec_mutation.json`...). Os schemas estão em `docs/schemas/`. Na 0.1.3, `manifest.json` e `mutation.json` passaram a `schema_version` `1.1`; a 0.1.2 não lê esses arquivos (veja `docs/compatibilidade.md`). O ciclo grava também `registros_humanos.json` (revisões de falha com a validade de cada uma e a rastreabilidade como estava na execução). Benchmarks ficam em `.sdqe/benchmarks/`. Propostas de testes experimentais ficam em `.sdqe/propostas-testes/` e nunca entram sozinhas na suíte.

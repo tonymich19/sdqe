@@ -330,3 +330,70 @@ caso aprovado, reservada não roda, release gate em NO-GO.
    (parte material sem obrigação), da divergência do revisor (HUM-013) ou da DV-01 ficam como
    estão. Depois deste ajuste: uma rodada real só e congelamento; nenhum ciclo novo.
 
+
+## Adjudicação proposta dos nove casos que passaram e integridade do benchmark (05/12/2026 02:14 UTC)
+
+Mensagem do Tony em 05/12 02:14 UTC, registrada como **proposta** (ele pediu que nada vire
+aprovação humana definitiva sem confirmação explícita). Nenhum registro HUM foi criado.
+
+| Proposta | Casos | O que foi feito |
+| --- | --- | --- |
+| Aprovar | G2-006, G2-023, G2-025, G2-033, G2-039 | expectativas sem mudança; regressões novas (AC-223..226, AC-239..250) |
+| Revisar | G2-014, G2-016, G2-022 | versão 2 com histórico: G2-014 com a redação inclusiva sugerida (aguarda confirmar a regra sintética); G2-016 e G2-022 com `operational` |
+| Rejeitar o obtido, preservar o caso | G2-031 | versão 2: motivo restrito ao envio por e-mail, `criteria` e `excluded` comparados; DEF-GOLDEN-001 e 002 corrigidos |
+| Reconciliar | G2-017 | versão 3 com `operational` (simulação de eventos) |
+| Casos novos de limites | G2-042..046 | propostos pelo Claude (inclusivo, exclusivo, sem limite inferior, sem limite superior, fronteira ambígua); não aprovados |
+
+Rodada final real anterior a esta mensagem (0c2a28b, 22/6/0): `evidence/m7b/ia-real-rodada-final-2026-12-05.md`.
+
+### Divergências novas para revisão em lote (aguardam o Tony)
+
+- **DV-12 (G2-040)**: na rodada final a IA emitiu `RESULTADO_AUSENTE` para "O sistema deve ser
+  rápido", além do termo "rápido"; pela TAX-01/TAX-03 a obrigação ficou `impossivel`, e a
+  versão 2 proposta diz `indeterminada`. Opções: tratar "ser rápido" como resultado com métrica
+  ausente (o `RESULTADO_AUSENTE` seria erro da IA e não mudaria a testabilidade), ou aceitar
+  `impossivel` e rever a expectativa.
+- **DV-13 (G2-019)**: "Depois do painel exibido (CA-002)" é referência escrita; pela RC-06 a
+  dependência é obrigatória. A expectativa (versão 1) diz informativa. Com `depends_on` agora
+  comparado o caso diverge aí. Opções: expectativa obrigatória, ou referência entre parênteses
+  vira informativa (regra nova).
+- **DV-14 (limites)**: G2-044 ("mais de 5 unidades") e G2-045 ("pelo menos 3 caracteres")
+  foram propostos como `total`: o limite ausente não é lacuna quando a regra só fala de um
+  lado. G2-046 ("entre R$ 100 e R$ 500") como fronteira aberta (`parcial`, Warning). G2-014 v2
+  depende da sua confirmação da regra sintética.
+- **DV-15 (viabilidade)**: necessidades em lista com trecho; disponibilidade, execução manual e
+  automação sempre `nao_determinada` sem declaração do ambiente (declaração do ambiente fica
+  fora da 0.2.0). `feasibility` antigo segue como resumo.
+- **DV-16 (achados)**: Critical vindo de problema só para `conflito_entre_fontes`,
+  `referencia_fabricada` e `resultado_inventado`; motivo de gate próprio `achado_critical`.
+- **DV-17 (atomicidade)**: lista genérica de marcadores; a geração recebe os cenários, mas a
+  cobertura integral ainda conta por obrigação: o SDQE não confere de forma determinística que
+  os testes gerados cobrem a falha e o desfazimento (limitação LIM-ATOM-01).
+- **DV-18 (avaliador)**: a lista de obrigações esperadas passa a ser exaustiva (quantidade
+  comparada) e o pareamento aceita obtido contido no esperado só com 80% do texto. Isso vale
+  para todos os casos, inclusive os reservados.
+
+### HD-08 — Confirmar a adjudicação dos nove casos, as revisões do Golden e DV-12..DV-18 (pendente)
+
+Pedido ao Tony em 05/12/2026. Junto com a HD-07. Até a confirmação explícita dele: nenhum
+registro HUM, nenhum caso aprovado, reservada não roda, release gate em NO-GO.
+
+### DEC-13 — Segunda e última rodada de correção (05/12, escolha de implementação)
+
+Rodada 2 de 2 permitidas pelo §29 do prompt (a 1ª foi a DEC-12.6). Nada além disto antes do
+congelamento.
+
+1. Parser: marcador `[não aplicável|cancelado …]` aceito entre o ID e o separador e mantido no
+   texto (DEF-GOLDEN-001).
+2. Achados canônicos `AnalysisReport.findings` (REQ-24) com tabela fixa de severidade;
+   relatório, gate (`achado_critical`) e Specification Quality leem a lista.
+3. `Obligation.operational` (REQ-23); prompt da análise pede `operational_needs` com trecho.
+4. Avaliador do Golden (REQ-25): comparação de critérios, exclusões e motivos, dependências,
+   evidências, trechos conferidos, quantidade de obrigações, viabilidade; estados novos;
+   `fixture_invalida` substitui `nao_executado` para resposta simulada fora do contrato
+   (teste renomeado: `test_resposta_simulada_fora_do_contrato_e_fixture_invalida`). Aprovação
+   pendente passa a se chamar `pendente_revisao_humana`.
+5. Definições contraditórias, detalhes de implementação de API e log, propriedade atômica
+   (REQ-26).
+6. Golden `2026-12-05.v3-proposta`: revisões com histórico e casos G2-042..046; nenhum caso
+   reservado lido ou alterado.

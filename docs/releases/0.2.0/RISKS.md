@@ -20,6 +20,14 @@
 | RSK-16 | A regra do qualificador retido depende de a IA deixar o qualificador na ponta, fora do trecho | se a IA incluir o qualificador, a obrigação inteira fica bloqueada (conservador) | conservador por padrão; só termos vagos podem ficar fora; valores e referências nunca | aberto |
 | RSK-17 | Adjudicação ainda não confirmada (HD-07) e reservada sem aprovação | placar vazio; sem GO | pedido em lote ao Tony; reservada só depois do congelamento e da confirmação | aberto |
 
+- **RSK-18** — Lista de obrigações esperadas agora exaustiva (DV-18): casos reservados escritos
+  antes desta regra podem falhar por quantidade sem erro do SDQE. Mitigação: o relatório mostra
+  o campo; decisão do Tony antes da reservada (HD-08).
+- **RSK-19** — Viabilidade no formato antigo em caso reservado deixa o caso `nao_avaliado`
+  (sem comparador). Mitigação: relatado como tal, nunca como aprovado.
+- **RSK-20** — Atomicidade: a geração recebe os cenários, mas a cobertura não confere que eles
+  foram escritos (LIM-ATOM-01).
+
 ## Limitações já aceitas (herdadas)
 
 - Isolamento não é absoluto; `restricted_env` não é sandbox (HUM-005).

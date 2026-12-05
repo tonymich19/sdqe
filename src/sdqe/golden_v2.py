@@ -1,17 +1,16 @@
-"""Golden Dataset v2 da 0.2.0 (REQ-18, AC-161): execução e comparação objetiva.
+"""Golden Dataset v2 da 0.2.0 (REQ-18, REQ-25, AC-161): execução e comparação objetiva.
 
 * Cada caso roda pelo ciclo real (``run_cycle`` só com a análise), num projeto temporário com
-  o tipo de documento e as fontes do caso. Não há reaproveitamento de decisões (HUM-011): o
-  projeto temporário começa vazio.
-* Quem decide se o caso passou é o Python, campo a campo, pelas regras fixas da DEC-11
-  (decisão e testabilidade do caso, obrigações por trecho, achados esperados, Critical
-  inesperado e extensão possível da cobertura). A saída do SDQE nunca vira expectativa.
-* Sem IA, os casos ficam ``nao_executado`` (nunca ``passou``). A divisão ``avaliacao`` só
-  roda com ``include_held_out`` e o relatório registra o uso.
+  o tipo de documento e as fontes do caso. Não há reaproveitamento de decisões (HUM-011).
+* Quem decide se o caso passou é o Python, campo a campo, pelo contrato de comparação de
+  ``docs/releases/0.2.0/RUNNER_AUDIT.md`` (DEC-13). A saída do SDQE nunca vira expectativa.
+* Estados: passou, falhou, nao_avaliado (campo obrigatório sem comparador), nao_executado
+  (sem IA) e fixture_invalida (defeito da própria expectativa). Sem IA nada passa.
+* A divisão ``avaliacao`` só roda com ``include_held_out`` e o relatório registra o uso.
 * Só caso aprovado por pessoa, com registro e preso à versão, entra no placar. Expectativa
-  ``proposta_ia`` aparece à parte e não conta.
-* Casos com ``simulated_ai_answer`` usam um formato livre que não é o contrato da análise:
-  ficam ``nao_executado`` com o motivo, para revisão na adjudicação.
+  proposta fica ``pendente_revisao_humana`` e não conta.
+* ``simulated_ai_answer`` no contrato da análise roda com resposta fixa; fora do contrato é
+  ``fixture_invalida``.
 """
 
 from __future__ import annotations

@@ -42,3 +42,11 @@ existe (AC-001). Este arquivo diz **quando** e **como** cada grupo roda.
 
 Teste que reproduz → falha registrada em `evidence/` → correção → teste e regressão
 relacionada → matriz atualizada (seção 24 do prompt).
+
+## 5. Avaliador do Golden (05/12/2026)
+
+8. `python scripts/mutacao_avaliador.py --comparar-com 4c9af7e`: base aprovada e 12/12
+   mutações materiais detectadas (antes: 5/12). Roda também em `pytest`
+   (`tests/unit/test_mutacao_avaliador.py`).
+9. Antes da reservada: `golden_v2.fixture_problems` sem problema em nenhum caso de
+   desenvolvimento; matriz `RUNNER_AUDIT.md` cobrindo todo campo do modelo.

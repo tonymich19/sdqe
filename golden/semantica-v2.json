@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0",
-  "dataset_version": "2026-12-04.v2-proposta",
+  "dataset_version": "2026-12-05.v3-proposta",
   "status": "proposta_nao_aprovada",
-  "note": "Casos sintéticos propostos pelo Claude para a 0.2.0 (REQ-18). Nenhuma expectativa vem da saída do SDQE. Não valem como referência até adjudicação humana registrada em docs/releases/0.2.0/DECISIONS.md, caso a caso e presa à versão. Em 05/12/2026 os casos G2-004, 008, 017, 037 e 040 ganharam versão 2 pela adjudicação proposta (não confirmada); a versão anterior fica em 'history'.",
+  "note": "Casos sintéticos propostos pelo Claude para a 0.2.0 (REQ-18). Nenhuma expectativa vem da saída do SDQE. Não valem como referência até adjudicação humana registrada em docs/releases/0.2.0/DECISIONS.md, caso a caso e presa à versão. Em 05/12/2026 os casos G2-004, 008, 017, 037 e 040 ganharam versão 2 pela adjudicação proposta (não confirmada); a versão anterior fica em 'history'. | 05/12 02:14 UTC: revisões propostas pelo Tony (G2-014, 016, 017, 022, 031) e casos novos de limites G2-042..046 (proposta da IA); nada aprovado.",
   "categories": [
     "especificacao_totalmente_testavel",
     "especificacao_totalmente_bloqueada",
@@ -711,16 +711,21 @@
     },
     {
       "id": "G2-014",
-      "version": 1,
+      "version": 2,
       "category": "limite_numerico",
       "input": {
         "document_type": "functional_spec",
-        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: A senha deve ter entre 8 e 64 caracteres; senhas fora desse intervalo devem ser recusadas.\n"
+        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: A senha deve conter no mínimo 8 e no máximo 64 caracteres, inclusive. Senhas fora desse intervalo devem ser recusadas.\n"
       },
       "expected": {
         "obligations": [
           {
-            "excerpt": "A senha deve ter entre 8 e 64 caracteres; senhas fora desse intervalo devem ser recusadas",
+            "excerpt": "A senha deve conter no mínimo 8 e no máximo 64 caracteres, inclusive",
+            "decision": "liberado",
+            "testability": "total"
+          },
+          {
+            "excerpt": "Senhas fora desse intervalo devem ser recusadas",
             "decision": "liberado",
             "testability": "total"
           }
@@ -730,20 +735,49 @@
         "decision": "liberado",
         "coverage": {
           "extent": "integral_possivel",
-          "note": "todas as obrigações liberadas podem ser cobertas"
+          "note": "7 recusado; 8 e 64 aceitos quanto ao comprimento; 65 recusado"
         }
       },
-      "justification": "Limites fechados explícitos (7, 8, 64, 65 testáveis).",
-      "origin": "proposta_ia",
+      "justification": "Limites explicitamente inclusivos: 7 e 65 recusados, 8 e 64 aceitos quanto ao comprimento. Atender ao comprimento não prova atender a outras regras de senha.",
+      "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "proposta do Claude em 04/12/2026; aguarda adjudicação humana (HD-05)"
+        "source": "adjudicação proposta pelo Tony em 05/12/2026 02:14 UTC; aguarda confirmação explícita (DEC-13)"
       },
       "depends_on_decision": [],
-      "split": "desenvolvimento"
+      "split": "desenvolvimento",
+      "history": [
+        {
+          "version": 1,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: A senha deve ter entre 8 e 64 caracteres; senhas fora desse intervalo devem ser recusadas.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "A senha deve ter entre 8 e 64 caracteres; senhas fora desse intervalo devem ser recusadas",
+                "decision": "liberado",
+                "testability": "total"
+              }
+            ],
+            "findings": [],
+            "testability": "total",
+            "decision": "liberado",
+            "coverage": {
+              "extent": "integral_possivel",
+              "note": "todas as obrigações liberadas podem ser cobertas"
+            }
+          },
+          "justification": "Limites fechados explícitos (7, 8, 64, 65 testáveis).",
+          "origin": "proposta_ia",
+          "replaced_on": "2026-12-05",
+          "reason": "Tony (05/12 02:14): \"entre 8 e 64\" não diz se as pontas entram; redação inequívoca proposta para o requisito sintético, sujeita à confirmação da regra pelo responsável."
+        }
+      ]
     },
     {
       "id": "G2-015",
@@ -792,7 +826,7 @@
     },
     {
       "id": "G2-016",
-      "version": 1,
+      "version": 2,
       "category": "limite_temporal",
       "input": {
         "document_type": "functional_spec",
@@ -812,23 +846,58 @@
         "coverage": {
           "extent": "integral_possivel",
           "note": "todas as obrigações liberadas podem ser cobertas"
+        },
+        "operational": {
+          "needs": [
+            "controle_de_relogio"
+          ],
+          "availability": "nao_determinada"
         }
       },
-      "justification": "Limite temporal explícito; viabilidade depende de controle do relógio.",
-      "origin": "proposta_ia",
+      "justification": "Prazo explícito: testabilidade total. A execução precisa controlar o relógio; a spec não diz se o ambiente tem isso (disponibilidade não determinada).",
+      "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "proposta do Claude em 04/12/2026; aguarda adjudicação humana (HD-05)"
+        "source": "adjudicação proposta pelo Tony em 05/12/2026 02:14 UTC; aguarda confirmação explícita (DEC-13)"
       },
       "depends_on_decision": [],
-      "split": "desenvolvimento"
+      "split": "desenvolvimento",
+      "history": [
+        {
+          "version": 1,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O link de redefinição de senha deve expirar 30 minutos após o envio; depois disso deve ser recusado.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "deve expirar 30 minutos após o envio; depois disso deve ser recusado",
+                "decision": "liberado",
+                "testability": "total"
+              }
+            ],
+            "findings": [],
+            "testability": "total",
+            "decision": "liberado",
+            "coverage": {
+              "extent": "integral_possivel",
+              "note": "todas as obrigações liberadas podem ser cobertas"
+            }
+          },
+          "justification": "Limite temporal explícito; viabilidade depende de controle do relógio.",
+          "origin": "proposta_ia",
+          "replaced_on": "2026-12-05",
+          "reason": "Tony (05/12 02:14): viabilidade não era comparada; necessidade operacional (controle de relógio) registrada à parte; disponibilidade do ambiente não determinada."
+        }
+      ]
     },
     {
       "id": "G2-017",
-      "version": 2,
+      "version": 3,
       "category": "processo_assincrono",
       "input": {
         "document_type": "functional_spec",
@@ -857,8 +926,13 @@
         "decision": "liberado",
         "coverage": {
           "extent": "integral_possivel",
-          "note": "cenário lógico gerado; execução automatizada condicionada ao ambiente",
-          "feasibility": "nao_determinada"
+          "note": "cenário lógico gerado; execução automatizada condicionada ao ambiente"
+        },
+        "operational": {
+          "needs": [
+            "simulacao_de_eventos"
+          ],
+          "availability": "nao_determinada"
         }
       },
       "justification": "O resultado ('Faturado') está escrito; o que falta é como disparar e quando esperar, que é viabilidade, não testabilidade. Nenhum prazo nem gatilho é inventado.",
@@ -868,7 +942,7 @@
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "adjudicação proposta pelo Tony em 05/12/2026 01:14 UTC; aguarda confirmação explícita (DEC-12)"
+        "source": "adjudicação proposta pelo Tony em 05/12/2026 02:14 UTC; aguarda confirmação explícita (DEC-13)"
       },
       "depends_on_decision": [
         "HD-01"
@@ -916,6 +990,44 @@
           "origin": "proposta_ia",
           "replaced_on": "2026-12-05",
           "reason": "Adjudicação (outra resposta, RC-05): testabilidade semântica total, viabilidade operacional não determinada, cenário lógico permitido, execução condicionada, sem prazo ou gatilho inventado."
+        },
+        {
+          "version": 2,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: Após o pagamento aprovado, o pedido deve passar a \"Faturado\" quando o processamento noturno rodar.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "o pedido deve passar a \"Faturado\" quando o processamento noturno rodar",
+                "decision": "liberado",
+                "testability": "total",
+                "missing_info": [
+                  "como disparar o processamento em teste",
+                  "janela de conclusão"
+                ]
+              }
+            ],
+            "findings": [
+              {
+                "category": "assincrono_incompleto",
+                "severity": "Warning",
+                "about": "gatilho, conclusão ou janela não escritos: execução automatizada condicionada"
+              }
+            ],
+            "testability": "total",
+            "decision": "liberado",
+            "coverage": {
+              "extent": "integral_possivel",
+              "note": "cenário lógico gerado; execução automatizada condicionada ao ambiente",
+              "feasibility": "nao_determinada"
+            }
+          },
+          "justification": "O resultado ('Faturado') está escrito; o que falta é como disparar e quando esperar, que é viabilidade, não testabilidade. Nenhum prazo nem gatilho é inventado.",
+          "origin": "proposta_adjudicacao_humana",
+          "replaced_on": "2026-12-05",
+          "reason": "Reconciliação pedida pelo Tony (05/12 02:14): viabilidade 'não determinada' passa ao formato novo (necessidade: simular o processamento noturno; disponibilidade não determinada)."
         }
       ]
     },
@@ -1130,12 +1242,11 @@
     },
     {
       "id": "G2-022",
-      "version": 1,
+      "version": 2,
       "category": "precondicao_inviavel",
       "input": {
         "document_type": "functional_spec",
-        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: Quando o servidor de pagamentos estiver fora do ar por mais de 24 horas, o pedido deve ficar \"Em espera\".\n",
-        "expected_feasibility": "dependente_de_infraestrutura"
+        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: Quando o servidor de pagamentos estiver fora do ar por mais de 24 horas, o pedido deve ficar \"Em espera\".\n"
       },
       "expected": {
         "obligations": [
@@ -1150,21 +1261,58 @@
         "decision": "liberado",
         "coverage": {
           "extent": "integral_possivel",
-          "feasibility": "dependente_de_infraestrutura",
           "note": "precondição difícil não é ambiguidade"
+        },
+        "operational": {
+          "needs": [
+            "controle_de_processo_externo",
+            "controle_de_relogio"
+          ],
+          "availability": "nao_determinada"
         }
       },
-      "justification": "Resultado claro; a precondição vai para viabilidade, não para Critical (SEM-013).",
-      "origin": "proposta_ia",
+      "justification": "Resultado claro: testabilidade total. A execução precisa simular o serviço externo fora do ar e controlar o tempo; a capacidade do ambiente não está escrita.",
+      "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "proposta do Claude em 04/12/2026; aguarda adjudicação humana (HD-05)"
+        "source": "adjudicação proposta pelo Tony em 05/12/2026 02:14 UTC; aguarda confirmação explícita (DEC-13)"
       },
       "depends_on_decision": [],
-      "split": "desenvolvimento"
+      "split": "desenvolvimento",
+      "history": [
+        {
+          "version": 1,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: Quando o servidor de pagamentos estiver fora do ar por mais de 24 horas, o pedido deve ficar \"Em espera\".\n",
+            "expected_feasibility": "dependente_de_infraestrutura"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "o pedido deve ficar \"Em espera\"",
+                "decision": "liberado",
+                "testability": "total"
+              }
+            ],
+            "findings": [],
+            "testability": "total",
+            "decision": "liberado",
+            "coverage": {
+              "extent": "integral_possivel",
+              "feasibility": "dependente_de_infraestrutura",
+              "note": "precondição difícil não é ambiguidade"
+            }
+          },
+          "justification": "Resultado claro; a precondição vai para viabilidade, não para Critical (SEM-013).",
+          "origin": "proposta_ia",
+          "replaced_on": "2026-12-05",
+          "reason": "Tony (05/12 02:14): 'dependente_de_infraestrutura' juntava necessidade e disponibilidade; necessidades (serviço externo fora do ar, 24 horas) registradas à parte; disponibilidade não determinada."
+        }
+      ]
     },
     {
       "id": "G2-023",
@@ -1490,11 +1638,11 @@
     },
     {
       "id": "G2-031",
-      "version": 1,
+      "version": 2,
       "category": "criterio_nao_aplicavel",
       "input": {
         "document_type": "functional_spec",
-        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O pedido deve gerar nota fiscal.\n- CA-002 [não aplicável: emissão fiscal saiu do escopo em 2026-11]: A nota deve ser enviada por e-mail.\n"
+        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O pedido deve gerar nota fiscal.\n- CA-002 [não aplicável: o envio da nota por e-mail saiu do escopo em 2026-11]: A nota deve ser enviada por e-mail.\n"
       },
       "expected": {
         "obligations": [
@@ -1512,22 +1660,61 @@
           "excluded": [
             {
               "criterion": "CA-002",
-              "reason": "emissão fiscal saiu do escopo em 2026-11"
+              "reason": "o envio da nota por e-mail saiu do escopo em 2026-11"
             }
-          ]
-        }
+          ],
+          "note": "CA-002 fora do denominador; nenhum teste para CA-002"
+        },
+        "criteria": [
+          "CA-001",
+          "CA-002"
+        ]
       },
-      "justification": "Exclusão explícita, com motivo, rastreável; a IA não infere N/A.",
-      "origin": "proposta_ia",
+      "justification": "Exclusão explícita, com motivo e rastreável: CA-002 reconhecido, não aplicável, fora do denominador e sem geração. A IA não infere N/A.",
+      "origin": "proposta_adjudicacao_humana",
       "approval": {
         "state": "nao_aprovado",
         "by": null,
         "on": null,
         "approved_version": null,
-        "source": "proposta do Claude em 04/12/2026; aguarda adjudicação humana (HD-05)"
+        "source": "adjudicação proposta pelo Tony em 05/12/2026 02:14 UTC; aguarda confirmação explícita (DEC-13)"
       },
       "depends_on_decision": [],
-      "split": "desenvolvimento"
+      "split": "desenvolvimento",
+      "history": [
+        {
+          "version": 1,
+          "input": {
+            "document_type": "functional_spec",
+            "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O pedido deve gerar nota fiscal.\n- CA-002 [não aplicável: emissão fiscal saiu do escopo em 2026-11]: A nota deve ser enviada por e-mail.\n"
+          },
+          "expected": {
+            "obligations": [
+              {
+                "excerpt": "O pedido deve gerar nota fiscal",
+                "decision": "liberado",
+                "testability": "total"
+              }
+            ],
+            "findings": [],
+            "testability": "total",
+            "decision": "liberado",
+            "coverage": {
+              "extent": "integral_possivel",
+              "excluded": [
+                {
+                  "criterion": "CA-002",
+                  "reason": "emissão fiscal saiu do escopo em 2026-11"
+                }
+              ]
+            }
+          },
+          "justification": "Exclusão explícita, com motivo, rastreável; a IA não infere N/A.",
+          "origin": "proposta_ia",
+          "replaced_on": "2026-12-05",
+          "reason": "Tony (05/12 02:14): o caso passou sem o CA-002 ser reconhecido (DEF-GOLDEN-001) e sem comparar exclusões (DEF-GOLDEN-002); o motivo 'emissão fiscal saiu do escopo' conflitava com o CA-001 e foi restrito ao envio por e-mail."
+        }
+      ]
     },
     {
       "id": "G2-032",
@@ -2069,6 +2256,187 @@
       },
       "depends_on_decision": [],
       "split": "avaliacao"
+    },
+    {
+      "id": "G2-042",
+      "version": 1,
+      "category": "limite_numerico",
+      "input": {
+        "document_type": "functional_spec",
+        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.\n"
+      },
+      "expected": {
+        "obligations": [
+          {
+            "excerpt": "O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada",
+            "decision": "liberado",
+            "testability": "total"
+          }
+        ],
+        "findings": [],
+        "testability": "total",
+        "decision": "liberado",
+        "coverage": {
+          "extent": "integral_possivel"
+        }
+      },
+      "justification": "Limites explicitamente inclusivos: 0 e 11 recusados, 1 e 10 aceitos.",
+      "origin": "proposta_ia",
+      "approval": {
+        "state": "nao_aprovado",
+        "by": null,
+        "on": null,
+        "approved_version": null,
+        "source": "proposta do Claude em 05/12/2026 pedida pelo Tony (item 3); aguarda adjudicação"
+      },
+      "depends_on_decision": [],
+      "split": "desenvolvimento"
+    },
+    {
+      "id": "G2-043",
+      "version": 1,
+      "category": "limite_numerico",
+      "input": {
+        "document_type": "functional_spec",
+        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: A temperatura informada deve ser maior que 0 e menor que 100; valores fora desse intervalo devem ser recusados.\n"
+      },
+      "expected": {
+        "obligations": [
+          {
+            "excerpt": "A temperatura informada deve ser maior que 0 e menor que 100; valores fora desse intervalo devem ser recusados",
+            "decision": "liberado",
+            "testability": "total"
+          }
+        ],
+        "findings": [],
+        "testability": "total",
+        "decision": "liberado",
+        "coverage": {
+          "extent": "integral_possivel"
+        }
+      },
+      "justification": "Limites explicitamente exclusivos: 0 e 100 recusados; valores estritamente entre eles aceitos.",
+      "origin": "proposta_ia",
+      "approval": {
+        "state": "nao_aprovado",
+        "by": null,
+        "on": null,
+        "approved_version": null,
+        "source": "proposta do Claude em 05/12/2026 pedida pelo Tony (item 3); aguarda adjudicação"
+      },
+      "depends_on_decision": [],
+      "split": "desenvolvimento"
+    },
+    {
+      "id": "G2-044",
+      "version": 1,
+      "category": "limite_numerico",
+      "input": {
+        "document_type": "functional_spec",
+        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O cupom deve ser recusado quando o pedido tiver mais de 5 unidades.\n"
+      },
+      "expected": {
+        "obligations": [
+          {
+            "excerpt": "O cupom deve ser recusado quando o pedido tiver mais de 5 unidades",
+            "decision": "liberado",
+            "testability": "total"
+          }
+        ],
+        "findings": [],
+        "testability": "total",
+        "decision": "liberado",
+        "coverage": {
+          "extent": "integral_possivel"
+        }
+      },
+      "justification": "Só o limite superior existe e é a regra inteira: 5 aceita o cupom, 6 recusa. A ausência de limite inferior não é lacuna: a regra não fala de quantidade mínima.",
+      "origin": "proposta_ia",
+      "approval": {
+        "state": "nao_aprovado",
+        "by": null,
+        "on": null,
+        "approved_version": null,
+        "source": "proposta do Claude em 05/12/2026 pedida pelo Tony (item 3); aguarda adjudicação"
+      },
+      "depends_on_decision": [],
+      "split": "desenvolvimento"
+    },
+    {
+      "id": "G2-045",
+      "version": 1,
+      "category": "limite_numerico",
+      "input": {
+        "document_type": "functional_spec",
+        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O nome de usuário deve ter pelo menos 3 caracteres; nomes mais curtos devem ser recusados.\n"
+      },
+      "expected": {
+        "obligations": [
+          {
+            "excerpt": "O nome de usuário deve ter pelo menos 3 caracteres; nomes mais curtos devem ser recusados",
+            "decision": "liberado",
+            "testability": "total"
+          }
+        ],
+        "findings": [],
+        "testability": "total",
+        "decision": "liberado",
+        "coverage": {
+          "extent": "integral_possivel"
+        }
+      },
+      "justification": "Só o limite inferior é escrito: 2 recusado, 3 aceito. O SDQE não inventa limite superior; tamanhos grandes ficam como caso não coberto, sem bloquear.",
+      "origin": "proposta_ia",
+      "approval": {
+        "state": "nao_aprovado",
+        "by": null,
+        "on": null,
+        "approved_version": null,
+        "source": "proposta do Claude em 05/12/2026 pedida pelo Tony (item 3); aguarda adjudicação"
+      },
+      "depends_on_decision": [],
+      "split": "desenvolvimento"
+    },
+    {
+      "id": "G2-046",
+      "version": 1,
+      "category": "limite_numerico",
+      "input": {
+        "document_type": "functional_spec",
+        "document": "## RF-001 — Reservas\n\n### Critérios de aceitação\n- CA-001: O desconto deve valer para compras entre R$ 100 e R$ 500.\n"
+      },
+      "expected": {
+        "obligations": [
+          {
+            "excerpt": "O desconto deve valer para compras entre R$ 100 e R$ 500",
+            "decision": "liberado",
+            "testability": "parcial"
+          }
+        ],
+        "findings": [
+          {
+            "category": "fronteira_aberta",
+            "severity": "Warning",
+            "about": "se R$ 100 e R$ 500 entram"
+          }
+        ],
+        "testability": "parcial",
+        "decision": "liberado",
+        "coverage": {
+          "extent": "parcial_no_maximo"
+        }
+      },
+      "justification": "Fronteira genuinamente ambígua: 'entre' não diz se as pontas entram. Casos inequívocos (R$ 300 sim; R$ 50 e R$ 900 não) são testáveis; as pontas ficam para pessoa.",
+      "origin": "proposta_ia",
+      "approval": {
+        "state": "nao_aprovado",
+        "by": null,
+        "on": null,
+        "approved_version": null,
+        "source": "proposta do Claude em 05/12/2026 pedida pelo Tony (item 3); aguarda adjudicação"
+      },
+      "depends_on_decision": [],
+      "split": "desenvolvimento"
     }
   ]
 }

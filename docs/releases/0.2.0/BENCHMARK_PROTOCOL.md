@@ -97,3 +97,18 @@ Regras desta rodada:
   acomodar o resultado.
 - Custo e tokens do Golden: o relatório do Golden não traz custo (lacuna da ferramenta); o
   custo vem do manifest de cada execução quando disponível, senão "não medido".
+
+## 9. Integridade do avaliador antes da reservada (05/12/2026 02:14 UTC)
+
+Ordem pedida pelo Tony, seguida dentro do limite de duas rodadas de correção (§29):
+
+1. adjudicação dos 15 divergentes (HD-07) e dos 9 que passaram (HD-08) consolidadas como
+   proposta; 2. não executados resolvidos (DEC-12); 3. causas arquiteturais (DEC-12, DEC-13);
+   4. parser de não aplicável (DEF-GOLDEN-001); 5. auditoria e correção do avaliador
+   (`RUNNER_AUDIT.md`, DEF-GOLDEN-002); 6. mutation testing do avaliador (12/12);
+   7. todos os casos de desenvolvimento (33) com IA real sobre a candidata congelada;
+   8. regressões históricas (`scripts/verificar.sh`); 9. matriz (`verificar_rastreabilidade.py`);
+   10. aprovações humanas pendentes em lote; 11. congelamento de contratos, prompts,
+   expectativas e comparadores (`evidence/m7c/congeladas.txt`).
+
+Só depois disso a reservada roda, uma vez, sem orientar desenvolvimento nem mudar expectativa.

@@ -80,3 +80,19 @@ retirado; SEM-011 e SEM-014 continuam, com as regras refinadas pela RC-06 e pela
 | RC-07 integridade das fontes | G2-036 | SEM-016, SEM-007 |
 | Não executados | G2-026, 028, 029, 037 | SEM-008, SEM-017 |
 
+## Adjudicação proposta dos nove casos e integridade do benchmark (05/12/2026 02:14 UTC)
+
+Nenhum achado anterior foi retirado. Achados novos, separados pelo tipo pedido pelo Tony:
+
+| Tipo | Achados |
+| --- | --- |
+| Defeitos do motor | DEF-ACH-001 (canal do achado), DEF-OPER-001 (viabilidade), DEF-DEF-001 (definições contraditórias), DEF-OBS-001 (HTTP, log, evento), DEF-ATOM-001 (atomicidade), OBS-G2-RF-01 (parte repetida com obrigação implícita) |
+| Defeitos do parser | DEF-GOLDEN-001 (não aplicável antes dos dois-pontos) |
+| Defeitos do runner | DEF-GOLDEN-002 (campos não comparados; avaliador antigo detectava 5 de 12 mutações) |
+| Ambiguidades do Golden | AMB-G2-014 (pontas do intervalo), AMB-G2-031 (motivo de escopo amplo) |
+| Limitações de infraestrutura | LIM-OPER-01 (disponibilidade do ambiente não declarável), LIM-ATOM-01 (cenários atômicos não conferidos) |
+| Divergências entre avaliadores | DV-AVAL-01 (revisor × analisador em G2-008, 011, 019) |
+| Decisões humanas pendentes | HD-07 (adjudicação de 01:14, DV-01..11), HD-08 (adjudicação de 02:14, DV-12..18), aprovação das expectativas reservadas |
+
+Rodada final real anterior (0c2a28b): 22 passaram, 6 falharam, 0 não executados, contra
+expectativa não aprovada (`evidence/m7b/ia-real-rodada-final-2026-12-05.md`).

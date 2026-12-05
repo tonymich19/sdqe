@@ -323,6 +323,62 @@ Taxonomia consolidada (TAX-01..TAX-06):
    critério). Caso manual vira um requisito por tabela (cada resultado esperado é um critério).
    Checklist e demais tipos sem verificação funcional continuam sem critérios e sem testes.
 
+## REQ-23 — Viabilidade operacional separada da testabilidade (adjudicação de 05/12 02:14)
+
+Origem: proposta do Tony para G2-016, G2-022 e reconciliação com G2-017 (HD-08 pendente).
+
+1. Cada obrigação tem `operational`: `needs` (o que a execução precisa controlar:
+   `controle_de_relogio`, `simulacao_de_eventos`, `controle_de_processo_externo`,
+   `infraestrutura`, `dados`, sempre com o trecho literal e a origem `regra` ou `ia`),
+   `availability`, `manual_execution` e `automation`.
+2. A necessidade sai de léxico fixo sobre a condição comum e o trecho (prazo, expiração,
+   duração; indisponibilidade de serviço; processo agendado ou em lote) e da proposta da IA
+   só com trecho conferido no critério.
+3. Disponibilidade do ambiente, execução manual e automação ficam `nao_determinada`: a 0.2.0
+   não tem declaração do ambiente e o SDQE não inventa capacidade. A testabilidade semântica
+   não muda por necessidade operacional.
+4. `feasibility` continua como resumo de compatibilidade (0.1.x/0.2.0 anterior).
+
+## REQ-24 — Contrato canônico de achados (DEF-ACH-001)
+
+1. `analysis.json` ganha `findings`: lista única com alertas e problemas do motor, cada um com
+   código normalizado, severidade, origem (`alerta`/`problema`), referência ao item original e
+   critério/obrigação. É recalculada sempre de `alerts` e `semantic_problems`.
+2. Severidade de problema vem de tabela fixa (`contracts/achados.py`); Critical só para
+   integridade da referência (`conflito_entre_fontes`, `referencia_fabricada`,
+   `resultado_inventado`); código sem entrada fica Warning marcado como padrão.
+3. Problema Critical aparece no relatório do console, vira motivo `achado_critical` do Quality
+   Gate (e assim no manifest) e pesa como Critical em Specification Quality.
+
+## REQ-25 — Contrato de comparação do avaliador do Golden v2 (DEF-GOLDEN-002)
+
+1. Matriz de comparação em `RUNNER_AUDIT.md`; todo campo do modelo do Golden aparece nela.
+2. Estados: `passou`, `falhou`, `nao_avaliado`, `nao_executado`, `fixture_invalida`; revisão:
+   `aprovado` ou `pendente_revisao_humana`. Campo obrigatório sem comparador deixa o caso
+   `nao_avaliado`; caso aprovado `nao_avaliado` ou com fixture inválida conta no placar como
+   não aprovado.
+3. Ausente (`None`), nulo e lista vazia não se equivalem (`depends_on`, `evidence_sources`,
+   `coverage.excluded`, `criteria`, `operational`).
+4. Mutation testing do avaliador: um resultado base aprovado e 12 mutações materiais; o
+   avaliador precisa reprovar todas (`scripts/mutacao_avaliador.py`).
+
+## REQ-26 — Regressões da adjudicação dos nove casos (G2-006, 023, 031, 033, 039)
+
+1. **DEF-GOLDEN-001**: `CA-000 [não aplicável: motivo]: texto` é critério reconhecido, com o
+   marcador mantido no texto; outro colchete nessa posição continua fora do padrão.
+2. **G2-006**: termo indefinido na condição ou ação comum bloqueia todas as obrigações, mesmo
+   quando a decomposição omite a condição; em um resultado só, bloqueia só ele.
+3. **G2-023**: duas definições diferentes para o mesmo termo não o definem (Critical, pessoa
+   decide); fonte não registrada não define; mudança do hash de uma fonte invalida o reuso de
+   decisão humana.
+4. **G2-033**: código HTTP, código de status, log, evento interno, seletor e texto de erro não
+   reduzem a testabilidade, em interface e em API.
+5. **G2-039**: com marcador de atomicidade ("na mesma operação", "ou não fazer nenhum dos
+   dois", "tudo ou nada", "atomicamente"...), a divisão proposta vira uma obrigação só até o fim
+   do marcador (pior testabilidade das partes; problema `atomicidade_partida`) e a geração
+   recebe `propriedade_atomica` com os cenários de falha, falha parcial, desfazimento e
+   nenhuma alteração.
+
 ---
 
 ## Fora do escopo da 0.2.0 (aprovado em HUM-015)

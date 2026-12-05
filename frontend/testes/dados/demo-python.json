@@ -1,0 +1,1349 @@
+{
+  "artifacts": [
+    {
+      "id": "20261205T033149Z-4670a8/analysis",
+      "kind": "analysis",
+      "path": ".sdqe/runs/20261205T033149Z-4670a8/analysis.json",
+      "run_id": "20261205T033149Z-4670a8",
+      "sha256": "a5fa6fc436fdb1a40adc0dd5eb88879f87991500d939ec7dfdbc554a8e39c385"
+    },
+    {
+      "id": "20261205T033149Z-4670a8/coverage",
+      "kind": "coverage",
+      "path": ".sdqe/runs/20261205T033149Z-4670a8/coverage.json",
+      "run_id": "20261205T033149Z-4670a8",
+      "sha256": "c28511fcbf84b78530c919164ca2619cf84273c385a41561224de5ba2d85c1db"
+    },
+    {
+      "id": "20261205T033149Z-4670a8/execution",
+      "kind": "execution",
+      "path": ".sdqe/runs/20261205T033149Z-4670a8/execution.json",
+      "run_id": "20261205T033149Z-4670a8",
+      "sha256": "deba8f24628bfd465f3366f208261563793675f4ab890c20c987e82198f85201"
+    },
+    {
+      "id": "20261205T033149Z-4670a8/manifest",
+      "kind": "manifest",
+      "path": ".sdqe/runs/20261205T033149Z-4670a8/manifest.json",
+      "run_id": "20261205T033149Z-4670a8",
+      "sha256": "caa724610b58e4a1ca64c8083c571ac6a1928203cc745e4fdda1edb7afa4e204"
+    },
+    {
+      "id": "20261205T033149Z-4670a8/registros_humanos",
+      "kind": "registros_humanos",
+      "path": ".sdqe/runs/20261205T033149Z-4670a8/registros_humanos.json",
+      "run_id": "20261205T033149Z-4670a8",
+      "sha256": "a4f2e7721411bc16c89ca10166a62bf831e1651083a4d935a6cbf698383b7a05"
+    },
+    {
+      "id": "20261205T033150Z-dc1f39/mutation",
+      "kind": "mutation",
+      "path": ".sdqe/runs/20261205T033150Z-dc1f39/mutation.json",
+      "run_id": "20261205T033150Z-dc1f39",
+      "sha256": "14f7eb49d0fbfc96bbfa34e4dc075da6c261e4cc7586c51944339b150fdf05b5"
+    }
+  ],
+  "as_of": "2026-12-05T03:31:52.736309Z",
+  "evidence": [
+    {
+      "artifact": "20261205T033149Z-4670a8/analysis",
+      "excerpt": null,
+      "id": "ev-017c7f581864",
+      "line": null,
+      "pointer": "/blocked_criteria"
+    },
+    {
+      "artifact": "20261205T033150Z-dc1f39/mutation",
+      "excerpt": null,
+      "id": "ev-02043c94d25f",
+      "line": null,
+      "pointer": "/mutants/2"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/execution",
+      "excerpt": null,
+      "id": "ev-070f7c26d93e",
+      "line": null,
+      "pointer": "/results/4"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/analysis",
+      "excerpt": null,
+      "id": "ev-091e463e0a32",
+      "line": null,
+      "pointer": "/semantic_review"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/manifest",
+      "excerpt": null,
+      "id": "ev-0cfe4d8ce962",
+      "line": null,
+      "pointer": "/quality_gate"
+    },
+    {
+      "artifact": "20261205T033150Z-dc1f39/mutation",
+      "excerpt": null,
+      "id": "ev-100c39930c12",
+      "line": null,
+      "pointer": "/mutants/4"
+    },
+    {
+      "artifact": "20261205T033150Z-dc1f39/mutation",
+      "excerpt": null,
+      "id": "ev-17a397b15d62",
+      "line": null,
+      "pointer": "/mutants/6"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/coverage",
+      "excerpt": null,
+      "id": "ev-1ed35ce595c1",
+      "line": null,
+      "pointer": "/requirements/1/criteria/2"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/manifest",
+      "excerpt": null,
+      "id": "ev-2b0ee16031dd",
+      "line": null,
+      "pointer": "/quality_gate/reasons/1"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/coverage",
+      "excerpt": null,
+      "id": "ev-3e3f2a4aaa46",
+      "line": null,
+      "pointer": "/requirements/2/criteria/0"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/execution",
+      "excerpt": null,
+      "id": "ev-54264d84ad1a",
+      "line": null,
+      "pointer": "/results/1"
+    },
+    {
+      "artifact": "20261205T033150Z-dc1f39/mutation",
+      "excerpt": null,
+      "id": "ev-56d1ff380024",
+      "line": null,
+      "pointer": "/mutants/7"
+    },
+    {
+      "artifact": "20261205T033150Z-dc1f39/mutation",
+      "excerpt": null,
+      "id": "ev-5705af4dbfb1",
+      "line": null,
+      "pointer": "/mutants/0"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/coverage",
+      "excerpt": null,
+      "id": "ev-5f3fcaf7edbb",
+      "line": null,
+      "pointer": "/requirements"
+    },
+    {
+      "artifact": "20261205T033150Z-dc1f39/mutation",
+      "excerpt": null,
+      "id": "ev-7807d2eaaefa",
+      "line": null,
+      "pointer": "/mutants"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/analysis",
+      "excerpt": null,
+      "id": "ev-7df1efe92543",
+      "line": null,
+      "pointer": "/criteria_found"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/coverage",
+      "excerpt": null,
+      "id": "ev-84786108ebc0",
+      "line": null,
+      "pointer": "/requirements/1/criteria/0"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/execution",
+      "excerpt": null,
+      "id": "ev-b9a081711619",
+      "line": null,
+      "pointer": "/results/3"
+    },
+    {
+      "artifact": "20261205T033150Z-dc1f39/mutation",
+      "excerpt": null,
+      "id": "ev-bdc6de2a328f",
+      "line": null,
+      "pointer": "/mutants/3"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/manifest",
+      "excerpt": null,
+      "id": "ev-c47f4846d178",
+      "line": null,
+      "pointer": "/quality_gate/reasons/0"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/execution",
+      "excerpt": null,
+      "id": "ev-c79290e7efbb",
+      "line": null,
+      "pointer": "/results"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/coverage",
+      "excerpt": null,
+      "id": "ev-dc868703d10a",
+      "line": null,
+      "pointer": "/requirements/0/criteria/0"
+    },
+    {
+      "artifact": "20261205T033150Z-dc1f39/mutation",
+      "excerpt": null,
+      "id": "ev-dcda95ff9ca0",
+      "line": null,
+      "pointer": "/mutants/1"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/coverage",
+      "excerpt": null,
+      "id": "ev-ebbef270d10c",
+      "line": null,
+      "pointer": "/requirements/0/criteria/1"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/coverage",
+      "excerpt": null,
+      "id": "ev-f3f1896f2ab4",
+      "line": null,
+      "pointer": "/requirements/1/criteria/1"
+    },
+    {
+      "artifact": "20261205T033150Z-dc1f39/mutation",
+      "excerpt": null,
+      "id": "ev-f5741856829f",
+      "line": null,
+      "pointer": "/mutants/5"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/execution",
+      "excerpt": null,
+      "id": "ev-f96dea58ddfc",
+      "line": null,
+      "pointer": "/results/0"
+    },
+    {
+      "artifact": "20261205T033149Z-4670a8/execution",
+      "excerpt": null,
+      "id": "ev-fd0a11ef6ec0",
+      "line": null,
+      "pointer": "/results/2"
+    }
+  ],
+  "generator": {
+    "name": "sdqe",
+    "version": "0.1.3"
+  },
+  "indicators": {
+    "code_mutation_score": {
+      "availability": "disponivel",
+      "availability_reason": null,
+      "classification": "atencao",
+      "counts": {
+        "equivalent": 0,
+        "indeterminate": 0,
+        "invalid": 0,
+        "killed": 6,
+        "not_measured": 0,
+        "survived": 2,
+        "total": 8,
+        "unclassified": 0
+      },
+      "critical_history": [],
+      "data_origin": "simulado",
+      "freshness": "atual",
+      "id": "code_mutation_score",
+      "items": [
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-5705af4dbfb1"
+          ],
+          "evidence_level": null,
+          "id": "app/estoque.py:5:23:comparador:>->>=",
+          "inferred_fields": [],
+          "kind": "mutante",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "Survived"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-dcda95ff9ca0"
+          ],
+          "evidence_level": null,
+          "id": "app/estoque.py:5:25:limite_numerico:0->1",
+          "inferred_fields": [],
+          "kind": "mutante",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "Survived"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-02043c94d25f"
+          ],
+          "evidence_level": null,
+          "id": "app/estoque.py:5:27:logico:and->or",
+          "inferred_fields": [],
+          "kind": "mutante",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "Killed"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-bdc6de2a328f"
+          ],
+          "evidence_level": null,
+          "id": "app/estoque.py:5:42:comparador:<=-><",
+          "inferred_fields": [],
+          "kind": "mutante",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "Killed"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-100c39930c12"
+          ],
+          "evidence_level": null,
+          "id": "app/estoque.py:9:23:logico:and->or",
+          "inferred_fields": [],
+          "kind": "mutante",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "Killed"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-f5741856829f"
+          ],
+          "evidence_level": null,
+          "id": "app/estoque.py:9:33:comparador:>=->>",
+          "inferred_fields": [],
+          "kind": "mutante",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "Killed"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-17a397b15d62"
+          ],
+          "evidence_level": null,
+          "id": "app/estoque.py:9:36:limite_numerico:100->101",
+          "inferred_fields": [],
+          "kind": "mutante",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "Killed"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-56d1ff380024"
+          ],
+          "evidence_level": null,
+          "id": "app/estoque.py:9:36:limite_numerico:100->99",
+          "inferred_fields": [],
+          "kind": "mutante",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "Killed"
+        }
+      ],
+      "label": "Code Mutation Score",
+      "latest_attempt": null,
+      "limitations": [],
+      "metric": {
+        "bounds": null,
+        "denominator": 8,
+        "display": "75,0%",
+        "evidence": [
+          "ev-7807d2eaaefa"
+        ],
+        "inferred": false,
+        "label": "Code Mutation Score",
+        "name": "code_mutation_score",
+        "numerator": 6,
+        "unit": "percent",
+        "value": 75.0
+      },
+      "mismatched_inputs": [],
+      "reasons": [
+        {
+          "code": "sobreviventes",
+          "evidence": [],
+          "items": [
+            "app/estoque.py:5:23:comparador:>->>=",
+            "app/estoque.py:5:25:limite_numerico:0->1"
+          ],
+          "message": "mutante sobrevivente"
+        },
+        {
+          "code": "suite_experimental",
+          "evidence": [],
+          "items": [],
+          "message": "mutação medida com suíte experimental"
+        }
+      ],
+      "required_inputs": [
+        "app_sha256",
+        "tests_sha256",
+        "config_sha256",
+        "equivalences_sha256"
+      ],
+      "secondary_metrics": [
+        {
+          "bounds": null,
+          "denominator": 8,
+          "display": "100,0%",
+          "evidence": [
+            "ev-7807d2eaaefa"
+          ],
+          "inferred": false,
+          "label": "Proporção classificada",
+          "name": "classified_ratio",
+          "numerator": 8,
+          "unit": "percent",
+          "value": 100.0
+        },
+        {
+          "bounds": null,
+          "denominator": 8,
+          "display": "100,0%",
+          "evidence": [
+            "ev-7807d2eaaefa"
+          ],
+          "inferred": false,
+          "label": "Proporção pontuável",
+          "name": "scorable_ratio",
+          "numerator": 8,
+          "unit": "percent",
+          "value": 100.0
+        }
+      ],
+      "source": {
+        "artifacts": [
+          "20261205T033150Z-dc1f39/mutation"
+        ],
+        "command": "mutar",
+        "complementary": [],
+        "run_id": "20261205T033150Z-dc1f39"
+      }
+    },
+    "quality_gate": {
+      "availability": "disponivel",
+      "availability_reason": null,
+      "classification": "critico",
+      "counts": {},
+      "critical_history": [
+        {
+          "finished_at": "2026-12-05T03:31:50.366363Z",
+          "items": [
+            "classificacao_pendente",
+            "criterio_sem_teste"
+          ],
+          "resolution": null,
+          "resolved": false,
+          "run_id": "20261205T033149Z-4670a8"
+        }
+      ],
+      "data_origin": "simulado",
+      "freshness": "atual",
+      "gate": {
+        "code": 1,
+        "profile": "padrao",
+        "reasons": [
+          {
+            "artifact": "coverage.json",
+            "code": "classificacao_pendente",
+            "items": [
+              "CA-001",
+              "CA-002",
+              "CA-003",
+              "CA-004",
+              "CA-005",
+              "CA-006"
+            ]
+          },
+          {
+            "artifact": "coverage.json",
+            "code": "criterio_sem_teste",
+            "items": [
+              "CA-005"
+            ]
+          }
+        ],
+        "status": "reprovado"
+      },
+      "id": "quality_gate",
+      "items": [],
+      "label": "Quality Gate",
+      "latest_attempt": null,
+      "limitations": [],
+      "metric": {
+        "bounds": null,
+        "denominator": null,
+        "display": "reprovado",
+        "evidence": [
+          "ev-0cfe4d8ce962"
+        ],
+        "inferred": false,
+        "label": "Quality Gate",
+        "name": "quality_gate",
+        "numerator": null,
+        "unit": "percent",
+        "value": null
+      },
+      "mismatched_inputs": [],
+      "reasons": [
+        {
+          "code": "classificacao_pendente",
+          "evidence": [
+            "ev-c47f4846d178"
+          ],
+          "items": [
+            "CA-001",
+            "CA-002",
+            "CA-003",
+            "CA-004",
+            "CA-005",
+            "CA-006"
+          ],
+          "message": "motivo do gate (coverage.json)"
+        },
+        {
+          "code": "criterio_sem_teste",
+          "evidence": [
+            "ev-2b0ee16031dd"
+          ],
+          "items": [
+            "CA-005"
+          ],
+          "message": "motivo do gate (coverage.json)"
+        }
+      ],
+      "required_inputs": [
+        "spec_sha256",
+        "app_sha256",
+        "tests_sha256",
+        "config_sha256",
+        "approvals_sha256",
+        "test_approvals_sha256",
+        "suite_approval_sha256",
+        "manual_results_sha256"
+      ],
+      "secondary_metrics": [],
+      "source": {
+        "artifacts": [
+          "20261205T033149Z-4670a8/manifest"
+        ],
+        "command": "ciclo",
+        "complementary": [],
+        "run_id": "20261205T033149Z-4670a8"
+      }
+    },
+    "requirement_coverage": {
+      "availability": "disponivel",
+      "availability_reason": null,
+      "classification": "critico",
+      "counts": {
+        "blocked": 0,
+        "covered": 5,
+        "eligible": 6,
+        "manual": 0,
+        "not_measured": 0,
+        "partial": 0,
+        "reviewed": 0,
+        "without_test": 1
+      },
+      "critical_history": [
+        {
+          "finished_at": "2026-12-05T03:31:50.366363Z",
+          "items": [
+            "CA-005"
+          ],
+          "resolution": null,
+          "resolved": false,
+          "run_id": "20261205T033149Z-4670a8"
+        }
+      ],
+      "data_origin": "simulado",
+      "freshness": "atual",
+      "id": "requirement_coverage",
+      "items": [
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-dc868703d10a"
+          ],
+          "evidence_level": "experimental",
+          "id": "CA-001",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": "experimental",
+          "probable_origin": null,
+          "reasons": [],
+          "state": "coberto"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-ebbef270d10c"
+          ],
+          "evidence_level": "experimental",
+          "id": "CA-002",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": "experimental",
+          "probable_origin": null,
+          "reasons": [],
+          "state": "coberto"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-84786108ebc0"
+          ],
+          "evidence_level": "experimental",
+          "id": "CA-003",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": "experimental",
+          "probable_origin": null,
+          "reasons": [],
+          "state": "coberto"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-f3f1896f2ab4"
+          ],
+          "evidence_level": "experimental",
+          "id": "CA-004",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": "experimental",
+          "probable_origin": null,
+          "reasons": [],
+          "state": "coberto"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-1ed35ce595c1"
+          ],
+          "evidence_level": "experimental",
+          "id": "CA-006",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": "experimental",
+          "probable_origin": null,
+          "reasons": [],
+          "state": "coberto"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-3e3f2a4aaa46"
+          ],
+          "evidence_level": null,
+          "id": "CA-005",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "sem_teste"
+        }
+      ],
+      "label": "Requirement Coverage",
+      "latest_attempt": null,
+      "limitations": [],
+      "metric": {
+        "bounds": null,
+        "denominator": 6,
+        "display": "83,3%",
+        "evidence": [
+          "ev-5f3fcaf7edbb"
+        ],
+        "inferred": false,
+        "label": "Requirement Coverage",
+        "name": "requirement_coverage",
+        "numerator": 5,
+        "unit": "percent",
+        "value": 83.3
+      },
+      "mismatched_inputs": [],
+      "reasons": [
+        {
+          "code": "criterio_sem_teste",
+          "evidence": [],
+          "items": [
+            "CA-005"
+          ],
+          "message": "critério automatizável sem teste"
+        },
+        {
+          "code": "evidencia_experimental",
+          "evidence": [],
+          "items": [
+            "CA-001",
+            "CA-002",
+            "CA-003",
+            "CA-004",
+            "CA-006"
+          ],
+          "message": "coberto só com evidência experimental"
+        }
+      ],
+      "required_inputs": [
+        "spec_sha256",
+        "tests_sha256",
+        "config_sha256",
+        "approvals_sha256",
+        "test_approvals_sha256",
+        "suite_approval_sha256"
+      ],
+      "secondary_metrics": [
+        {
+          "bounds": null,
+          "denominator": 6,
+          "display": "0,0%",
+          "evidence": [
+            "ev-5f3fcaf7edbb"
+          ],
+          "inferred": false,
+          "label": "Reviewed Coverage",
+          "name": "reviewed_coverage",
+          "numerator": 0,
+          "unit": "percent",
+          "value": 0.0
+        }
+      ],
+      "source": {
+        "artifacts": [
+          "20261205T033149Z-4670a8/coverage"
+        ],
+        "command": "ciclo",
+        "complementary": [],
+        "run_id": "20261205T033149Z-4670a8"
+      }
+    },
+    "specification_compliance": {
+      "availability": "disponivel",
+      "availability_reason": null,
+      "classification": "atencao",
+      "counts": {
+        "conforme": 0,
+        "conforme_parcial": 0,
+        "falha_em_investigacao": 0,
+        "indicio_conformidade": 5,
+        "nao_conforme_confirmado": 0,
+        "nao_verificado": 1,
+        "total": 6
+      },
+      "critical_history": [],
+      "data_origin": "simulado",
+      "freshness": "atual",
+      "id": "specification_compliance",
+      "items": [
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-dc868703d10a"
+          ],
+          "evidence_level": "experimental",
+          "id": "CA-001",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": "experimental",
+          "probable_origin": null,
+          "reasons": [
+            "evidencia_experimental"
+          ],
+          "state": "indicio_conformidade"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-ebbef270d10c"
+          ],
+          "evidence_level": "experimental",
+          "id": "CA-002",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": "experimental",
+          "probable_origin": null,
+          "reasons": [
+            "evidencia_experimental"
+          ],
+          "state": "indicio_conformidade"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-84786108ebc0"
+          ],
+          "evidence_level": "experimental",
+          "id": "CA-003",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": "experimental",
+          "probable_origin": null,
+          "reasons": [
+            "evidencia_experimental"
+          ],
+          "state": "indicio_conformidade"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-f3f1896f2ab4"
+          ],
+          "evidence_level": "experimental",
+          "id": "CA-004",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": "experimental",
+          "probable_origin": null,
+          "reasons": [
+            "evidencia_experimental"
+          ],
+          "state": "indicio_conformidade"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-1ed35ce595c1"
+          ],
+          "evidence_level": "experimental",
+          "id": "CA-006",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": "experimental",
+          "probable_origin": null,
+          "reasons": [
+            "evidencia_experimental"
+          ],
+          "state": "indicio_conformidade"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-3e3f2a4aaa46"
+          ],
+          "evidence_level": null,
+          "id": "CA-005",
+          "inferred_fields": [],
+          "kind": "criterio",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [
+            "sem_teste"
+          ],
+          "state": "nao_verificado"
+        }
+      ],
+      "label": "Specification Compliance",
+      "latest_attempt": null,
+      "limitations": [],
+      "metric": {
+        "bounds": null,
+        "denominator": 6,
+        "display": "0,0%",
+        "evidence": [
+          "ev-5f3fcaf7edbb"
+        ],
+        "inferred": false,
+        "label": "Conformidade comprovada",
+        "name": "proven_compliance",
+        "numerator": 0,
+        "unit": "percent",
+        "value": 0.0
+      },
+      "mismatched_inputs": [],
+      "reasons": [
+        {
+          "code": "conformidade_nao_comprovada",
+          "evidence": [],
+          "items": [
+            "CA-001",
+            "CA-002",
+            "CA-003",
+            "CA-004",
+            "CA-005",
+            "CA-006"
+          ],
+          "message": "critério sem conformidade comprovada"
+        }
+      ],
+      "required_inputs": [
+        "spec_sha256",
+        "app_sha256",
+        "tests_sha256",
+        "config_sha256",
+        "approvals_sha256",
+        "test_approvals_sha256",
+        "suite_approval_sha256",
+        "manual_results_sha256",
+        "failure_reviews_sha256",
+        "traceability_sha256"
+      ],
+      "secondary_metrics": [],
+      "source": {
+        "artifacts": [
+          "20261205T033149Z-4670a8/coverage",
+          "20261205T033149Z-4670a8/registros_humanos"
+        ],
+        "command": "ciclo",
+        "complementary": [],
+        "run_id": "20261205T033149Z-4670a8"
+      }
+    },
+    "specification_mutation_score": {
+      "availability": "ausente",
+      "availability_reason": {
+        "code": "sem_execucao",
+        "evidence": [],
+        "items": [],
+        "message": "nenhuma execução produziu este indicador"
+      },
+      "classification": null,
+      "counts": {},
+      "critical_history": [],
+      "data_origin": null,
+      "freshness": null,
+      "id": "specification_mutation_score",
+      "items": [],
+      "label": "Specification Mutation Score",
+      "latest_attempt": null,
+      "limitations": [],
+      "metric": {
+        "bounds": null,
+        "denominator": null,
+        "display": "N/A",
+        "evidence": [],
+        "inferred": false,
+        "label": "Specification Mutation Score",
+        "name": "specification_mutation_score",
+        "numerator": null,
+        "unit": "percent",
+        "value": null
+      },
+      "mismatched_inputs": [],
+      "reasons": [],
+      "required_inputs": [
+        "spec_sha256",
+        "app_sha256",
+        "tests_sha256",
+        "config_sha256",
+        "spec_equivalences_sha256",
+        "traceability_sha256",
+        "spec_mutants_sha256"
+      ],
+      "secondary_metrics": [],
+      "source": null
+    },
+    "specification_quality": {
+      "availability": "disponivel",
+      "availability_reason": null,
+      "classification": "atencao",
+      "counts": {
+        "alerts": 0,
+        "blocked": 0,
+        "criteria": 6
+      },
+      "critical_history": [],
+      "data_origin": "simulado",
+      "freshness": "atual",
+      "id": "specification_quality",
+      "items": [],
+      "label": "Specification Quality",
+      "latest_attempt": null,
+      "limitations": [],
+      "metric": {
+        "bounds": null,
+        "denominator": 6,
+        "display": "100,0%",
+        "evidence": [
+          "ev-7df1efe92543",
+          "ev-017c7f581864"
+        ],
+        "inferred": false,
+        "label": "Validation Readiness",
+        "name": "validation_readiness",
+        "numerator": 6,
+        "unit": "percent",
+        "value": 100.0
+      },
+      "mismatched_inputs": [],
+      "reasons": [
+        {
+          "code": "somente_estrutural",
+          "evidence": [
+            "ev-091e463e0a32"
+          ],
+          "items": [],
+          "message": "revisão semântica nao_executada"
+        }
+      ],
+      "required_inputs": [
+        "spec_sha256",
+        "config_sha256"
+      ],
+      "secondary_metrics": [],
+      "source": {
+        "artifacts": [
+          "20261205T033149Z-4670a8/analysis"
+        ],
+        "command": "ciclo",
+        "complementary": [],
+        "run_id": "20261205T033149Z-4670a8"
+      }
+    },
+    "test_pass_rate": {
+      "availability": "disponivel",
+      "availability_reason": null,
+      "classification": "adequado",
+      "counts": {
+        "falhou": 0,
+        "manual_falhou": 0,
+        "manual_passou": 0,
+        "manual_pendente": 0,
+        "nao_executou": 0,
+        "passou": 5,
+        "total": 5,
+        "without_criterion": 0
+      },
+      "critical_history": [],
+      "data_origin": "simulado",
+      "freshness": "atual",
+      "id": "test_pass_rate",
+      "items": [
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-f96dea58ddfc"
+          ],
+          "evidence_level": null,
+          "id": "tests.sdqe.test_sdqe_rf_001::test_ca_001_recusa_reserva_acima_do_estoque",
+          "inferred_fields": [],
+          "kind": "teste",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "passou"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-54264d84ad1a"
+          ],
+          "evidence_level": null,
+          "id": "tests.sdqe.test_sdqe_rf_001::test_ca_002_aceita_reserva_igual_ao_estoque",
+          "inferred_fields": [],
+          "kind": "teste",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "passou"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-fd0a11ef6ec0"
+          ],
+          "evidence_level": null,
+          "id": "tests.sdqe.test_sdqe_rf_002::test_ca_003_cadastrado_pedido_100_frete_gratis",
+          "inferred_fields": [],
+          "kind": "teste",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "passou"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-b9a081711619"
+          ],
+          "evidence_level": null,
+          "id": "tests.sdqe.test_sdqe_rf_002::test_ca_004_nao_cadastrado_pedido_150_frete_cobrado",
+          "inferred_fields": [],
+          "kind": "teste",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "passou"
+        },
+        {
+          "confirmed_origin": null,
+          "equivalence_claim_pending": null,
+          "evidence": [
+            "ev-070f7c26d93e"
+          ],
+          "evidence_level": null,
+          "id": "tests.sdqe.test_sdqe_rf_002::test_ca_006_cadastrado_pedido_99_frete_cobrado",
+          "inferred_fields": [],
+          "kind": "teste",
+          "limitations": [],
+          "origin": null,
+          "probable_origin": null,
+          "reasons": [],
+          "state": "passou"
+        }
+      ],
+      "label": "Test Pass Rate",
+      "latest_attempt": null,
+      "limitations": [
+        "tpr_nao_mede_cobertura"
+      ],
+      "metric": {
+        "bounds": null,
+        "denominator": 5,
+        "display": "100,0%",
+        "evidence": [
+          "ev-c79290e7efbb"
+        ],
+        "inferred": false,
+        "label": "Test Pass Rate",
+        "name": "test_pass_rate",
+        "numerator": 5,
+        "unit": "percent",
+        "value": 100.0
+      },
+      "mismatched_inputs": [],
+      "reasons": [
+        {
+          "code": "sem_roteiros_executados",
+          "evidence": [],
+          "items": [],
+          "message": "nenhum roteiro manual passou ou falhou"
+        }
+      ],
+      "required_inputs": [
+        "app_sha256",
+        "tests_sha256",
+        "config_sha256"
+      ],
+      "secondary_metrics": [
+        {
+          "bounds": null,
+          "denominator": 0,
+          "display": "N/A",
+          "evidence": [],
+          "inferred": false,
+          "label": "Manual Pass Rate",
+          "name": "manual_pass_rate",
+          "numerator": null,
+          "unit": "percent",
+          "value": null
+        }
+      ],
+      "source": {
+        "artifacts": [
+          "20261205T033149Z-4670a8/execution"
+        ],
+        "command": "ciclo",
+        "complementary": [],
+        "run_id": "20261205T033149Z-4670a8"
+      }
+    }
+  },
+  "indicators_version": "indicators.v1",
+  "kind": "indicators",
+  "project": {
+    "data_origin": "simulado"
+  },
+  "reference": {
+    "inputs": {
+      "app_sha256": "0c08230e53d975d40ca2bbe2b779f5fd535220605d8660d7d353ece15ea3af43",
+      "approvals_sha256": null,
+      "config_sha256": "2f1ed41e2c3a51242aff4cf9f5fc7b97bf0532b7e585053980ebf513545a025f",
+      "equivalences_sha256": null,
+      "failure_reviews_sha256": null,
+      "manual_results_sha256": null,
+      "prd_decisions_sha256": null,
+      "prd_sha256": null,
+      "spec_equivalences_sha256": null,
+      "spec_mutants_sha256": null,
+      "spec_sha256": "e05f659b4122021e82286be4d9270ee9ce2659c416e5872f10ec511e872826b7",
+      "suite_approval_sha256": null,
+      "test_approvals_sha256": null,
+      "tests_sha256": "a4da846811bb204a4949683536fb7db3c4529a02417bd64cd1246d4fa8bb430a",
+      "traceability_sha256": null
+    },
+    "run_id": null,
+    "source": "projeto"
+  },
+  "runs": [
+    {
+      "command": "ciclo",
+      "data_origin": "simulado",
+      "finished_at": "2026-12-05T03:31:50.366363Z",
+      "format": "0.1.3",
+      "inputs": {
+        "app_sha256": "0c08230e53d975d40ca2bbe2b779f5fd535220605d8660d7d353ece15ea3af43",
+        "approvals_sha256": null,
+        "config_sha256": "2f1ed41e2c3a51242aff4cf9f5fc7b97bf0532b7e585053980ebf513545a025f",
+        "equivalences_sha256": null,
+        "failure_reviews_sha256": null,
+        "manual_results_sha256": null,
+        "prd_decisions_sha256": null,
+        "prd_sha256": null,
+        "spec_equivalences_sha256": null,
+        "spec_mutants_sha256": null,
+        "spec_sha256": "e05f659b4122021e82286be4d9270ee9ce2659c416e5872f10ec511e872826b7",
+        "suite_approval_sha256": null,
+        "test_approvals_sha256": null,
+        "tests_sha256": "a4da846811bb204a4949683536fb7db3c4529a02417bd64cd1246d4fa8bb430a",
+        "traceability_sha256": null
+      },
+      "run_id": "20261205T033149Z-4670a8",
+      "status": "completa"
+    },
+    {
+      "command": "mutar",
+      "data_origin": "simulado",
+      "finished_at": "2026-12-05T03:31:52.736309Z",
+      "format": "0.1.3",
+      "inputs": {
+        "app_sha256": "0c08230e53d975d40ca2bbe2b779f5fd535220605d8660d7d353ece15ea3af43",
+        "approvals_sha256": null,
+        "config_sha256": "2f1ed41e2c3a51242aff4cf9f5fc7b97bf0532b7e585053980ebf513545a025f",
+        "equivalences_sha256": null,
+        "failure_reviews_sha256": null,
+        "manual_results_sha256": null,
+        "prd_decisions_sha256": null,
+        "prd_sha256": null,
+        "spec_equivalences_sha256": null,
+        "spec_mutants_sha256": null,
+        "spec_sha256": "e05f659b4122021e82286be4d9270ee9ce2659c416e5872f10ec511e872826b7",
+        "suite_approval_sha256": null,
+        "test_approvals_sha256": null,
+        "tests_sha256": "a4da846811bb204a4949683536fb7db3c4529a02417bd64cd1246d4fa8bb430a",
+        "traceability_sha256": null
+      },
+      "run_id": "20261205T033150Z-dc1f39",
+      "status": "completa"
+    }
+  ],
+  "schema_version": "1.0",
+  "snapshot": {
+    "completeness": {
+      "complete": false,
+      "incomplete": [],
+      "invalid": [],
+      "missing": [
+        "specification_mutation_score"
+      ]
+    },
+    "newer_failed_attempts": [],
+    "quality": {
+      "counts": {
+        "adequado": 1,
+        "atencao": 3,
+        "critico": 2,
+        "sem_classificacao": 1
+      },
+      "unresolved_critical": [
+        {
+          "indicator": "requirement_coverage",
+          "items": [
+            "CA-005"
+          ],
+          "run_id": "20261205T033149Z-4670a8"
+        },
+        {
+          "indicator": "quality_gate",
+          "items": [
+            "classificacao_pendente",
+            "criterio_sem_teste"
+          ],
+          "run_id": "20261205T033149Z-4670a8"
+        }
+      ]
+    },
+    "temporal": {
+      "consistent": true,
+      "stale": []
+    }
+  }
+}

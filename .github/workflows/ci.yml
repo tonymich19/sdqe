@@ -13,3 +13,21 @@ jobs:
       - run: ruff check src tests && ruff format --check src tests
       - run: mypy src
       - run: pytest --cov --cov-fail-under=90
+  painel:
+    # Overview do dashboard (M3): contrato gerado, tipos, unidade com cobertura, build e E2E.
+    # A comparação com as capturas de referência fica fora do CI: a renderização de fonte do
+    # runner difere da do ambiente que gravou as referências (ver docs/dashboard/m3/entrega.md).
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci
+      - run: npm run gerar:conferir
+      - run: npm run tipos
+      - run: npm run test:cobertura
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off --grep-invert "batem com a referência"

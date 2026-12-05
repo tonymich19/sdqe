@@ -1,0 +1,22 @@
+// Painel do M3: o tema aprovado no M2 sem mudança (design-system/ferramentas/scss/sdqe.scss)
+// e só os ajustes que a interação do M3 pede. Nenhum componente aprovado é redesenhado.
+// Correção de um defeito do M2: o pacote local declara a fonte como "Source Sans 3 Variable",
+// mas o AdminLTE pede "Source Sans 3"; sem esta linha a fonte local nunca é usada e o navegador
+// cai na fonte do sistema (achado pelo teste offline CA-061). Família pedida pela adaptação: Source Sans 3.
+$font-family-sans-serif: "Source Sans 3 Variable", "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+@import "../../design-system/ferramentas/scss/sdqe";
+
+// Seletor de arquivo: o input fica visualmente oculto, mas o foco aparece no botão
+.sdqe-seletor:focus-within .btn {
+  box-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .5);
+}
+
+// Título recebe o foco na troca de rota; o contorno só aparece para teclado
+#titulo-pagina:focus:not(:focus-visible) {
+  outline: 0;
+}
+
+.sdqe-sem-motivo {
+  font-style: italic;
+}

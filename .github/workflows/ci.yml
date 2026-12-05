@@ -13,3 +13,57 @@ jobs:
       - run: ruff check src tests && ruff format --check src tests
       - run: mypy src
       - run: pytest --cov --cov-fail-under=90
+  painel:
+    # Overview do dashboard (M3): contrato gerado, tipos, unidade com cobertura, build e E2E.
+    # A comparação com as capturas de referência fica fora do CI: a renderização de fonte do
+    # runner difere da do ambiente que gravou as referências (ver docs/dashboard/m3/entrega.md).
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci
+      - run: npm run gerar:conferir
+      - run: npm run tipos
+      - run: npm run test:cobertura
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off --grep-invert "batem com a referência"
+      - run: npx playwright install --with-deps firefox webkit
+      - name: compatibilidade offline no Firefox e no WebKit (testes @compat)
+        run: npx playwright test --trace off --project=firefox --project=webkit
+        env: { SDQE_NAVEGADORES: "firefox,webkit" }
+
+  visual:
+    # Regressão visual (CA-085) com ambiente fixado: imagem oficial do Playwright 1.63.0, que traz
+    # o Chromium e as bibliotecas de fonte da versão. As fontes do painel são locais (woff2).
+    # As referências deste job ficam em frontend/testes/e2e/referencias-ci, gravadas na mesma imagem.
+    runs-on: ubuntu-latest
+    container: { image: "mcr.microsoft.com/playwright:v1.63.0-noble" }
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run build
+      - name: regiões do Overview contra as referências do CI
+        run: npx playwright test --trace off --grep "batem com a referência"
+        env: { SDQE_REFERENCIAS: "ci", HOME: /root }
+      - name: referências novas do CI no log (base64), para quem não consegue baixar o artefato
+        if: failure()
+        run: |
+          if [ -d testes/e2e/referencias-ci ]; then
+            echo "=== INICIO REFERENCIAS-CI ==="
+            tar -czf - testes/e2e/referencias-ci | base64 -w 0; echo
+            echo "=== FIM REFERENCIAS-CI ==="
+          fi
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-ci-capturas
+          path: |
+            frontend/test-results/
+            frontend/testes/e2e/referencias-ci/
+          retention-days: 7

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>SDQE · Overview</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script src="./js/tema.js"></script>
+    <link rel="stylesheet" href="./vendor/@fontsource-variable/source-sans-3/index.css" />
+    <link rel="stylesheet" href="./vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="./css/painel.min.css" />
+  </head>
+  <!--
+    Overview do dashboard do SDQE (M3). Dados: ./dados.js (window.SDQE_INDICADORES) ou um arquivo
+    escolhido no seletor. Todo valor exibido é campo do documento indicators.v1, com o JSON
+    Pointer em data-campo. Telas detalhadas: M4. Comando sdqe painel: M5.
+  -->
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <nav class="app-header navbar navbar-expand bg-body">
+        <div class="container-fluid">
+          <ul class="navbar-nav align-items-center">
+            <li class="nav-item">
+              <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Abrir ou fechar a barra lateral">
+                <i class="bi bi-list" aria-hidden="true"></i>
+              </a>
+            </li>
+            <li class="nav-item d-none d-md-block"><span class="nav-link" id="origem-dados"></span></li>
+            <li class="nav-item d-none d-lg-block"><span class="nav-link small text-body-secondary" id="fonte-documento"></span></li>
+          </ul>
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item sdqe-seletor me-2">
+              <input type="file" id="arquivo" accept=".json,application/json" class="visually-hidden" />
+              <label for="arquivo" class="btn btn-sm btn-outline-secondary mb-0">
+                <i class="bi bi-folder2-open" aria-hidden="true"></i><span class="d-none d-sm-inline"> Abrir documento JSON</span><span class="visually-hidden d-sm-none">Abrir documento JSON</span>
+              </label>
+            </li>
+            <li class="nav-item dropdown">
+              <button class="btn btn-link nav-link" type="button" id="bd-theme" aria-label="Trocar tema claro ou escuro" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-sun-fill" data-lte-theme-icon="light" aria-hidden="true"></i>
+                <i class="bi bi-moon-fill d-none" data-lte-theme-icon="dark" aria-hidden="true"></i>
+                <i class="bi bi-circle-half d-none" data-lte-theme-icon="auto" aria-hidden="true"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme">
+                <li><button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="false"><i class="bi bi-sun-fill me-2" aria-hidden="true"></i>Claro<i class="bi bi-check-lg ms-auto d-none" aria-hidden="true"></i></button></li>
+                <li><button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false"><i class="bi bi-moon-fill me-2" aria-hidden="true"></i>Escuro<i class="bi bi-check-lg ms-auto d-none" aria-hidden="true"></i></button></li>
+                <li><button type="button" class="dropdown-item d-flex align-items-center active" data-bs-theme-value="auto" aria-pressed="true"><i class="bi bi-circle-half me-2" aria-hidden="true"></i>Automático<i class="bi bi-check-lg ms-auto d-none" aria-hidden="true"></i></button></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <div class="sidebar-brand">
+          <a href="#/overview" class="brand-link">
+            <img src="./img/logo-sdqe.svg" alt="" class="brand-image" />
+            <span class="brand-text fw-semibold">SDQE</span>
+          </a>
+        </div>
+        <div class="sidebar-wrapper">
+          <nav class="mt-2" aria-label="Relatórios do SDQE">
+            <ul class="nav sidebar-menu flex-column" id="navigation">
+              <li class="nav-item"><a href="#/overview" data-rota="overview" class="nav-link"><i class="nav-icon bi bi-grid-1x2" aria-hidden="true"></i><p>Overview</p></a></li>
+              <li class="nav-header">RELATÓRIOS (M4)</li>
+              <li class="nav-item"><a href="#/qualidade" data-rota="qualidade" class="nav-link"><i class="nav-icon bi bi-clipboard-check" aria-hidden="true"></i><p>Quality Report</p></a></li>
+              <li class="nav-item"><a href="#/rastreabilidade" data-rota="rastreabilidade" class="nav-link"><i class="nav-icon bi bi-diagram-3" aria-hidden="true"></i><p>Traceability Matrix</p></a></li>
+              <li class="nav-item"><a href="#/execucao" data-rota="execucao" class="nav-link"><i class="nav-icon bi bi-play-circle" aria-hidden="true"></i><p>Test Execution</p></a></li>
+              <li class="nav-item"><a href="#/mutacao-spec" data-rota="mutacao-spec" class="nav-link"><i class="nav-icon bi bi-bug" aria-hidden="true"></i><p>Specification Mutation</p></a></li>
+              <li class="nav-item"><a href="#/impacto" data-rota="impacto" class="nav-link"><i class="nav-icon bi bi-arrow-left-right" aria-hidden="true"></i><p>Change Impact</p></a></li>
+              <li class="nav-item"><a href="#/quality-gate" data-rota="quality-gate" class="nav-link"><i class="nav-icon bi bi-shield-check" aria-hidden="true"></i><p>Quality Gate</p></a></li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="app-main" id="conteudo" aria-busy="true">
+        <div class="d-flex align-items-center gap-2 p-4" role="status" id="carregando">
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          <span>Carregando o documento…</span>
+        </div>
+      </main>
+
+      <footer class="app-footer small">
+        <div class="float-end d-none d-sm-inline">Overview (M3) · relatórios detalhados no M4</div>
+        SDQE · tema sobre o AdminLTE 4.10.4 (MIT)
+      </footer>
+    </div>
+
+    <script src="./vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="./vendor/admin-lte/adminlte.min.js"></script>
+    <script src="./vendor/chart.js/chart.umd.min.js"></script>
+    <script src="./js/chart-tema.js"></script>
+    <script src="./dados.js"></script>
+    <script src="./js/painel.js"></script>
+  </body>
+</html>

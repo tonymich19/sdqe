@@ -1,0 +1,42 @@
+{
+  "quality-gate": {
+    "percentual": 10.5,
+    "tamanhoM3": "1150x251",
+    "tamanhoM2": "1150x255"
+  },
+  "atalhos": {
+    "percentual": 10.13,
+    "tamanhoM3": "1174x477",
+    "tamanhoM2": "1174x479"
+  },
+  "indicadores": {
+    "percentual": 9.11,
+    "tamanhoM3": "1166x1101",
+    "tamanhoM2": "1166x1104"
+  },
+  "situacao": {
+    "percentual": 38.93,
+    "tamanhoM3": "1150x316",
+    "tamanhoM2": "1150x260"
+  },
+  "quality-gate (mesma fonte do M2)": {
+    "percentual": 1.35,
+    "tamanhoM3": "1150x259",
+    "tamanhoM2": "1150x255"
+  },
+  "atalhos (mesma fonte do M2)": {
+    "percentual": 0,
+    "tamanhoM3": "1174x479",
+    "tamanhoM2": "1174x479"
+  },
+  "indicadores (mesma fonte do M2)": {
+    "percentual": 8.61,
+    "tamanhoM3": "1166x1146",
+    "tamanhoM2": "1166x1104"
+  },
+  "situacao (mesma fonte do M2)": {
+    "percentual": 40.51,
+    "tamanhoM3": "1150x340",
+    "tamanhoM2": "1150x260"
+  }
+}

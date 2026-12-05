@@ -11,3 +11,9 @@ htmlcov/
 src/sdqe/BUILD
 scripts/laboratorio-isolamento/runs/
 dist/
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/coverage/
+frontend/.tmp/

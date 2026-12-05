@@ -1,0 +1,62 @@
+// Compatibilidade offline (hardening do M3): roteiro curto que roda em Chromium, Firefox e WebKit.
+// Firefox e WebKit só entram com SDQE_NAVEGADORES=firefox,webkit (ver playwright.config.ts).
+import { expect, test } from "@playwright/test";
+import { REAIS, VALIDAS } from "../variantes";
+import { abrir, divergencias, graficosDesenhados } from "./apoio";
+
+test.describe("@compat", () => {
+  // No WebKit do Playwright, o contexto offline faz page.goto em file:// falhar com "internal
+  // error". Lá a rede fica bloqueada por rota (toda URL http/https é abortada e registrada pelo
+  // abrir()); no Chromium e no Firefox vale o modo offline do navegador.
+  test.use({ offline: async ({ browserName }, use) => use(browserName !== "webkit") });
+  test.beforeEach(async ({ page, browserName }) => {
+    if (browserName === "webkit") await page.route(/^(https?|wss?):/, (rota) => rota.abort());
+  });
+
+  test("CA-084: Overview abre offline, completo, sem erro e sem sair de file://", async ({ page }) => {
+    const r = await abrir(page, "simulado");
+    await expect(page.locator("#gate")).toBeVisible();
+    await expect(page.locator("#atalhos .small-box")).toHaveCount(6);
+    await expect(page.locator("#indicadores .sdqe-indicador")).toHaveCount(6);
+    await expect(page.locator("#situacao")).toBeVisible();
+    await expect.poll(() => graficosDesenhados(page)).toBe(5);
+    expect(await divergencias(page)).toEqual([]);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.fonts.check('16px "Source Sans 3 Variable"', "Overview"))).toBe(true);
+    expect(r.erros).toEqual([]);
+    expect(r.csp).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
+
+  test("CA-084: navegação por hash, rota pendente e página não encontrada", async ({ page }) => {
+    const r = await abrir(page, "simulado");
+    await page.evaluate(() => (window.location.hash = "#/execucao?estado=falhou&cor=azul"));
+    await expect(page.locator("#titulo-pagina")).toHaveText("Test Execution");
+    await expect(page.locator("#conteudo")).toContainText("Relatório pendente");
+    await page.evaluate(() => (window.location.hash = "#/nao-existe"));
+    await expect(page.locator("#conteudo")).toContainText("Página não encontrada");
+    expect(r.erros).toEqual([]);
+  });
+
+  test("CA-084: seletor de arquivo com documento válido e com documento inválido", async ({ page }) => {
+    await abrir(page, "sem-dados");
+    const json = (o: unknown, name: string) => ({ name, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(o)) });
+    await page.setInputFiles("#arquivo", json(REAIS["demo-ts"]!(), "demo-ts.json"));
+    await expect(page.locator("#indicadores .sdqe-indicador")).toHaveCount(6);
+    await expect(page.locator("#fonte-nome")).toHaveText("demo-ts.json");
+    await page.setInputFiles("#arquivo", { name: "x.json", mimeType: "application/json", buffer: Buffer.from("{nao json") });
+    await expect(page.locator("#conteudo")).toContainText("o arquivo não é um JSON válido");
+    await expect(page.locator("#indicadores")).toHaveCount(0);
+  });
+
+  test("CA-084: aviso de integridade e conteúdo hostil como texto", async ({ page }) => {
+    await abrir(page, "evidencia-quebrada");
+    await expect(page.locator('[data-indicador="test_pass_rate"] [data-integridade="nao-confirmada"]')).toBeVisible();
+    await expect(page.locator('#gate [data-aviso-gate="integridade"]')).toBeVisible();
+    const x = await abrir(page, "xss");
+    await expect(page.locator("#gate")).toBeVisible();
+    expect(await page.locator("img").count()).toBe(1);
+    expect(x.erros).toEqual([]);
+    expect(VALIDAS.xss).toBeDefined();
+  });
+});

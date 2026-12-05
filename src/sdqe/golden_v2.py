@@ -82,6 +82,18 @@ class Approval(_Strict):
     record: str | None = None
 
 
+class CaseRevision(_Strict):
+    """Versão anterior de um caso, guardada inteira: nada é substituído em silêncio."""
+
+    version: int = Field(ge=1)
+    input: dict[str, Any]
+    expected: Expected
+    justification: str
+    origin: str
+    replaced_on: str
+    reason: str
+
+
 class Case(_Strict):
     id: str = Field(pattern=r"^G2-\d{3}$")
     version: int = Field(ge=1)
@@ -93,6 +105,7 @@ class Case(_Strict):
     approval: Approval
     depends_on_decision: list[str] = []
     split: Literal["desenvolvimento", "avaliacao"]
+    history: list[CaseRevision] = []
 
     def effective_approval(self) -> Literal["aprovado", "pendente"]:
         a = self.approval

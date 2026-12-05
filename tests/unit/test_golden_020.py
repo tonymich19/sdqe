@@ -60,7 +60,8 @@ def test_expectativa_ia_nao_aprovada() -> None:
     hum = set(re.findall(r"^###\s+(HUM-\d+)", DECISIONS.read_text("utf-8"), re.M))
     for c in _doc()["cases"]:
         approval = c["approval"]
-        if c["origin"] == "proposta_ia" and approval["state"] != "aprovado":
+        proposta = c["origin"] in {"proposta_ia", "proposta_adjudicacao_humana"}
+        if proposta and approval["state"] != "aprovado":
             assert approval["by"] is None, c["id"]
             assert approval["approved_version"] is None, c["id"]
             continue
@@ -72,5 +73,21 @@ def test_expectativa_ia_nao_aprovada() -> None:
 
 def test_origem_nao_e_sdqe() -> None:
     for c in _doc()["cases"]:
-        assert c["origin"] in {"proposta_ia", "politica_aprovada", "tecnico_objetivo", "pessoa"}
+        assert c["origin"] in {
+            "proposta_ia",
+            "proposta_adjudicacao_humana",  # proposta da pessoa ainda não confirmada (DEC-12)
+            "politica_aprovada",
+            "tecnico_objetivo",
+            "pessoa",
+        }
         assert "sdqe" not in c["origin"].lower()
+
+
+def test_versao_anterior_preservada_no_historico() -> None:
+    """Nenhuma expectativa some em silêncio: versão > 1 guarda as anteriores inteiras."""
+    for c in _doc()["cases"]:
+        hist = c.get("history", [])
+        assert [h["version"] for h in hist] == list(range(1, c["version"])), c["id"]
+        for h in hist:
+            assert h["reason"].strip(), c["id"]
+            assert h["expected"].keys() >= ESPERADO, c["id"]

@@ -4,7 +4,7 @@ Monta, numa pasta temporária, execuções sintéticas de um projeto grande (2.0
 alertas, 5.000 testes, 3.000 mutantes de código e 500 de spec, com textos de tamanho realista),
 calcula o documento, roda o ``--verificar`` e imprime bytes, tempos, pico de memória e CPU.
 
-Uso: python scripts/volume_indicadores.py [--escala 1.0] [--json]
+Uso: python scripts/volume_indicadores.py [--escala 1.0] [--json] [--saida arquivo.json]
 """
 
 from __future__ import annotations
@@ -126,6 +126,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--escala", type=float, default=1.0)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--saida", type=Path, help="grava o documento gerado (M4.1, CA-078)")
     args = ap.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -137,6 +138,9 @@ def main() -> int:
         data = json.loads(text)
         violations = verificar(data, root)
         t2 = time.perf_counter()
+    if args.saida:
+        args.saida.parent.mkdir(parents=True, exist_ok=True)
+        args.saida.write_text(text, encoding="utf-8")
     peak_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     out = {
         "escala": args.escala,

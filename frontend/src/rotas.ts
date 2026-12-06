@@ -3,20 +3,28 @@
 
 export type NomeRota = "overview" | "qualidade" | "rastreabilidade" | "execucao" | "mutacao-spec" | "impacto" | "quality-gate";
 
+/** Chave de texto livre (busca, código, item...): aceita qualquer valor não vazio. */
+export const LIVRE = "*livre*" as const;
+
 export interface DefRota {
   titulo: string;
   icone: string;
-  filtros: Record<string, readonly string[]>;
+  filtros: Record<string, readonly string[] | typeof LIVRE>;
 }
 
-const ESTADOS_CONFORMIDADE = [
+export const ESTADOS_CONFORMIDADE = [
   "conforme",
-  "conforme_parcial",
   "indicio_conformidade",
-  "falha_em_investigacao",
+  "conforme_parcial",
   "nao_conforme_confirmado",
+  "falha_em_investigacao",
   "nao_verificado",
 ] as const;
+
+/** Estados de mutante como o núcleo os grava (inclui "Não medido", com espaço e acento). */
+export const ESTADOS_MUTANTE = ["Killed", "Survived", "Invalid", "Equivalent", "Indeterminado", "Não medido", "sem_classificacao"] as const;
+export const SEVERIDADES = ["Critical", "Warning", "Info"] as const;
+export const INDICADORES_QUALIDADE = ["specification_quality", "specification_compliance", "code_mutation_score"] as const;
 
 export const ROTAS: Record<NomeRota, DefRota> = {
   overview: { titulo: "Overview", icone: "bi-grid-1x2", filtros: {} },
@@ -24,9 +32,16 @@ export const ROTAS: Record<NomeRota, DefRota> = {
     titulo: "Quality Report",
     icone: "bi-clipboard-check",
     filtros: {
-      indicador: ["specification_quality", "specification_compliance", "code_mutation_score"],
-      tipo: ["alerta"],
-      estado: [...ESTADOS_CONFORMIDADE, "Survived"],
+      indicador: INDICADORES_QUALIDADE,
+      tipo: ["alerta", "bloqueado"],
+      severidade: SEVERIDADES,
+      codigo: LIVRE,
+      canal: LIVRE,
+      operador: LIVRE,
+      estado: [...ESTADOS_CONFORMIDADE, ...ESTADOS_MUTANTE],
+      busca: LIVRE,
+      ordem: ["id", "-id", "estado", "-estado"],
+      item: LIVRE,
     },
   },
   rastreabilidade: {
@@ -73,6 +88,13 @@ export function lerHash(hash: string): Rota {
     const chave = decodificar(i < 0 ? parte : parte.slice(0, i));
     const valores = (i < 0 ? "" : parte.slice(i + 1)).split(",").map(decodificar);
     const aceitos = Object.prototype.hasOwnProperty.call(def.filtros, chave) ? def.filtros[chave] : undefined;
+    if (aceitos === LIVRE) {
+      // texto livre: o valor inteiro (com vírgulas) é um só
+      const v = decodificar(i < 0 ? "" : parte.slice(i + 1));
+      if (v !== "") reconhecidos.push([chave, v]);
+      else ignorados.push([chave, v]);
+      continue;
+    }
     for (const v of valores) {
       if (aceitos && aceitos.includes(v)) reconhecidos.push([chave, v]);
       else ignorados.push([chave, v]);
@@ -82,8 +104,10 @@ export function lerHash(hash: string): Rota {
 }
 
 export function hrefRota(nome: NomeRota, filtros: Record<string, readonly string[]> = {}): string {
+  const cod = (v: string) => encodeURIComponent(v).replace(/%2C/g, ",").replace(/%3E/gi, ">").replace(/%3A/gi, ":").replace(/%2F/gi, "/");
   const consulta = Object.entries(filtros)
-    .map(([k, vs]) => `${k}=${vs.join(",")}`)
+    .filter(([, vs]) => vs.length)
+    .map(([k, vs]) => `${k}=${vs.map(cod).join(",")}`)
     .join("&");
   return `#/${nome}${consulta ? `?${consulta}` : ""}`;
 }

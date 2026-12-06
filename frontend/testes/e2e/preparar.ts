@@ -1,6 +1,6 @@
 // Monta uma pasta do painel por documento de teste em .tmp/paineis/<nome>/, a partir de um
 // único build, trocando só o dados.js (o mesmo formato que o build grava).
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -9,6 +9,10 @@ import { montar } from "../../scripts/build.mjs";
 // @ts-expect-error módulos .mjs do build
 import { conteudoDados } from "../../scripts/dados.mjs";
 import { INVALIDAS, REAIS, VALIDAS } from "../variantes";
+import { VARIANTES_QUALIDADE } from "../variantes-qualidade";
+
+/** Documento de volume do M4.1 (CA-078), gravado por scripts/volume_indicadores.py --saida. */
+export const VOLUME = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".tmp", "volume", "indicators-escala-1.json");
 
 export const PAINEIS = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".tmp", "paineis");
 
@@ -25,6 +29,8 @@ export default async function preparar(): Promise<void> {
   };
   for (const [nome, f] of Object.entries({ ...REAIS, ...VALIDAS })) pasta(nome, f());
   for (const [nome, f] of Object.entries(INVALIDAS)) pasta(`invalido-${nome}`, f());
+  for (const [nome, f] of Object.entries(VARIANTES_QUALIDADE)) pasta(`q-${nome}`, f());
+  if (existsSync(VOLUME)) pasta("volume", JSON.parse(readFileSync(VOLUME, "utf8")));
   pasta("sem-dados", null);
   const semArquivo = pasta("sem-dadosjs", null);
   rmSync(join(semArquivo, "dados.js"));

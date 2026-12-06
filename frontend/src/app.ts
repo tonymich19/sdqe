@@ -4,11 +4,16 @@ import { anexar, h, icone, limpar } from "./dom";
 import { conferirReferencias } from "./evidencias";
 import { origem as visualOrigem } from "./formatar";
 import type { IndicatorsDocument } from "./gerado/contrato";
-import { desenharGraficos, destruirGraficos } from "./graficos";
+import { desenharGraficos, desenharGraficosQualidade, destruirGraficos } from "./graficos";
+import { fecharPainel } from "./painel-lateral";
 import { lerHash, ROTAS, type Rota } from "./rotas";
 import { invalido, naoEncontrada, pendente, semDados } from "./telas/estados";
 import { overview } from "./telas/overview";
+import { abrirItemDoHash, lerFiltros, qualidade } from "./telas/qualidade";
 import { lerJson, LIMITE_BYTES, validarDocumento, type Problema } from "./validar";
+
+/** Rotas com tela implementada; as demais mostram a página "pendente" do M3. */
+export const ROTAS_PRONTAS: readonly string[] = ["overview", "qualidade"];
 
 export type Estado =
   | { tipo: "sem-dados" }
@@ -67,13 +72,15 @@ export function criarPainel(conteudo: HTMLElement, dados: unknown, win: Window =
     render(foco = false) {
       const rota = lerHash(win.location.hash);
       destruirGraficos();
+      fecharPainel(false);
       limpar(conteudo);
       conteudo.removeAttribute("aria-busy");
       let telas: HTMLElement[];
       if (rota.tipo === "desconhecida") telas = naoEncontrada(rota.caminho);
-      else if (rota.nome !== "overview") telas = pendente(rota.nome, rota.reconhecidos, rota.ignorados);
+      else if (!ROTAS_PRONTAS.includes(rota.nome)) telas = pendente(rota.nome, rota.reconhecidos, rota.ignorados);
       else if (painel.estado.tipo === "sem-dados") telas = semDados();
       else if (painel.estado.tipo === "invalido") telas = invalido(painel.estado.problemas, painel.estado.origem);
+      else if (rota.nome === "qualidade") telas = qualidade(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
       else telas = overview(painel.estado.doc, conferirReferencias(painel.estado.doc));
       anexar(conteudo, telas);
       win.document.title = `${tituloRota(rota)} · SDQE`;
@@ -81,6 +88,10 @@ export function criarPainel(conteudo: HTMLElement, dados: unknown, win: Window =
       atualizarBarra(painel.estado, win.document);
       if (painel.estado.tipo === "valido" && rota.tipo === "rota" && rota.nome === "overview") desenharGraficos(painel.estado.doc, conteudo);
       if (foco) win.document.getElementById("titulo-pagina")?.focus();
+      if (painel.estado.tipo === "valido" && rota.tipo === "rota" && rota.nome === "qualidade") {
+        desenharGraficosQualidade(painel.estado.doc, conteudo);
+        abrirItemDoHash(painel.estado.doc, lerFiltros(painel.estado.doc, rota.reconhecidos).f);
+      }
     },
     carregarTexto(texto, nome) {
       const r = lerJson(texto);

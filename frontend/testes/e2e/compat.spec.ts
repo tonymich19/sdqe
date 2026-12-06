@@ -59,4 +59,17 @@ test.describe("@compat", () => {
     expect(x.erros).toEqual([]);
     expect(VALIDAS.xss).toBeDefined();
   });
+  test("CA-076: Quality Report abre offline, filtra pelo hash e abre o painel lateral", async ({ page }) => {
+    const r = await abrir(page, "demo-python-1.1", "#/qualidade?indicador=code_mutation_score&estado=Survived");
+    await expect(page.locator("[data-secao]")).toHaveCount(1);
+    await expect(page.locator("#tabela-mutantes tbody tr")).toHaveCount(2);
+    await page.locator("#tabela-mutantes [data-painel-de]").first().click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.csp).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
 });

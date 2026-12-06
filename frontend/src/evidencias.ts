@@ -1,6 +1,23 @@
 // Integridade das referências de evidência (RF-003): confere que cada id citado existe no
 // próprio documento. Não muda indicador nenhum e não recusa o documento.
-import type { Indicator1, IndicatorsDocument } from "./gerado/contrato";
+import type { Detail, Indicator1, IndicatorsDocument } from "./gerado/contrato";
+
+const ENTRADAS = ["traceability", "failure_reviews"] as const;
+
+/** Referências de evidência dentro de um detail 1.1: fontes e entradas de registros humanos. */
+export function referenciasDetalhe(base: string, d: Detail | null | undefined): [caminho: string, ids: string[]][] {
+  if (!d) return [];
+  const out: [string, string[]][] = (d.sources ?? []).map((s, i) => [`${base}/sources/${i}/evidence`, s.evidence ?? []]);
+  for (const nome of ENTRADAS) {
+    const lista = d[nome];
+    if (!Array.isArray(lista)) continue;
+    lista.forEach((e, i) => {
+      const ids = (e as { evidence?: unknown }).evidence;
+      if (Array.isArray(ids)) out.push([`${base}/${nome}/${i}/evidence`, ids.filter((x): x is string => typeof x === "string")]);
+    });
+  }
+  return out;
+}
 
 export interface Quebra {
   /** JSON Pointer de onde sai a referência */
@@ -29,7 +46,11 @@ export function conferirReferencias(doc: IndicatorsDocument): Quebra[] {
     (ind.secondary_metrics ?? []).forEach((m, i) => ev(`${base}/secondary_metrics/${i}/evidence`, m.evidence));
     (ind.reasons ?? []).forEach((r, i) => ev(`${base}/reasons/${i}/evidence`, r.evidence));
     if (ind.availability_reason) ev(`${base}/availability_reason/evidence`, ind.availability_reason.evidence);
-    (ind.items ?? []).forEach((it, i) => ev(`${base}/items/${i}/evidence`, it.evidence));
+    (ind.items ?? []).forEach((it, i) => {
+      ev(`${base}/items/${i}/evidence`, it.evidence);
+      for (const [c, ids] of referenciasDetalhe(`${base}/items/${i}/detail`, it.detail)) ev(c, ids);
+    });
+    for (const [c, ids] of referenciasDetalhe(`${base}/gate_context`, ind.gate_context)) ev(c, ids);
     if (ind.source) {
       ind.source.artifacts.forEach((a, i) => art(`${base}/source/artifacts/${i}`, a));
       (ind.source.complementary ?? []).forEach((c, i) => {
@@ -71,7 +92,8 @@ export function quebrasPorIndicador(doc: IndicatorsDocument, quebras: readonly Q
         ...(ind.secondary_metrics ?? []).flatMap((m) => m.evidence ?? []),
         ...(ind.reasons ?? []).flatMap((r) => r.evidence ?? []),
         ...(ind.availability_reason?.evidence ?? []),
-        ...(ind.items ?? []).flatMap((it) => it.evidence ?? []),
+        ...(ind.items ?? []).flatMap((it) => [...(it.evidence ?? []), ...referenciasDetalhe("", it.detail).flatMap(([, ids]) => ids)]),
+        ...referenciasDetalhe("", ind.gate_context).flatMap(([, ids]) => ids),
         ...(ind.source?.complementary ?? []).flatMap((c) => c.evidence ?? []),
         ...(ind.critical_history ?? []).flatMap((c) => c.resolution?.evidence ?? []),
       ];

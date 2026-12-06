@@ -20,3 +20,40 @@ $font-family-sans-serif: "Source Sans 3 Variable", "Source Sans 3", system-ui, -
 .sdqe-sem-motivo {
   font-style: italic;
 }
+
+// ---- Quality Report (M4.1): mesmo destaque do valor do card de indicador, painel lateral largo
+// e trecho de evidência com quebra de linha (texto inteiro, sem rolagem horizontal).
+[data-resumo] .sdqe-valor {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sdqe-painel-lateral {
+  --bs-offcanvas-width: min(50vw, 760px);
+}
+
+@media (max-width: 767.98px) {
+  .sdqe-painel-lateral {
+    --bs-offcanvas-width: 100vw;
+  }
+}
+
+.sdqe-trecho {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+// Gráfico de barras do relatório: uma barra por estado, todas com rótulo
+.sdqe-grafico.sdqe-grafico-estados {
+  height: 15rem;
+}
+
+// Colunas do relatório: identificadores longos e textos não espremem as demais
+.sdqe-col-id {
+  min-width: 13rem;
+}
+
+.sdqe-col-texto {
+  min-width: 18rem;
+}

@@ -2,7 +2,7 @@
 // AdminLTE (js/chart-tema.js). Usa counts como estão; não soma, não divide.
 import type { IndicatorsDocument } from "./gerado/contrato";
 import { CARDS, partesPresentes } from "./selecionar";
-import { PARTES_GRAFICO } from "./telas/qualidade";
+import { PARTES_GRAFICO, type NomeIndicador } from "./telas/relatorio";
 
 interface ChartLike {
   destroy(): void;
@@ -63,8 +63,8 @@ export function desenharGraficosQualidade(doc: IndicatorsDocument, raiz: ParentN
   if (!Chart) return 0;
   const css = getComputedStyle(document.documentElement);
   const cor = (v: string) => css.getPropertyValue(v).trim();
-  for (const el of Array.from(raiz.querySelectorAll<HTMLCanvasElement>("canvas[data-grafico-qualidade]"))) {
-    const nome = el.dataset.graficoQualidade as keyof typeof PARTES_GRAFICO;
+  for (const el of Array.from(raiz.querySelectorAll<HTMLCanvasElement>("canvas[data-grafico-relatorio]"))) {
+    const nome = el.dataset.graficoRelatorio as NomeIndicador;
     const partes = PARTES_GRAFICO[nome];
     if (!partes) continue;
     const c = (doc.indicators[nome].counts ?? {}) as Record<string, unknown>;

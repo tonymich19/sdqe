@@ -62,3 +62,17 @@ documentação do contrato (`docs/indicadores.md`, `docs/indicadores-detalhe.md`
 compartilhamento, e roadmap (`docs/dashboard/ROADMAP.md`). O critério de aceite da documentação: uma
 pessoa de fora da empresa consegue instalar o SDQE, gerar o dashboard de uma demo e entender cada
 tela sem ajuda.
+
+## 6. Pendências de validação herdadas dos marcos do M4
+
+Registradas a pedido do Tony na aprovação do M4.1 (06/12/2026 22:37 UTC). Não bloqueiam o avanço
+dos marcos; se alguma revelar um problema crítico real, ele é tratado antes de concluir o marco
+afetado.
+
+| ID | Pendência | Origem | Como validar no M6 |
+| --- | --- | --- | --- |
+| PV-01 | Medir a performance dos filtros, da pesquisa e da abertura do painel de detalhe em documentos de grande volume | M4.1 (só o tempo até a primeira tabela foi medido) | e2e sobre o documento de `scripts/volume_indicadores.py --saida`, medindo cada filtro, a busca e a abertura do painel, com tempos registrados por navegador |
+| PV-02 | Rodar os testes de volume de forma automatizada no ambiente de validação | M4.1 (CA-078 é pulado quando o documento não existe, como no CI) | job ou script do M6 que gera o documento e roda o e2e de volume sem passo manual |
+| PV-03 | Confirmar os resultados de compatibilidade com Firefox e WebKit | M3 e M4.1 (roteiro `@compat` só roda no CI) | registrar a execução do roteiro `@compat` dos relatórios nos três navegadores, com versões |
+| PV-04 | Revisão semântica das especificações com IA | M4.0 v3 e M4.1 v2 (só revisão estrutural 0/0/0); vale também para as specs do M4.2 em diante | `sdqe analisar` com revisão semântica, nos mesmos termos das rodadas do M3 |
+| PV-05 | Revisão humana do glossário | M4.0 (`docs/dashboard/m4/m4.0/glossario-revisao.md`) | decisão do Tony em cada linha da coluna de revisão |

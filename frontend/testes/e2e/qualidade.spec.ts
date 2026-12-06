@@ -12,7 +12,7 @@ const SAIDA = join(process.cwd(), ".tmp", "visual");
 async function graficosQualidade(page: Page): Promise<number> {
   return page.evaluate(() => {
     const C = (window as unknown as { Chart: { getChart(c: HTMLCanvasElement): unknown } }).Chart;
-    return Array.from(document.querySelectorAll<HTMLCanvasElement>("canvas[data-grafico-qualidade]")).filter((c) => C.getChart(c) && c.width > 0).length;
+    return Array.from(document.querySelectorAll<HTMLCanvasElement>("canvas[data-grafico-relatorio]")).filter((c) => C.getChart(c) && c.width > 0).length;
   });
 }
 

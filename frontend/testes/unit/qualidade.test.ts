@@ -531,10 +531,10 @@ describe("painel lateral (RF-006)", () => {
 });
 
 describe("navegação (RF-007)", () => {
-  it("CA-069 (atualizado no M4.5): #/quality-gate continua provisória", () => {
+  it("CA-069 (atualizado no M4.6): #/quality-gate abre o relatório do gate, não este", () => {
     montar(demoPythonV11(), "#/quality-gate");
-    expect($("[data-secao]")).toBeNull();
-    expect(texto("#conteudo")).toMatch(/M4/);
+    expect($('[data-secao="specification_quality"]')).toBeNull();
+    expect($("#relatorio-quality-gate")).not.toBeNull();
   });
   it("CA-070: barra lateral marca o Quality Report", () => {
     montar(demoPythonV11(), Q);

@@ -63,7 +63,7 @@ test("CA-058: XSS no dados.js não executa", async ({ page }) => {
 
 test("CA-059: XSS na URL não executa", async ({ page }) => {
   const r = await abrir(page, "simulado", "#/quality-gate?estado=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E");
-  await expect(page.locator("#filtros-ignorados")).toHaveText("estado = <img src=x onerror=alert(1)>");
+  await expect(page.locator("[data-ignorado]")).toHaveText("estado=<img src=x onerror=alert(1)>");
   await expect(page.locator("img")).toHaveCount(1);
   expect(r.erros).toEqual([]);
 });

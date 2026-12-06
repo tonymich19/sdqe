@@ -232,9 +232,9 @@ describe("navegação (RF-006)", () => {
     expect(hrefs).toContain("#/rastreabilidade");
     expect(hrefs).toContain("#/qualidade");
   });
-  it("CA-025: #/quality-gate continua provisória", () => {
+  it("CA-025 (atualizado no M4.6): #/quality-gate abre o relatório do gate, não este", () => {
     montar(demoPythonV11(), "#/quality-gate");
     expect($("#relatorio-impacto")).toBeNull();
-    expect(texto("#conteudo")).toContain("Relatório pendente");
+    expect($("#relatorio-quality-gate")).not.toBeNull();
   });
 });

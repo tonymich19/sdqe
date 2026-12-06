@@ -28,11 +28,11 @@ test.describe("@compat", () => {
     expect(r.externas).toEqual([]);
   });
 
-  test("CA-084: navegação por hash, rota pendente e página não encontrada", async ({ page }) => {
+  test("CA-084 (atualizado no M4.6): navegação por hash, filtro ignorado e página não encontrada", async ({ page }) => {
     const r = await abrir(page, "simulado");
     await page.evaluate(() => (window.location.hash = "#/quality-gate?cor=azul"));
-    await expect(page.locator("#titulo-pagina")).toHaveText("Quality Gate");
-    await expect(page.locator("#conteudo")).toContainText("Relatório pendente");
+    await expect(page.locator("#titulo-pagina")).toHaveText("Quality Gate Report");
+    await expect(page.locator("[data-ignorado]")).toHaveText("cor=azul");
     await page.evaluate(() => (window.location.hash = "#/nao-existe"));
     await expect(page.locator("#conteudo")).toContainText("Página não encontrada");
     expect(r.erros).toEqual([]);
@@ -109,6 +109,17 @@ test.describe("@compat", () => {
     const r = await abrir(page, "i-mudancas", "#/impacto?mudanca=adicionado");
     await expect(page.locator("#tabela-criterios-impacto tbody tr[data-item]")).toHaveCount(1);
     await page.locator('[data-bloco="resumo-impacto"] [data-painel-de]').click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
+  test("CA-038 do M4.6: quality gate abre offline, filtra pelo hash e abre o painel de evidência", async ({ page }) => {
+    const r = await abrir(page, "g-risco", "#/quality-gate?motivo=risco_nao_classificado");
+    await expect(page.locator("#tabela-motivos-gate tbody tr[data-motivo]")).toHaveCount(1);
+    await page.locator('[data-resumo="quality_gate"] [data-painel-de]').click();
     await expect(page.locator("#painel-lateral")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("#painel-lateral")).toHaveCount(0);

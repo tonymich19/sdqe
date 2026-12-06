@@ -36,7 +36,7 @@ inferência, e a decisão continua com o núcleo e com as pessoas (Artigos V, VI
 | M4.3 | Test Execution Report | Spec (RF-000..007, CA-001..045), implementação e validação no PR #22 (`#/execucao`), entrega em [m4/m4.3/entrega.md](m4/m4.3/entrega.md). Segue sem aprovação intermediária; revisão do Tony na entrega final |
 | M4.4 | Specification Mutation Report | Spec (RF-000..007, CA-001..041), implementação e validação no PR #22 (`#/mutacao-spec`, corrige o achado `NaoMedido` do M3), entrega em [m4/m4.4/entrega.md](m4/m4.4/entrega.md) |
 | M4.5 | Change Impact Report | Spec (RF-000..007, CA-001..031), implementação e validação no PR #22 (`#/impacto`), entrega em [m4/m4.5/entrega.md](m4/m4.5/entrega.md) |
-| M4.6 | Quality Gate Report | Em andamento (escopo na seção 3) |
+| M4.6 | Quality Gate Report | Spec (RF-000..007, CA-001..038), implementação e validação no PR #22 (`#/quality-gate`; a página provisória do M3 saiu), entrega em [m4/m4.6/entrega.md](m4/m4.6/entrega.md) |
 | M5 | Geração local e integrada (`sdqe painel`) | Spec inicial em [m5/requisitos.md](m5/requisitos.md); não implementado |
 | M6 | Validação e entrega final | Plano em [m6/plano-validacao.md](m6/plano-validacao.md); não iniciado |
 

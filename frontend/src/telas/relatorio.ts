@@ -382,7 +382,8 @@ export function resumo(ctx: Contexto, nome: NomeIndicador, ind: Indicador, sufix
   const c = classificacao(ind.classification);
   const d = DISPONIBILIDADE[ind.availability];
   const semClass = ["invalido", "ausente", "nao_aplicavel"].includes(ind.availability);
-  const na = semMedida(ind);
+  // o gate não tem valor numérico: a decisão gravada (gate) é a medida, com motivos próprios (M4.6)
+  const na = semMedida(ind) && !(nome === "quality_gate" && ind.gate);
   const m = ind.metric;
   const f = atualidade(ind.freshness);
   const o = origem(ind.data_origin ?? null);

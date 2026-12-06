@@ -42,7 +42,7 @@ const TELAS: [string, string, string][] = [
   ["Overview com gate nulo", "gate-nulo", ""],
   ["sem dados", "sem-dados", ""],
   ["documento inválido", "invalido-versao-errada", ""],
-  ["página provisória", "simulado", "#/quality-gate?cor=azul"],
+  ["filtro ignorado no Quality Gate Report", "simulado", "#/quality-gate?cor=azul"],
   ["página não encontrada", "simulado", "#/nao-existe"],
 ];
 

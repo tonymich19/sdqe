@@ -346,9 +346,9 @@ describe("navegação (RF-006)", () => {
     expect($$("#relatorio-execucao a").some((x) => x.getAttribute("href") === "#/rastreabilidade")).toBe(true);
     expect($$("#relatorio-execucao a").some((x) => x.getAttribute("href") === "#/qualidade")).toBe(true);
   });
-  it("CA-037 (atualizado no M4.5): #/quality-gate continua provisória", () => {
+  it("CA-037 (atualizado no M4.6): #/quality-gate abre o relatório do gate, não este", () => {
     montar(demoPythonV11(), "#/quality-gate");
     expect($("#relatorio-execucao")).toBeNull();
-    expect(texto("#conteudo")).toContain("Relatório pendente");
+    expect($("#relatorio-quality-gate")).not.toBeNull();
   });
 });

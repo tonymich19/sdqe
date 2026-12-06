@@ -7,7 +7,8 @@ import type { IndicatorsDocument } from "./gerado/contrato";
 import { desenharGraficos, desenharGraficosQualidade, destruirGraficos } from "./graficos";
 import { fecharPainel } from "./painel-lateral";
 import { lerHash, ROTAS, type Rota } from "./rotas";
-import { invalido, naoEncontrada, pendente, semDados } from "./telas/estados";
+import { invalido, naoEncontrada, semDados } from "./telas/estados";
+import { qualityGate } from "./telas/quality-gate";
 import { overview } from "./telas/overview";
 import { abrirItemDoHash, lerFiltros, qualidade } from "./telas/qualidade";
 import * as exec from "./telas/execucao";
@@ -16,8 +17,6 @@ import * as mspec from "./telas/mutacao-spec";
 import * as matriz from "./telas/rastreabilidade";
 import { lerJson, LIMITE_BYTES, validarDocumento, type Problema } from "./validar";
 
-/** Rotas com tela implementada; as demais mostram a página "pendente" do M3. */
-export const ROTAS_PRONTAS: readonly string[] = ["overview", "qualidade", "rastreabilidade", "execucao", "mutacao-spec", "impacto"];
 
 export type Estado =
   | { tipo: "sem-dados" }
@@ -81,13 +80,13 @@ export function criarPainel(conteudo: HTMLElement, dados: unknown, win: Window =
       conteudo.removeAttribute("aria-busy");
       let telas: HTMLElement[];
       if (rota.tipo === "desconhecida") telas = naoEncontrada(rota.caminho);
-      else if (!ROTAS_PRONTAS.includes(rota.nome)) telas = pendente(rota.nome, rota.reconhecidos, rota.ignorados);
       else if (painel.estado.tipo === "sem-dados") telas = semDados();
       else if (painel.estado.tipo === "invalido") telas = invalido(painel.estado.problemas, painel.estado.origem);
       else if (rota.nome === "qualidade") telas = qualidade(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
       else if (rota.nome === "rastreabilidade") telas = matriz.rastreabilidade(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
       else if (rota.nome === "execucao") telas = exec.execucao(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
       else if (rota.nome === "mutacao-spec") telas = mspec.mutacaoSpec(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
+      else if (rota.nome === "quality-gate") telas = qualityGate(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
       else if (rota.nome === "impacto") telas = impacto(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
       else telas = overview(painel.estado.doc, conferirReferencias(painel.estado.doc));
       anexar(conteudo, telas);

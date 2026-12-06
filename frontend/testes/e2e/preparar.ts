@@ -11,6 +11,7 @@ import { conteudoDados } from "../../scripts/dados.mjs";
 import { INVALIDAS, REAIS, VALIDAS } from "../variantes";
 import { VARIANTES_QUALIDADE } from "../variantes-qualidade";
 import { VARIANTES_EXECUCAO } from "../variantes-execucao";
+import { VARIANTES_GATE } from "../variantes-gate";
 import { VARIANTES_IMPACTO } from "../variantes-impacto";
 import { VARIANTES_MUTACAO_SPEC } from "../variantes-mutacao-spec";
 import { VARIANTES_RASTREABILIDADE } from "../variantes-rastreabilidade";
@@ -38,6 +39,7 @@ export default async function preparar(): Promise<void> {
   for (const [nome, f] of Object.entries(VARIANTES_EXECUCAO)) pasta(`e-${nome}`, f());
   for (const [nome, f] of Object.entries(VARIANTES_MUTACAO_SPEC)) pasta(`m-${nome}`, f());
   for (const [nome, f] of Object.entries(VARIANTES_IMPACTO)) pasta(`i-${nome}`, f());
+  for (const [nome, f] of Object.entries(VARIANTES_GATE)) pasta(`g-${nome}`, f());
   if (existsSync(VOLUME)) pasta("volume", JSON.parse(readFileSync(VOLUME, "utf8")));
   pasta("sem-dados", null);
   const semArquivo = pasta("sem-dadosjs", null);

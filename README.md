@@ -215,6 +215,7 @@ O fluxo completo, com PRD opcional, está em [docs/fluxo.md](docs/fluxo.md).
 | `sdqe revisar-falha` | Registra a origem de uma falha confirmada por pessoa |
 | `sdqe rastrear` | Registra a revisão humana das asserções de um teste, com hashes |
 | `sdqe indicadores` | Gera e verifica (`--verificar`) o documento `indicators.v1` |
+| `sdqe painel` | Monta o dashboard local (abre por `file://`, sem servidor nem internet); `--painel` faz o mesmo ao fim de `ciclo`, `analisar`, `mutar` e `mutar-spec` |
 
 Opções, códigos de saída e estados das etapas: [guia de uso](docs/guia.md#comandos), `sdqe -h` e `sdqe <comando> -h`.
 
@@ -270,7 +271,7 @@ O SDQE está em desenvolvimento ativo, com foco em qualidade orientada por espec
 
 Itens planejados, ainda não disponíveis na versão atual:
 
-- Relatórios visuais e dashboards de qualidade.
+- Dashboard de qualidade (Overview, seis relatórios detalhados e `sdqe painel`): implementado na branch do dashboard (PR #22), aguardando revisão; entra numa versão depois do congelamento da `main`. Guia: [Dashboard local](docs/guia.md#dashboard-local-sdqe-painel).
 - Evolução da análise semântica e redução de falsos positivos.
 - Análise de múltiplas fontes documentais.
 - Melhoria das perguntas de esclarecimento.

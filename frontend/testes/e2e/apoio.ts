@@ -79,3 +79,17 @@ export async function tema(page: Page, valor: "light" | "dark"): Promise<void> {
   // espera as transições de cor do Bootstrap terminarem antes de medir contraste ou capturar
   await page.waitForTimeout(400);
 }
+
+/** Gráficos dos relatórios do M4 (canvas[data-grafico-relatorio]) desenhados pelo Chart.js. */
+export async function graficosRelatorio(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const C = (window as unknown as { Chart: { getChart(c: HTMLCanvasElement): unknown } }).Chart;
+    return Array.from(document.querySelectorAll<HTMLCanvasElement>("canvas[data-grafico-relatorio]")).filter((c) => C.getChart(c) && c.width > 0).length;
+  });
+}
+
+/** Espera as fontes e as transições antes de capturar. */
+export async function pronto(page: Page): Promise<void> {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(200);
+}

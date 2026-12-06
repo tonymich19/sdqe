@@ -40,6 +40,16 @@ export const T = {
   integridade: "Integridade da evidência não confirmada.",
 } as const;
 
+/** Selo dos estados de conformidade (M4.1), reaproveitado pela matriz do M4.2. */
+export const CONFORMIDADE: Record<string, { texto: string; icone: string; enfase: string }> = {
+  conforme: { texto: "Conformidade comprovada", icone: "bi-check-circle-fill", enfase: "text-success-emphasis" },
+  indicio_conformidade: { texto: "Indício de conformidade", icone: "bi-flask", enfase: "text-info-emphasis" },
+  conforme_parcial: { texto: "Conformidade parcial", icone: "bi-circle-half", enfase: "text-info-emphasis" },
+  nao_conforme_confirmado: { texto: "Não conformidade confirmada", icone: "bi-x-octagon-fill", enfase: "text-danger-emphasis" },
+  falha_em_investigacao: { texto: "Falha em investigação", icone: "bi-search", enfase: "text-warning-emphasis" },
+  nao_verificado: { texto: "Não verificado", icone: "bi-question-circle", enfase: "text-body-secondary" },
+};
+
 // ------------------------------------------------------------------ filtros
 
 /** Filtros lidos do hash: listas por chave e as chaves de valor único busca, ordem e item. */
@@ -324,8 +334,8 @@ export function corpoItem(doc: IndicatorsDocument, base: string, it: Item): Filh
   return out;
 }
 
-export function abrirItem(doc: IndicatorsDocument, base: string, it: Item, origemBotao: HTMLElement | null): void {
-  abrirPainel(["Detalhe de ", h("span", { class: "sdqe-mono" }, it.id)], corpoItem(doc, base, it), origemBotao);
+export function abrirItem(doc: IndicatorsDocument, base: string, it: Item, origemBotao: HTMLElement | null, extra: Filho[] = []): void {
+  abrirPainel(["Detalhe de ", h("span", { class: "sdqe-mono" }, it.id)], [...corpoItem(doc, base, it), ...extra], origemBotao);
 }
 
 export function abrirEvidencias(doc: IndicatorsDocument, titulo: string, ids: readonly string[], origemBotao: HTMLElement): void {
@@ -488,6 +498,14 @@ export function grafico(nome: NomeIndicador, ind: Indicador, partes: readonly (r
 
 /** Partes dos gráficos do relatório (chave em counts, rótulo, cor do tema), na ordem da spec. */
 export const PARTES_GRAFICO: Partial<Record<NomeIndicador, readonly (readonly [string, string, string])[]>> = {
+  requirement_coverage: [
+    ["covered", "Cobertos", "--bs-success"],
+    ["partial", "Parciais", "--bs-warning"],
+    ["without_test", "Sem teste", "--bs-danger"],
+    ["blocked", "Bloqueados", "--bs-secondary"],
+    ["manual", "Manuais", "--bs-info"],
+    ["not_measured", "Não medidos", "--bs-gray-400"],
+  ],
   specification_compliance: [
     ["conforme", "Conformidade comprovada", "--bs-success"],
     ["indicio_conformidade", "Indício de conformidade", "--bs-info"],

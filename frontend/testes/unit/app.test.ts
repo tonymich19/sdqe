@@ -109,11 +109,11 @@ describe("seletor de arquivo (RF-001)", () => {
 });
 
 describe("rotas no DOM (RF-010)", () => {
-  it("CA-052: página provisória com o filtro", () => {
-    montar(REAIS.simulado!(), "#/rastreabilidade?estado=sem_teste");
-    expect(texto("#titulo-pagina")).toBe("Traceability Matrix");
+  it("CA-052: página provisória com o filtro (rota ainda pendente depois do M4.2)", () => {
+    montar(REAIS.simulado!(), "#/execucao?estado=falhou");
+    expect(texto("#titulo-pagina")).toBe("Test Execution");
     expect(texto("#relatorio-pendente")).toBe("Relatório pendente: a tela detalhada será implementada no M4.");
-    expect(texto("#filtros-reconhecidos")).toBe("estado = sem_teste");
+    expect(texto("#filtros-reconhecidos")).toBe("estado = falhou");
     expect(texto("#filtros-ignorados")).toBe("nenhum filtro ignorado");
   });
   it("CA-053 e CA-073: ignorados com (vazio)", () => {

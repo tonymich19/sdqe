@@ -531,8 +531,8 @@ describe("painel lateral (RF-006)", () => {
 });
 
 describe("navegação (RF-007)", () => {
-  it("CA-069: rastreabilidade continua provisória", () => {
-    montar(demoPythonV11(), "#/rastreabilidade");
+  it("CA-069 (atualizado no M4.2): #/execucao continua provisória", () => {
+    montar(demoPythonV11(), "#/execucao");
     expect($("[data-secao]")).toBeNull();
     expect(texto("#conteudo")).toMatch(/M4/);
   });

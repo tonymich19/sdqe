@@ -3,23 +3,11 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { abrir, axe, divergencias, tema, url } from "./apoio";
+import { abrir, axe, divergencias, graficosRelatorio as graficosQualidade, pronto, tema, url } from "./apoio";
 import { VOLUME } from "./preparar";
 
 const Q = "#/qualidade";
 const SAIDA = join(process.cwd(), ".tmp", "visual");
-
-async function graficosQualidade(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const C = (window as unknown as { Chart: { getChart(c: HTMLCanvasElement): unknown } }).Chart;
-    return Array.from(document.querySelectorAll<HTMLCanvasElement>("canvas[data-grafico-relatorio]")).filter((c) => C.getChart(c) && c.width > 0).length;
-  });
-}
-
-async function pronto(page: Page) {
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(200);
-}
 
 test("CA-065 a CA-068 e CA-070: do Overview ao Quality Report e de volta", async ({ page }) => {
   const r = await abrir(page, "demo-python-1.1");

@@ -23,6 +23,8 @@ export const ESTADOS_CONFORMIDADE = [
 
 /** Estados de mutante como o núcleo os grava (inclui "Não medido", com espaço e acento). */
 export const ESTADOS_MUTANTE = ["Killed", "Survived", "Invalid", "Equivalent", "Indeterminado", "Não medido", "sem_classificacao"] as const;
+/** Estados de cobertura de critério como o núcleo os grava (coverage.json). */
+export const ESTADOS_COBERTURA = ["coberto", "coberto_parcial", "sem_teste", "bloqueado_critical", "avaliacao_humana", "nao_medido", "nao_aplicavel"] as const;
 export const SEVERIDADES = ["Critical", "Warning", "Info"] as const;
 export const INDICADORES_QUALIDADE = ["specification_quality", "specification_compliance", "code_mutation_score"] as const;
 
@@ -47,7 +49,7 @@ export const ROTAS: Record<NomeRota, DefRota> = {
   rastreabilidade: {
     titulo: "Traceability Matrix",
     icone: "bi-diagram-3",
-    filtros: { estado: ["coberto", "coberto_parcial", "sem_teste", "bloqueado", "manual", "nao_medido"] },
+    filtros: { estado: ESTADOS_COBERTURA, requisito: LIVRE, relacao: ["inferida", "confirmada"], busca: LIVRE, ordem: ["id", "-id", "estado", "-estado"], item: LIVRE },
   },
   execucao: { titulo: "Test Execution", icone: "bi-play-circle", filtros: { estado: ["passou", "falhou", "nao_executou"] } },
   "mutacao-spec": {

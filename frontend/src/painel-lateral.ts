@@ -44,7 +44,7 @@ export function abrirPainel(titulo: Filho, corpo: Filho[], origem: HTMLElement |
       id: "painel-lateral",
     },
     h("div", { class: "offcanvas-header border-bottom" }, h("h2", { class: "offcanvas-title fs-5", id: "painel-titulo" }, titulo), fechar),
-    h("div", { class: "offcanvas-body small" }, corpo),
+    h("div", { class: "offcanvas-body small", tabindex: "0", role: "region", "aria-label": "Conteúdo do painel" }, corpo),
   );
   const fundo = h("div", { class: "offcanvas-backdrop fade show", id: "painel-fundo" });
   fechar.addEventListener("click", () => fecharPainel());

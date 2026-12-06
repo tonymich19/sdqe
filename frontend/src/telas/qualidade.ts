@@ -16,6 +16,7 @@ import {
   cabecalhoSecao as cabecalhoGenerico,
   card,
   codigos,
+  CONFORMIDADE,
   contagens,
   det,
   distintos,
@@ -46,14 +47,6 @@ export const SECOES = ["specification_quality", "specification_compliance", "cod
 export type Secao = (typeof SECOES)[number];
 const CURTO: Record<Secao, string> = { specification_quality: "sq", specification_compliance: "sc", code_mutation_score: "cm" };
 
-const CONFORMIDADE: Record<string, { texto: string; icone: string; enfase: string }> = {
-  conforme: { texto: "Conformidade comprovada", icone: "bi-check-circle-fill", enfase: "text-success-emphasis" },
-  indicio_conformidade: { texto: "Indício de conformidade", icone: "bi-flask", enfase: "text-info-emphasis" },
-  conforme_parcial: { texto: "Conformidade parcial", icone: "bi-circle-half", enfase: "text-info-emphasis" },
-  nao_conforme_confirmado: { texto: "Não conformidade confirmada", icone: "bi-x-octagon-fill", enfase: "text-danger-emphasis" },
-  falha_em_investigacao: { texto: "Falha em investigação", icone: "bi-search", enfase: "text-warning-emphasis" },
-  nao_verificado: { texto: "Não verificado", icone: "bi-question-circle", enfase: "text-body-secondary" },
-};
 const SEVERIDADE: Record<string, { icone: string; enfase: string }> = {
   Critical: { icone: "bi-x-octagon-fill", enfase: "text-danger-emphasis" },
   Warning: { icone: "bi-exclamation-triangle-fill", enfase: "text-warning-emphasis" },

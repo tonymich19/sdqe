@@ -10,8 +10,7 @@ test("CA-052, CA-055 e CA-057: atalho, sidebar, título e voltar", async ({ page
   await expect(page).toHaveURL(/#\/rastreabilidade\?estado=sem_teste$/);
   await expect(page.locator("#titulo-pagina")).toHaveText("Traceability Matrix");
   await expect(page.locator("#titulo-pagina")).toBeFocused();
-  await expect(page.locator("#relatorio-pendente")).toHaveText("Relatório pendente: a tela detalhada será implementada no M4.");
-  await expect(page.locator("#filtros-reconhecidos")).toHaveText("estado = sem_teste");
+  await expect(page.locator("#tabela-matriz tbody tr[data-item]")).toHaveCount(1);
   await expect(page.locator("#navigation a.active")).toHaveAttribute("data-rota", "rastreabilidade");
   await expect(page).toHaveTitle("Traceability Matrix · SDQE");
   await page.locator('#navigation a[data-rota="qualidade"]').click();

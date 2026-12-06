@@ -30,8 +30,8 @@ inferência, e a decisão continua com o núcleo e com as pessoas (Artigos V, VI
 | M1 | Contrato `indicators.v1` e `sdqe indicadores` | Implementado e mergeado (PR #4) |
 | M2 | Design System (AdminLTE 4 + tema SDQE) | Aprovado e mergeado (PR #6) |
 | M3 | Overview em TypeScript, offline em `file://` | Aprovado e mergeado (PR #9) |
-| M4.0 | Enriquecimento do contrato (`indicators` 1.1) | Proposta e D-M40-01..05 aprovadas (06/12 20:35); núcleo 1.1 implementado na branch `claude/project-thread-4kxgn7` (PR #22, rascunho); faltam painel 1.0/1.1, volume, riscos, revisão da spec v3. **Não concluído** |
-| M4.1 | Quality Report | Proposta v1 mergeada (PR #10) sobre o contrato 1.0; v2 depois do M4.0. Não implementado |
+| M4.0 | Enriquecimento do contrato (`indicators` 1.1) | Implementado (núcleo, schema, painel 1.0/1.1, volume, riscos, tabela campo → fonte) e **aprovado pelo Tony em 06/12 21:15 UTC**. Na branch `claude/project-thread-4kxgn7` (PR #22, rascunho); entra na main só depois do congelamento. Glossário aguarda revisão |
+| M4.1 | Quality Report | Proposta v1 mergeada (PR #10) sobre o contrato 1.0; proposta v2 sobre o 1.1 (RF-000..009, CA-001..080, proposta visual) no PR #22, aguardando aprovação. Não implementado |
 | M4.2–M4.6 | Demais relatórios | Não iniciados (escopo na seção 3) |
 | M5 | Geração local e integrada (`sdqe painel`) | Spec inicial em [m5/requisitos.md](m5/requisitos.md); não implementado |
 | M6 | Validação e entrega final | Plano em [m6/plano-validacao.md](m6/plano-validacao.md); não iniciado |

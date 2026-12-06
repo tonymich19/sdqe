@@ -61,7 +61,7 @@ export const ROTAS: Record<NomeRota, DefRota> = {
     icone: "bi-bug",
     filtros: { estado: ESTADOS_MUTANTE, operador: LIVRE, requisito: LIVRE, criterio: LIVRE, busca: LIVRE, ordem: ["id", "-id", "estado", "-estado"], item: LIVRE },
   },
-  impacto: { titulo: "Change Impact", icone: "bi-arrow-left-right", filtros: {} },
+  impacto: { titulo: "Change Impact", icone: "bi-arrow-left-right", filtros: { mudanca: ["adicionado", "alterado", "removido"], requisito: LIVRE, busca: LIVRE, ordem: ["id", "-id", "estado", "-estado"] } },
   "quality-gate": { titulo: "Quality Gate", icone: "bi-shield-check", filtros: {} },
 };
 

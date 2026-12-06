@@ -23,7 +23,7 @@ test("CA-052, CA-055 e CA-057: atalho, sidebar, título e voltar", async ({ page
 });
 
 test("CA-053 e CA-054: filtros ignorados e rota desconhecida", async ({ page }) => {
-  await abrir(page, "simulado", "#/impacto?estado=inexistente&cor=azul");
+  await abrir(page, "simulado", "#/quality-gate?estado=inexistente&cor=azul");
   await expect(page.locator("#filtros-reconhecidos")).toHaveText("nenhum filtro");
   await expect(page.locator("#filtros-ignorados li")).toHaveText(["estado = inexistente", "cor = azul"]);
   await page.evaluate(() => (location.hash = "#/nao-existe"));

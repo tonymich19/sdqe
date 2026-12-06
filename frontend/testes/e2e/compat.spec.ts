@@ -30,8 +30,8 @@ test.describe("@compat", () => {
 
   test("CA-084: navegação por hash, rota pendente e página não encontrada", async ({ page }) => {
     const r = await abrir(page, "simulado");
-    await page.evaluate(() => (window.location.hash = "#/impacto?cor=azul"));
-    await expect(page.locator("#titulo-pagina")).toHaveText("Change Impact");
+    await page.evaluate(() => (window.location.hash = "#/quality-gate?cor=azul"));
+    await expect(page.locator("#titulo-pagina")).toHaveText("Quality Gate");
     await expect(page.locator("#conteudo")).toContainText("Relatório pendente");
     await page.evaluate(() => (window.location.hash = "#/nao-existe"));
     await expect(page.locator("#conteudo")).toContainText("Página não encontrada");
@@ -105,6 +105,18 @@ test.describe("@compat", () => {
     expect(r.erros).toEqual([]);
     expect(r.externas).toEqual([]);
   });
+  test("CA-031 do M4.5: impacto abre offline, filtra pelo hash e abre o painel de evidência", async ({ page }) => {
+    const r = await abrir(page, "i-mudancas", "#/impacto?mudanca=adicionado");
+    await expect(page.locator("#tabela-criterios-impacto tbody tr[data-item]")).toHaveCount(1);
+    await page.locator('[data-bloco="resumo-impacto"] [data-painel-de]').click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
 });
+
 
 

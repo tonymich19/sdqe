@@ -531,8 +531,8 @@ describe("painel lateral (RF-006)", () => {
 });
 
 describe("navegação (RF-007)", () => {
-  it("CA-069 (atualizado no M4.4): #/impacto continua provisória", () => {
-    montar(demoPythonV11(), "#/impacto");
+  it("CA-069 (atualizado no M4.5): #/quality-gate continua provisória", () => {
+    montar(demoPythonV11(), "#/quality-gate");
     expect($("[data-secao]")).toBeNull();
     expect(texto("#conteudo")).toMatch(/M4/);
   });

@@ -308,8 +308,8 @@ describe("navegação (RF-006)", () => {
     expect($('#navigation a[data-rota="mutacao-spec"]')!.getAttribute("aria-current")).toBe("page");
     expect($$("#relatorio-mutacao-spec a").some((x) => x.getAttribute("href") === "#/rastreabilidade")).toBe(true);
   });
-  it("CA-033: #/impacto continua provisória", () => {
-    montar(demoPythonV11(), "#/impacto");
+  it("CA-033 (atualizado no M4.5): #/quality-gate continua provisória", () => {
+    montar(demoPythonV11(), "#/quality-gate");
     expect($("#relatorio-mutacao-spec")).toBeNull();
     expect(texto("#conteudo")).toContain("Relatório pendente");
   });

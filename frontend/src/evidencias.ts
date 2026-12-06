@@ -62,6 +62,12 @@ export function conferirReferencias(doc: IndicatorsDocument): Quebra[] {
       if (c.resolution) ev(`${base}/critical_history/${i}/resolution/evidence`, c.resolution.evidence);
     });
   }
+  // M4.5 (D-45-04): o bloco change_impact do 1.1 também cita evidências
+  const ci = doc.change_impact;
+  if (ci) {
+    if (ci.availability_reason) ev("/change_impact/availability_reason/evidence", ci.availability_reason.evidence);
+    for (const [c, ids] of referenciasDetalhe("/change_impact/detail", ci.detail)) ev(c, ids);
+  }
   return quebras;
 }
 

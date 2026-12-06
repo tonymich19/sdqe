@@ -1,0 +1,273 @@
+{
+  "ambiente": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "commit": "a4e0ff7"
+  },
+  "cenarios": [
+    {
+      "cenario": "Especificação sem código executado",
+      "tipo": "sintético (demo Python só com `analisar`)",
+      "execucoes": [
+        {
+          "comando": "sdqe analisar --sem-ia",
+          "codigo": 1,
+          "saida": []
+        },
+        {
+          "comando": "sdqe painel",
+          "codigo": 0,
+          "saida": [
+            "Dashboard gerado",
+            "Quality Gate: não disponível no documento"
+          ]
+        }
+      ],
+      "documento": {
+        "schema_version": "1.1",
+        "gate": null,
+        "disponibilidade": {
+          "specification_quality": "disponivel",
+          "requirement_coverage": "ausente",
+          "specification_compliance": "ausente",
+          "test_pass_rate": "ausente",
+          "code_mutation_score": "ausente",
+          "specification_mutation_score": "ausente",
+          "quality_gate": "ausente"
+        },
+        "atualidade": {
+          "specification_quality": "atual",
+          "requirement_coverage": null,
+          "specification_compliance": null,
+          "test_pass_rate": null,
+          "code_mutation_score": null,
+          "specification_mutation_score": null,
+          "quality_gate": null
+        },
+        "change_impact": "ausente"
+      },
+      "nota": "só a análise da spec foi executada"
+    },
+    {
+      "cenario": "Código sem testes",
+      "tipo": "sintético (demo Python sem arquivos de teste)",
+      "execucoes": [
+        {
+          "comando": "sdqe ciclo --sem-ia --painel",
+          "codigo": 2,
+          "saida": [
+            "Dashboard gerado",
+            "Quality Gate: incompleto"
+          ]
+        }
+      ],
+      "documento": {
+        "schema_version": "1.1",
+        "gate": "incompleto",
+        "disponibilidade": {
+          "specification_quality": "incompleto",
+          "requirement_coverage": "ausente",
+          "specification_compliance": "ausente",
+          "test_pass_rate": "incompleto",
+          "code_mutation_score": "ausente",
+          "specification_mutation_score": "ausente",
+          "quality_gate": "incompleto"
+        },
+        "atualidade": {
+          "specification_quality": "atual",
+          "requirement_coverage": null,
+          "specification_compliance": null,
+          "test_pass_rate": "atual",
+          "code_mutation_score": null,
+          "specification_mutation_score": null,
+          "quality_gate": "atual"
+        },
+        "change_impact": "ausente"
+      },
+      "nota": "arquivos tests/**/test_*.py removidos da cópia"
+    },
+    {
+      "cenario": "Execução completa (Python)",
+      "tipo": "real (demo do repositório)",
+      "execucoes": [
+        {
+          "comando": "sdqe ciclo --sem-ia",
+          "codigo": 1,
+          "saida": []
+        },
+        {
+          "comando": "sdqe mutar",
+          "codigo": 0,
+          "saida": []
+        },
+        {
+          "comando": "sdqe qualificar",
+          "codigo": 0,
+          "saida": []
+        },
+        {
+          "comando": "sdqe painel",
+          "codigo": 0,
+          "saida": [
+            "Dashboard gerado",
+            "Quality Gate: reprovado"
+          ]
+        }
+      ],
+      "documento": {
+        "schema_version": "1.1",
+        "gate": "reprovado",
+        "disponibilidade": {
+          "specification_quality": "disponivel",
+          "requirement_coverage": "disponivel",
+          "specification_compliance": "disponivel",
+          "test_pass_rate": "disponivel",
+          "code_mutation_score": "disponivel",
+          "specification_mutation_score": "ausente",
+          "quality_gate": "disponivel"
+        },
+        "atualidade": {
+          "specification_quality": "atual",
+          "requirement_coverage": "atual",
+          "specification_compliance": "atual",
+          "test_pass_rate": "atual",
+          "code_mutation_score": "atual",
+          "specification_mutation_score": null,
+          "quality_gate": "atual"
+        },
+        "change_impact": "ausente"
+      },
+      "nota": "ciclo sem IA, mutação de código e qualidade dos testes; o gate reprova pelo estado da demo"
+    },
+    {
+      "cenario": "Execução completa (TypeScript)",
+      "tipo": "real (demo do repositório)",
+      "execucoes": [
+        {
+          "comando": "sdqe ciclo --sem-ia --painel",
+          "codigo": 1,
+          "saida": [
+            "Dashboard gerado",
+            "Quality Gate: reprovado"
+          ]
+        }
+      ],
+      "documento": {
+        "schema_version": "1.1",
+        "gate": "reprovado",
+        "disponibilidade": {
+          "specification_quality": "disponivel",
+          "requirement_coverage": "disponivel",
+          "specification_compliance": "disponivel",
+          "test_pass_rate": "disponivel",
+          "code_mutation_score": "ausente",
+          "specification_mutation_score": "ausente",
+          "quality_gate": "disponivel"
+        },
+        "atualidade": {
+          "specification_quality": "atual",
+          "requirement_coverage": "atual",
+          "specification_compliance": "atual",
+          "test_pass_rate": "atual",
+          "code_mutation_score": null,
+          "specification_mutation_score": null,
+          "quality_gate": "atual"
+        },
+        "change_impact": "ausente"
+      },
+      "nota": "ciclo sem IA com --painel"
+    },
+    {
+      "cenario": "Execução incompleta",
+      "tipo": "sintético (timeout de 0,01 s na execução dos testes)",
+      "execucoes": [
+        {
+          "comando": "sdqe ciclo --sem-ia --painel",
+          "codigo": 2,
+          "saida": [
+            "Dashboard gerado",
+            "Quality Gate: incompleto"
+          ]
+        }
+      ],
+      "documento": {
+        "schema_version": "1.1",
+        "gate": "incompleto",
+        "disponibilidade": {
+          "specification_quality": "incompleto",
+          "requirement_coverage": "ausente",
+          "specification_compliance": "ausente",
+          "test_pass_rate": "incompleto",
+          "code_mutation_score": "ausente",
+          "specification_mutation_score": "ausente",
+          "quality_gate": "incompleto"
+        },
+        "atualidade": {
+          "specification_quality": "atual",
+          "requirement_coverage": null,
+          "specification_compliance": null,
+          "test_pass_rate": "atual",
+          "code_mutation_score": null,
+          "specification_mutation_score": null,
+          "quality_gate": "atual"
+        },
+        "change_impact": "ausente"
+      },
+      "nota": "o código de saída do ciclo continua 2 com --painel"
+    },
+    {
+      "cenario": "Dados adulterados",
+      "tipo": "sintético (um byte acrescentado a um artefato citado)",
+      "execucoes": [
+        {
+          "comando": "sdqe painel",
+          "codigo": 2,
+          "saida": [
+            "hash_divergente evidence=ev-11736febe7e1 artifact=20261206T235208Z-184dda/coverage pointer=/requirements/0/criteria/1",
+            "Dashboard não gerado: documento de indicadores inválido ou com violação de integridade"
+          ]
+        }
+      ],
+      "documento": {},
+      "nota": "artefato alterado: .sdqe/runs/20261206T235208Z-184dda/coverage.json"
+    },
+    {
+      "cenario": "Dados desatualizados",
+      "tipo": "sintético (spec alterada depois do ciclo)",
+      "execucoes": [
+        {
+          "comando": "sdqe painel",
+          "codigo": 0,
+          "saida": [
+            "Dashboard gerado",
+            "Quality Gate: reprovado"
+          ]
+        }
+      ],
+      "documento": {
+        "schema_version": "1.1",
+        "gate": "reprovado",
+        "disponibilidade": {
+          "specification_quality": "disponivel",
+          "requirement_coverage": "disponivel",
+          "specification_compliance": "disponivel",
+          "test_pass_rate": "disponivel",
+          "code_mutation_score": "ausente",
+          "specification_mutation_score": "ausente",
+          "quality_gate": "disponivel"
+        },
+        "atualidade": {
+          "specification_quality": "desatualizado",
+          "requirement_coverage": "desatualizado",
+          "specification_compliance": "desatualizado",
+          "test_pass_rate": "atual",
+          "code_mutation_score": null,
+          "specification_mutation_score": null,
+          "quality_gate": "desatualizado"
+        },
+        "change_impact": "ausente"
+      },
+      "nota": "o documento é calculado com a referência atual do projeto"
+    }
+  ]
+}

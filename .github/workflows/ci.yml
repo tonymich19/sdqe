@@ -39,12 +39,17 @@ jobs:
           pip install -e ..
           cp -r ../tests/fixtures/indicadores-1.0/demo-python "$RUNNER_TEMP/demo-python"
           sdqe --projeto "$RUNNER_TEMP/demo-python" painel --saida .tmp/painel-gerado
+      - name: documento de volume para a medição de desempenho (M6, PV-01 e PV-02)
+        run: python ../scripts/volume_indicadores.py --saida .tmp/volume/indicators-escala-1.json
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --trace off --grep-invert "batem com a referência"
       - run: npx playwright install --with-deps firefox webkit
       - name: compatibilidade offline no Firefox e no WebKit (testes @compat)
         run: npx playwright test --trace off --project=firefox --project=webkit
         env: { SDQE_NAVEGADORES: "firefox,webkit" }
+      - name: medições de volume por navegador (M6, PV-01)
+        if: always()
+        run: cat .tmp/volume/medicoes-*.json || true
 
   visual:
     # Regressão visual (CA-085) com ambiente fixado: imagem oficial do Playwright 1.63.0, que traz

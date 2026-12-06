@@ -30,8 +30,8 @@ test.describe("@compat", () => {
 
   test("CA-084: navegação por hash, rota pendente e página não encontrada", async ({ page }) => {
     const r = await abrir(page, "simulado");
-    await page.evaluate(() => (window.location.hash = "#/execucao?estado=falhou&cor=azul"));
-    await expect(page.locator("#titulo-pagina")).toHaveText("Test Execution");
+    await page.evaluate(() => (window.location.hash = "#/mutacao-spec?estado=Killed&cor=azul"));
+    await expect(page.locator("#titulo-pagina")).toHaveText("Specification Mutation");
     await expect(page.locator("#conteudo")).toContainText("Relatório pendente");
     await page.evaluate(() => (window.location.hash = "#/nao-existe"));
     await expect(page.locator("#conteudo")).toContainText("Página não encontrada");
@@ -83,4 +83,16 @@ test.describe("@compat", () => {
     expect(r.erros).toEqual([]);
     expect(r.externas).toEqual([]);
   });
+  test("CA-043 do M4.3: relatório de execução abre offline, filtra pelo hash e abre o painel lateral", async ({ page }) => {
+    const r = await abrir(page, "simulado", "#/execucao?estado=falhou");
+    await expect(page.locator("#tabela-testes tbody tr[data-item]")).toHaveCount(2);
+    await page.locator("#tabela-testes [data-painel-de]").first().click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
 });
+

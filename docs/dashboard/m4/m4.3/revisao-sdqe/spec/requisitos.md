@@ -48,8 +48,8 @@ Para um teste reprovado (state falhou), a coluna Origem da falha mostra, para ca
 
 ### Critérios de aceite
 - CA-015: Dado a variante falhas (item 002 de specification_compliance com state "falha_em_investigacao", probable_origin "codigo", inferred_fields ["probable_origin"] e failure_reviews vazio), quando a linha do teste test_ca_002_aceita_reserva_igual_ao_estoque é exibida, então a coluna Origem da falha mostra "provável, inferida pelo SDQE", "Produto (código)" e "codigo" com o estilo de valor inferido, e não mostra "confirmada por pessoa".
-- CA-016: Dado a variante falha-confirmada (a variante falhas com o item 002 em "nao_conforme_confirmado", confirmed_origin "codigo" e duas revisões em failure_reviews: uma do teste test_ca_002_aceita_reserva_igual_ao_estoque com confirmed_origin "teste", reviewed_by "pessoa-revisora", valid true e used_for_state true; outra com valid false, invalid_reasons ["teste_alterado"] e used_for_state false), quando a linha do teste é exibida, então a coluna mostra "confirmada por pessoa" e "Teste".
-- CA-017: Dado a mesma variante, quando o detalhe do teste é aberto, então o bloco "Falha e revisões humanas" do item 002 mostra o selo "Não conformidade confirmada" com link para o Quality Report, uma revisão em "usada no estado" com "pessoa-revisora" e uma em "Histórico (não usado no estado)" com "teste_alterado".
+- CA-016: Dado a variante falha-confirmada (a variante falhas com o item 002 em "nao_verificado", reasons ["teste_com_defeito"], confirmed_origin "teste" e duas revisões em failure_reviews: uma do teste test_ca_002_aceita_reserva_igual_ao_estoque com confirmed_origin "teste", reviewed_by "pessoa-revisora", valid true e used_for_state true; outra com valid false, invalid_reasons ["teste_alterado"] e used_for_state false), quando a linha do teste é exibida, então a coluna mostra "confirmada por pessoa" e "Teste".
+- CA-017: Dado a mesma variante, quando o detalhe do teste é aberto, então o bloco "Falha e revisões humanas" do item 002 mostra o selo "Não verificado" com link para o Quality Report, uma revisão em "usada no estado" com "pessoa-revisora" e uma em "Histórico (não usado no estado)" com "teste_alterado".
 - CA-018: Dado a variante falhas com o probable_origin do item 002 trocado por null e inferred_fields [], quando a linha do teste é exibida, então a coluna mostra "sem classificação".
 - CA-019: Dado o documento da demo Python, quando a tabela é exibida, então a coluna Origem da falha de todas as linhas mostra "—" e a legenda de origem aparece acima da tabela.
 - CA-020: Dado a variante falhas, quando a linha do teste test_ca_004_nao_cadastrado_pedido_150_frete_cobrado (não executado) é exibida, então a coluna Origem da falha mostra "—".
@@ -62,7 +62,7 @@ O bloco "Histórico de testes críticos" lista critical_history de test_pass_rat
 ### Critérios de aceite
 - CA-021: Dado o documento simulado do M2, quando o bloco é exibido, então ele tem 3 linhas com os run_id do documento na ordem do documento, cada uma com os dois testes reprovados e "Não resolvido".
 - CA-022: Dado o documento da demo Python (critical_history vazio), quando o bloco é exibido, então ele mostra "O documento não traz histórico de testes críticos.".
-- CA-023: Dado a variante historico-resolvido (a primeira entrada de critical_history com resolved true e resolution {kind "revalidado", run_id igual ao source.run_id do indicador, items com o primeiro teste}), quando o bloco é exibido, então a primeira linha mostra "Resolvido" e "revalidado".
+- CA-023: Dado a variante historico-resolvido (o documento simulado do M2 com a primeira entrada de critical_history com resolved true e resolution {kind "revalidado", run_id igual ao source.run_id do indicador, items com o primeiro teste}), quando o bloco é exibido, então a primeira linha mostra "Resolvido" e "revalidado".
 
 ## RF-005 — Filtros, pesquisa, ordenação e painel
 

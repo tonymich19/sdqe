@@ -10,11 +10,12 @@ import { lerHash, ROTAS, type Rota } from "./rotas";
 import { invalido, naoEncontrada, pendente, semDados } from "./telas/estados";
 import { overview } from "./telas/overview";
 import { abrirItemDoHash, lerFiltros, qualidade } from "./telas/qualidade";
+import * as exec from "./telas/execucao";
 import * as matriz from "./telas/rastreabilidade";
 import { lerJson, LIMITE_BYTES, validarDocumento, type Problema } from "./validar";
 
 /** Rotas com tela implementada; as demais mostram a página "pendente" do M3. */
-export const ROTAS_PRONTAS: readonly string[] = ["overview", "qualidade", "rastreabilidade"];
+export const ROTAS_PRONTAS: readonly string[] = ["overview", "qualidade", "rastreabilidade", "execucao"];
 
 export type Estado =
   | { tipo: "sem-dados" }
@@ -83,6 +84,7 @@ export function criarPainel(conteudo: HTMLElement, dados: unknown, win: Window =
       else if (painel.estado.tipo === "invalido") telas = invalido(painel.estado.problemas, painel.estado.origem);
       else if (rota.nome === "qualidade") telas = qualidade(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
       else if (rota.nome === "rastreabilidade") telas = matriz.rastreabilidade(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
+      else if (rota.nome === "execucao") telas = exec.execucao(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
       else telas = overview(painel.estado.doc, conferirReferencias(painel.estado.doc));
       anexar(conteudo, telas);
       win.document.title = `${tituloRota(rota)} · SDQE`;
@@ -98,6 +100,11 @@ export function criarPainel(conteudo: HTMLElement, dados: unknown, win: Window =
         const doc = painel.estado.doc;
         desenharGraficosQualidade(doc, conteudo);
         matriz.abrirItemDoHash(doc, matriz.lerFiltros(doc, rota.reconhecidos).f, conferirReferencias(doc));
+      }
+      if (painel.estado.tipo === "valido" && rota.tipo === "rota" && rota.nome === "execucao") {
+        const doc = painel.estado.doc;
+        desenharGraficosQualidade(doc, conteudo);
+        exec.abrirItemDoHash(doc, exec.lerFiltros(doc, rota.reconhecidos).f, conferirReferencias(doc));
       }
     },
     carregarTexto(texto, nome) {

@@ -14,7 +14,8 @@ import {
   barraFiltros,
   cabecalhoSecao,
   card,
-  CONFORMIDADE,
+  itemConformidade,
+  seloConformidade,
   contagens,
   corpoItem,
   det,
@@ -85,14 +86,8 @@ export function lerFiltros(doc: IndicatorsDocument, reconhecidos: readonly Par[]
 
 const BASE = "/indicators/requirement_coverage";
 
-function conformidadeDe(doc: IndicatorsDocument, id: string): { it: Item; i: number } | null {
-  const its = doc.indicators.specification_compliance.items ?? [];
-  const i = its.findIndex((x) => x.id === id);
-  return i < 0 ? null : { it: its[i]!, i };
-}
-
 function usadoNoEstado(doc: IndicatorsDocument, id: string): boolean {
-  const tr = conformidadeDe(doc, id)?.it.detail?.traceability;
+  const tr = itemConformidade(doc, id)?.it.detail?.traceability;
   return Array.isArray(tr) && tr.some((x) => (x as { used_for_state?: unknown }).used_for_state === true);
 }
 
@@ -132,20 +127,8 @@ function colunaRelacao(ctx: Contexto, it: Item, b: string): Filho {
   ];
 }
 
-function colunaConformidade(doc: IndicatorsDocument, id: string): Filho {
-  const c = conformidadeDe(doc, id);
-  if (!c) return h("span", { class: "text-body-secondary", title: "sem item de mesmo id em specification_compliance" }, T.naoAplica);
-  const v = CONFORMIDADE[c.it.state] ?? { texto: c.it.state, icone: "bi-dash-circle", enfase: "" };
-  return h(
-    "a",
-    { href: hrefRota("qualidade", { indicador: ["specification_compliance"], item: [id] }), class: `sdqe-selo text-nowrap ${v.enfase}`, "data-estado-de": `/indicators/specification_compliance/items/${c.i}/state`, "data-estado": c.it.state },
-    icone(v.icone),
-    v.texto,
-  );
-}
-
 function blocoHumano(doc: IndicatorsDocument, id: string): Filho[] {
-  const c = conformidadeDe(doc, id);
+  const c = itemConformidade(doc, id);
   if (!c?.it.detail) return [];
   const b = `/indicators/specification_compliance/items/${c.i}`;
   const corpo = entradas(doc, c.it, b, "traceability", "Rastreabilidade humana");
@@ -216,7 +199,7 @@ function matriz(ctx: Contexto): HTMLElement {
           { "data-coluna": "excecao", class: "small" },
           !d ? fixo(T.semDetalhe, "text-body-secondary small") : d.exception === true ? h("span", { class: "text-warning-emphasis", "data-excecao": "" }, icone("bi-person-exclamation"), ` ${T.excecao}`) : h("span", { class: "text-body-secondary" }, T.naoAplica),
         ),
-        h("td", { "data-coluna": "conformidade" }, colunaConformidade(ctx.doc, it.id)),
+        h("td", { "data-coluna": "conformidade" }, seloConformidade(ctx.doc, it.id)),
         h("td", {}, botaoPainel("Detalhe", b, (btn) => abrirCriterio(ctx, i, it, btn))),
       ),
     );

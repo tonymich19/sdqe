@@ -51,7 +51,11 @@ export const ROTAS: Record<NomeRota, DefRota> = {
     icone: "bi-diagram-3",
     filtros: { estado: ESTADOS_COBERTURA, requisito: LIVRE, relacao: ["inferida", "confirmada"], busca: LIVRE, ordem: ["id", "-id", "estado", "-estado"], item: LIVRE },
   },
-  execucao: { titulo: "Test Execution", icone: "bi-play-circle", filtros: { estado: ["passou", "falhou", "nao_executou"] } },
+  execucao: {
+    titulo: "Test Execution",
+    icone: "bi-play-circle",
+    filtros: { estado: ["passou", "falhou", "nao_executou"], criterio: LIVRE, origem: ["codigo", "teste", "spec", "sem_classificacao"], busca: LIVRE, ordem: ["id", "-id", "estado", "-estado"], item: LIVRE },
+  },
   "mutacao-spec": {
     titulo: "Specification Mutation",
     icone: "bi-bug",

@@ -50,6 +50,26 @@ export const CONFORMIDADE: Record<string, { texto: string; icone: string; enfase
   nao_verificado: { texto: "Não verificado", icone: "bi-question-circle", enfase: "text-body-secondary" },
 };
 
+/** Item de specification_compliance com o mesmo id (critério), ou null. */
+export function itemConformidade(doc: IndicatorsDocument, id: string): { it: Item; i: number } | null {
+  const its = doc.indicators.specification_compliance.items ?? [];
+  const i = its.findIndex((x) => x.id === id);
+  return i < 0 ? null : { it: its[i]!, i };
+}
+
+/** Selo do estado de conformidade do critério, com link para o detalhe no Quality Report; sem item, "—". */
+export function seloConformidade(doc: IndicatorsDocument, id: string): Filho {
+  const c = itemConformidade(doc, id);
+  if (!c) return h("span", { class: "text-body-secondary", title: "sem item de mesmo id em specification_compliance" }, T.naoAplica);
+  const v = CONFORMIDADE[c.it.state] ?? { texto: c.it.state, icone: "bi-dash-circle", enfase: "" };
+  return h(
+    "a",
+    { href: hrefRota("qualidade", { indicador: ["specification_compliance"], item: [id] }), class: `sdqe-selo text-nowrap ${v.enfase}`, "data-estado-de": `/indicators/specification_compliance/items/${c.i}/state`, "data-estado": c.it.state },
+    icone(v.icone),
+    v.texto,
+  );
+}
+
 // ------------------------------------------------------------------ filtros
 
 /** Filtros lidos do hash: listas por chave e as chaves de valor único busca, ordem e item. */
@@ -514,6 +534,11 @@ export const PARTES_GRAFICO: Partial<Record<NomeIndicador, readonly (readonly [s
     ["falha_em_investigacao", "Falha em investigação", "--bs-warning"],
     ["nao_verificado", "Não verificado", "--bs-gray-400"],
   ],
+  test_pass_rate: [
+    ["passou", "Aprovados", "--bs-success"],
+    ["falhou", "Reprovados", "--bs-danger"],
+    ["nao_executou", "Não executados", "--bs-gray-400"],
+  ],
   code_mutation_score: [
     ["killed", "Killed", "--bs-success"],
     ["survived", "Survived", "--bs-warning"],
@@ -543,7 +568,7 @@ export function motivos(ctx: Contexto, nome: NomeIndicador, ind: Indicador): HTM
               ": ",
               campo("span", `${base}/reasons/${i}/message`, r.message),
               " ",
-              (r.items ?? []).map((x, j) => [campo("span", `${base}/reasons/${i}/items/${j}`, x, "badge bg-body-tertiary text-body border sdqe-mono"), " "]),
+              (r.items ?? []).map((x, j) => [campo("span", `${base}/reasons/${i}/items/${j}`, x, "badge bg-body-tertiary text-body border sdqe-mono text-wrap text-break text-start"), " "]),
               botaoEvidencia(ctx, r.code, `${base}/reasons/${i}/evidence`, r.evidence),
             ),
           ),
@@ -632,7 +657,8 @@ export function tabela(id: string, legenda: string, cab: readonly string[], orde
   const col = ordem ? (ordem.endsWith("estado") ? 1 : 0) : -1;
   return h(
     "div",
-    { class: "table-responsive" },
+    // região rolável alcançável pelo teclado (axe scrollable-region-focusable)
+    { class: "table-responsive", tabindex: "0", role: "region", "aria-label": legenda },
     h(
       "table",
       { class: "table table-sm table-hover align-middle mb-0", id },

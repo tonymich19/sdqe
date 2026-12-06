@@ -1,0 +1,368 @@
+{
+  "schema_version": "1.0",
+  "kind": "impact",
+  "generated_at": "2026-12-04T19:14:48.625629Z",
+  "previous": {
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "b2726788e11ab08b4186d0d8ca77d4d6ddc2babc495dd0dea3c219cab8ea7c35",
+    "app_sha256": "6f55315c0ad814b9f4bb625b3b9763e7e3234a993c8a4830594d5c184c4a2ef3",
+    "tests_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git_commit": null,
+    "prd_sha256": null,
+    "label": null
+  },
+  "current": {
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "e0c2e364e6bd8c914cf36a26dfacb4e549de6b4594ebb9e580779a7d0fc75d5a",
+    "app_sha256": "6f55315c0ad814b9f4bb625b3b9763e7e3234a993c8a4830594d5c184c4a2ef3",
+    "tests_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git_commit": null,
+    "prd_sha256": null,
+    "label": null
+  },
+  "requirements": [
+    {
+      "requirement_id": "RF-000",
+      "change": "alterado",
+      "fields_changed": [
+        "description"
+      ],
+      "tests_to_review": []
+    },
+    {
+      "requirement_id": "RF-001",
+      "change": "alterado",
+      "fields_changed": [
+        "description"
+      ],
+      "tests_to_review": []
+    },
+    {
+      "requirement_id": "RF-003",
+      "change": "alterado",
+      "fields_changed": [
+        "description"
+      ],
+      "tests_to_review": []
+    },
+    {
+      "requirement_id": "RF-004",
+      "change": "alterado",
+      "fields_changed": [
+        "description"
+      ],
+      "tests_to_review": []
+    },
+    {
+      "requirement_id": "RF-006",
+      "change": "alterado",
+      "fields_changed": [
+        "description"
+      ],
+      "tests_to_review": []
+    },
+    {
+      "requirement_id": "RF-007",
+      "change": "alterado",
+      "fields_changed": [
+        "description"
+      ],
+      "tests_to_review": []
+    },
+    {
+      "requirement_id": "RF-008",
+      "change": "adicionado",
+      "fields_changed": [],
+      "tests_to_review": []
+    }
+  ],
+  "criteria": [
+    {
+      "criterion_id": "CA-032",
+      "requirement_id": "RF-005",
+      "change": "alterado",
+      "before": "Quando os indicadores são calculados, então o documento tem code_mutation_score e specification_mutation_score separados e nenhum campo com um score que junte os dois.",
+      "after": "Quando os indicadores são calculados, então o documento tem code_mutation_score e specification_mutation_score separados, e nenhum campo fora desses dois indicadores tem score, contagem de mutantes ou proporção calculados com mutantes dos dois relatórios (média, soma ou total combinado).",
+      "tests_to_review": [],
+      "coverage_gap": false
+    },
+    {
+      "criterion_id": "CA-039",
+      "requirement_id": "RF-006",
+      "change": "alterado",
+      "before": "Dada uma execução completa no perfil padrão, sem PRD, sem bloco approval, sem roteiros manuais, com 1 critério bloqueado por Critical e todos os outros critérios cobertos por testes \"passou\", quando o manifest é gravado, então quality_gate.status é \"reprovado\" e o único motivo tem code \"critical_bloqueio\" e items igual à lista com o ID desse critério.",
+      "after": "Dada uma execução completa no perfil padrão, sem PRD, sem bloco approval, sem roteiros manuais, com 1 critério bloqueado por Critical e todos os outros critérios cobertos por testes \"passou\", quando o manifest é gravado, então quality_gate.status é \"reprovado\" e o único motivo tem code \"critical_bloqueio\" (sem bloco approval o núcleo não exige aprovação da classificação, e o motivo classificacao_pendente não se aplica) e items igual à lista com o ID desse critério.",
+      "tests_to_review": [],
+      "coverage_gap": false
+    },
+    {
+      "criterion_id": "CA-047",
+      "requirement_id": "RF-007",
+      "change": "alterado",
+      "before": "Dada uma execução anterior com classification \"critico\" e nenhuma medição posterior com availability \"disponivel\" e freshness \"atual\", quando os indicadores são calculados, então critical_history contém essa execução com resolved igual a false.",
+      "after": "Dada uma execução anterior com classification \"critico\" e nenhuma medição posterior com availability \"disponivel\" e freshness \"atual\", quando os indicadores são calculados, então critical_history contém essa execução com resolved igual a false e resolution null.",
+      "tests_to_review": [],
+      "coverage_gap": false
+    },
+    {
+      "criterion_id": "CA-050",
+      "requirement_id": "RF-007",
+      "change": "alterado",
+      "before": "Dado um documento com metric.value diferente de null e metric.evidence vazio, quando ele é validado contra indicators.v1.schema.json, então a validação falha; e todo documento produzido pelo cálculo passa nessa validação.",
+      "after": "Dado um documento com metric.value diferente de null e metric.evidence vazio, quando ele é validado contra indicators.v1.schema.json, então a validação falha; e todo documento produzido pelo cálculo passa nessa validação. `sdqe indicadores --verificar` com esse documento termina com código 2 e imprime \"documento_invalido\" e o caminho do campo rejeitado (metric.evidence do indicador).",
+      "tests_to_review": [],
+      "coverage_gap": false
+    },
+    {
+      "criterion_id": "CA-055",
+      "requirement_id": "RF-000",
+      "change": "alterado",
+      "before": "Dado um valor de 2 / 3 × 100, quando os indicadores são calculados, então metric.value é 66.7.",
+      "after": "Dado um coverage.json com 3 critérios elegíveis, 2 deles com status coberto, quando os indicadores são calculados, então o metric.value da Requirement Coverage é 66.7.",
+      "tests_to_review": [],
+      "coverage_gap": false
+    },
+    {
+      "criterion_id": "CA-058",
+      "requirement_id": "RF-004",
+      "change": "alterado",
+      "before": "Dado um execution.json com 5 testes passou e um test_quality.json com o mesmo hash de arquivo em que 1 desses testes tem o defeito instavel, quando os indicadores são calculados, então a classification do Test Pass Rate é \"atencao\".",
+      "after": "Dado um execution.json com 5 testes passou e um test_quality.json de `sdqe qualificar` com app_sha256, tests_sha256, config_sha256 e file_sha256 iguais aos da fonte primária, em que 1 desses testes tem o defeito instavel, quando os indicadores são calculados, então a classification do Test Pass Rate é \"atencao\".",
+      "tests_to_review": [],
+      "coverage_gap": false
+    },
+    {
+      "criterion_id": "CA-060",
+      "requirement_id": "RF-007",
+      "change": "alterado",
+      "before": "Dada uma execução anterior com classification \"critico\" e uma medição posterior com availability \"disponivel\", freshness \"atual\" e classification \"atencao\", quando os indicadores são calculados, então critical_history contém a execução anterior com resolved igual a true e resolved_by_run_id igual ao run_id da medição posterior.",
+      "after": "Dada uma execução anterior em que a Requirement Coverage é \"critico\" com items [\"X-5\"] (X-5 sem_teste), e uma medição posterior com availability \"disponivel\" e freshness \"atual\" em que X-5 está \"coberto\", quando os indicadores são calculados, então o registro tem resolved true, resolution.kind \"revalidado\", resolution.run_id igual ao run_id da medição posterior e uma evidência que aponta para X-5 no coverage.json posterior.",
+      "tests_to_review": [],
+      "coverage_gap": false
+    },
+    {
+      "criterion_id": "CA-063",
+      "requirement_id": "RF-002",
+      "change": "alterado",
+      "before": "Dado um coverage.json com 0 critérios elegíveis, quando os indicadores são calculados, então Requirement Coverage e Reviewed Coverage têm value null e o motivo \"sem_criterios_elegiveis\".",
+      "after": "Dado um coverage.json com 0 critérios elegíveis, quando os indicadores são calculados, então Requirement Coverage e Reviewed Coverage têm value null, o indicador tem classification null, availability \"disponivel\" e availability_reason.code \"sem_criterios_elegiveis\".",
+      "tests_to_review": [],
+      "coverage_gap": false
+    },
+    {
+      "criterion_id": "CA-069",
+      "requirement_id": "RF-003",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado um critério com teste \"falhou\", sem item em failures no coverage.json e sem revisão humana da falha, quando os indicadores são calculados, então o critério fica \"falha_em_investigacao\" e probable_origin é null.",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-070",
+      "requirement_id": "RF-003",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado um critério coberto, com todos os testes \"passou\" e melhor teste de origem \"oficial\", e sem entrada de rastreabilidade de origin \"pessoa\" com coverage \"completa\" para o critério e o teste, quando os indicadores são calculados, então o critério fica \"indicio_conformidade\" com o motivo \"assercoes_nao_revisadas\".",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-071",
+      "requirement_id": "RF-003",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado o mesmo critério do CA-070 e uma entrada de rastreabilidade com origin \"pessoa\", o critério em criteria, coverage \"completa\" para ele e test contido no test_id do teste, quando os indicadores são calculados, então o critério fica \"conforme\" e limitations contém \"rastreabilidade_sem_hash\"; com origin \"inferida\" ou coverage \"parcial\", o critério fica \"indicio_conformidade\".",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-072",
+      "requirement_id": "RF-004",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado o cenário do CA-058, quando os indicadores são calculados, então source.complementary tem uma entrada com o run_id da execução de qualificar, artifact \"test_quality.json\", purpose \"instabilidade\", hashes_checked com app_sha256, tests_sha256 e config_sha256, e uma evidência que aponta para o teste instável.",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-073",
+      "requirement_id": "RF-004",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado um execution.json com 5 testes passou e um test_quality.json de `sdqe qualificar` com tests_sha256 diferente do da fonte primária, em que 1 teste tem o defeito instavel, quando os indicadores são calculados, então source.complementary é vazio, o indicador tem o motivo \"complemento_incompativel\" e a classification é \"adequado\".",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-074",
+      "requirement_id": "RF-007",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dada a execução anterior do CA-060 e uma medição posterior disponível e atual com classification \"atencao\" em que X-5 não aparece, e nenhum impact.json posterior com X-5 \"removido\", quando os indicadores são calculados, então o registro tem resolved false e resolution null.",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-075",
+      "requirement_id": "RF-007",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dada a execução anterior do CA-060, um impact.json posterior com X-5 de kind \"removido\" e uma spec de referência sem X-5, quando os indicadores são calculados, então o registro tem resolved true e resolution.kind \"especificacao_alterada\", com evidência que aponta para o item de X-5 no impact.json.",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-076",
+      "requirement_id": "RF-007",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dados um ciclo completo e compatível com a referência e um ciclo posterior com o mesmo spec_sha256 e status \"incompleta\", quando os indicadores são calculados, então Requirement Coverage usa o ciclo anterior, latest_attempt.run_id é o do ciclo posterior com run_status \"incompleta\", e snapshot.newer_failed_attempts contém esse run_id; com um ciclo posterior completo cujo coverage.json é inválido, latest_attempt.artifact_availability é \"invalido\" e ele também entra em snapshot.newer_failed_attempts.",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-077",
+      "requirement_id": "RF-007",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado um snapshot em que todos os indicadores disponíveis têm freshness \"atual\" e o Code Mutation Score tem availability \"ausente\", quando os indicadores são calculados, então snapshot.temporal.consistent é true, snapshot.completeness.complete é false e snapshot.completeness.missing contém \"code_mutation_score\".",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-078",
+      "requirement_id": "RF-008",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado um documento indicators.v1 gerado e um artefato citado por ele que foi alterado depois da geração, quando `sdqe indicadores --verificar` é executado, então o código de saída é 1 e a saída lista uma violação \"hash_divergente\" com o run_id e o artifact.",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-079",
+      "requirement_id": "RF-008",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado um documento indicators.v1 com uma evidência cujo pointer não resolve no artefato citado, quando `sdqe indicadores --verificar` é executado, então o código de saída é 1 e a saída lista uma violação \"ponteiro_invalido\".",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-080",
+      "requirement_id": "RF-008",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado um documento indicators.v1 com uma evidência cujo run_id não está em runs[], quando `sdqe indicadores --verificar` é executado, então o código de saída é 1 e a saída lista uma violação \"execucao_inexistente\".",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-081",
+      "requirement_id": "RF-008",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado um item de critério cujo ID não existe no valor apontado pela sua evidência, quando a verificação de integridade é executada, então ela lista uma violação \"id_inexistente\".",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-082",
+      "requirement_id": "RF-008",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dados os artefatos de uma demo, quando `sdqe indicadores` é executado, então a verificação de integridade do documento gravado não encontra violação.",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-083",
+      "requirement_id": "RF-008",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado um manifest gravado pela 0.1.2 (schema_version \"1.0\", sem quality_gate e sem data_origin), quando a 0.1.3 lê esse manifest, então a leitura não falha.",
+      "tests_to_review": [],
+      "coverage_gap": true
+    },
+    {
+      "criterion_id": "CA-084",
+      "requirement_id": "RF-008",
+      "change": "adicionado",
+      "before": null,
+      "after": "Dado um manifest gravado pela 0.1.3, quando ele é validado com o schema run.v1.schema.json da 0.1.2, então a validação falha, e docs/compatibilidade.md diz que artefatos 1.1 não são lidos por leitores 1.0.",
+      "tests_to_review": [],
+      "coverage_gap": true
+    }
+  ],
+  "tests_to_review": [],
+  "unchanged": false,
+  "prd_rules_changed": [],
+  "criteria_to_revalidate": [
+    "CA-001",
+    "CA-002",
+    "CA-003",
+    "CA-004",
+    "CA-005",
+    "CA-006",
+    "CA-007",
+    "CA-015",
+    "CA-016",
+    "CA-017",
+    "CA-018",
+    "CA-019",
+    "CA-020",
+    "CA-021",
+    "CA-022",
+    "CA-023",
+    "CA-024",
+    "CA-025",
+    "CA-026",
+    "CA-027",
+    "CA-028",
+    "CA-032",
+    "CA-038",
+    "CA-039",
+    "CA-040",
+    "CA-041",
+    "CA-042",
+    "CA-043",
+    "CA-044",
+    "CA-045",
+    "CA-046",
+    "CA-047",
+    "CA-048",
+    "CA-049",
+    "CA-050",
+    "CA-051",
+    "CA-052",
+    "CA-053",
+    "CA-054",
+    "CA-055",
+    "CA-056",
+    "CA-058",
+    "CA-059",
+    "CA-060",
+    "CA-061",
+    "CA-062",
+    "CA-063",
+    "CA-064",
+    "CA-067",
+    "CA-068",
+    "CA-069",
+    "CA-070",
+    "CA-071",
+    "CA-072",
+    "CA-073",
+    "CA-074",
+    "CA-075",
+    "CA-076",
+    "CA-077",
+    "CA-078",
+    "CA-079",
+    "CA-080",
+    "CA-081",
+    "CA-082",
+    "CA-083",
+    "CA-084"
+  ]
+}

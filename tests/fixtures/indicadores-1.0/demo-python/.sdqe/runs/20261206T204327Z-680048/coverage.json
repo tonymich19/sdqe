@@ -1,0 +1,276 @@
+{
+  "schema_version": "1.3",
+  "kind": "coverage",
+  "generated_at": "2026-12-06T20:43:27.925114Z",
+  "spec_sha256": "e05f659b4122021e82286be4d9270ee9ce2659c416e5872f10ec511e872826b7",
+  "requirements": [
+    {
+      "requirement_id": "RF-001",
+      "title": "Reserva limitada ao estoque",
+      "criteria": [
+        {
+          "criterion_id": "CA-001",
+          "text": "Ao reservar 6 unidades de um item com 5 em estoque, a reserva deve ser recusada.",
+          "status": "coberto",
+          "tests": [
+            {
+              "test_id": "tests.sdqe.test_sdqe_rf_001::test_ca_001_recusa_reserva_acima_do_estoque",
+              "name": "test_ca_001_recusa_reserva_acima_do_estoque",
+              "file": null,
+              "outcome": "passou",
+              "message": null,
+              "criterion_ids": [
+                "CA-001"
+              ],
+              "duration_s": null
+            }
+          ],
+          "open_parts": [],
+          "note": null,
+          "kind": null,
+          "approval": "pendente",
+          "manual_result": null,
+          "origin": "experimental",
+          "extent": "integral",
+          "maturity": "experimental",
+          "exception": false
+        },
+        {
+          "criterion_id": "CA-002",
+          "text": "Ao reservar 5 unidades de um item com 5 em estoque, a reserva deve ser aceita.",
+          "status": "coberto",
+          "tests": [
+            {
+              "test_id": "tests.sdqe.test_sdqe_rf_001::test_ca_002_aceita_reserva_igual_ao_estoque",
+              "name": "test_ca_002_aceita_reserva_igual_ao_estoque",
+              "file": null,
+              "outcome": "passou",
+              "message": null,
+              "criterion_ids": [
+                "CA-002"
+              ],
+              "duration_s": null
+            }
+          ],
+          "open_parts": [],
+          "note": null,
+          "kind": null,
+          "approval": "pendente",
+          "manual_result": null,
+          "origin": "experimental",
+          "extent": "integral",
+          "maturity": "experimental",
+          "exception": false
+        }
+      ]
+    },
+    {
+      "requirement_id": "RF-002",
+      "title": "Frete grátis",
+      "criteria": [
+        {
+          "criterion_id": "CA-003",
+          "text": "Dado um cliente cadastrado, quando o pedido vale 100, então o frete é grátis.",
+          "status": "coberto",
+          "tests": [
+            {
+              "test_id": "tests.sdqe.test_sdqe_rf_002::test_ca_003_cadastrado_pedido_100_frete_gratis",
+              "name": "test_ca_003_cadastrado_pedido_100_frete_gratis",
+              "file": null,
+              "outcome": "passou",
+              "message": null,
+              "criterion_ids": [
+                "CA-003"
+              ],
+              "duration_s": null
+            }
+          ],
+          "open_parts": [],
+          "note": null,
+          "kind": null,
+          "approval": "pendente",
+          "manual_result": null,
+          "origin": "experimental",
+          "extent": "integral",
+          "maturity": "experimental",
+          "exception": false
+        },
+        {
+          "criterion_id": "CA-004",
+          "text": "Dado um cliente não cadastrado, quando o pedido vale 150, então o frete é cobrado.",
+          "status": "coberto",
+          "tests": [
+            {
+              "test_id": "tests.sdqe.test_sdqe_rf_002::test_ca_004_nao_cadastrado_pedido_150_frete_cobrado",
+              "name": "test_ca_004_nao_cadastrado_pedido_150_frete_cobrado",
+              "file": null,
+              "outcome": "passou",
+              "message": null,
+              "criterion_ids": [
+                "CA-004"
+              ],
+              "duration_s": null
+            }
+          ],
+          "open_parts": [],
+          "note": null,
+          "kind": null,
+          "approval": "pendente",
+          "manual_result": null,
+          "origin": "experimental",
+          "extent": "integral",
+          "maturity": "experimental",
+          "exception": false
+        },
+        {
+          "criterion_id": "CA-006",
+          "text": "Dado um cliente cadastrado, quando o pedido vale 99, então o frete é cobrado.",
+          "status": "coberto",
+          "tests": [
+            {
+              "test_id": "tests.sdqe.test_sdqe_rf_002::test_ca_006_cadastrado_pedido_99_frete_cobrado",
+              "name": "test_ca_006_cadastrado_pedido_99_frete_cobrado",
+              "file": null,
+              "outcome": "passou",
+              "message": null,
+              "criterion_ids": [
+                "CA-006"
+              ],
+              "duration_s": null
+            }
+          ],
+          "open_parts": [],
+          "note": null,
+          "kind": null,
+          "approval": "pendente",
+          "manual_result": null,
+          "origin": "experimental",
+          "extent": "integral",
+          "maturity": "experimental",
+          "exception": false
+        }
+      ]
+    },
+    {
+      "requirement_id": "RF-003",
+      "title": "Prazo de entrega",
+      "criteria": [
+        {
+          "criterion_id": "CA-005",
+          "text": "Ao confirmar o pedido, a entrega deve ocorrer em prazo razoável.",
+          "status": "sem_teste",
+          "tests": [],
+          "open_parts": [],
+          "note": null,
+          "kind": null,
+          "approval": "pendente",
+          "manual_result": null,
+          "origin": null,
+          "extent": "sem_cobertura",
+          "maturity": null,
+          "exception": false
+        }
+      ]
+    }
+  ],
+  "automatable_total": 6,
+  "automatable_with_test": 5,
+  "human_review": 0,
+  "blocked": 0,
+  "uncovered_criteria": [
+    "CA-005"
+  ],
+  "measured": true,
+  "partial_criteria": [],
+  "tests_without_criterion": [],
+  "summary": "5 de 6 automatizáveis completamente cobertos por testes experimentais (0 com teste aprovado por pessoa; suíte não oficial); 0 para avaliação humana",
+  "manual_summary": null,
+  "pending_approval": [
+    "CA-001",
+    "CA-002",
+    "CA-003",
+    "CA-004",
+    "CA-006",
+    "CA-005"
+  ],
+  "failures": [],
+  "suite": "experimental",
+  "origin_counts": {
+    "experimental": 5,
+    "qualificada": 0,
+    "aprovado_humano": 0,
+    "oficial": 0
+  },
+  "experimental_only": [
+    "CA-001",
+    "CA-002",
+    "CA-003",
+    "CA-004",
+    "CA-006"
+  ],
+  "obligations": [
+    {
+      "id": "OB-CA-001-f0a03498",
+      "criterion_id": "CA-001",
+      "decision": "liberado",
+      "status": "verificada",
+      "property": null,
+      "exception": false,
+      "scenarios": []
+    },
+    {
+      "id": "OB-CA-002-983d2aa8",
+      "criterion_id": "CA-002",
+      "decision": "liberado",
+      "status": "verificada",
+      "property": null,
+      "exception": false,
+      "scenarios": []
+    },
+    {
+      "id": "OB-CA-003-16d13fdf",
+      "criterion_id": "CA-003",
+      "decision": "liberado",
+      "status": "verificada",
+      "property": null,
+      "exception": false,
+      "scenarios": []
+    },
+    {
+      "id": "OB-CA-004-28cdd866",
+      "criterion_id": "CA-004",
+      "decision": "liberado",
+      "status": "verificada",
+      "property": null,
+      "exception": false,
+      "scenarios": []
+    },
+    {
+      "id": "OB-CA-006-7d3317e8",
+      "criterion_id": "CA-006",
+      "decision": "liberado",
+      "status": "verificada",
+      "property": null,
+      "exception": false,
+      "scenarios": []
+    },
+    {
+      "id": "OB-CA-005-99fcc337",
+      "criterion_id": "CA-005",
+      "decision": "liberado",
+      "status": "nao_testada",
+      "property": null,
+      "exception": false,
+      "scenarios": []
+    }
+  ],
+  "obligation_totals": {
+    "aplicaveis": 6,
+    "verificadas": 5,
+    "bloqueadas": 0,
+    "pendentes": 0,
+    "nao_testadas": 1
+  },
+  "not_applicable": [],
+  "exception_criteria": []
+}

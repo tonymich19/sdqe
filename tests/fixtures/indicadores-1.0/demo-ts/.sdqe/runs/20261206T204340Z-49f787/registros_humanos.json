@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "kind": "human_records",
+  "generated_at": "2026-12-06T20:43:41.037439Z",
+  "failure_reviews": [],
+  "failure_reviews_sha256": null,
+  "traceability": [],
+  "traceability_sha256": null,
+  "errors": []
+}

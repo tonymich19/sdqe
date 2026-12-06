@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.1",
+  "kind": "run",
+  "generated_at": "2026-12-06T20:43:41.042198Z",
+  "run_id": "20261206T204340Z-49f787",
+  "sdqe_version": "0.1.3",
+  "sdqe_build": "git 21933d87a072",
+  "command": "ciclo",
+  "status": "completa",
+  "inputs": {
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "e05f659b4122021e82286be4d9270ee9ce2659c416e5872f10ec511e872826b7",
+    "app_sha256": "83589dc8cd75961daaa79ea08f40b1e542cad7de26a0748b9fbc446d8ea275d5",
+    "tests_sha256": "4fdb88c78fef660e48c43fd0b96a0f92404049138e5bbf4a5bd12a8ebf84be6e",
+    "git_commit": null,
+    "prd_sha256": null,
+    "label": null,
+    "config_sha256": "00aab03c37f0b0ffe825a2702aaa346f34dd912f30482ae36732cc83d4f4d16f",
+    "approvals_sha256": null,
+    "test_approvals_sha256": null,
+    "suite_approval_sha256": null,
+    "manual_results_sha256": null,
+    "failure_reviews_sha256": null,
+    "equivalences_sha256": null,
+    "spec_equivalences_sha256": null,
+    "traceability_sha256": null,
+    "spec_mutants_sha256": null,
+    "prd_decisions_sha256": null,
+    "test_files": [
+      {
+        "path": "test/sdqe/sdqe-rf-001.test.ts",
+        "sha256": "e53dd03b8edbab72c4a34aa722e1930e01a2f647722923b985b43ecc8f857cbf"
+      },
+      {
+        "path": "test/sdqe/sdqe-rf-002.test.ts",
+        "sha256": "f3078fbc9e7279907b889730a6bc5ceafce05f37633402909e0da9d5f4a22c08"
+      }
+    ]
+  },
+  "steps": {
+    "analysis": "ok",
+    "analysis_semantic": "pulado",
+    "impact": "nao_aplicavel",
+    "generation": "pulado",
+    "execution": "ok",
+    "coverage": "ok",
+    "registros_humanos": "ok"
+  },
+  "artifacts": {
+    "analysis": ".sdqe/runs/20261206T204340Z-49f787/analysis.json",
+    "execution": ".sdqe/runs/20261206T204340Z-49f787/execution.json",
+    "coverage": ".sdqe/runs/20261206T204340Z-49f787/coverage.json",
+    "registros_humanos": ".sdqe/runs/20261206T204340Z-49f787/registros_humanos.json"
+  },
+  "errors": [],
+  "llm": null,
+  "ai_isolation": {
+    "verdict": "nao_usada",
+    "cli_version": null,
+    "validated_versions": [],
+    "profile": [],
+    "env_names": [],
+    "findings": [],
+    "note": "sonda sintética na mesma sessão de cada chamada; detecção de MCP, conectores, hooks, skills, memória e advisor. Reduz riscos; não é garantia absoluta"
+  },
+  "test_isolation": {
+    "mechanism": "restricted_env",
+    "note": "os testes rodam como processo comum do usuário, com ambiente de variáveis reduzido; têm acesso ao sistema de arquivos e à rede. restricted_env não é sandbox"
+  },
+  "finished_at": "2026-12-06T20:43:41.042189Z",
+  "quality_gate": {
+    "code": 1,
+    "status": "reprovado",
+    "profile": "padrao",
+    "reasons": [
+      {
+        "code": "classificacao_pendente",
+        "artifact": "coverage.json",
+        "items": [
+          "CA-001",
+          "CA-002",
+          "CA-003",
+          "CA-004",
+          "CA-005",
+          "CA-006"
+        ]
+      },
+      {
+        "code": "criterio_sem_teste",
+        "artifact": "coverage.json",
+        "items": [
+          "CA-005"
+        ]
+      }
+    ]
+  },
+  "data_origin": "simulado",
+  "artifact_sha256": {
+    "analysis": "4b29b14eb3cabe7de8362ca46801f1a1a26a381d62985139acc63a8188086242",
+    "execution": "437587242851f6eaa2d66a0563a8b76b409801956a76944d3e1f8464c38b1d72",
+    "coverage": "f320419bc1c2d04c7248ad0bb6b24457a19657acdd5d71ab05ea6e10e7684966",
+    "registros_humanos": "f2be0ea9420fd66457181c28f6380a2c4addb1c0c1ecc1b4f1c70ee5470787f0"
+  },
+  "risk_gate": null
+}

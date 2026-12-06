@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.1",
+  "kind": "mutation",
+  "generated_at": "2026-12-06T20:43:43.151427Z",
+  "reference_passed": true,
+  "reference_message": null,
+  "mutants": [
+    {
+      "id": "src/estoque.ts:3:21:comparador:>->>=",
+      "family": "comparador",
+      "file": "src/estoque.ts",
+      "line": 3,
+      "column": 21,
+      "original": ">",
+      "replacement": ">=",
+      "status": "Survived",
+      "evidence": "todos os 5 teste(s) passaram com a mutação",
+      "killing_tests": [],
+      "equivalence_justification": null,
+      "duration_s": 0.17948383699996384
+    },
+    {
+      "id": "src/estoque.ts:3:23:limite_numerico:0->1",
+      "family": "limite_numerico",
+      "file": "src/estoque.ts",
+      "line": 3,
+      "column": 23,
+      "original": "0",
+      "replacement": "1",
+      "status": "Survived",
+      "evidence": "todos os 5 teste(s) passaram com a mutação",
+      "killing_tests": [],
+      "equivalence_justification": null,
+      "duration_s": 0.17962603299997681
+    },
+    {
+      "id": "src/estoque.ts:3:25:logico:&&->||",
+      "family": "logico",
+      "file": "src/estoque.ts",
+      "line": 3,
+      "column": 25,
+      "original": "&&",
+      "replacement": "||",
+      "status": "Killed",
+      "evidence": "1 de 5 teste(s) detectaram a mutação",
+      "killing_tests": [
+        "test::CA-001 recusa reserva de 6 unidades com 5 em estoque"
+      ],
+      "equivalence_justification": null,
+      "duration_s": 0.18460297600000786
+    },
+    {
+      "id": "src/estoque.ts:3:39:comparador:<=-><",
+      "family": "comparador",
+      "file": "src/estoque.ts",
+      "line": 3,
+      "column": 39,
+      "original": "<=",
+      "replacement": "<",
+      "status": "Killed",
+      "evidence": "1 de 5 teste(s) detectaram a mutação",
+      "killing_tests": [
+        "test::CA-002 aceita reserva de 5 unidades com 5 em estoque"
+      ],
+      "equivalence_justification": null,
+      "duration_s": 0.1721617540000011
+    },
+    {
+      "id": "src/estoque.ts:7:34:limite_numerico:100->101",
+      "family": "limite_numerico",
+      "file": "src/estoque.ts",
+      "line": 7,
+      "column": 34,
+      "original": "100",
+      "replacement": "101",
+      "status": "Killed",
+      "evidence": "1 de 5 teste(s) detectaram a mutação",
+      "killing_tests": [
+        "test::CA-003 cliente cadastrado com pedido de 100 tem frete grátis"
+      ],
+      "equivalence_justification": null,
+      "duration_s": 0.18887583100001848
+    },
+    {
+      "id": "src/estoque.ts:7:34:limite_numerico:100->99",
+      "family": "limite_numerico",
+      "file": "src/estoque.ts",
+      "line": 7,
+      "column": 34,
+      "original": "100",
+      "replacement": "99",
+      "status": "Killed",
+      "evidence": "1 de 5 teste(s) detectaram a mutação",
+      "killing_tests": [
+        "test::CA-006 cliente cadastrado com pedido de 99 paga frete"
+      ],
+      "equivalence_justification": null,
+      "duration_s": 0.16559834900004944
+    },
+    {
+      "id": "src/estoque.ts:8:21:logico:&&->||",
+      "family": "logico",
+      "file": "src/estoque.ts",
+      "line": 8,
+      "column": 21,
+      "original": "&&",
+      "replacement": "||",
+      "status": "Killed",
+      "evidence": "2 de 5 teste(s) detectaram a mutação",
+      "killing_tests": [
+        "test::CA-004 cliente não cadastrado com pedido de 150 paga frete",
+        "test::CA-006 cliente cadastrado com pedido de 99 paga frete"
+      ],
+      "equivalence_justification": null,
+      "duration_s": 0.1754061710000201
+    },
+    {
+      "id": "src/estoque.ts:8:30:comparador:>=->>",
+      "family": "comparador",
+      "file": "src/estoque.ts",
+      "line": 8,
+      "column": 30,
+      "original": ">=",
+      "replacement": ">",
+      "status": "Killed",
+      "evidence": "1 de 5 teste(s) detectaram a mutação",
+      "killing_tests": [
+        "test::CA-003 cliente cadastrado com pedido de 100 tem frete grátis"
+      ],
+      "equivalence_justification": null,
+      "duration_s": 0.18639425499998197
+    },
+    {
+      "id": "src/estoque.ts:8:40:limite_numerico:0->1",
+      "family": "limite_numerico",
+      "file": "src/estoque.ts",
+      "line": 8,
+      "column": 40,
+      "original": "0",
+      "replacement": "1",
+      "status": "Killed",
+      "evidence": "1 de 5 teste(s) detectaram a mutação",
+      "killing_tests": [
+        "test::CA-003 cliente cadastrado com pedido de 100 tem frete grátis"
+      ],
+      "equivalence_justification": null,
+      "duration_s": 0.18578389800001105
+    }
+  ],
+  "killed": 7,
+  "survived": 2,
+  "invalid": 0,
+  "equivalent": 0,
+  "unclassified": 0,
+  "score": 77.77777777777779,
+  "score_display": "77.8%",
+  "originals_intact": true,
+  "errors": [],
+  "suite": "experimental",
+  "tests_sha256": "4fdb88c78fef660e48c43fd0b96a0f92404049138e5bbf4a5bd12a8ebf84be6e",
+  "source_sha256": "83589dc8cd75961daaa79ea08f40b1e542cad7de26a0748b9fbc446d8ea275d5"
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.1",
+  "kind": "run",
+  "generated_at": "2026-12-06T20:43:43.181781Z",
+  "run_id": "20261206T204341Z-6a07bc",
+  "sdqe_version": "0.1.3",
+  "sdqe_build": "git 21933d87a072",
+  "command": "mutar",
+  "status": "completa",
+  "inputs": {
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "e05f659b4122021e82286be4d9270ee9ce2659c416e5872f10ec511e872826b7",
+    "app_sha256": "83589dc8cd75961daaa79ea08f40b1e542cad7de26a0748b9fbc446d8ea275d5",
+    "tests_sha256": "4fdb88c78fef660e48c43fd0b96a0f92404049138e5bbf4a5bd12a8ebf84be6e",
+    "git_commit": null,
+    "prd_sha256": null,
+    "label": null,
+    "config_sha256": "00aab03c37f0b0ffe825a2702aaa346f34dd912f30482ae36732cc83d4f4d16f",
+    "approvals_sha256": null,
+    "test_approvals_sha256": null,
+    "suite_approval_sha256": null,
+    "manual_results_sha256": null,
+    "failure_reviews_sha256": null,
+    "equivalences_sha256": null,
+    "spec_equivalences_sha256": null,
+    "traceability_sha256": null,
+    "spec_mutants_sha256": null,
+    "prd_decisions_sha256": null,
+    "test_files": [
+      {
+        "path": "test/sdqe/sdqe-rf-001.test.ts",
+        "sha256": "e53dd03b8edbab72c4a34aa722e1930e01a2f647722923b985b43ecc8f857cbf"
+      },
+      {
+        "path": "test/sdqe/sdqe-rf-002.test.ts",
+        "sha256": "f3078fbc9e7279907b889730a6bc5ceafce05f37633402909e0da9d5f4a22c08"
+      }
+    ]
+  },
+  "steps": {
+    "mutation": "ok"
+  },
+  "artifacts": {
+    "mutation": ".sdqe/runs/20261206T204341Z-6a07bc/mutation.json"
+  },
+  "errors": [],
+  "llm": null,
+  "ai_isolation": {
+    "verdict": "nao_usada",
+    "cli_version": null,
+    "validated_versions": [],
+    "profile": [],
+    "env_names": [],
+    "findings": [],
+    "note": "sonda sintética na mesma sessão de cada chamada; detecção de MCP, conectores, hooks, skills, memória e advisor. Reduz riscos; não é garantia absoluta"
+  },
+  "test_isolation": {
+    "mechanism": "restricted_env",
+    "note": "os testes rodam como processo comum do usuário, com ambiente de variáveis reduzido; têm acesso ao sistema de arquivos e à rede. restricted_env não é sandbox"
+  },
+  "finished_at": "2026-12-06T20:43:43.181769Z",
+  "quality_gate": {
+    "code": 0,
+    "status": "aprovado",
+    "profile": "padrao",
+    "reasons": []
+  },
+  "data_origin": "simulado",
+  "artifact_sha256": {
+    "mutation": "a912623dedcf4093b2a83ed6ee19d4e30603725b6f0d496a40e50fecc6492990"
+  },
+  "risk_gate": null
+}

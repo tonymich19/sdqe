@@ -21,10 +21,19 @@ from sdqe.contracts import (
     MutationReport,
     PrdAnalysisReport,
 )
-from sdqe.contracts.indicators import Bounds, Complementary, Item, Metric, Reason
+from sdqe.contracts.indicators import (
+    Bounds,
+    Breakdown,
+    Complementary,
+    Detail,
+    Item,
+    Metric,
+    Reason,
+)
 from sdqe.contracts.reviews import HumanRecordsReport
 from sdqe.contracts.spec_mutation import SpecMutationReport
 from sdqe.contracts.test_quality import TestQualityReport
+from sdqe.indicadores import detalhe
 from sdqe.indicadores.documento import Registry
 from sdqe.indicadores.leitura import NOT_DONE, Run
 
@@ -49,6 +58,25 @@ class Measurement:
     artifacts: list[str] = field(default_factory=list)
     complementary: list[Complementary] = field(default_factory=list)
     gate: Any = None
+    breakdown: Breakdown | None = None
+    gate_context: Detail | None = None
+
+
+def detail(
+    reg: Registry,
+    dtype: str,
+    roles: dict[str, tuple[str, str] | None],
+    **entries: list[dict[str, Any]] | None,
+) -> Detail:
+    """Detalhe 1.1: ``roles`` dá, por papel, (artefato, ponteiro) do objeto de origem."""
+    sources: dict[str, tuple[str, Any] | None] = {}
+    for role, where in roles.items():
+        if where is None:
+            sources[role] = None
+            continue
+        aid, ptr = where
+        sources[role] = (reg.evidence(aid, ptr), reg.pointed(aid, ptr))
+    return Detail.model_validate(detalhe.build(dtype, sources, **entries))
 
 
 def pct(num: int, den: int) -> float | None:
@@ -116,9 +144,19 @@ def specification_quality(run: Run, reg: Registry) -> Measurement:  # noqa: PLR0
     global_ev: list[str] = []
     warnings: list[str] = []
     warning_ev: list[str] = []
+    severity = {"Critical": 0, "Warning": 0, "Info": 0}
     for i, al in enumerate(rep.alerts):
         eid = reg.evidence(aid, f"/alerts/{i}", line=al.location.line)
-        m.items.append(Item(id=al.id, kind="alerta", state=al.severity.value, evidence=[eid]))
+        severity[al.severity.value] += 1
+        m.items.append(
+            Item(
+                id=al.id,
+                kind="alerta",
+                state=al.severity.value,
+                evidence=[eid],
+                detail=detail(reg, "alerta", {"alerta": (aid, f"/alerts/{i}")}),
+            )
+        )
         target = al.location.criterion_id or al.location.requirement_id
         if al.severity.value == "Critical":
             if target:
@@ -129,12 +167,22 @@ def specification_quality(run: Run, reg: Registry) -> Measurement:  # noqa: PLR0
         elif al.severity.value == "Warning":
             warnings.append(al.id)
             warning_ev.append(eid)
+    problems = 0
     for f in rep.findings:
         # Problema Critical do motor (conflito entre fontes, trecho fabricado) pesa como o
         # alerta Critical: o canal não esconde o achado (DEF-ACH-001).
         if f.origin == "problema" and f.severity == "Critical" and f.criterion_id:
             eid = reg.evidence(aid, f"/{f.ref}")
-            m.items.append(Item(id=f.id, kind="alerta", state=f.severity, evidence=[eid]))
+            problems += 1
+            m.items.append(
+                Item(
+                    id=f.id,
+                    kind="alerta",
+                    state=f.severity,
+                    evidence=[eid],
+                    detail=detail(reg, "problema", {"problema": (aid, f"/{f.ref}")}),
+                )
+            )
             criticals.append(f.criterion_id)
             critical_ev.append(eid)
     if criticals:
@@ -179,7 +227,22 @@ def specification_quality(run: Run, reg: Registry) -> Measurement:  # noqa: PLR0
                 [reg.evidence(aid, "/semantic_review")],
             )
         )
-    m.counts = {"criteria": len(found), "blocked": len(blocked), "alerts": len(rep.alerts)}
+    seen: set[str] = set()
+    for i, cid in enumerate(rep.blocked_criteria):
+        # 1.1 (RF-013 do M4.0): o critério bloqueado vira item; não muda classificação nem métrica.
+        if cid in blocked and cid not in seen:
+            seen.add(cid)
+            ev = reg.evidence(aid, f"/blocked_criteria/{i}")
+            m.items.append(Item(id=cid, kind="criterio", state="bloqueado", evidence=[ev]))
+    m.counts = {
+        "criteria": len(found),
+        "blocked": len(blocked),
+        "alerts": len(rep.alerts),
+        "critical": severity["Critical"],
+        "warning": severity["Warning"],
+        "info": severity["Info"],
+        "critical_problems": problems,
+    }
     m.critical_items = sorted(
         set(criticals + premature + (["critical_global"] if global_ev else []))
     )
@@ -212,6 +275,10 @@ def _criteria(cov: CoverageReport) -> list[tuple[str, CriterionCoverage]]:
         for j, cc in enumerate(rc.criteria)
         if cc.status != "nao_aplicavel"  # 0.2.0: fora do denominador (REQ-14)
     ]
+
+
+def _criterion_roles(aid: str, ptr: str) -> dict[str, tuple[str, str] | None]:
+    return {"requisito": (aid, ptr.rsplit("/criteria/", 1)[0]), "criterio": (aid, ptr)}
 
 
 def _measured(run: Run, m: Measurement) -> tuple[bool | None, bool]:
@@ -297,6 +364,7 @@ def requirement_coverage(run: Run, reg: Registry) -> Measurement:  # noqa: PLR09
                 origin=cc.origin,
                 evidence_level=level,
                 evidence=[eid],
+                detail=detail(reg, "criterio", _criterion_roles(aid, ptr)),
             )
         )
     counts["exception"] = len(exceptions)
@@ -405,6 +473,7 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
         reasons: list[str] = []
         limitations: list[str] = []
         confirmed: str | None = None
+        used_review, used_trace = -1, -1
         manual = cc.status == "avaliacao_humana" or cc.kind == "manual"
         failing: list[str] = []
         if manual:
@@ -430,6 +499,7 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
                 )
             if r is not None and hid is not None:
                 confirmed = r.confirmed_origin
+                used_review = k
                 ev.append(reg.evidence(hid, f"/failure_reviews/{k}"))
         elif manual:
             state, reasons = _manual_state(cc.manual_result)
@@ -459,12 +529,14 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
                 good = [k for k, problem in checks if problem is None]
                 if good and hid is not None:
                     state = "conforme"
+                    used_trace = good[0]
                     ev.append(reg.evidence(hid, f"/traceability/{good[0]}"))
                 else:
                     state, reasons = "indicio_conformidade", [str(checks[0][1])]
         if state == "conforme" and cc.exception:
             # Human Override (D-HO-06): exceção autorizada não é comprovação (Art. V).
             state, reasons = "indicio_conformidade", ["excecao_humana"]
+            used_trace = -1
         prob = probable.get(cid) if failing else None
         if prob:
             ev.append(prob[1])
@@ -483,6 +555,15 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
                 reasons=reasons,
                 limitations=limitations,
                 evidence=ev,
+                detail=detail(
+                    reg,
+                    "criterio_conformidade",
+                    _criterion_roles(aid, ptr),
+                    traceability=_entries(reg, hid, "traceability", links, cid, used_trace),
+                    failure_reviews=_entries(
+                        reg, hid, "failure_reviews", reviews, cid, used_review
+                    ),
+                ),
             )
         )
     m.counts = {
@@ -536,6 +617,25 @@ def specification_compliance(run: Run, reg: Registry) -> Measurement:  # noqa: P
         [reg.evidence(aid, "/requirements")],
     )
     return m
+
+
+def _entries(
+    reg: Registry, hid: str | None, name: str, rows: list[Any], cid: str, used: int
+) -> list[dict[str, Any]] | None:
+    """Registros humanos do critério (RF-013 do M4.0): todos aparecem, válidos ou não; só o
+    usado no state tem used_for_state true. None quando não há registros_humanos.json."""
+    if hid is None:
+        return None
+    out = []
+    for k, rec in rows:
+        mine = cid in rec.criteria if name == "traceability" else rec.criterion_id == cid
+        if mine:
+            ptr = f"/{name}/{k}"
+            raw = reg.pointed(hid, ptr)
+            out.append(
+                detalhe.entry(reg.evidence(hid, ptr), raw, "criterio_conformidade", name, k == used)
+            )
+    return out
 
 
 def _link_problem(ln: Any, files: dict[str, str] | None, trace_ok: bool) -> str | None:
@@ -684,6 +784,22 @@ def test_pass_rate(run: Run, reg: Registry, qual_runs: list[Run]) -> Measurement
             reason("sem_roteiros_executados", "nenhum roteiro manual passou ou falhou")
         )
     _complement(run, ids, qual_runs, reg, m)
+    quality: dict[str, int] = {}
+    qid = m.complementary[0].artifact if m.complementary else None
+    if qid is not None:
+        for k, t in enumerate(reg.pointed(qid, "/tests") or []):
+            if isinstance(t, dict) and isinstance(t.get("test_id"), str):
+                quality.setdefault(t["test_id"], k)
+    for k, it in enumerate(m.items):
+        q = quality.get(it.id)
+        it.detail = detail(
+            reg,
+            "teste",
+            {
+                "resultado": (eid, f"/results/{k}"),
+                "qualidade": (qid, f"/tests/{q}") if qid is not None and q is not None else None,
+            },
+        )
     m.critical_items = failed + not_run
     if failed or not_run:
         m.classification = "critico"
@@ -716,18 +832,10 @@ def test_pass_rate(run: Run, reg: Registry, qual_runs: list[Run]) -> Measurement
 
 # ------------------------------------------------------------------ Mutation Score
 
-STATUS_KEYS = {
-    "Killed": "killed",
-    "Survived": "survived",
-    "Invalid": "invalid",
-    "Equivalent": "equivalent",
-    "Indeterminado": "indeterminate",
-    "Não medido": "not_measured",
-    None: "unclassified",
-}
+STATUS_KEYS = detalhe.STATUS_KEYS
 
 
-def mutation_score(run: Run, reg: Registry, kind: str) -> Measurement:
+def mutation_score(run: Run, reg: Registry, kind: str) -> Measurement:  # noqa: PLR0915
     name = "code_mutation_score" if kind == "mutation" else "specification_mutation_score"
     label = "Code Mutation Score" if kind == "mutation" else "Specification Mutation Score"
     m = Measurement(run, metric=empty_metric(name, label))
@@ -739,15 +847,20 @@ def mutation_score(run: Run, reg: Registry, kind: str) -> Measurement:
     aid = reg.artifact(run, kind)
     m.artifacts.append(aid)
     counts = dict.fromkeys([*STATUS_KEYS.values(), "total"], 0)
-    rows: list[tuple[str, Any, str | None]] = (
-        [(x.mutant.id, x.status, x.ai_equivalence_claim) for x in rep.mutants]
+    rows: list[tuple[str, Any, str | None, str]] = (
+        [(x.mutant.id, x.status, x.ai_equivalence_claim, x.mutant.operator) for x in rep.mutants]
         if isinstance(rep, SpecMutationReport)
-        else [(x.id, x.status, None) for x in rep.mutants]
+        else [(x.id, x.status, None, x.family) for x in rep.mutants]
     )
-    for k, (mid, status, claim) in enumerate(rows):
+    by_operator: dict[str, dict[str, int]] = {}
+    dtype = "mutante_spec" if kind == "spec_mutation" else "mutante_codigo"
+    for k, (mid, status, claim, operator) in enumerate(rows):
         st = status.value if status is not None else None
         counts[STATUS_KEYS[st]] += 1
         counts["total"] += 1
+        op = by_operator.setdefault(operator, dict.fromkeys([*STATUS_KEYS.values(), "total"], 0))
+        op[STATUS_KEYS[st]] += 1
+        op["total"] += 1
         m.items.append(
             Item(
                 id=mid,
@@ -757,9 +870,11 @@ def mutation_score(run: Run, reg: Registry, kind: str) -> Measurement:
                 if kind == "spec_mutation"
                 else None,
                 evidence=[reg.evidence(aid, f"/mutants/{k}")],
+                detail=detail(reg, dtype, {"mutante": (aid, f"/mutants/{k}")}),
             )
         )
     m.counts = counts
+    m.breakdown = Breakdown(by_operator=dict(sorted(by_operator.items())))
     m.observed = {"originals_intact"}
     k_, s_, u_, total = (
         counts["killed"],
@@ -842,6 +957,15 @@ def quality_gate(run: Run, reg: Registry) -> Measurement:
     aid = reg.artifact(run, "manifest")
     m.artifacts.append(aid)
     m.gate = gate
+    cov = run.load("coverage")
+    m.gate_context = detail(
+        reg,
+        "contexto_gate",
+        {
+            "manifest": (aid, ""),
+            "cobertura": (reg.artifact(run, "coverage"), "") if cov.status == "ok" else None,
+        },
+    )
     ev = [reg.evidence(aid, "/quality_gate")]
     m.metric = Metric(
         name="quality_gate",

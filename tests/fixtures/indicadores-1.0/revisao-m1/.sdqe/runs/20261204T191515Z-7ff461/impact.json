@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "kind": "impact",
+  "generated_at": "2026-12-04T19:17:44.456412Z",
+  "previous": {
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "e0c2e364e6bd8c914cf36a26dfacb4e549de6b4594ebb9e580779a7d0fc75d5a",
+    "app_sha256": "6f55315c0ad814b9f4bb625b3b9763e7e3234a993c8a4830594d5c184c4a2ef3",
+    "tests_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git_commit": null,
+    "prd_sha256": null,
+    "label": null
+  },
+  "current": {
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "e0c2e364e6bd8c914cf36a26dfacb4e549de6b4594ebb9e580779a7d0fc75d5a",
+    "app_sha256": "6f55315c0ad814b9f4bb625b3b9763e7e3234a993c8a4830594d5c184c4a2ef3",
+    "tests_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git_commit": null,
+    "prd_sha256": null,
+    "label": null
+  },
+  "requirements": [],
+  "criteria": [],
+  "tests_to_review": [],
+  "unchanged": true,
+  "prd_rules_changed": [],
+  "criteria_to_revalidate": []
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "kind": "impact",
+  "generated_at": "2026-12-06T20:43:51.620382Z",
+  "previous": {
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "e05f659b4122021e82286be4d9270ee9ce2659c416e5872f10ec511e872826b7",
+    "app_sha256": "0c08230e53d975d40ca2bbe2b779f5fd535220605d8660d7d353ece15ea3af43",
+    "tests_sha256": "a4da846811bb204a4949683536fb7db3c4529a02417bd64cd1246d4fa8bb430a",
+    "git_commit": null,
+    "prd_sha256": null,
+    "label": null,
+    "config_sha256": "2f1ed41e2c3a51242aff4cf9f5fc7b97bf0532b7e585053980ebf513545a025f",
+    "approvals_sha256": null,
+    "test_approvals_sha256": null,
+    "suite_approval_sha256": null,
+    "manual_results_sha256": null,
+    "failure_reviews_sha256": null,
+    "equivalences_sha256": null,
+    "spec_equivalences_sha256": null,
+    "traceability_sha256": null,
+    "spec_mutants_sha256": null,
+    "prd_decisions_sha256": null,
+    "test_files": [
+      {
+        "path": "tests/sdqe/test_sdqe_rf_001.py",
+        "sha256": "aa6a8bd7acfbeda55a876d69bcee8f54ebc5172ab9670305434deb39057a6d60"
+      },
+      {
+        "path": "tests/sdqe/test_sdqe_rf_002.py",
+        "sha256": "55a5911fbb5da284f6327fe46d6bdbf61f4e13e8e2d6590d8e11a7c53053ce96"
+      }
+    ]
+  },
+  "current": {
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "208ba93219eaa3d756a00218919ae374846ae41cfec89a2c82aaa68046e14317",
+    "app_sha256": "0c08230e53d975d40ca2bbe2b779f5fd535220605d8660d7d353ece15ea3af43",
+    "tests_sha256": "a4da846811bb204a4949683536fb7db3c4529a02417bd64cd1246d4fa8bb430a",
+    "git_commit": null,
+    "prd_sha256": null,
+    "label": null,
+    "config_sha256": "2f1ed41e2c3a51242aff4cf9f5fc7b97bf0532b7e585053980ebf513545a025f",
+    "approvals_sha256": null,
+    "test_approvals_sha256": null,
+    "suite_approval_sha256": null,
+    "manual_results_sha256": null,
+    "failure_reviews_sha256": null,
+    "equivalences_sha256": null,
+    "spec_equivalences_sha256": null,
+    "traceability_sha256": null,
+    "spec_mutants_sha256": null,
+    "prd_decisions_sha256": null,
+    "test_files": [
+      {
+        "path": "tests/sdqe/test_sdqe_rf_001.py",
+        "sha256": "aa6a8bd7acfbeda55a876d69bcee8f54ebc5172ab9670305434deb39057a6d60"
+      },
+      {
+        "path": "tests/sdqe/test_sdqe_rf_002.py",
+        "sha256": "55a5911fbb5da284f6327fe46d6bdbf61f4e13e8e2d6590d8e11a7c53053ce96"
+      }
+    ]
+  },
+  "requirements": [],
+  "criteria": [
+    {
+      "criterion_id": "CA-006",
+      "requirement_id": "RF-002",
+      "change": "alterado",
+      "before": "Dado um cliente cadastrado, quando o pedido vale 99, então o frete é cobrado.",
+      "after": "Dado um cliente cadastrado, quando o pedido vale 99,90, então o frete é cobrado.",
+      "tests_to_review": [
+        "tests/sdqe/test_sdqe_rf_002.py"
+      ],
+      "coverage_gap": false
+    }
+  ],
+  "tests_to_review": [
+    "tests/sdqe/test_sdqe_rf_002.py"
+  ],
+  "unchanged": false,
+  "prd_rules_changed": [],
+  "criteria_to_revalidate": [
+    "CA-006"
+  ]
+}

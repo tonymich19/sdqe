@@ -61,6 +61,24 @@ class Metric(_Strict):
     evidence: list[str] = []
 
 
+class DetailSource(_Strict):
+    role: str
+    evidence: list[str] = Field(min_length=1, max_length=1)
+    fields: list[str]
+
+
+class Detail(BaseModel):
+    """1.1: detalhe copiado dos artefatos, com a fonte de cada campo (RF-011 do M4.0).
+
+    Os campos copiados dependem de ``type`` (tabela em ``sdqe.indicadores.detalhe``)."""
+
+    model_config = ConfigDict(extra="allow")
+
+    type: str
+    sources: list[DetailSource]
+    unavailable_fields: list[str] = []
+
+
 class Item(_Strict):
     id: str
     kind: Literal["criterio", "requisito", "teste", "mutante", "alerta"]
@@ -74,6 +92,7 @@ class Item(_Strict):
     reasons: list[str] = []
     limitations: list[str] = []
     evidence: list[str] = []
+    detail: Detail | None = Field(default=None, description="1.1")
 
 
 class Complementary(_Strict):
@@ -114,6 +133,10 @@ class CriticalRecord(_Strict):
     resolution: Resolution | None = None
 
 
+class Breakdown(_Strict):
+    by_operator: dict[str, dict[str, int]]
+
+
 class Indicator(_Strict):
     id: str
     label: str
@@ -134,6 +157,8 @@ class Indicator(_Strict):
     latest_attempt: LatestAttempt | None = None
     critical_history: list[CriticalRecord] = []
     gate: QualityGate | None = Field(default=None, description="só no indicador quality_gate")
+    breakdown: Breakdown | None = Field(default=None, description="1.1: mutação por operador")
+    gate_context: Detail | None = Field(default=None, description="1.1: só no quality_gate")
 
 
 class Indicators(_Strict):
@@ -154,6 +179,9 @@ class RunRef(_Strict):
     format: str = Field(description="sdqe_version do manifest: define o formato dos artefatos")
     data_origin: DataOriginDoc
     inputs: dict[str, str | None]
+    quality_gate_status: str | None = Field(
+        default=None, description="1.1: status do quality_gate gravado no manifest; null sem gate"
+    )
 
 
 class ArtifactRef(_Strict):
@@ -222,8 +250,24 @@ class ProjectInfo(_Strict):
     data_origin: DataOriginDoc
 
 
+class Glossary(_Strict):
+    reasons: dict[str, str]
+    undefined: list[str]
+
+
+class ChangeImpact(_Strict):
+    """1.1: impacto de mudança, selecionado pelas regras do RF-007 (RF-016 do M4.0)."""
+
+    availability: Literal["disponivel", "ausente", "invalido"]
+    availability_reason: Reason | None = None
+    freshness: Freshness | None
+    run_id: str | None
+    mismatched_inputs: list[str] = []
+    detail: Detail | None = None
+
+
 class IndicatorsDocument(_Strict):
-    schema_version: Literal["1.0"] = "1.0"
+    schema_version: Literal["1.0", "1.1"] = "1.1"
     kind: Literal["indicators"] = "indicators"
     indicators_version: Literal["indicators.v1"] = "indicators.v1"
     generator: Generator
@@ -235,14 +279,30 @@ class IndicatorsDocument(_Strict):
     evidence: list[Evidence]
     indicators: Indicators
     snapshot: Snapshot
+    glossary: Glossary | None = Field(default=None, description="1.1")
+    change_impact: ChangeImpact | None = Field(default=None, description="1.1")
+
+
+OPTIONAL_11 = ("detail", "breakdown", "gate_context")
 
 
 def dump(doc: IndicatorsDocument) -> dict[str, Any]:
     """JSON do documento; ``gate`` só aparece no indicador quality_gate com gate gravado."""
     data = doc.model_dump(mode="json")
     for ind in data["indicators"].values():
-        if ind.get("gate") is None:
-            ind.pop("gate", None)
+        for key in ("gate", "breakdown", "gate_context"):
+            if ind.get(key) is None:
+                ind.pop(key, None)
+        for it in ind["items"]:
+            if it.get("detail") is None:
+                it.pop("detail", None)
+    if data["schema_version"] == "1.0":
+        for key in ("glossary", "change_impact"):
+            data.pop(key, None)
+        for r in data["runs"]:
+            r.pop("quality_gate_status", None)
+    elif data.get("change_impact") and data["change_impact"].get("detail") is None:
+        data["change_impact"].pop("detail")
     return data
 
 

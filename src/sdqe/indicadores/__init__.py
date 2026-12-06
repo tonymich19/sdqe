@@ -16,8 +16,10 @@ from typing import Any
 from sdqe.contracts.indicators import (
     INDICATOR_IDS,
     Attempt,
+    ChangeImpact,
     Completeness,
     Generator,
+    Glossary,
     Indicator,
     Indicators,
     IndicatorsDocument,
@@ -32,6 +34,7 @@ from sdqe.contracts.indicators import (
 )
 from sdqe.indicadores import calculos as calc
 from sdqe.indicadores.documento import Registry, canonical_json, collect_refs
+from sdqe.indicadores.glossario import glossary
 from sdqe.indicadores.integridade import Violation, verificar
 from sdqe.indicadores.leitura import HASH_KEYS, Run, read_runs
 from sdqe.indicadores.selecao import ARTIFACT, history, required_inputs, select
@@ -175,6 +178,37 @@ def _indicator(
         reasons=reasons,
         limitations=sorted(set(m.limitations)),
         gate=m.gate,
+        breakdown=m.breakdown,
+        gate_context=m.gate_context,
+    )
+
+
+def _change_impact(runs: list[Run], ref: Reference, reg: Registry) -> ChangeImpact:
+    """1.1 (RF-016 do M4.0): impacto de mudança pelas regras de seleção do RF-007."""
+    sel = select("change_impact", runs, ref.inputs)
+    if sel.selected is None:
+        if any(r.load("impact").code == "artefato_adulterado" for r in sel.producers):
+            why = calc.reason(
+                "artefato_adulterado", "artefato com sha256 diferente do gravado no manifest"
+            )
+        elif sel.any_invalid:
+            why = calc.reason("artefato_invalido", "impact.json inválido")
+        else:
+            why = calc.reason("sem_impacto", "nenhuma execução gravou impact.json")
+        return ChangeImpact(
+            availability="invalido" if sel.any_invalid else "ausente",
+            availability_reason=why,
+            freshness=None,
+            run_id=None,
+        )
+    run = sel.selected
+    aid = reg.artifact(run, "impact")
+    return ChangeImpact(
+        availability="disponivel",
+        freshness=sel.freshness,  # type: ignore[arg-type]
+        run_id=run.run_id,
+        mismatched_inputs=sel.mismatched,
+        detail=calc.detail(reg, "impacto", {"impacto": (aid, "")}),
     )
 
 
@@ -220,7 +254,9 @@ def calcular(
     reg = Registry()
     failed: list[Attempt] = []
     inds = {n: _indicator(n, runs, ref, spec_ids, reg, failed) for n in INDICATOR_IDS}
-    used = collect_refs([i.model_dump(mode="json") for i in inds.values()])
+    impact = _change_impact(runs, ref, reg)
+    dumped = [i.model_dump(mode="json") for i in inds.values()]
+    used = collect_refs([*dumped, impact.model_dump(mode="json")])
     evidence = [reg.evidences[e] for e in sorted(used) if e in reg.evidences]
     art_ids = (
         {e.artifact for e in evidence}
@@ -244,6 +280,9 @@ def calcular(
                 format=r.format,
                 data_origin=r.manifest.data_origin,
                 inputs=r.inputs,
+                quality_gate_status=r.manifest.quality_gate.status
+                if r.manifest.quality_gate
+                else None,
             )
             for r in used_runs
         ],
@@ -251,4 +290,6 @@ def calcular(
         evidence=evidence,
         indicators=Indicators(**inds),
         snapshot=_snapshot(inds, failed),
+        glossary=Glossary(**glossary(dumped)),
+        change_impact=impact,
     )

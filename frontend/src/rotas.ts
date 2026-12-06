@@ -59,7 +59,7 @@ export const ROTAS: Record<NomeRota, DefRota> = {
   "mutacao-spec": {
     titulo: "Specification Mutation",
     icone: "bi-bug",
-    filtros: { estado: ["Killed", "Survived", "Equivalent", "Invalid", "Indeterminado", "NaoMedido"] },
+    filtros: { estado: ESTADOS_MUTANTE, operador: LIVRE, requisito: LIVRE, criterio: LIVRE, busca: LIVRE, ordem: ["id", "-id", "estado", "-estado"], item: LIVRE },
   },
   impacto: { titulo: "Change Impact", icone: "bi-arrow-left-right", filtros: {} },
   "quality-gate": { titulo: "Quality Gate", icone: "bi-shield-check", filtros: {} },

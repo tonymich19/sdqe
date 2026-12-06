@@ -26,8 +26,10 @@ import {
   lista,
   motivoDisponibilidade,
   motivos,
+  MUTACAO,
   ordenar,
   PARTES_GRAFICO,
+  porOperador,
   passaBusca,
   resumo,
   selectFiltro,
@@ -52,15 +54,6 @@ const SEVERIDADE: Record<string, { icone: string; enfase: string }> = {
   Warning: { icone: "bi-exclamation-triangle-fill", enfase: "text-warning-emphasis" },
   Info: { icone: "bi-info-circle", enfase: "text-info-emphasis" },
 };
-const MUTACAO: readonly [string, string][] = [
-  ["killed", "Killed"],
-  ["survived", "Survived"],
-  ["invalid", "Invalid"],
-  ["equivalent", "Equivalent"],
-  ["indeterminate", "Indeterminado"],
-  ["not_measured", "Não medido"],
-  ["unclassified", "sem_classificacao"],
-];
 const CONTAGENS_QUALIDADE: readonly [string, string, boolean][] = [
   ["criteria", "Critérios", false],
   ["blocked", "Critérios bloqueados", false],
@@ -341,39 +334,6 @@ function secaoConformidade(ctx: Contexto): HTMLElement {
 
 // ------------------------------------------------------------------ Code Mutation
 
-function porOperador(ctx: Contexto, ind: Indicador): HTMLElement {
-  const base = "/indicators/code_mutation_score/breakdown/by_operator";
-  let corpo: Filho;
-  const bd = ind.breakdown?.by_operator;
-  if (!ctx.v11) corpo = h("p", { class: "small text-body-secondary mb-0" }, fixo(T.semDetalhe, ""));
-  else if (!bd || !Object.keys(bd).length) corpo = h("p", { class: "small text-body-secondary mb-0" }, "O documento não traz estados por operador.");
-  else
-    corpo = h(
-      "div",
-      { class: "table-responsive" },
-      h(
-        "table",
-        { class: "table table-sm mb-0", id: "tabela-operadores" },
-        h("caption", { class: "visually-hidden" }, "Estados por operador"),
-        h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Operador"), MUTACAO.map(([, r]) => h("th", { scope: "col", class: "text-end" }, r)), h("th", { scope: "col", class: "text-end" }, "Total"))),
-        h(
-          "tbody",
-          {},
-          Object.entries(bd).map(([op, c]) =>
-            h(
-              "tr",
-              { "data-operador": op },
-              h("th", { scope: "row", class: "sdqe-mono fw-normal" }, op),
-              [...MUTACAO.map(([k]) => k), "total"].map((k) => h("td", { class: "text-end" }, typeof (c as Record<string, unknown>)[k] === "number" ? campo("span", ponteiro("indicators", "code_mutation_score", "breakdown", "by_operator", op, k), (c as Record<string, number>)[k]!) : "")),
-            ),
-          ),
-        ),
-      ),
-    );
-  void base;
-  return card("Estados por operador", corpo, { "data-bloco": "operadores" });
-}
-
 function secaoMutacao(ctx: Contexto): HTMLElement {
   const nome = "code_mutation_score" as const;
   const base = `/indicators/${nome}`;
@@ -440,7 +400,7 @@ function secaoMutacao(ctx: Contexto): HTMLElement {
         grafico(nome, ind, PARTES_GRAFICO.code_mutation_score!, "Mutantes por estado", "grafico-qualidade-cm"),
       ),
     ),
-    porOperador(ctx, ind),
+    porOperador(ctx, nome, "tabela-operadores"),
     motivos(ctx, nome, ind),
     card("Mutantes", tab, { "data-bloco": "mutantes" }),
   );

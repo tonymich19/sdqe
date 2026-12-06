@@ -549,6 +549,8 @@ export const PARTES_GRAFICO: Partial<Record<NomeIndicador, readonly (readonly [s
     ["unclassified", "sem_classificacao", "--bs-gray-300"],
   ],
 };
+// a mutação da spec usa os mesmos estados e cores da mutação de código
+PARTES_GRAFICO.specification_mutation_score = PARTES_GRAFICO.code_mutation_score;
 
 export function motivos(ctx: Contexto, nome: NomeIndicador, ind: Indicador): HTMLElement {
   const base = `/indicators/${nome}`;
@@ -687,3 +689,46 @@ export function cabecalhoSecao(nome: NomeIndicador, ind: Indicador, idTitulo: st
 
 export const card = (titulo: string, corpo: Filho, attrs: Record<string, string> = {}) =>
   h("div", { class: "card mb-3", ...attrs }, h("div", { class: "card-header" }, h("h3", { class: "card-title" }, titulo)), h("div", { class: "card-body" }, corpo));
+
+/** Estados de mutante nas contagens do núcleo (chave em counts, rótulo), na ordem do contrato. */
+export const MUTACAO: readonly [string, string][] = [
+  ["killed", "Killed"],
+  ["survived", "Survived"],
+  ["invalid", "Invalid"],
+  ["equivalent", "Equivalent"],
+  ["indeterminate", "Indeterminado"],
+  ["not_measured", "Não medido"],
+  ["unclassified", "sem_classificacao"],
+];
+
+/** Estados por operador (breakdown.by_operator), comum à mutação de código e à de especificação. */
+export function porOperador(ctx: Contexto, nome: "code_mutation_score" | "specification_mutation_score", id: string): HTMLElement {
+  const bd = ctx.doc.indicators[nome].breakdown?.by_operator;
+  let corpo: Filho;
+  if (!ctx.v11) corpo = h("p", { class: "small text-body-secondary mb-0" }, fixo(T.semDetalhe, ""));
+  else if (!bd || !Object.keys(bd).length) corpo = h("p", { class: "small text-body-secondary mb-0" }, "O documento não traz estados por operador.");
+  else
+    corpo = h(
+      "div",
+      { class: "table-responsive" },
+      h(
+        "table",
+        { class: "table table-sm mb-0", id },
+        h("caption", { class: "visually-hidden" }, "Estados por operador"),
+        h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Operador"), MUTACAO.map(([, r]) => h("th", { scope: "col", class: "text-end" }, r)), h("th", { scope: "col", class: "text-end" }, "Total"))),
+        h(
+          "tbody",
+          {},
+          Object.entries(bd).map(([op, c]) =>
+            h(
+              "tr",
+              { "data-operador": op },
+              h("th", { scope: "row", class: "sdqe-mono fw-normal" }, op),
+              [...MUTACAO.map(([k]) => k), "total"].map((k) => h("td", { class: "text-end" }, typeof (c as Record<string, unknown>)[k] === "number" ? campo("span", ponteiro("indicators", nome, "breakdown", "by_operator", op, k), (c as Record<string, number>)[k]!) : "")),
+            ),
+          ),
+        ),
+      ),
+    );
+  return card("Estados por operador", corpo, { "data-bloco": "operadores" });
+}

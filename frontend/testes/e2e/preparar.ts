@@ -11,6 +11,7 @@ import { conteudoDados } from "../../scripts/dados.mjs";
 import { INVALIDAS, REAIS, VALIDAS } from "../variantes";
 import { VARIANTES_QUALIDADE } from "../variantes-qualidade";
 import { VARIANTES_EXECUCAO } from "../variantes-execucao";
+import { VARIANTES_MUTACAO_SPEC } from "../variantes-mutacao-spec";
 import { VARIANTES_RASTREABILIDADE } from "../variantes-rastreabilidade";
 
 /** Documento de volume do M4.1 (CA-078), gravado por scripts/volume_indicadores.py --saida. */
@@ -34,6 +35,7 @@ export default async function preparar(): Promise<void> {
   for (const [nome, f] of Object.entries(VARIANTES_QUALIDADE)) pasta(`q-${nome}`, f());
   for (const [nome, f] of Object.entries(VARIANTES_RASTREABILIDADE)) pasta(`r-${nome}`, f());
   for (const [nome, f] of Object.entries(VARIANTES_EXECUCAO)) pasta(`e-${nome}`, f());
+  for (const [nome, f] of Object.entries(VARIANTES_MUTACAO_SPEC)) pasta(`m-${nome}`, f());
   if (existsSync(VOLUME)) pasta("volume", JSON.parse(readFileSync(VOLUME, "utf8")));
   pasta("sem-dados", null);
   const semArquivo = pasta("sem-dadosjs", null);

@@ -30,8 +30,8 @@ test.describe("@compat", () => {
 
   test("CA-084: navegação por hash, rota pendente e página não encontrada", async ({ page }) => {
     const r = await abrir(page, "simulado");
-    await page.evaluate(() => (window.location.hash = "#/mutacao-spec?estado=Killed&cor=azul"));
-    await expect(page.locator("#titulo-pagina")).toHaveText("Specification Mutation");
+    await page.evaluate(() => (window.location.hash = "#/impacto?cor=azul"));
+    await expect(page.locator("#titulo-pagina")).toHaveText("Change Impact");
     await expect(page.locator("#conteudo")).toContainText("Relatório pendente");
     await page.evaluate(() => (window.location.hash = "#/nao-existe"));
     await expect(page.locator("#conteudo")).toContainText("Página não encontrada");
@@ -94,5 +94,17 @@ test.describe("@compat", () => {
     expect(r.erros).toEqual([]);
     expect(r.externas).toEqual([]);
   });
+  test("CA-039 do M4.4: mutação da spec abre offline, filtra pelo hash e abre o painel lateral", async ({ page }) => {
+    const r = await abrir(page, "demo-python-1.1", "#/mutacao-spec?operador=remocao_condicao");
+    await expect(page.locator("#tabela-mutantes-spec tbody tr[data-item]")).toHaveCount(5);
+    await page.locator("#tabela-mutantes-spec [data-painel-de]").first().click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
 });
+
 

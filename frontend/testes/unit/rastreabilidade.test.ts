@@ -334,8 +334,8 @@ describe("navegação (RF-007)", () => {
     montar(doc, "#/rastreabilidade");
     expect($('#navigation a[data-rota="rastreabilidade"]')!.getAttribute("aria-current")).toBe("page");
   });
-  it("CA-039 (atualizado no M4.3): #/mutacao-spec continua provisória", () => {
-    montar(demoPythonV11(), "#/mutacao-spec");
+  it("CA-039 (atualizado no M4.4): #/impacto continua provisória", () => {
+    montar(demoPythonV11(), "#/impacto");
     expect($("#relatorio-rastreabilidade")).toBeNull();
     expect(texto("#conteudo")).toContain("Relatório pendente");
   });

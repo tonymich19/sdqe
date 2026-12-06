@@ -34,7 +34,8 @@ inferência, e a decisão continua com o núcleo e com as pessoas (Artigos V, VI
 | M4.1 | Quality Report | Proposta v2 sobre o 1.1 (RF-000..009, CA-001..080) aprovada em 06/12 21:50 UTC; implementada no PR #22 (`#/qualidade`, painel lateral, catálogo), entrega em [m4/m4.1/entrega.md](m4/m4.1/entrega.md). Aprovado pelo Tony em 06/12 22:37 UTC; pendências de validação PV-01..05 no plano do M6 |
 | M4.2 | Traceability Matrix | Spec (RF-000..008, CA-001..047), implementação e validação no PR #22 (`#/rastreabilidade`), entrega em [m4/m4.2/entrega.md](m4/m4.2/entrega.md). Segue sem aprovação intermediária (autorização de 06/12 22:37 UTC); revisão do Tony na entrega final |
 | M4.3 | Test Execution Report | Spec (RF-000..007, CA-001..045), implementação e validação no PR #22 (`#/execucao`), entrega em [m4/m4.3/entrega.md](m4/m4.3/entrega.md). Segue sem aprovação intermediária; revisão do Tony na entrega final |
-| M4.4–M4.6 | Demais relatórios | Em andamento, na ordem M4.4 → M4.6 (escopo na seção 3) |
+| M4.4 | Specification Mutation Report | Spec (RF-000..007, CA-001..041), implementação e validação no PR #22 (`#/mutacao-spec`, corrige o achado `NaoMedido` do M3), entrega em [m4/m4.4/entrega.md](m4/m4.4/entrega.md) |
+| M4.5–M4.6 | Demais relatórios | Em andamento, na ordem M4.5 → M4.6 (escopo na seção 3) |
 | M5 | Geração local e integrada (`sdqe painel`) | Spec inicial em [m5/requisitos.md](m5/requisitos.md); não implementado |
 | M6 | Validação e entrega final | Plano em [m6/plano-validacao.md](m6/plano-validacao.md); não iniciado |
 

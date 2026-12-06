@@ -346,8 +346,8 @@ describe("navegação (RF-006)", () => {
     expect($$("#relatorio-execucao a").some((x) => x.getAttribute("href") === "#/rastreabilidade")).toBe(true);
     expect($$("#relatorio-execucao a").some((x) => x.getAttribute("href") === "#/qualidade")).toBe(true);
   });
-  it("CA-037: #/mutacao-spec continua provisória", () => {
-    montar(demoPythonV11(), "#/mutacao-spec");
+  it("CA-037 (atualizado no M4.4): #/impacto continua provisória", () => {
+    montar(demoPythonV11(), "#/impacto");
     expect($("#relatorio-execucao")).toBeNull();
     expect(texto("#conteudo")).toContain("Relatório pendente");
   });

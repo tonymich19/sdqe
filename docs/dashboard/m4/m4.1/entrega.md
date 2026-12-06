@@ -46,7 +46,7 @@ Critérios e onde cada um é verificado:
 | CA-065 a CA-068 | `testes/unit/qualidade-navegacao.test.ts` e `testes/e2e/qualidade.spec.ts` |
 | CA-069, CA-070 | `testes/unit/qualidade.test.ts` |
 | CA-071 (axe, claro e escuro, com painel aberto), CA-072 (offline), CA-073/CA-074 (XSS, console, CSP), CA-077 (texto longo), CA-078 (volume) | `testes/e2e/qualidade.spec.ts` |
-| CA-075 | `testes/e2e/qualidade.spec.ts` contra `testes/e2e/referencias/qualidade-*.png` (12 capturas: 2 documentos × 3 seções × 2 temas). As referências do job visual do CI (`referencias-ci/`) são gravadas na primeira execução do job, como no M3 |
+| CA-075 | `testes/e2e/qualidade.spec.ts` contra `testes/e2e/referencias/qualidade-*.png` (12 capturas: 2 documentos × 3 seções × 2 temas). As do job visual do CI (`referencias-ci/qualidade-*.png`) vieram do log da primeira execução do job no commit 1ac2e74 (imagem mcr.microsoft.com/playwright:v1.63.0-noble), como no M3 |
 | CA-076 | `testes/e2e/compat.spec.ts` (`@compat`; Firefox e WebKit rodam no job `painel` do CI) |
 | CA-079, CA-080 | `testes/unit/catalogo.test.ts` |
 
@@ -87,7 +87,5 @@ Python instalado); roda no ambiente de desenvolvimento.
 
 ## Pendências
 
-- Referências visuais do job do CI (`referencias-ci/qualidade-*.png`): gravadas a partir do log
-  da primeira execução do job visual, como no M3.
 - Revisão do glossário pelo Tony (`docs/dashboard/m4/m4.0/glossario-revisao.md`) continua aberta.
 - Revisão da spec do M4.1 com IA não foi rodada (só a estrutural, 0/0/0).

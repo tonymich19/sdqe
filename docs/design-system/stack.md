@@ -225,4 +225,4 @@ O TypeScript, as rotas e os testes Vitest entram no M3, com o código do Overvie
 | M2 | Design System: extração do AdminLTE, catálogo, tema SDQE, proposta visual do Overview (esta etapa) |
 | M3 | Implementação do Overview em TypeScript, lendo qualquer documento `indicators.v1` válido |
 | M4 | Relatórios detalhados (Quality Report, Traceability Matrix, Test Execution, Specification Mutation, Change Impact, Quality Gate) |
-| M5 | Integração definitiva: arquivos no pacote Python e comando `sdqe painel` |
+| M5 | Integração definitiva: arquivos no pacote Python e comando `sdqe painel` ; geração local e integrada ao fluxo, sem CI/CD (atualizado em 06/12/2026: `docs/dashboard/ROADMAP.md`) |

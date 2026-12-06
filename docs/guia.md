@@ -333,6 +333,25 @@ O SDQE roda ao lado do SDD, nunca na frente dele:
 - A análise de Warnings e Infos oscila entre execuções (P-15 da avaliação). O SDQE não usa votação nem cache para esconder isso; o histórico (`sdqe divergencias`) e o modelo efetivo registrado ajudam a correlacionar.
 - O isolamento da IA foi validado só no Claude CLI 2.1.336, em Linux, com configurações sintéticas. Conectores reais do claude.ai, OAuth pessoal e corporativo em Windows e macOS e políticas reais de organização ainda não foram validados (ver `docs/validacao-isolamento-cli.md`). Outras versões do CLI são recusadas até nova validação.
 
+## Dashboard (painel)
+
+O dashboard é uma Central de Investigação de Qualidade: parte dos indicadores do Overview e leva aos
+detalhes e às evidências (roadmap em `docs/dashboard/ROADMAP.md`). Ele só lê o documento de
+`sdqe indicadores` (`.sdqe/indicadores/indicators.v1.json`) e não recalcula nada.
+
+Como gerar hoje (até o M5): `sdqe indicadores` no projeto e, no repositório do SDQE,
+`cd frontend && npm ci && node scripts/build.mjs --dados <caminho do indicators.v1.json>`; abra
+`frontend/dist/index.html` direto no navegador (sem servidor, sem internet). O comando
+`sdqe painel` e a opção `--painel` dos comandos do fluxo estão especificados
+(`docs/dashboard/m5/requisitos.md`), **ainda não implementados**. Nenhum dos dois exige CI/CD nem
+Pull Request.
+
+O que vai dentro do dashboard: o documento de indicadores inteiro. A partir do contrato 1.1 (M4.0)
+ele inclui textos da especificação (critérios, alertas, sugestões), mensagens de erro dos testes,
+trechos de código dos mutantes e registros humanos (autor, data, justificativa). A geração só
+grava no disco local e não publica nem envia nada. **Revise antes de compartilhar** a pasta do
+dashboard ou o `indicators.v1.json`: eles carregam conteúdo do projeto.
+
 ## Segurança
 
 **Use o SDQE só em projetos confiáveis, num ambiente descartável, sem credenciais sensíveis.** Ele não é seguro para repositórios desconhecidos.
@@ -350,6 +369,7 @@ O que o SDQE faz:
 - Segredos são mascarados nos JSON gravados e nos prompts por padrões conhecidos. É defesa em profundidade, não garantia.
 - Instruções escritas na spec ou no código são tratadas como dados; as respostas da IA passam por validação de schema e regras fixas (por exemplo, edições só em `source_paths`, no máximo 5 trechos e 40 linhas).
 - Não há limite de memória ou CPU além do tempo limite.
+- O documento de indicadores e o dashboard copiam textos da spec, mensagens de erro e trechos de código do projeto (seção "Dashboard"); trate os dois como conteúdo do projeto ao compartilhar.
 
 ## Solução de problemas
 

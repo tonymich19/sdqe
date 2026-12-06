@@ -22,3 +22,27 @@ abaixo foi dada pelo Tony no thread do projeto; o horário é UTC.
   com justificativa obrigatória, marca de exceção no `analysis.json` e no `indicators.v1` (nunca
   contando como cobertura) e registro da origem do ato humano. Reclassificação de severidade, se
   um dia for necessária, é um ato separado e precisa de nova decisão.
+
+## CONST-003 — Constituição 1.1.0: complementos da diretriz "Quality Investigation Hub"
+
+- **Quando:** 06/12/2026 20:52 UTC, diretriz do Tony "SDQE — Alinhamento da Constituição,
+  especificações e roadmap do Dashboard", seção 3. A seção 11 da mesma diretriz autoriza os
+  ajustes coerentes com ela; alterações além destas continuam exigindo aprovação (Artigo XI).
+- **O quê:** sem duplicar princípios nem remover garantias, os itens 3.1 a 3.7 foram
+  incorporados assim (mapa completo em `ADERENCIA.md`, seção 6):
+  - 3.1 Independência tecnológica e organizacional e 3.6 Independência de CI/CD → **Artigo XII**
+    (novo). O Artigo I trata de independência do processo de desenvolvimento e não foi alterado.
+  - 3.2 Separação de responsabilidades → **Artigo XIII** (novo).
+  - 3.3 Integridade e rastreabilidade → **Artigo XIV** (novo); complementa o Artigo VII, sem
+    repetir as linhas dele.
+  - 3.4 Transparência epistemológica → **complemento do Artigo VII** (as linhas já existentes sobre
+    simulado, ausência ≠ aprovação e indeterminado não foram repetidas).
+  - 3.5 Autoridade humana → **complemento do Artigo V** ("fabricar aprovações" já estava no texto
+    e não foi repetido; Human Override e CONST-002 preservados).
+  - 3.7 Privacidade e segurança → **complemento do Artigo X**.
+- **Escolha de redação (reversível):** a diretriz cita nominalmente a empresa onde o SDQE é
+  validado. O repositório é público e não nomeia a empresa em nenhum documento; a seção 12 da
+  mesma diretriz pede não expor informações internas em artefatos públicos. O Artigo XII diz "a
+  organização em que o SDQE é aplicado e validado". Se o Tony quiser o nome no texto, é uma troca
+  de uma linha.
+- **Versão:** 1.0.0 → 1.1.0 (acréscimos; nenhuma garantia removida).

@@ -281,3 +281,18 @@ saindo com 0 quando o motivo for só de qualidade e registrando `modo: consultiv
 Depois do hackathon, para o Human Override cumprir o P0 e o Artigo V: tornar a justificativa
 obrigatória, marcar a liberação como exceção no `analysis.json` e no `indicators.v1` (nunca como
 cobertura), registrar a origem do ato humano e decidir a C-1.
+
+## 6. Constituição 1.1.0 (diretriz de 06/12/2026 20:52 UTC, CONST-003)
+
+Mapa dos princípios da seção 3 da diretriz contra o texto 1.0.0 e contra o que o SDQE já faz.
+"Texto 1.0.0" diz se o princípio já estava escrito; "Situação no SDQE" usa a legenda acima.
+
+| Princípio da diretriz | Texto 1.0.0 | Onde ficou na 1.1.0 | Situação no SDQE (main `d6c3aca` + branch do M4.0) |
+| --- | --- | --- | --- |
+| 3.1 Independência tecnológica e organizacional | Não (Art. I é sobre o processo de desenvolvimento) | Art. XII (novo) | **Parcial.** Adaptadores Python/pytest, Node/node:test e `comando` genérico (`docs/guia.md`); tecnologias validadas com evidência: só Python e TypeScript (demos). Um único provedor de IA implementado (Claude CLI, Art. X); a independência de provedor é arquitetural, não suporte comprovado. |
+| 3.2 Separação de responsabilidades | Não | Art. XIII (novo) | **Cumpre.** Núcleo calcula (`src/sdqe/indicadores/`), contrato `indicators.v1`, painel só copia campos (spec M3, RF-000; M4.0 RF-011). |
+| 3.3 Integridade e rastreabilidade | Em parte (Art. VII: evidência para toda declaração) | Art. XIV (novo) | **Cumpre.** Evidências por id com artefato e ponteiro, `--verificar` (RF-008/RF-017), aviso de integridade no painel (hardening do M3) sem confundir com hash. |
+| 3.4 Transparência epistemológica | Em parte (Art. VII: simulado, ausência ≠ aprovação, indeterminado) | Complemento do Art. VII | **Cumpre quase tudo.** `inferred`, `data_origin`, availability/freshness, `falha_em_investigacao` ≠ `nao_conforme_confirmado`, "Possível lacuna nos testes" para sobreviventes. "Hipótese" não é um estado próprio do contrato; hoje aparece como `probable_origin` (inferido). |
+| 3.5 Autoridade humana | Em parte (Art. V) | Complemento do Art. V | **Cumpre por regra e processo.** `decidir`/`aprovar` são atos humanos (CONGELAMENTO, Art. V); registros inválidos não valem (M4.0 RF-013). A pessoa não é autenticada (D-HO-03). |
+| 3.6 Independência de CI/CD | Não | Art. XII (novo) | **Cumpre.** Todo comando roda local; CI é exemplo opcional (`exemplos/ci/`). O painel ainda é montado por `node scripts/build.mjs` (M5 traz `sdqe painel`). |
+| 3.7 Privacidade e segurança | Em parte (Art. X: proteção de informações corporativas) | Complemento do Art. X | **Parcial.** Isolamento do CLI e nenhuma publicação automática; o M4.0 passa a copiar mensagens de erro, trechos de código e textos de spec para o documento (riscos em `docs/dashboard/m4/m4.0/riscos-exposicao.md`). |

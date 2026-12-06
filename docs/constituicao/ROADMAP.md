@@ -101,3 +101,17 @@ Registrada como evolução separada do Human Override, que muda só a decisão d
 - **Artigo XI:** a mudança é documentada, com testes e evidências proporcionais ao risco.
 - Pré-requisitos: Human Override na `main` e um mecanismo de identidade do responsável mais forte
   que o registro de terminal (D-HO-03 não autentica a pessoa).
+
+---
+
+<!-- Acréscimo de 06/12/2026, diretriz do Tony de 20:52 UTC (CONST-003). O texto acima não foi alterado. -->
+
+## Acréscimo — CI/CD opcional e roadmap do dashboard
+
+- **P2 — Risk-Based Quality Gates:** "Integração com CI/CD" é integração **opcional**. Pelo
+  Artigo XII, nenhuma etapa do SDQE depende de pipeline; o gate por risco já roda local
+  (`sdqe ciclo --gate-risco`) e os modelos de `exemplos/ci/` são complementares.
+- **Dashboard (Quality Investigation Hub):** o roadmap M0–M6, com o M5 reorientado para geração
+  local e integrada ao fluxo, fica em `docs/dashboard/ROADMAP.md`.
+- **Evoluções futuras, fora do escopo obrigatório:** skill de orquestração (`/sdqe arquivo.md`) e
+  Slack MCP com humano no circuito (`docs/dashboard/ROADMAP.md`, seção 7).

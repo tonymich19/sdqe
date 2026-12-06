@@ -37,7 +37,7 @@ aditiva e opcional; a coluna Compatibilidade diz o que muda para leitores da 1.0
 
 | # | Informação | Relatório | Artefato de origem | Hoje | Alteração (versão 1.1) | Compatibilidade |
 |---|---|---|---|---|---|---|
-| 1 | Contagem de Critical, Warning e Info | 4.1 | `analysis.alerts[].severity` | Não (só `counts.alerts`) | `counts.critical`, `.warning`, `.info` (RF-011) | chaves novas em `counts`, que já aceita chaves livres: leitores 1.0 aceitam |
+| 1 | Contagem de Critical, Warning e Info | 4.1 | `analysis.alerts[].severity` | Não (só `counts.alerts`) | `counts.critical`, `.warning`, `.info` (RF-011) | as chaves em si cabem no schema 1.0 (`counts` aceita chaves livres) |
 | 2 | ID do alerta | 4.1 | `analysis.alerts[].id` | Sim | — | — |
 | 3 | Código do alerta | 4.1 | `alerts[].code` | Não | `detail.code` | campo novo no item (rejeitado pelo schema 1.0) |
 | 4 | Categoria do alerta | 4.1 | **não existe** nas fontes (há `code` e `source`) | Não | `detail.category = null` (D-M40-01) | idem |

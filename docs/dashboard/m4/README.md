@@ -1,11 +1,12 @@
 # M4: relatórios detalhados do dashboard do SDQE
 
-Branch `claude/project-thread-4kxgn7`, a partir da `main` com o M3 mergeado (`6b17187`).
+Branch `claude/project-thread-4kxgn7`. A main está congelada até o fim do hackathon (07/12/2026): o M4 segue em branch e PR em rascunho.
 Cada submilestone começa por spec e proposta visual, que o Tony aprova antes da implementação.
 
 | Submilestone | Rota | Status |
 |---|---|---|
-| M4.1 Quality Report | `#/qualidade` | **proposta aguardando aprovação** ([m4.1/proposta.md](m4.1/proposta.md)) |
+| M4.0 Enriquecimento do contrato (`indicators` 1.1) | — | **proposta aguardando aprovação** ([m4.0/proposta.md](m4.0/proposta.md)) |
+| M4.1 Quality Report | `#/qualidade` | proposta v1 sobre o contrato 1.0 ([m4.1/proposta.md](m4.1/proposta.md)); D-04 aprovada; v2 depois do M4.0 |
 | M4.2 Traceability Matrix | `#/rastreabilidade` | não iniciado |
 | M4.3 Test Execution Report | `#/execucao` | não iniciado |
 | M4.4 Specification Mutation Report | `#/mutacao-spec` | não iniciado |

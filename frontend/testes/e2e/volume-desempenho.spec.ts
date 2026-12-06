@@ -2,6 +2,7 @@
 // 2.000 critérios, 320 alertas, 5.000 testes, 3.000 mutantes de código e 500 de spec). Para cada
 // relatório com lista grande, mede abertura até a primeira tabela, filtro pelo hash, pesquisa e
 // abertura do painel de detalhe. Os tempos ficam em .tmp/volume/medicoes-<navegador>.json e no log.
+// Na matriz o filtro é estado=coberto: o documento de volume só tem critérios cobertos, então é o pior caso (nenhuma linha sai).
 // O limite de 10 s por ação só pega problema crítico; os números medidos são a evidência.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -21,7 +22,7 @@ const CENARIOS: Record<string, Cenario> = {
   "Quality Report (alertas)": { rota: "#/qualidade?indicador=specification_quality", tabela: "#tabela-alertas", filtro: "severidade=Critical" },
   "Quality Report (conformidade)": { rota: "#/qualidade?indicador=specification_compliance", tabela: "#tabela-criterios", filtro: "estado=nao_verificado" },
   "Quality Report (mutação de código)": { rota: "#/qualidade?indicador=code_mutation_score", tabela: "#tabela-mutantes", filtro: "estado=Survived" },
-  "Traceability Matrix": { rota: "#/rastreabilidade", tabela: "#tabela-matriz", filtro: "estado=sem_teste" },
+  "Traceability Matrix": { rota: "#/rastreabilidade", tabela: "#tabela-matriz", filtro: "estado=coberto" },
   "Test Execution": { rota: "#/execucao", tabela: "#tabela-testes", filtro: "estado=falhou" },
   "Specification Mutation": { rota: "#/mutacao-spec", tabela: "#tabela-mutantes-spec", filtro: "estado=Survived" },
 };

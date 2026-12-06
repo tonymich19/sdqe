@@ -24,7 +24,7 @@ campos e marca o status gravado.
 | Suíte | Resultado |
 |---|---|
 | Vitest | 529 testes em 15 arquivos, todos passaram; cobertura 99,11% linhas, 88,06% ramos |
-| Playwright Chromium (`npm run verificar`) | 181 testes. Na primeira rodada completa, as 2 capturas do Overview (CA-067 do M3) falharam uma vez com a máquina carregada; passaram isoladas e na rodada completa seguinte (181/181). Sem mudança nas referências |
+| Playwright Chromium (`npm run verificar`) | 181 testes, todos passaram. As referências do Overview (CA-067 do M3) são as originais, sem mudança: elas foram apagadas por engano junto com as novas (`quality-gate-*.png`) e restauradas do commit anterior; a regressão visual passou contra elas |
 | Revisão estrutural da spec (`sdqe analisar --sem-ia`) | 38 critérios, 0/0/0, 0 pendentes |
 
 | Critérios | Teste |

@@ -30,6 +30,15 @@ jobs:
       - run: npm run tipos
       - run: npm run test:cobertura
       - run: npm run build
+      - name: estáticos empacotados no pacote Python iguais ao build (M5, RF-009)
+        run: npm run empacotar -- --conferir
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: dashboard gerado pelo sdqe painel, aberto no e2e (M5, CA-020)
+        run: |
+          pip install -e ..
+          cp -r ../tests/fixtures/indicadores-1.0/demo-python "$RUNNER_TEMP/demo-python"
+          sdqe --projeto "$RUNNER_TEMP/demo-python" painel --saida .tmp/painel-gerado
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --trace off --grep-invert "batem com a referência"
       - run: npx playwright install --with-deps firefox webkit

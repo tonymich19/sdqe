@@ -20,7 +20,8 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 # BUILD: identificação do build (versão, commit, data) gravada no pacote distribuível (P-14).
-sdqe = ["BUILD"]
+# painel/estatico: arquivos do dashboard (M5, D-M5-01), gerados por npm run empacotar.
+sdqe = ["BUILD", "painel/estatico/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit", "tests/integration"]

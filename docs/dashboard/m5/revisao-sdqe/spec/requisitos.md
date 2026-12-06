@@ -12,7 +12,7 @@ Spec do M5, escrita no alinhamento de 06/12/2026 (diretriz do Tony de 20:52 UTC,
 - CA-002: Dado o mesmo projeto, quando `sdqe painel --saida X` é executado, então o dashboard é gravado em X e nada é gravado em .sdqe/painel/.
 - CA-003: Dado um projeto sem .sdqe/indicadores/indicators.v1.json e com execuções gravadas, quando `sdqe painel` é executado, então o documento é calculado e gravado no caminho padrão, e nenhum comando de análise, teste, mutação ou IA é executado (nenhuma execução nova aparece em .sdqe/runs).
 - CA-004: Dado um projeto com execuções gravadas, quando `sdqe painel` é executado, então o sha256 de cada arquivo de .sdqe/runs é igual antes e depois.
-- CA-005: Dado um documento cujo texto de alerta contém "</script><script>alert(1)</script>", quando `sdqe painel --dados doc.json` é executado, então dados.js não contém "</script>" e, aberto no navegador, a página não executa script do documento.
+- CA-005: Dado uma cópia da demo Python em que o texto de um critério da especificação contém "</script><script>alert(1)</script>" e `sdqe ciclo --sem-ia` foi executado, quando `sdqe painel` é executado, então dados.js não contém "</script>", o objeto lido de dados.js tem o texto literal, e, aberto no navegador, a página não executa script do documento.
 - CA-006: Dado um ambiente sem Node instalado no PATH, quando `sdqe painel` é executado num projeto com execuções, então o código de saída é 0.
 
 ## RF-002 — O dashboard não muda indicadores nem o Quality Gate

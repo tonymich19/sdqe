@@ -216,6 +216,26 @@
       "title": "MutationConfig",
       "type": "object"
     },
+    "PainelConfig": {
+      "additionalProperties": false,
+      "description": "M5 (D-DASH-06): geração do dashboard ao fim de ciclo, analisar, mutar e mutar-spec.",
+      "properties": {
+        "gerar_ao_final": {
+          "default": false,
+          "description": "true: gera o dashboard ao fim do comando (padrão: não gera)",
+          "title": "Gerar Ao Final",
+          "type": "boolean"
+        },
+        "saida": {
+          "default": ".sdqe/painel",
+          "description": "pasta do dashboard, relativa à raiz",
+          "title": "Saida",
+          "type": "string"
+        }
+      },
+      "title": "PainelConfig",
+      "type": "object"
+    },
     "PrdConfig": {
       "additionalProperties": false,
       "description": "PRD do time de produto e onde ficam as respostas às dúvidas (etapas 1 e 2).",
@@ -699,6 +719,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/RiskConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "painel": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PainelConfig"
         },
         {
           "type": "null"

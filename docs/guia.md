@@ -223,6 +223,7 @@ Todos aceitam `--projeto <pasta>` antes do comando (padrão: pasta atual). Lista
 | `sdqe revisar-falha CA-001 --origem codigo\|teste\|spec --por "Nome" --motivo "..."` | registra a origem de uma falha confirmada por pessoa; vale enquanto critério, teste e código não mudarem |
 | `sdqe rastrear TESTE --criterio CA-001 --cobertura completa\|parcial\|sem_cobertura --por "Nome"` | registra o que as asserções do teste verificam, com os hashes do teste e dos critérios; vale enquanto eles não mudarem |
 | `sdqe indicadores [--saida ARQ]` | gera o documento `indicators.v1` (`.sdqe/indicadores/indicators.v1.json`) a partir das execuções gravadas |
+| `sdqe painel [--dados ARQ] [--saida DIR] [--json]` | monta o dashboard local a partir do documento de indicadores (seção "Dashboard local") |
 | `sdqe indicadores --verificar ARQ` | confere schema, regras do contrato e integridade das evidências de um documento já gravado (0 ok, 1 violação, 2 documento inválido) |
 
 O código de saída sai do Quality Gate, gravado também no bloco `quality_gate` do `manifest.json` (código, status, perfil e motivos, cada um com `code`, `artifact` e `items`). Códigos de saída: 0 sem problemas; 1 problema de qualidade (Critical, teste falhando, critério sem teste, classificação sem aprovação, resultado manual sem evidência e, com `--exigir-oficial`, critério sem teste oficial ou cobertura não medida); 2 execução incompleta (alguma etapa `falhou`, `parcial` ou `bloqueado`, inclusive IA interrompida por isolamento ou versão do CLI, geração toda rejeitada e execução sem nenhum teste). `sdqe diagnosticar`: 0 isolada, 1 violada, inconclusiva ou bloqueada (inclui versão do CLI não validada), 2 CLI ausente ou sem login;
@@ -333,24 +334,46 @@ O SDQE roda ao lado do SDD, nunca na frente dele:
 - A análise de Warnings e Infos oscila entre execuções (P-15 da avaliação). O SDQE não usa votação nem cache para esconder isso; o histórico (`sdqe divergencias`) e o modelo efetivo registrado ajudam a correlacionar.
 - O isolamento da IA foi validado só no Claude CLI 2.1.336, em Linux, com configurações sintéticas. Conectores reais do claude.ai, OAuth pessoal e corporativo em Windows e macOS e políticas reais de organização ainda não foram validados (ver `docs/validacao-isolamento-cli.md`). Outras versões do CLI são recusadas até nova validação.
 
-## Dashboard (painel)
+## Dashboard local (`sdqe painel`)
 
 O dashboard é uma Central de Investigação de Qualidade: parte dos indicadores do Overview e leva aos
-detalhes e às evidências (roadmap em `docs/dashboard/ROADMAP.md`). Ele só lê o documento de
-`sdqe indicadores` (`.sdqe/indicadores/indicators.v1.json`) e não recalcula nada.
+relatórios detalhados (Quality Report, Traceability Matrix, Test Execution, Specification Mutation,
+Change Impact e Quality Gate) e às evidências (roadmap em `docs/dashboard/ROADMAP.md`). Ele só lê o
+documento de `sdqe indicadores` (`.sdqe/indicadores/indicators.v1.json`) e não recalcula nada.
 
-Como gerar hoje (até o M5): `sdqe indicadores` no projeto e, no repositório do SDQE,
-`cd frontend && npm ci && node scripts/build.mjs --dados <caminho do indicators.v1.json>`; abra
-`frontend/dist/index.html` direto no navegador (sem servidor, sem internet). O comando
-`sdqe painel` e a opção `--painel` dos comandos do fluxo estão especificados
-(`docs/dashboard/m5/requisitos.md`), **ainda não implementados**. Nenhum dos dois exige CI/CD nem
-Pull Request.
+```bash
+sdqe painel                      # usa o documento do projeto; sem ele, calcula das execuções gravadas
+sdqe painel --dados doc.json     # um documento específico
+sdqe painel --saida pasta/       # padrão: .sdqe/painel/
+sdqe painel --json               # um objeto JSON (dashboard, document, quality_gate_status, generated, problems)
+sdqe ciclo --sem-ia --painel     # gera o dashboard ao fim (também em analisar, mutar e mutar-spec)
+```
+
+Abra o `index.html` impresso direto no navegador: funciona por `file://`, sem servidor, sem internet e
+sem Node. `sdqe painel` não executa análise, testes, mutação nem IA; só lê `.sdqe/runs` e nunca muda
+esses arquivos. O documento é validado (schema, regras do contrato e integridade das evidências, como
+`sdqe indicadores --verificar`) e os arquivos do painel são conferidos contra o manifesto do pacote
+antes da gravação; a pasta de saída só é trocada no fim, então uma falha deixa o dashboard anterior
+intacto. Códigos de saída de `sdqe painel`: 0 gerado, 2 não gerado. Com `--painel`, o código continua
+sendo o do comando de qualidade (por exemplo 1 com o Quality Gate reprovado); a falha da geração
+aparece em bloco próprio ("Dashboard não gerado: …"). Execuções reprovadas e incompletas também geram
+o dashboard. "Dashboard gerado" não é aprovação: o status do Quality Gate vem na linha seguinte,
+copiado do documento.
+
+Para gerar sempre ao fim dos comandos do fluxo, use no `sdqe.json`:
+`"painel": {"gerar_ao_final": true, "saida": ".sdqe/painel"}`. Como qualquer mudança no `sdqe.json`,
+o bloco entra no `config_sha256`: execuções anteriores passam a aparecer como desatualizadas até o
+próximo ciclo.
 
 O que vai dentro do dashboard: o documento de indicadores inteiro. A partir do contrato 1.1 (M4.0)
 ele inclui textos da especificação (critérios, alertas, sugestões), mensagens de erro dos testes,
 trechos de código dos mutantes e registros humanos (autor, data, justificativa). A geração só
-grava no disco local e não publica nem envia nada. **Revise antes de compartilhar** a pasta do
-dashboard ou o `indicators.v1.json`: eles carregam conteúdo do projeto.
+grava no disco local e não publica nem envia nada: nada vai para Pull Request, hospedagem ou serviço
+de mensagem, e nenhum CI/CD é necessário. **Revise antes de compartilhar** a pasta do dashboard ou o
+`indicators.v1.json`: eles carregam conteúdo do projeto.
+
+Para quem desenvolve o painel: os arquivos estáticos ficam em `src/sdqe/painel/estatico/` e são
+gravados por `cd frontend && npm run empacotar`; o CI confere com `npm run empacotar -- --conferir`.
 
 ## Segurança
 
@@ -369,7 +392,7 @@ O que o SDQE faz:
 - Segredos são mascarados nos JSON gravados e nos prompts por padrões conhecidos. É defesa em profundidade, não garantia.
 - Instruções escritas na spec ou no código são tratadas como dados; as respostas da IA passam por validação de schema e regras fixas (por exemplo, edições só em `source_paths`, no máximo 5 trechos e 40 linhas).
 - Não há limite de memória ou CPU além do tempo limite.
-- O documento de indicadores e o dashboard copiam textos da spec, mensagens de erro e trechos de código do projeto (seção "Dashboard"); trate os dois como conteúdo do projeto ao compartilhar.
+- O documento de indicadores e o dashboard copiam textos da spec, mensagens de erro e trechos de código do projeto (seção "Dashboard local"); trate os dois como conteúdo do projeto ao compartilhar.
 
 ## Solução de problemas
 

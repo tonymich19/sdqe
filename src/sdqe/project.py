@@ -181,6 +181,16 @@ class TestSpecConfig(BaseModel):
     )
 
 
+class PainelConfig(BaseModel):
+    """M5 (D-DASH-06): geração do dashboard ao fim de ciclo, analisar, mutar e mutar-spec."""
+
+    model_config = ConfigDict(extra="forbid")
+    gerar_ao_final: bool = Field(
+        default=False, description="true: gera o dashboard ao fim do comando (padrão: não gera)"
+    )
+    saida: str = Field(default=".sdqe/painel", description="pasta do dashboard, relativa à raiz")
+
+
 class ProjectConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal["1.0"] = "1.0"
@@ -213,6 +223,8 @@ class ProjectConfig(BaseModel):
     sources: list[SourceDecl] = Field(default_factory=list)
     # P2 (D-P2-06): risco declarado por pessoa; ausente = nada muda.
     risk: RiskConfig | None = None
+    # M5 (D-DASH-06): ausente = os comandos não geram o dashboard.
+    painel: PainelConfig | None = None
 
     @model_validator(mode="after")
     def _intake(self) -> ProjectConfig:

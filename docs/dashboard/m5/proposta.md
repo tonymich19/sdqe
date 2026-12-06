@@ -43,6 +43,6 @@ contexto em [../DECISOES.md](../DECISOES.md) (D-DASH-03 a D-DASH-08).
 
 | Revisão | Versão | Critérios | Critical | Warning | Info | Pendentes |
 |---|---|---|---|---|---|---|
-| estrutural (`sdqe analisar --sem-ia`) | v2 | 29 | 0 | 0 | 0 | 0 |
+| estrutural (`sdqe analisar --sem-ia`, build `5ff5191`) | v2 | 29 | 0 | 0 | 0 | 0 |
 
 Revisão semântica com IA: pendência PV-04 do M6.

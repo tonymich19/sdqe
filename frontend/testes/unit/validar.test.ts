@@ -82,3 +82,20 @@ describe("mensagens do Ajv em português", () => {
     expect(caso("pattern", {})).toBe("pattern: valor recusado pelo schema");
   });
 });
+
+describe("M4.0 (CA-145): o painel lê os documentos 1.0 e 1.1", () => {
+  it("schema_version 1.1 é aceito e 2.0 é recusado com a mensagem das duas versões", () => {
+    const d = REAIS["demo-python-1.1"]!();
+    expect(d.schema_version).toBe("1.1");
+    expect(validarDocumento(d).ok).toBe(true);
+    const r = validarDocumento({ ...d, schema_version: "2.0" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.problemas).toContainEqual({ caminho: "/schema_version", mensagem: 'deveria ser "1.0" ou "1.1"; o documento traz "2.0"' });
+  });
+
+  it("a projeção 1.0 do documento 1.1 é um documento 1.0 válido", () => {
+    const p = REAIS["demo-python-1.1-projecao"]!();
+    expect(p.schema_version).toBe("1.0");
+    expect(validarDocumento(p).ok).toBe(true);
+  });
+});

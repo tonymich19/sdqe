@@ -65,4 +65,7 @@ def collect_refs(node: Any) -> set[str]:
 
 def canonical_json(doc: IndicatorsDocument | dict[str, Any]) -> str:
     data = dump(doc) if isinstance(doc, IndicatorsDocument) else doc
-    return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    # M4.0 (D-M40-06): compacto, sem indentação. Com o detalhe da 1.1, a indentação sozinha
+    # levava o documento de um projeto grande de 13 MB para 23 MB, acima do limite de 20 MB do
+    # painel. As chaves continuam ordenadas: o documento segue determinístico (CA-049).
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"

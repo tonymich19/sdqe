@@ -1,8 +1,8 @@
 // GERADO por frontend/scripts/gerar-contrato.mjs a partir de docs/schemas/indicators.v1.schema.json
-// schema $id sdqe/indicators/1.0 · sha256 e33b093404a18873ee53b4e8aca247139517bf1fd0d1a1ef3a11523c4cb53951
+// schema $id sdqe/indicators/1.0 · sha256 02cbc56bd6c497fabd82d65638321788df3d8ba44ee7fca60081bb1f78cbdafa
 // Não edite à mão: rode `npm run gerar`.
 /* eslint-disable */
-export type SchemaVersion = "1.0";
+export type SchemaVersion = "1.0" | "1.1";
 export type Kind = "indicators";
 export type IndicatorsVersion = "indicators.v1";
 export type Name = "sdqe";
@@ -23,6 +23,10 @@ export type Status = "completa" | "incompleta";
  */
 export type Format = string;
 export type DataOrigin1 = "real" | "simulado" | "nao_declarada";
+/**
+ * 1.1: status do quality_gate gravado no manifest; null sem gate
+ */
+export type QualityGateStatus = string | null;
 export type Runs = RunRef[];
 /**
  * <run_id>/<kind>
@@ -94,6 +98,16 @@ export type EquivalenceClaimPending = boolean | null;
 export type Reasons = string[];
 export type Limitations = string[];
 export type Evidence5 = string[];
+export type Type = string;
+export type Role = string;
+/**
+ * @minItems 1
+ * @maxItems 1
+ */
+export type Evidence6 = [string];
+export type Fields = string[];
+export type Sources = DetailSource[];
+export type UnavailableFields = string[];
 export type Items1 = Item[];
 export type Reasons1 = Reason[];
 export type Limitations1 = string[];
@@ -109,7 +123,7 @@ export type Resolved = boolean;
 export type Kind3 = "revalidado" | "especificacao_alterada" | "misto";
 export type RunId7 = string;
 export type Items3 = string[];
-export type Evidence6 = string[];
+export type Evidence7 = string[];
 export type CriticalHistory = CriticalRecord[];
 export type Code1 = 0 | 1 | 2;
 export type Status1 = "aprovado" | "aprovado_com_excecoes" | "reprovado" | "incompleto";
@@ -137,6 +151,11 @@ export type UnresolvedCritical = UnresolvedCritical1[];
 export type Indicator3 = string;
 export type RunId9 = string;
 export type NewerFailedAttempts = Attempt[];
+export type Undefined = string[];
+export type Availability1 = "disponivel" | "ausente" | "invalido";
+export type Freshness1 = ("atual" | "desatualizado") | null;
+export type RunId10 = string | null;
+export type MismatchedInputs2 = string[];
 
 export interface IndicatorsDocument {
   schema_version?: SchemaVersion;
@@ -151,6 +170,14 @@ export interface IndicatorsDocument {
   evidence: Evidence;
   indicators: Indicators;
   snapshot: Snapshot;
+  /**
+   * 1.1
+   */
+  glossary?: Glossary | null;
+  /**
+   * 1.1
+   */
+  change_impact?: ChangeImpact | null;
 }
 /**
  * This interface was referenced by `IndicatorsDocument`'s JSON-Schema
@@ -191,6 +218,7 @@ export interface RunRef {
   format: Format;
   data_origin: DataOrigin1;
   inputs: Inputs1;
+  quality_gate_status?: QualityGateStatus;
 }
 export interface Inputs1 {
   [k: string]: string | null;
@@ -253,6 +281,14 @@ export interface Indicator1 {
    * só no indicador quality_gate
    */
   gate?: QualityGate | null;
+  /**
+   * 1.1: mutação por operador
+   */
+  breakdown?: Breakdown | null;
+  /**
+   * 1.1: só no quality_gate
+   */
+  gate_context?: Detail | null;
 }
 /**
  * This interface was referenced by `IndicatorsDocument`'s JSON-Schema
@@ -325,6 +361,33 @@ export interface Item {
   reasons?: Reasons;
   limitations?: Limitations;
   evidence?: Evidence5;
+  /**
+   * 1.1
+   */
+  detail?: Detail | null;
+}
+/**
+ * 1.1: detalhe copiado dos artefatos, com a fonte de cada campo (RF-011 do M4.0).
+ *
+ * Os campos copiados dependem de ``type`` (tabela em ``sdqe.indicadores.detalhe``).
+ *
+ * This interface was referenced by `IndicatorsDocument`'s JSON-Schema
+ * via the `definition` "Detail".
+ */
+export interface Detail {
+  type: Type;
+  sources: Sources;
+  unavailable_fields?: UnavailableFields;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `IndicatorsDocument`'s JSON-Schema
+ * via the `definition` "DetailSource".
+ */
+export interface DetailSource {
+  role: Role;
+  evidence: Evidence6;
+  fields: Fields;
 }
 /**
  * This interface was referenced by `IndicatorsDocument`'s JSON-Schema
@@ -356,7 +419,7 @@ export interface Resolution {
   kind: Kind3;
   run_id: RunId7;
   items: Items3;
-  evidence?: Evidence6;
+  evidence?: Evidence7;
 }
 /**
  * Gate calculado pelo núcleo, pela mesma função que define o código de saída (N-01).
@@ -383,6 +446,18 @@ export interface GateReason {
   code: Code2;
   artifact: Artifact2;
   items: Items4;
+}
+/**
+ * This interface was referenced by `IndicatorsDocument`'s JSON-Schema
+ * via the `definition` "Breakdown".
+ */
+export interface Breakdown {
+  by_operator: ByOperator;
+}
+export interface ByOperator {
+  [k: string]: {
+    [k: string]: number;
+  };
 }
 /**
  * This interface was referenced by `IndicatorsDocument`'s JSON-Schema
@@ -439,4 +514,29 @@ export interface UnresolvedCritical1 {
 export interface Attempt {
   indicator: Indicator3;
   run_id: RunId9;
+}
+/**
+ * This interface was referenced by `IndicatorsDocument`'s JSON-Schema
+ * via the `definition` "Glossary".
+ */
+export interface Glossary {
+  reasons: Reasons3;
+  undefined: Undefined;
+}
+export interface Reasons3 {
+  [k: string]: string;
+}
+/**
+ * 1.1: impacto de mudança, selecionado pelas regras do RF-007 (RF-016 do M4.0).
+ *
+ * This interface was referenced by `IndicatorsDocument`'s JSON-Schema
+ * via the `definition` "ChangeImpact".
+ */
+export interface ChangeImpact {
+  availability: Availability1;
+  availability_reason?: Reason | null;
+  freshness: Freshness1;
+  run_id: RunId10;
+  mismatched_inputs?: MismatchedInputs2;
+  detail?: Detail | null;
 }

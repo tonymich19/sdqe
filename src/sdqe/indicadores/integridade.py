@@ -57,6 +57,7 @@ def verificar(data: dict[str, Any], root: Path) -> list[Violation]:
             out.append(Violation("evidencia_inexistente", ref, "-", "-"))
     loaded: dict[str, Any] = {}
     hash_reported: set[str] = set()
+    hashed: dict[str, str] = {}
     for eid in sorted(evidences):
         e = evidences[eid]
         aid, ptr = e.get("artifact", "-"), e.get("pointer", "-")
@@ -71,7 +72,11 @@ def verificar(data: dict[str, Any], root: Path) -> list[Violation]:
         if not path.is_file():
             out.append(Violation("artefato_inexistente", eid, aid, ptr))
             continue
-        if aid not in hash_reported and sha256_file(path) != art.get("sha256"):
+        # o hash de cada artefato é calculado uma vez (M4.0, volume: antes era uma vez por
+        # evidência); a violação continua saindo só na primeira evidência do artefato.
+        if aid not in hashed:
+            hashed[aid] = sha256_file(path)
+        if aid not in hash_reported and hashed[aid] != art.get("sha256"):
             hash_reported.add(aid)
             out.append(Violation("hash_divergente", eid, aid, ptr))
         if aid not in loaded:

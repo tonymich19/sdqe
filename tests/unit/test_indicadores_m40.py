@@ -174,7 +174,7 @@ def test_ca_116_campo_ausente_x_medido(runs: Runs) -> None:
     assert "duration_s" not in b["unavailable_fields"]
 
 
-def test_ca_116_contagens_novas_so_com_medicao(runs: Runs) -> None:
+def test_ca_147_contagens_novas_so_com_medicao(runs: Runs) -> None:
     runs.run("ciclo", {"coverage": coverage([crit("A")])}, steps={"execution": "pulado"})
     sq = ind(calc(runs), "specification_quality")
     assert sq["counts"] == {}
@@ -687,3 +687,43 @@ def test_campo_indisponivel_que_existe_na_origem(runs: Runs) -> None:
 def test_documento_1_0_nao_exige_regras_novas(runs: Runs) -> None:
     doc = _rich(runs)
     assert verificar(projetar_1_0(copy.deepcopy(doc)), runs.root) == []
+
+
+def test_ca_148_valores_medidos_vazios(runs: Runs) -> None:
+    r = {**tresult("A::t0"), "message": None, "file": "", "criterion_ids": []}
+    runs.cycle([crit("A")], results=[r])
+    doc = calc(runs)
+    d = item(doc, "test_pass_rate", "A::t0")["detail"]
+    assert (d["message"], d["file"], d["criterion_ids"]) == (None, "", [])
+    assert not {"message", "file", "criterion_ids"} & set(d["unavailable_fields"])
+    for det in _all_details(doc):
+        assert len({s["role"] for s in det["sources"]}) == len(det["sources"])
+
+
+def test_ca_149_contexto_do_gate_sem_cobertura(runs: Runs) -> None:
+    runs.run(
+        "ciclo", {"analysis": analysis(["A"])}, steps={"analysis": "ok", "execution": "pulado"}
+    )
+    gc = ind(calc(runs), "quality_gate")["gate_context"]
+    assert "exceptions" not in gc
+    assert "exceptions" in gc["unavailable_fields"]
+
+
+def test_ca_150_trechos_de_execucao_e_mutacao(runs: Runs) -> None:
+    r = {**tresult("A::t0", "falhou"), "message": "M"}
+    runs.cycle([crit("A", outcomes=["falhou"])], results=[r])
+    m = mutation(["Survived"])
+    m["mutants"][0]["original"] = ">"
+    runs.run("mutar", {"mutation": m})
+    sm = spec_mutation(["Killed"])
+    sm["mutants"][0]["mutant"]["original_text"] = "A"
+    runs.run("mutar-spec", {"spec_mutation": sm})
+    doc = calc(runs)
+    pairs = [
+        ("test_pass_rate", "A::t0", "M"),
+        ("code_mutation_score", "M0", ">"),
+        ("specification_mutation_score", "SM-CA-001-0000", "A"),
+    ]
+    for name, iid, text in pairs:
+        it = item(doc, name, iid)
+        assert ev(doc, it["evidence"][0])["excerpt"] == text

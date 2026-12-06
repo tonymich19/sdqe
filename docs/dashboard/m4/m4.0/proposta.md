@@ -93,6 +93,15 @@ aditiva e opcional; a coluna Compatibilidade diz o que muda para leitores da 1.0
 | D-M40-04 | Versão do contrato | **1.1 aditiva** (como manifest e mutation na 0.1.3). A alternativa `indicators.v2` obrigaria a mudar `kind`/`indicators_version` sem quebra real |
 | D-M40-05 | Obrigações da 0.2.0 e propostas para sobreviventes | **Fora do M4.0**, para não prender o contrato a estruturas da 0.2.0 que ainda mudam. Entram numa 1.2 se um relatório precisar |
 
+Aprovadas pelo Tony em 06/12/2026 20:35 UTC (D-M40-01..05). Decisões tomadas na implementação,
+reversíveis, sob a autonomia da seção 11 da diretriz de 06/12 (a aprovação final do M4.0 as
+confirma ou derruba):
+
+| # | Decisão | Motivo |
+|---|---|---|
+| D-M40-06 | `sdqe indicadores` grava JSON canônico **compacto** (`sort_keys`, sem indentação) | Na escala de volume 1 o documento indentado tinha 23 MB, acima do limite de 20 MB do painel; compacto, 12,25 MB. Os hashes e a projeção 1.0 não dependem da formatação. Ver `volume.md` |
+| D-M40-07 | Sem segundo mascaramento no `indicadores` | O detalhe é cópia verificável da fonte; o mascaramento fica na gravação do artefato. Ver `riscos-exposicao.md` |
+
 ## 4. Versionamento e compatibilidade
 
 | Leitor | Documento 1.0 | Documento 1.1 |

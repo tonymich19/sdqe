@@ -60,7 +60,7 @@ export function invalido(problemas: readonly Problema[], origem: string): HTMLEl
           mostrados.map((p) => h("li", { "data-caminho": p.caminho }, h("code", {}, p.caminho), " ", h("span", {}, p.mensagem))),
         ),
         problemas.length > LIMITE_PROBLEMAS ? h("p", { class: "small mb-2" }, "Lista cortada nos primeiros problemas; corrija estes e carregue de novo.") : null,
-        h("p", { class: "small text-body-secondary mb-2" }, "Contrato esperado: kind \"indicators\", schema_version \"1.0\", indicators_version \"indicators.v1\" (schema sdqe/indicators/1.0)."),
+        h("p", { class: "small text-body-secondary mb-2" }, "Contrato esperado: kind \"indicators\", schema_version \"1.0\" ou \"1.1\", indicators_version \"indicators.v1\" (schema sdqe/indicators/1.0)."),
         botaoArquivo(),
       ),
     ),

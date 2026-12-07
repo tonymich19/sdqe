@@ -40,7 +40,7 @@ export function numerosSemCampo(raiz: Element): string[] {
   for (let n = andar.nextNode(); n; n = andar.nextNode()) {
     const t = n.textContent ?? "";
     if (!/\d/.test(t)) continue;
-    if (n.parentElement?.closest("[data-campo], [data-campo-formatado], code, .sdqe-mono[data-quebra], [data-quebra]")) continue;
+    if (n.parentElement?.closest("[data-campo], [data-campo-formatado], [data-fixo], option, code, .sdqe-mono[data-quebra], [data-quebra]")) continue;
     if (/\bM[2-5]\b/.test(t) && !/\d/.test(t.replace(/\bM[2-5]\b/g, ""))) continue;
     out.push(t.trim());
   }

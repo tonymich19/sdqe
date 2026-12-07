@@ -28,9 +28,14 @@ GATE_DESC_NEW = (
 )
 
 
+# M4.0 (D-M40-04, aprovada pelo Tony em 06/12/2026 20:35 UTC): o schema publicado passa a aceitar
+# a versão 1.1, aditiva. A cópia congelada do schema 1.0 continua sendo a da 0.1.3 + Human Override.
+FROZEN_10 = DOCS.parents[1] / "tests" / "fixtures" / "schemas-indicators-1.0"
+
+
 def test_indicators_v1_inalterado() -> None:
-    """Fora a mudança autorizada do Human Override, o schema é byte a byte o da 0.1.3."""
-    text = (DOCS / "indicators.v1.schema.json").read_text("utf-8")
+    """Fora a mudança autorizada do Human Override, o schema 1.0 é byte a byte o da 0.1.3."""
+    text = (FROZEN_10 / "indicators.v1.schema.json").read_text("utf-8")
     assert GATE_DESC_NEW in text
     assert '            "aprovado_com_excecoes",\n' in text
     old = text.replace(GATE_DESC_NEW, GATE_DESC_OLD).replace(
@@ -40,6 +45,8 @@ def test_indicators_v1_inalterado() -> None:
     assert hashlib.sha256(raw).hexdigest() == INDICATORS_V1_SHA256
     assert json.loads(raw)["title"]  # ainda é o documento publicado, legível
     assert "IndicatorsDocument" in IndicatorsDocument.__name__
+    published = json.loads((DOCS / "indicators.v1.schema.json").read_text("utf-8"))
+    assert published["properties"]["schema_version"]["enum"] == ["1.0", "1.1"]
 
 
 def test_artefatos_antigos_legiveis() -> None:

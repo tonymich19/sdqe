@@ -21,7 +21,6 @@ from typing import Literal
 from pydantic import ValidationError
 
 from sdqe import (
-    __version__,
     alert_normalization,
     approvals,
     benchmark,
@@ -30,6 +29,7 @@ from sdqe import (
     golden,
     golden_v2,
     indicadores,
+    painel,
     rastreabilidade,
     test_spec,
 )
@@ -37,7 +37,7 @@ from sdqe.adapters import REGISTRY
 from sdqe.agents import test_quality
 from sdqe.build_info import version_text
 from sdqe.contracts import AnalysisReport
-from sdqe.contracts.indicators import IndicatorsDocument, dump, rule_violations
+from sdqe.contracts.indicators import IndicatorsDocument, rule_violations
 from sdqe.contracts.spec_mutation import SuiteApproval
 from sdqe.intake.aplicacao import read_spec
 from sdqe.llm import isolamento, registro
@@ -103,12 +103,18 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     )
     a = sub.add_parser("analisar", help="somente análise da especificação")
     a.add_argument("--sem-ia", action="store_true")
+    mu = sub.add_parser("mutar", help="testes de mutação e Mutation Score")
     i = sub.add_parser("impacto", help="compara a especificação atual com uma anterior")
     i.add_argument("anterior", type=Path)
-    sub.add_parser("mutar", help="testes de mutação e Mutation Score")
     ms = sub.add_parser("mutar-spec", help="mutação da especificação (testes de referência)")
     ms.add_argument("--sem-ia", action="store_true", help="só operadores determinísticos")
     ms.add_argument("--criterios", nargs="+", help="limita a mutação a estes critérios")
+    for fluxo in (c, a, mu, ms):
+        fluxo.add_argument(
+            "--painel",
+            action="store_true",
+            help="M5: gera o dashboard local ao fim (não muda o código de saída)",
+        )
     at = sub.add_parser(
         "aprovar-testes", help="registra que uma pessoa revisou estes arquivos de teste"
     )
@@ -173,6 +179,13 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     )
     ind.add_argument("--saida", type=Path, help="arquivo de saída (padrão: .sdqe/indicadores/)")
     ind.add_argument("--verificar", type=Path, help="verifica um documento já gravado")
+    pn = sub.add_parser(
+        "painel",
+        help="monta o dashboard local a partir do documento de indicadores (sem refazer análise)",
+    )
+    pn.add_argument("--dados", type=Path, help="documento de indicadores (padrão: o do projeto)")
+    pn.add_argument("--saida", type=Path, help="pasta do dashboard (padrão: .sdqe/painel/)")
+    pn.add_argument("--json", action="store_true", help="saída num único objeto JSON")
     dc = sub.add_parser(
         "decidir",
         help="responde a uma pergunta da análise (decisão humana reaproveitável)",
@@ -594,6 +607,19 @@ def _exceptions(root: Path) -> int:
     return 0
 
 
+PAINEL_COMMANDS = frozenset({"ciclo", "analisar", "mutar", "mutar-spec"})
+
+
+def _painel(root: Path, dados: Path | None, saida: Path | None, *, as_json: bool) -> int:
+    """``sdqe painel`` (M5). Códigos: 0 gerado; 2 não gerado (D-DASH-07)."""
+    res = painel.gerar(root, dados=dados, saida=saida)
+    if as_json:
+        print(json.dumps(res.como_json(), ensure_ascii=False))
+    else:
+        print("\n".join(res.linhas()))
+    return 0 if res.generated else 2
+
+
 def _indicators(root: Path, out: Path | None, check: Path | None) -> int:
     """Gera (ou verifica) o documento indicators.v1. Códigos: 0 ok; 1 violação de integridade
     no --verificar; 2 documento inválido ou violação ao gerar (nada é gravado)."""
@@ -616,32 +642,16 @@ def _indicators(root: Path, out: Path | None, check: Path | None) -> int:
             print(v.line())
         print("Integridade: " + (f"{len(bad)} violação(ões)" if bad else "sem violações"))
         return 1 if bad else 0
-    reference: dict[str, str | None] | None = None
-    spec_ids: set[str] | None = None
-    origin: str | None = None
-    try:
-        project = Project.load(root)
-        doc = read_spec(project).document
-        inputs = input_versions(project, doc.sha256).model_dump()
-        reference = {k: v for k, v in inputs.items() if k.endswith("_sha256")}
-        spec_ids = {c.id for _, c in doc.all_criteria()} | {r.id for r in doc.requirements}
-        origin = project.config.data_origin
-    except (ConfigError, OSError):
-        print("Aviso: arquivos do projeto inacessíveis; referência = último ciclo gravado")
-    result = indicadores.calcular(
-        root.resolve(), reference=reference, spec_ids=spec_ids, data_origin=origin,
-        generator_version=__version__,
-    )  # fmt: skip
-    data = dump(result)
-    problems = [f"documento_invalido {p}: {m}" for p, m in rule_violations(data)]
-    problems += [v.line() for v in indicadores.verificar(data, root.resolve())]
+    data, problems, avisos = painel.calcular_documento(root)
+    for a in avisos:
+        print(a)
     if problems:
         print("\n".join(problems))
         print("Documento não gravado: há violação de integridade ou de contrato")
         return 2
     path = out or root / ".sdqe" / "indicadores" / "indicators.v1.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(indicadores.canonical_json(result), encoding="utf-8")
+    path.write_text(indicadores.canonical_json(data), encoding="utf-8")
     for i in data["indicators"].values():
         value = i["metric"]["display"]
         print(
@@ -868,6 +878,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915
         return _benchmark(root, args.execucoes, args.paralelo)
     if args.cmd == "indicadores":
         return _indicators(root, args.saida, args.verificar)
+    if args.cmd == "painel":
+        return _painel(root, args.dados, args.saida, as_json=args.json)
     if args.cmd == "divergencias":
         project = Project.load(root)
         history = decision_log.read(project.state_dir / decision_log.LOG_NAME)
@@ -929,7 +941,14 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915
         print(f"Erro de configuração: {exc}", file=sys.stderr)
         return 2
     print(summarize(ctx, manifest))
-    return exit_code(ctx, manifest, require_official=bool(getattr(args, "exigir_oficial", False)))
+    code = exit_code(ctx, manifest, require_official=bool(getattr(args, "exigir_oficial", False)))
+    cfg = ctx.project.config.painel
+    if args.cmd in PAINEL_COMMANDS and (args.painel or (cfg is not None and cfg.gerar_ao_final)):
+        # D-DASH-07: a geração não muda o código de saída do comando de qualidade
+        saida = ctx.project.root / (cfg.saida if cfg else ".sdqe/painel")
+        print()
+        print("\n".join(painel.gerar(root, saida=saida, recalcular=True).linhas()))
+    return code
 
 
 if __name__ == "__main__":

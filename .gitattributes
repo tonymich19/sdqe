@@ -1,0 +1,3 @@
+# Os estáticos do painel são conferidos por sha256 contra o MANIFESTO.json: o git não pode
+# converter fim de linha no checkout (core.autocrlf=true no Windows).
+src/sdqe/painel/estatico/** -text

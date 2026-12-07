@@ -109,22 +109,20 @@ describe("seletor de arquivo (RF-001)", () => {
 });
 
 describe("rotas no DOM (RF-010)", () => {
-  it("CA-052: página provisória com o filtro", () => {
-    montar(REAIS.simulado!(), "#/rastreabilidade?estado=sem_teste");
-    expect(texto("#titulo-pagina")).toBe("Traceability Matrix");
-    expect(texto("#relatorio-pendente")).toBe("Relatório pendente: a tela detalhada será implementada no M4.");
-    expect(texto("#filtros-reconhecidos")).toBe("estado = sem_teste");
-    expect(texto("#filtros-ignorados")).toBe("nenhum filtro ignorado");
+  it("CA-052 (atualizado no M4.6): a última rota pendente ganhou relatório", () => {
+    montar(REAIS.simulado!(), "#/quality-gate");
+    expect(texto("#titulo-pagina")).toBe("Quality Gate Report");
+    expect($("#relatorio-pendente")).toBeNull();
+    expect($("#relatorio-quality-gate")).not.toBeNull();
   });
-  it("CA-053 e CA-073: ignorados com (vazio)", () => {
-    montar(undefined, "#/impacto?estado=falhou&x&estado=");
-    expect(texto("#filtros-reconhecidos")).toBe("nenhum filtro");
-    expect($$("#filtros-ignorados li").map((l) => l.textContent)).toEqual(["estado = falhou", "x = (vazio)", "estado = (vazio)"]);
+  it("CA-053 e CA-073 (atualizado no M4.6): filtros ignorados, inclusive vazios", () => {
+    montar(REAIS.simulado!(), "#/quality-gate?estado=falhou&x&estado=");
+    expect($$("[data-ignorado]").map((l) => l.textContent)).toEqual(["estado=falhou", "x=", "estado="]);
   });
   it("CA-059: XSS na URL vira texto", () => {
-    montar(REAIS.simulado!(), "#/execucao?estado=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E");
+    montar(REAIS.simulado!(), "#/quality-gate?estado=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E");
     expect($$("#conteudo img")).toHaveLength(0);
-    expect(texto("#filtros-ignorados")).toBe("estado = <img src=x onerror=alert(1)>");
+    expect(texto("[data-ignorado]")).toBe("estado=<img src=x onerror=alert(1)>");
   });
   it("CA-054 e CA-055: sidebar, título da aba e rota desconhecida", () => {
     const p = montar(REAIS.simulado!(), "#/qualidade");
@@ -182,9 +180,9 @@ describe("main.ts liga a página", () => {
     vi.resetModules();
     await import("../../src/main");
     expect($("#gate")).not.toBeNull();
-    window.location.hash = "#/execucao";
+    window.location.hash = "#/quality-gate";
     window.dispatchEvent(new HashChangeEvent("hashchange"));
-    expect(texto("#titulo-pagina")).toBe("Test Execution");
+    expect(texto("#titulo-pagina")).toBe("Quality Gate Report");
     const entrada = $("#arquivo") as HTMLInputElement;
     Object.defineProperty(entrada, "files", { value: [arquivo(JSON.stringify(REAIS.simulado!()), "z.json")], configurable: true });
     entrada.dispatchEvent(new Event("change"));

@@ -1,6 +1,5 @@
-// Telas sem Overview: sem dados, documento inválido, relatório pendente (M4) e rota desconhecida.
+// Telas sem relatório: sem dados, documento inválido e rota desconhecida (a página provisória do M3 saiu no M4.6, D-46-06).
 import { h, icone } from "../dom";
-import { ROTAS, type Par, type NomeRota } from "../rotas";
 import type { Problema } from "../validar";
 
 const LIMITE_PROBLEMAS = 50;
@@ -60,47 +59,9 @@ export function invalido(problemas: readonly Problema[], origem: string): HTMLEl
           mostrados.map((p) => h("li", { "data-caminho": p.caminho }, h("code", {}, p.caminho), " ", h("span", {}, p.mensagem))),
         ),
         problemas.length > LIMITE_PROBLEMAS ? h("p", { class: "small mb-2" }, "Lista cortada nos primeiros problemas; corrija estes e carregue de novo.") : null,
-        h("p", { class: "small text-body-secondary mb-2" }, "Contrato esperado: kind \"indicators\", schema_version \"1.0\", indicators_version \"indicators.v1\" (schema sdqe/indicators/1.0)."),
+        h("p", { class: "small text-body-secondary mb-2" }, "Contrato esperado: kind \"indicators\", schema_version \"1.0\" ou \"1.1\", indicators_version \"indicators.v1\" (schema sdqe/indicators/1.0)."),
         botaoArquivo(),
       ),
-    ),
-  ];
-}
-
-function listaPares(id: string, pares: readonly Par[], vazio: string): HTMLElement {
-  if (!pares.length) return h("p", { class: "text-body-secondary small mb-0", id }, vazio);
-  return h(
-    "ul",
-    { class: "mb-0", id },
-    pares.map(([k, v]) => h("li", { "data-filtro": `${k}=${v}` }, h("span", { class: "sdqe-mono" }, k), " = ", v === "" ? h("span", { class: "text-body-secondary" }, "(vazio)") : h("span", { class: "sdqe-mono" }, v))),
-  );
-}
-
-export function pendente(nome: NomeRota, reconhecidos: readonly Par[], ignorados: readonly Par[]): HTMLElement[] {
-  const def = ROTAS[nome];
-  return [
-    cabecalhoSimples(def.titulo),
-    corpo(
-      h(
-        "div",
-        { class: "callout callout-info", id: "relatorio-pendente", "data-estado-tela": "pendente" },
-        h("p", { class: "mb-0" }, icone("bi-hourglass-split"), " ", h("strong", {}, "Relatório pendente: a tela detalhada será implementada no M4.")),
-      ),
-      h(
-        "div",
-        { class: "row g-3" },
-        h(
-          "div",
-          { class: "col-md-6" },
-          h("div", { class: "card h-100" }, h("div", { class: "card-header" }, h("h2", { class: "card-title fs-6" }, "Filtros reconhecidos")), h("div", { class: "card-body" }, listaPares("filtros-reconhecidos", reconhecidos, "nenhum filtro"))),
-        ),
-        h(
-          "div",
-          { class: "col-md-6" },
-          h("div", { class: "card h-100" }, h("div", { class: "card-header" }, h("h2", { class: "card-title fs-6" }, "Filtros ignorados")), h("div", { class: "card-body" }, listaPares("filtros-ignorados", ignorados, "nenhum filtro ignorado"))),
-        ),
-      ),
-      h("p", { class: "mt-3" }, h("a", { href: "#/overview" }, icone("bi-arrow-left"), " Voltar ao Overview")),
     ),
   ];
 }

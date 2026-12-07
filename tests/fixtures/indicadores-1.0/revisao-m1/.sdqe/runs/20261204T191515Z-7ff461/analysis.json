@@ -1,0 +1,367 @@
+{
+  "schema_version": "1.0",
+  "kind": "analysis",
+  "generated_at": "2026-12-04T19:17:43.835777Z",
+  "spec_path": "spec/requisitos.md",
+  "spec_sha256": "e0c2e364e6bd8c914cf36a26dfacb4e549de6b4594ebb9e580779a7d0fc75d5a",
+  "requirements_found": [
+    "RF-000",
+    "RF-001",
+    "RF-002",
+    "RF-003",
+    "RF-004",
+    "RF-005",
+    "RF-006",
+    "RF-007",
+    "RF-008"
+  ],
+  "criteria_found": [
+    "CA-055",
+    "CA-056",
+    "CA-001",
+    "CA-002",
+    "CA-003",
+    "CA-004",
+    "CA-005",
+    "CA-006",
+    "CA-007",
+    "CA-061",
+    "CA-062",
+    "CA-008",
+    "CA-009",
+    "CA-010",
+    "CA-011",
+    "CA-012",
+    "CA-057",
+    "CA-063",
+    "CA-013",
+    "CA-014",
+    "CA-015",
+    "CA-016",
+    "CA-017",
+    "CA-018",
+    "CA-019",
+    "CA-020",
+    "CA-021",
+    "CA-022",
+    "CA-069",
+    "CA-070",
+    "CA-071",
+    "CA-023",
+    "CA-024",
+    "CA-025",
+    "CA-026",
+    "CA-027",
+    "CA-064",
+    "CA-058",
+    "CA-059",
+    "CA-072",
+    "CA-073",
+    "CA-028",
+    "CA-029",
+    "CA-030",
+    "CA-031",
+    "CA-032",
+    "CA-033",
+    "CA-034",
+    "CA-035",
+    "CA-065",
+    "CA-066",
+    "CA-036",
+    "CA-037",
+    "CA-038",
+    "CA-039",
+    "CA-040",
+    "CA-067",
+    "CA-054",
+    "CA-041",
+    "CA-042",
+    "CA-043",
+    "CA-044",
+    "CA-045",
+    "CA-068",
+    "CA-046",
+    "CA-047",
+    "CA-060",
+    "CA-074",
+    "CA-075",
+    "CA-076",
+    "CA-077",
+    "CA-048",
+    "CA-049",
+    "CA-050",
+    "CA-051",
+    "CA-052",
+    "CA-053",
+    "CA-078",
+    "CA-079",
+    "CA-080",
+    "CA-081",
+    "CA-082",
+    "CA-083",
+    "CA-084"
+  ],
+  "alerts": [
+    {
+      "id": "AL-001",
+      "severity": "Critical",
+      "code": "CONTRADICAO",
+      "message": "CA-047 e CA-075 não podem ser verdadeiros ao mesmo tempo.",
+      "location": {
+        "line": 125,
+        "requirement_id": "RF-007",
+        "criterion_id": "CA-047"
+      },
+      "source": "semantica",
+      "suggestion": "Qual dos dois vale: CA-047 ou CA-075?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-002",
+      "severity": "Critical",
+      "code": "CONTRADICAO",
+      "message": "CA-075 e CA-047 não podem ser verdadeiros ao mesmo tempo (bloqueio simétrico da contradição apontada em CA-047).",
+      "location": {
+        "line": 128,
+        "requirement_id": "RF-007",
+        "criterion_id": "CA-075"
+      },
+      "source": "semantica",
+      "suggestion": "Qual dos dois vale: CA-047 ou CA-075?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-003",
+      "severity": "Critical",
+      "code": "TERMO_SEM_DEFINICAO",
+      "message": "\"os artefatos de uma demo\": A spec não diz que demo é essa nem onde estão os artefatos dela; o teste teria de escolher o conjunto de entrada.",
+      "location": {
+        "line": 149,
+        "requirement_id": "RF-008",
+        "criterion_id": "CA-082"
+      },
+      "source": "semantica",
+      "suggestion": "O que exatamente \"os artefatos de uma demo\" inclui, para o teste conferir?",
+      "prd_reference": null,
+      "term": "os artefatos de uma demo"
+    },
+    {
+      "id": "AL-004",
+      "severity": "Warning",
+      "code": "CASO_NAO_COBERTO",
+      "message": "No CA-026, \"não for ok\" inclui a etapa execution \"pulado\" ou \"nao_aplicavel\", que pela RF-006 não torna a execução incompleta.",
+      "location": {
+        "line": 71,
+        "requirement_id": "RF-004",
+        "criterion_id": "CA-026"
+      },
+      "source": "semantica",
+      "suggestion": "Com results vazio e etapa execution \"pulado\", a availability deve ser \"incompleto\" ou \"ausente\"?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-005",
+      "severity": "Warning",
+      "code": "DETALHE_EM_ABERTO",
+      "message": "Não está definido se hashes_checked inclui também o file_sha256 de cada teste usado, que a descrição exige conferir.",
+      "location": {
+        "line": 76,
+        "requirement_id": "RF-004",
+        "criterion_id": "CA-072"
+      },
+      "source": "semantica",
+      "suggestion": "hashes_checked deve listar também os file_sha256 conferidos?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-006",
+      "severity": "Warning",
+      "code": "CASO_NAO_COBERTO",
+      "message": "O CA-073 espera classification \"adequado\", mas não diz que os 5 testes estão ligados a critérios. Um teste sem critério leva a \"atencao\".",
+      "location": {
+        "line": 77,
+        "requirement_id": "RF-004",
+        "criterion_id": "CA-073"
+      },
+      "source": "semantica",
+      "suggestion": "Acrescentar \"todos ligados a critérios\", como no CA-024?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-007",
+      "severity": "Warning",
+      "code": "CASO_NAO_COBERTO",
+      "message": "A spec não define a classification nem o conteúdo do campo gate do indicador Quality Gate quando o manifest tem quality_gate.",
+      "location": {
+        "line": 111,
+        "requirement_id": "RF-006",
+        "criterion_id": "CA-043"
+      },
+      "source": "semantica",
+      "suggestion": "Qual classification o indicador Quality Gate recebe para os status \"aprovado\", \"reprovado\" e \"incompleto\"?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-008",
+      "severity": "Warning",
+      "code": "CASO_NAO_COBERTO",
+      "message": "A condição de CA-047 (nenhuma medição posterior disponível e atual) não exclui um impact.json posterior com o item \"removido\". Nesse caso a descrição e o CA-075 dão resolved true, e o CA-047 dá resolved false.",
+      "location": {
+        "line": 125,
+        "requirement_id": "RF-007",
+        "criterion_id": "CA-047"
+      },
+      "source": "semantica",
+      "suggestion": "Acrescentar ao CA-047 a condição \"e nenhum impact.json posterior lista o item com kind \\\"removido\\\"\"?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-009",
+      "severity": "Warning",
+      "code": "CASO_NAO_COBERTO",
+      "message": "A regra de seleção usa a execução mais recente cujos hashes exigidos conferem com a referência. Se o ciclo posterior incompleto, ou o ciclo com coverage.json inválido, também confere em todos os hashes, a regra o escolheria, mas o CA-076 manda usar o ciclo anterior.",
+      "location": {
+        "line": 129,
+        "requirement_id": "RF-007",
+        "criterion_id": "CA-076"
+      },
+      "source": "semantica",
+      "suggestion": "Execuções incompletas ou com artefato não disponível ficam fora da seleção da medição, mesmo quando todos os hashes conferem?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-010",
+      "severity": "Warning",
+      "code": "CASO_NAO_COBERTO",
+      "message": "O CA-052 diz que um artefato inválido deixa o indicador com availability \"invalido\". O CA-076 diz que um coverage.json inválido numa tentativa posterior só aparece em latest_attempt. Não está claro se o CA-052 vale só para o artefato da execução selecionada.",
+      "location": {
+        "line": 135,
+        "requirement_id": "RF-007",
+        "criterion_id": "CA-052"
+      },
+      "source": "semantica",
+      "suggestion": "O CA-052 vale apenas para os artefatos da execução selecionada (fonte primária)?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-011",
+      "severity": "Warning",
+      "code": "DETALHE_EM_ABERTO",
+      "message": "O critério não diz se a verificação é a de `sdqe indicadores` (código 2, sem gravar) ou a de `--verificar` (código 1).",
+      "location": {
+        "line": 148,
+        "requirement_id": "RF-008",
+        "criterion_id": "CA-081"
+      },
+      "source": "semantica",
+      "suggestion": "Qual comando e qual código de saída o CA-081 deve verificar?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-012",
+      "severity": "Warning",
+      "code": "DETALHE_EM_ABERTO",
+      "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+      "location": {
+        "line": 151,
+        "requirement_id": "RF-008",
+        "criterion_id": "CA-084"
+      },
+      "source": "semantica",
+      "suggestion": "Como a rejeição deve ser sinalizada?",
+      "prd_reference": null,
+      "term": "sinal da rejeição"
+    },
+    {
+      "id": "AL-013",
+      "severity": "Warning",
+      "code": "FRONTEIRA_ABERTA",
+      "message": "Fronteira de \"diz que artefatos 1.1 não são lidos por leitores 1.0\" não escrita na spec: Qual é o texto exato ou a seção em que essa regra precisa aparecer? Cobertura parcial, só com os casos inequívocos: Dentro: o documento afirma que leitores 1.0 (ex.: SDQE 0.1.2) rejeitam artefatos 1.1. Fora: o documento chama a mudança de retrocompatível ou não fala da leitura de artefatos 1.1 por leitores 1.0.",
+      "location": {
+        "line": 151,
+        "requirement_id": "RF-008",
+        "criterion_id": "CA-084"
+      },
+      "source": "semantica",
+      "suggestion": "Qual é o texto exato ou a seção em que essa regra precisa aparecer?",
+      "prd_reference": null,
+      "term": "diz que artefatos 1.1 não são lidos por leitores 1.0"
+    },
+    {
+      "id": "AL-014",
+      "severity": "Info",
+      "code": "REDACAO",
+      "message": "A conformidade comprovada usa \"todos os critérios da spec\" como denominador, mas o critério só fala dos 6 critérios do coverage.json.",
+      "location": {
+        "line": 55,
+        "requirement_id": "RF-003",
+        "criterion_id": "CA-020"
+      },
+      "source": "semantica",
+      "suggestion": "Deixar explícito que a spec tem exatamente esses 6 critérios?",
+      "prd_reference": null,
+      "term": null
+    },
+    {
+      "id": "AL-015",
+      "severity": "Info",
+      "code": "REDACAO",
+      "message": "O critério fala em \"defeito instavel\", e a descrição fala em \"nível instavel\" no test_quality.json.",
+      "location": {
+        "line": 74,
+        "requirement_id": "RF-004",
+        "criterion_id": "CA-058"
+      },
+      "source": "semantica",
+      "suggestion": "Usar o mesmo nome de campo e de valor da descrição.",
+      "prd_reference": null,
+      "term": null
+    }
+  ],
+  "blocked_requirements": [],
+  "blocked_criteria": [
+    "CA-047",
+    "CA-075",
+    "CA-082"
+  ],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [
+    {
+      "alert_id": "AL-001",
+      "requirement_id": "RF-007",
+      "criterion_id": "CA-047",
+      "line": 125,
+      "excerpt": "Dada uma execução anterior com classification \"critico\" e nenhuma medição posterior com availability \"disponivel\" e freshness \"atual\", quando os indicadores são calculados, então critical_history contém essa execução com resolved igual a false e resolution null.",
+      "question": "Qual dos dois vale: CA-047 ou CA-075?"
+    },
+    {
+      "alert_id": "AL-002",
+      "requirement_id": "RF-007",
+      "criterion_id": "CA-075",
+      "line": 128,
+      "excerpt": "Dada a execução anterior do CA-060, um impact.json posterior com X-5 de kind \"removido\" e uma spec de referência sem X-5, quando os indicadores são calculados, então o registro tem resolved true e resolution.kind \"especificacao_alterada\", com evidência que aponta para o item de X-5 no impact.json.",
+      "question": "Qual dos dois vale: CA-047 ou CA-075?"
+    },
+    {
+      "alert_id": "AL-003",
+      "requirement_id": "RF-008",
+      "criterion_id": "CA-082",
+      "line": 149,
+      "excerpt": "Dados os artefatos de uma demo, quando `sdqe indicadores` é executado, então a verificação de integridade do documento gravado não encontra violação.",
+      "question": "O que exatamente \"os artefatos de uma demo\" inclui, para o teste conferir?"
+    }
+  ],
+  "errors": []
+}

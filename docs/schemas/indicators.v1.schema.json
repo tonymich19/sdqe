@@ -73,6 +73,104 @@
       "title": "Bounds",
       "type": "object"
     },
+    "Breakdown": {
+      "additionalProperties": false,
+      "properties": {
+        "by_operator": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "title": "By Operator",
+          "type": "object"
+        }
+      },
+      "required": [
+        "by_operator"
+      ],
+      "title": "Breakdown",
+      "type": "object"
+    },
+    "ChangeImpact": {
+      "additionalProperties": false,
+      "description": "1.1: impacto de mudança, selecionado pelas regras do RF-007 (RF-016 do M4.0).",
+      "properties": {
+        "availability": {
+          "enum": [
+            "disponivel",
+            "ausente",
+            "invalido"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "availability_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "freshness": {
+          "anyOf": [
+            {
+              "enum": [
+                "atual",
+                "desatualizado"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Freshness"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Run Id"
+        },
+        "mismatched_inputs": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Mismatched Inputs",
+          "type": "array"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Detail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "availability",
+        "freshness",
+        "run_id"
+      ],
+      "title": "ChangeImpact",
+      "type": "object"
+    },
     "Complementary": {
       "additionalProperties": false,
       "properties": {
@@ -201,6 +299,69 @@
       "title": "CriticalRecord",
       "type": "object"
     },
+    "Detail": {
+      "additionalProperties": true,
+      "description": "1.1: detalhe copiado dos artefatos, com a fonte de cada campo (RF-011 do M4.0).\n\nOs campos copiados dependem de ``type`` (tabela em ``sdqe.indicadores.detalhe``).",
+      "properties": {
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/DetailSource"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "unavailable_fields": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Unavailable Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "sources"
+      ],
+      "title": "Detail",
+      "type": "object"
+    },
+    "DetailSource": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "role",
+        "evidence",
+        "fields"
+      ],
+      "title": "DetailSource",
+      "type": "object"
+    },
     "Evidence": {
       "additionalProperties": false,
       "properties": {
@@ -304,6 +465,31 @@
         "version"
       ],
       "title": "Generator",
+      "type": "object"
+    },
+    "Glossary": {
+      "additionalProperties": false,
+      "properties": {
+        "reasons": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "object"
+        },
+        "undefined": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Undefined",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reasons",
+        "undefined"
+      ],
+      "title": "Glossary",
       "type": "object"
     },
     "Indicator": {
@@ -486,6 +672,30 @@
           ],
           "default": null,
           "description": "só no indicador quality_gate"
+        },
+        "breakdown": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Breakdown"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1.1: mutação por operador"
+        },
+        "gate_context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Detail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1.1: só no quality_gate"
         }
       },
       "required": [
@@ -719,6 +929,18 @@
           },
           "title": "Evidence",
           "type": "array"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Detail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1.1"
         }
       },
       "required": [
@@ -1166,6 +1388,19 @@
           },
           "title": "Inputs",
           "type": "object"
+        },
+        "quality_gate_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1.1: status do quality_gate gravado no manifest; null sem gate",
+          "title": "Quality Gate Status"
         }
       },
       "required": [
@@ -1297,8 +1532,11 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.0",
-      "default": "1.0",
+      "default": "1.1",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
       "title": "Schema Version",
       "type": "string"
     },
@@ -1361,6 +1599,30 @@
     },
     "snapshot": {
       "$ref": "#/$defs/Snapshot"
+    },
+    "glossary": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Glossary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "1.1"
+    },
+    "change_impact": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ChangeImpact"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "1.1"
     }
   },
   "required": [

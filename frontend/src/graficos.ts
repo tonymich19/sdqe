@@ -2,6 +2,7 @@
 // AdminLTE (js/chart-tema.js). Usa counts como estão; não soma, não divide.
 import type { IndicatorsDocument } from "./gerado/contrato";
 import { CARDS, partesPresentes } from "./selecionar";
+import { PARTES_GRAFICO, type NomeIndicador } from "./telas/relatorio";
 
 interface ChartLike {
   destroy(): void;
@@ -48,6 +49,39 @@ export function desenharGraficos(doc: IndicatorsDocument, raiz: ParentNode = doc
             },
           };
     desenhados.push(new Chart(el, cfg));
+  }
+  return desenhados.length;
+}
+
+/**
+ * Desenha os gráficos de barras do Quality Report (um por seção com canvas [data-grafico-qualidade]).
+ * Usa counts do documento como estão, na ordem de PARTES_GRAFICO; não soma nem divide.
+ */
+export function desenharGraficosQualidade(doc: IndicatorsDocument, raiz: ParentNode = document): number {
+  destruirGraficos();
+  const Chart = (globalThis as { Chart?: ChartCtor }).Chart;
+  if (!Chart) return 0;
+  const css = getComputedStyle(document.documentElement);
+  const cor = (v: string) => css.getPropertyValue(v).trim();
+  for (const el of Array.from(raiz.querySelectorAll<HTMLCanvasElement>("canvas[data-grafico-relatorio]"))) {
+    const nome = el.dataset.graficoRelatorio as NomeIndicador;
+    const partes = PARTES_GRAFICO[nome];
+    if (!partes) continue;
+    const c = (doc.indicators[nome].counts ?? {}) as Record<string, unknown>;
+    const pres = partes.filter(([k]) => typeof c[k] === "number");
+    desenhados.push(
+      new Chart(el, {
+        type: "bar",
+        data: { labels: pres.map(([k, r]) => `${r}: ${c[k] as number}`), datasets: [{ data: pres.map(([k]) => c[k] as number), backgroundColor: pres.map(([, , v]) => cor(v)) }] },
+        options: {
+          indexAxis: "y",
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { x: { ticks: { precision: 0 } }, y: { ticks: { autoSkip: false } } },
+          plugins: { legend: { display: false } },
+        },
+      }),
+    );
   }
   return desenhados.length;
 }

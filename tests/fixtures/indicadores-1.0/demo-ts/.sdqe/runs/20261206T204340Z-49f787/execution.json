@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "kind": "execution",
+  "generated_at": "2026-12-06T20:43:40.994043Z",
+  "adapter": "node-test",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=junit",
+    "--test-reporter-destination=/tmp/sdqe-run-_lqq29a6/junit.xml",
+    "test/sdqe/sdqe-rf-001.test.ts",
+    "test/sdqe/sdqe-rf-002.test.ts"
+  ],
+  "exit_code": 0,
+  "results": [
+    {
+      "test_id": "test::CA-001 recusa reserva de 6 unidades com 5 em estoque",
+      "name": "CA-001 recusa reserva de 6 unidades com 5 em estoque",
+      "file": null,
+      "outcome": "passou",
+      "message": null,
+      "criterion_ids": [
+        "CA-001"
+      ],
+      "duration_s": 0.001921
+    },
+    {
+      "test_id": "test::CA-002 aceita reserva de 5 unidades com 5 em estoque",
+      "name": "CA-002 aceita reserva de 5 unidades com 5 em estoque",
+      "file": null,
+      "outcome": "passou",
+      "message": null,
+      "criterion_ids": [
+        "CA-002"
+      ],
+      "duration_s": 0.000125
+    },
+    {
+      "test_id": "test::CA-003 cliente cadastrado com pedido de 100 tem frete grátis",
+      "name": "CA-003 cliente cadastrado com pedido de 100 tem frete grátis",
+      "file": null,
+      "outcome": "passou",
+      "message": null,
+      "criterion_ids": [
+        "CA-003"
+      ],
+      "duration_s": 0.001522
+    },
+    {
+      "test_id": "test::CA-004 cliente não cadastrado com pedido de 150 paga frete",
+      "name": "CA-004 cliente não cadastrado com pedido de 150 paga frete",
+      "file": null,
+      "outcome": "passou",
+      "message": null,
+      "criterion_ids": [
+        "CA-004"
+      ],
+      "duration_s": 9.3e-05
+    },
+    {
+      "test_id": "test::CA-006 cliente cadastrado com pedido de 99 paga frete",
+      "name": "CA-006 cliente cadastrado com pedido de 99 paga frete",
+      "file": null,
+      "outcome": "passou",
+      "message": null,
+      "criterion_ids": [
+        "CA-006"
+      ],
+      "duration_s": 6.1e-05
+    }
+  ],
+  "expected_files": [
+    "test/sdqe/sdqe-rf-001.test.ts",
+    "test/sdqe/sdqe-rf-002.test.ts"
+  ],
+  "global_success": true,
+  "errors": []
+}

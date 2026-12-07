@@ -1,210 +1,179 @@
-# M4.1 Quality Report: proposta para aprovação
+# M4.1 Quality Report: proposta v2 para aprovação
 
-Data: 05/12/2026. Branch `claude/project-thread-4kxgn7`. Status: **proposta; nada implementado
-no painel**. O núcleo e o contrato `indicators.v1` não foram alterados.
+Data: 06/12/2026. Branch `claude/project-thread-4kxgn7`, PR #22 (rascunho; main congelada).
+Status: **proposta; nada implementado no painel.** O núcleo e o contrato não mudam no M4.1.
 
-O que esta entrega traz:
+A v1 (05/12, PR #10) foi escrita sobre o contrato 1.0 e tinha 11 lacunas (L-01 a L-11). O M4.0,
+aprovado em 06/12/2026 21:15 UTC, publicou no contrato 1.1 o que faltava. Esta v2 refaz a
+especificação sobre o 1.1, mantém o 1.0 funcionando e traz:
 
-1. Especificação técnica e critérios de aceitação: [`requisitos.md`](requisitos.md).
-2. Mapeamento dos campos do contrato (seção 2).
-3. Informações que faltam no `indicators.v1` (seção 3) e decisões pedidas (seção 4).
-4. Proposta visual navegável, com capturas (seção 5).
-5. Plano de testes (seção 6).
-6. Revisão da spec pelo próprio SDQE (seção 7).
+1. Especificação e critérios de aceitação: [`requisitos.md`](requisitos.md) v2.
+2. O que mudou desde a v1 e como cada lacuna foi resolvida (seção 2).
+3. Mapeamento dos campos novos do 1.1 (seção 3).
+4. Decisões (seção 4).
+5. Proposta visual navegável gerada dos documentos reais, com capturas (seção 5).
+6. Plano de testes (seção 6).
+7. Revisão da spec pelo SDQE (seção 7).
 
 ## 1. Especificação
 
-[`requisitos.md`](requisitos.md), v1: 9 requisitos (RF-000 a RF-008) e 62 critérios (CA-001 a
-CA-062), no formato que o SDQE lê.
+[`requisitos.md`](requisitos.md), v2: 10 requisitos (RF-000 a RF-009) e 80 critérios (CA-001 a
+CA-080), no formato que o SDQE lê.
 
 | Requisito | Conteúdo | Critérios |
 |---|---|---|
-| RF-000 | regras comuns: só copia campos, `data-campo` em todo número, N/A com motivo, Overview intacto, origem simulada marcada | CA-001 a CA-005 |
-| RF-001 | Specification Quality: Validation Readiness, contagens, alertas por severidade, critérios citados por Critical, bloqueados, ambiguidades | CA-006 a CA-015 |
-| RF-002 | Specification Compliance: seis estados separados, tabela de critérios, inferência marcada, histórico de Critical, gráfico | CA-016 a CA-022 |
-| RF-003 | Code Mutation: score, secundárias, todos os estados, tabela de mutantes, sem operador inventado, gráfico | CA-023 a CA-028 |
-| RF-004 | estados do indicador: ausente, incompleto, inválido, não se aplica, desatualizado, integridade da evidência | CA-029 a CA-034 |
-| RF-005 | filtros, pesquisa e ordenação no hash | CA-035 a CA-044 |
-| RF-006 | painel lateral de evidências | CA-045 a CA-050 |
-| RF-007 | navegação: atalhos e cards do Overview abrem o relatório filtrado | CA-051 a CA-056 |
-| RF-008 | tema claro e escuro, acessibilidade, offline, CSP, XSS, regressão visual, Firefox e WebKit | CA-057 a CA-062 |
+| RF-000 | regras comuns; 1.0 e 1.1; ausente × null × lista vazia; glossário do documento | CA-001 a CA-009 |
+| RF-001 | Specification Quality: contagens por severidade, tabela de alertas com código, canal, requisito, critério, linha e mensagem; reclassificação separada; bloqueados; problemas do motor | CA-010 a CA-020 |
+| RF-002 | Specification Compliance: requisito, texto, testes, motivos com glossário; revisões e rastreabilidade com `used_for_state`; exceção humana | CA-021 a CA-030 |
+| RF-003 | Code Mutation: estados por operador, operador, local, original, mutado, testes que detectaram | CA-031 a CA-038 |
+| RF-004 | estados do indicador e integridade (inclui referência quebrada dentro do `detail`) | CA-039 a CA-045 |
+| RF-005 | filtros (código, canal, operador), pesquisa no detalhe, ordenação | CA-046 a CA-057 |
+| RF-006 | painel lateral do item, agrupado por fonte, e das evidências com trecho | CA-058 a CA-064 |
+| RF-007 | navegação a partir do Overview | CA-065 a CA-070 |
+| RF-008 | tema, acessibilidade, offline, CSP, XSS no detalhe, texto longo, volume | CA-071 a CA-078 |
+| RF-009 | grupo "Tabelas, filtros e painel lateral" no catálogo (D-04) | CA-079 a CA-080 |
 
-Documentos de teste: o simulado do M2 (conformidade e mutação com dados) e um documento novo,
-**real**, com alertas ([`dados/indicators.v1-revisao-m1-alertas.json`](dados/LEIAME.md)):
-saída do `sdqe indicadores` sobre a rodada de IA da revisão da spec do M1, com 15 alertas
-(3 Critical, 10 Warning, 2 Info) e 3 critérios bloqueados. Nenhum documento do repositório
-tinha alertas; sem ele, a tabela de alertas só seria testada com dados montados à mão.
+**Documentos de teste**, todos já no repositório:
 
-## 2. Mapeamento dos campos
+- `frontend/testes/dados/demo-python-1.1.json`: saída real do núcleo 1.1 sobre o cenário
+  congelado da demo Python (conformidade, mutação com detalhe e `breakdown`, glossário com 3
+  códigos).
+- `docs/dashboard/m4/m4.0/exemplos/revisao-m1-indicators-1.1.json`: saída real sobre a revisão do
+  M1 (15 alertas com código, mensagem, sugestão e linha; 3 critérios bloqueados).
+- O simulado do M2 (contrato 1.0), para o caminho de compatibilidade.
+- Variantes só para o que os documentos reais não têm: reclassificação humana, revisão de
+  falha usada e outra só como histórico, exceção humana, problema do motor, código fora do
+  glossário, campo indisponível, referência quebrada no `detail`, XSS no `detail` e no trecho,
+  texto longo. As variantes são dados de teste e nunca aparecem como registro humano real.
 
-Base: `/indicators/<id>`. Tudo abaixo já existe no `indicators.v1` e no núcleo 0.1.3.
+**Convenção dos critérios.** Os itens de critério dos documentos têm ids `CA-nnn`, iguais aos
+destes critérios. Para o SDQE não ler um dado como dependência entre critérios, os critérios
+citam esses itens como "item 001" (o RF-000 define). Na v1 isso não aparecia porque havia menos
+critérios.
 
-### 2.1 Comum às três seções
+## 2. O que mudou desde a v1
 
-| Elemento da tela | Campo |
-|---|---|
-| Título da seção | `label` |
-| Selo de classificação (cor da borda do card) | `classification` |
-| Marcador de disponibilidade e motivo | `availability`, `availability_reason.code`, `availability_reason.message` |
-| Marcador de atualidade e entradas divergentes | `freshness`, `mismatched_inputs[]` |
-| Marcador de origem | `data_origin` (e `project.data_origin` para a faixa de simulado) |
-| Valor principal | `metric.display`, `metric.label`, `metric.numerator`, `metric.denominator` |
-| Inferido e intervalo | `metric.inferred`, `metric.bounds.low`, `metric.bounds.high` |
-| Execução de origem | `source.run_id`, `source.command`, `source.artifacts[]` |
-| Motivos e limitações | `reasons[].code`, `.message`, `.items[]`, `.evidence[]`; `limitations[]` |
-| Última tentativa (quando existe) | `latest_attempt.run_id`, `.finished_at`, `.run_status`, `.artifact_availability` |
-| Aviso de integridade (regra do M3) | ids de `evidence` que não existem em `/evidence` ou cujo `artifact` não existe em `/artifacts` |
-
-### 2.2 Specification Quality
-
-| Elemento | Campo |
-|---|---|
-| Validation Readiness | `metric` (`validation_readiness`): critérios não bloqueados / critérios |
-| Critérios, bloqueados, alertas | `counts.criteria`, `counts.blocked`, `counts.alerts` |
-| Tabela de alertas | `items[]` com `kind = "alerta"`: `id`, `state` (Critical, Warning, Info), `evidence[0]` |
-| Coluna Linha | `/evidence/<k>/line` da primeira evidência do alerta |
-| Critérios citados por alertas Critical | `reasons[code = "critical"].items` |
-| Alertas sem requisito nem critério | `reasons[code = "critical_global"]` |
-| Warning | `reasons[code = "warning"].items` (ids dos alertas) |
-| Revisão só estrutural | `reasons[code = "somente_estrutural"]` |
-| PRD | `reasons[code = "prd_regra_pendente" ou "spec_prematura"]` |
-
-### 2.3 Specification Compliance
-
-| Elemento | Campo |
-|---|---|
-| Conformidade comprovada | `metric` (`proven_compliance`) |
-| Seis estados e total | `counts.conforme`, `.indicio_conformidade`, `.conforme_parcial`, `.nao_conforme_confirmado`, `.falha_em_investigacao`, `.nao_verificado`, `.total` |
-| Tabela de critérios | `items[]` (`kind = "criterio"`): `id`, `state`, `evidence_level`, `origin`, `probable_origin`, `confirmed_origin`, `inferred_fields[]`, `reasons[]`, `limitations[]`, `evidence[]` |
-| Histórico de Critical | `critical_history[]`: `run_id`, `finished_at`, `items[]`, `resolved`, `resolution` |
-| Gráfico | os seis valores de `counts` |
-
-### 2.4 Code Mutation
-
-| Elemento | Campo |
-|---|---|
-| Code Mutation Score | `metric` (`code_mutation_score`), com `bounds` quando há não classificados |
-| Proporção classificada e pontuável | `secondary_metrics[]` (`classified_ratio`, `scorable_ratio`) |
-| Estados | `counts.killed`, `.survived`, `.invalid`, `.equivalent`, `.indeterminate`, `.not_measured`, `.unclassified`, `.total` |
-| Tabela de mutantes | `items[]` (`kind = "mutante"`): `id`, `state` (Killed, Survived, Invalid, Equivalent, Indeterminado, Não medido, sem_classificacao), `evidence[]` |
-| Sobreviventes | `reasons[code = "sobreviventes"].items` |
-| Suíte experimental, referência que falhou, originais alterados | `reasons[code = "suite_experimental" / "referencia_mutacao_falhou" / "originals_intact"]` |
-
-### 2.5 Painel de evidências
-
-| Elemento | Campo |
-|---|---|
-| Evidência | `/evidence/<k>`: `id`, `artifact`, `pointer`, `line`, `excerpt` |
-| Artefato | `/artifacts/<k>` com o mesmo id: `kind`, `run_id`, `path`, `sha256` |
-
-## 3. O que falta no `indicators.v1`
-
-Levantado lendo o schema, o núcleo (`src/sdqe/indicadores/calculos.py`) e os artefatos de
-análise reais da revisão do M1. Nenhuma destas lacunas foi contornada com cálculo ou invenção:
-a proposta mostra N/A, um aviso ou o dado bruto.
-
-| # | Pedido do M4.1 | O que o contrato tem | O que falta | Como a proposta trata |
-|---|---|---|---|---|
-| L-01 | Contagens de Critical, Warning e Info | `counts.alerts` (total) e um item por alerta com a severidade em `state` | contagem por severidade | lista agrupada e filtrável, sem número por severidade (ver D-01) |
-| L-02 | Motivos e evidências dos alertas | `id`, `state`, evidência com `pointer` e `line` | `message`, `code`, `criterion_id`, `requirement_id`, `suggestion`, `term` de cada alerta (existem no `analysis.json`) | aviso "O documento não traz a mensagem…" e evidência com artefato, ponteiro e linha (ver D-02) |
-| L-03 | Ambiguidades e inconsistências | nada | a categoria do alerta (`TERMO_SEM_DEFINICAO`, `CONTRADICAO`, `DETALHE_EM_ABERTO`, `CASO_NAO_COBERTO`…) | bloco com N/A e "categoria do alerta não disponibilizada no documento" |
-| L-04 | Critérios bloqueados | `counts.blocked` e a evidência `/blocked_criteria` | a lista dos critérios bloqueados | número + aviso; os critérios dos alertas Critical aparecem à parte, com esse nome, porque bloqueio também pode vir de `spec_prematura` |
-| L-05 | Operadores de mutação | o `id` do mutante, que no núcleo 0.1.3 tem a forma `arquivo:linha:coluna:operador:original->mutado` | campo `operator` (o formato do id não é declarado no schema) | id inteiro, sem extrair o operador, com aviso (ver D-03) |
-| L-06 | Motivos por critério | `items[].reasons[]` como códigos (`evidencia_experimental`, `sem_teste`, `assercoes_nao_revisadas`…) | mensagem de cada código | o código, em fonte mono |
-| L-07 | Evidência de conformidade | ponteiros para `coverage.json` e `registros_humanos` | os testes ligados a cada critério | o painel mostra as evidências; testes por critério ficam para M4.2 e M4.3 |
-| L-08 | Trecho da evidência | `excerpt` | o núcleo 0.1.3 grava `excerpt = null` em todas | "trecho não disponibilizado no documento" |
-| L-09 | Abrir a evidência | `path` relativo ao projeto e `sha256` | conteúdo do artefato | o painel mostra caminho e hash, diz que não os verificou e não cria link (file:// e CSP) |
-| L-10 | Gráficos | `counts` de um instante | série histórica de scores | só gráficos de distribuição do instante; tendência fica fora (o documento é uma fotografia) |
-| L-11 | Info nos motivos | Critical e Warning viram `reasons`; Info não | motivo para Info | Info aparece só na tabela de alertas |
-
-**Achado no M3 (para o M4.4):** a lista de filtros da rota `#/mutacao-spec` aceita
-`NaoMedido`, mas o estado gravado pelo núcleo é `Não medido`. O M4.1 usa o valor real na rota
-`#/qualidade`; a rota do M4.4 será corrigida no M4.4.
-
-## 4. Decisões pedidas
-
-| # | Pergunta | Recomendação |
+| Lacuna da v1 | Situação no 1.1 | Como a v2 trata |
 |---|---|---|
-| D-01 | Mostrar números por severidade (Critical, Warning, Info) contando os itens? | **Não.** Contar itens no painel é calcular uma contagem que o núcleo não publicou. A tela agrupa e filtra por severidade, e o total vem de `counts.alerts`. Se quiser os números, o caminho é o núcleo publicar `counts.critical`, `counts.warning` e `counts.info` (mudança de contrato, só com sua autorização) |
-| D-02 | Detalhe dos alertas (mensagem, código, critério, sugestão) e lista de bloqueados | **M4.1 sem eles**, com os avisos da spec. Registrar como proposta de extensão do contrato (itens `alerta` com `code`, `message`, `criterion_id`, `requirement_id`; lista `blocked`), para você decidir junto com o M5 |
-| D-03 | Operador de mutação | **Mostrar o id inteiro, sem extrair.** Extrair do id seria interpretar um formato que o schema não declara. Alternativa, se preferir: coluna "Operador (lido do id)" com o marcador de inferido |
-| D-04 | Componentes fora da aba Components do catálogo | **Aprovar o uso.** Tabela (`table table-sm table-hover`), painel lateral (`offcanvas-end`), busca e seleção (`input-group`, `form-control`, `form-select`) e abas (`nav-pills`) não foram extraídos para a aba Components, mas estão no AdminLTE copiado pela skill extract-ds (`assets/overview/tables/simple.html`, `UI/general.html`, `forms/elements.html`) e já estão no `sdqe.min.css` aprovado. Antes de implementar, acrescento um grupo "Tabelas, filtros e painel lateral" ao catálogo (`gerar-catalogo.py`) |
+| L-01 contagem por severidade | `counts.critical`, `.warning`, `.info`, `.critical_problems` | mostra os números copiados (CA-010); em 1.0, "não disponibilizado no documento (contrato 1.0)" |
+| L-02 mensagem, código, critério, sugestão do alerta | `detail` do alerta, com fonte por campo | colunas novas e painel (CA-012, CA-013) |
+| L-03 categoria do alerta | continua sem fonte (D-M40-01) | N/A com motivo; filtro por código (CA-019, CA-050) |
+| L-04 lista de bloqueados | itens `criterio`/`bloqueado` | tabela própria (CA-015) |
+| L-05 operador de mutação | `detail.operator` e `breakdown.by_operator` | coluna, filtro e tabela por operador, sem extrair do id (CA-032, CA-035, CA-051) |
+| L-06 mensagem dos códigos | `glossary.reasons` | código + mensagem do glossário; sem mensagem, o código e o aviso (CA-007, CA-008) |
+| L-07 testes por critério | `detail.tests` | coluna Testes (CA-023, CA-024) |
+| L-08 trecho da evidência | `excerpt` preenchido em 4 ponteiros | trecho no painel (CA-059) |
+| L-09 abrir o artefato | continua fora (file:// e CSP) | caminho e hash, sem link (CA-064) |
+| L-10 tendência | fora (D-M40-03) | só a distribuição do instante |
+| L-11 Info sem motivo | `counts.info` | número copiado; Info na tabela |
 
-A barra de filtros não mostra "N de M linhas", pela mesma regra do D-01.
+Também novos na v2, pelos 10 ajustes do M4.0: ausente × null × lista vazia (CA-009); severidade
+original e reclassificação humana separadas (CA-014); registro humano inválido ou
+desatualizado só como histórico (CA-027); exceção humana nunca como comprovação (CA-028);
+referência quebrada dentro do `detail` conta para o aviso de integridade (CA-044); documento
+de volume (CA-078); compatibilidade 1.0 (CA-006, CA-016, CA-035, CA-060).
+
+## 3. Campos novos usados (contrato 1.1)
+
+A origem de cada campo do `detail` está em [`docs/indicadores-detalhe.md`](../../../indicadores-detalhe.md)
+(gerado do núcleo). O painel só copia.
+
+| Seção | Campos |
+|---|---|
+| Specification Quality | `counts.critical`, `.warning`, `.info`, `.critical_problems`; itens `alerta` com `detail` (`type` alerta ou problema): `code`, `source`, `message`, `requirement_id`, `criterion_id`, `line`, `suggestion`, `term`, `reclassification`, `obligation_id`; itens `criterio`/`bloqueado` |
+| Specification Compliance | `detail` (`criterio_conformidade`): `requirement_id`, `requirement_title`, `text`, `status`, `kind`, `open_parts`, `note`, `extent`, `maturity`, `exception`, `tests[]`, `manual_result`, `traceability[]`, `failure_reviews[]` (com `evidence` e `used_for_state`) |
+| Code Mutation | `breakdown.by_operator`; `detail` (`mutante_codigo`): `operator`, `file`, `line`, `column`, `original`, `replacement`, `killing_tests`, `equivalence_justification`, `duration_s` |
+| Comum | `detail.sources[]` (papel, evidência e campos), `detail.unavailable_fields`, `evidence[].excerpt`, `glossary.reasons`, `glossary.undefined`, `schema_version` |
+
+## 4. Decisões
+
+Nenhuma decisão nova precisa de você para aprovar esta v2. As da v1 ficam assim:
+
+| # | v1 | Agora |
+|---|---|---|
+| D-01 | números por severidade só com mudança de contrato | resolvida pelo M4.0 (`counts`) |
+| D-02 | detalhe dos alertas e lista de bloqueados fora do M4.1 | resolvida pelo M4.0 (`detail`, itens bloqueados) |
+| D-03 | operador: id inteiro, sem extrair | mantida para o 1.0; no 1.1 vem de `detail.operator` |
+| D-04 | componentes do AdminLTE copiado fora da aba Components | aprovada em 06/12; vira o RF-009 |
+
+Decisões autônomas e reversíveis da v2 (seção 11 da diretriz de 06/12):
+
+| # | Decisão | Motivo |
+|---|---|---|
+| D-41-01 | O código original e o mutado aparecem no relatório, como texto | o roadmap pede "quando disponíveis e seguros para apresentar"; o documento já traz esse conteúdo e tem a mesma sensibilidade do código (RX-03 em `m4.0/riscos-exposicao.md`); o painel não envia nada para fora |
+| D-41-02 | Texto do critério inteiro na tabela, com quebra de linha, sem corte | cortar exigiria CSS novo ou esconder texto; a CSP não permite estilo inline |
+| D-41-03 | O painel do item agrupa os campos por fonte (`detail.sources`), não por tipo de campo | mostra de onde vem cada valor, que é o ajuste 1 do M4.0 |
+| D-41-04 | As opções dos filtros de código, canal e operador vêm dos valores do documento, sem contagem por opção | contar seria calcular no frontend |
+| D-41-05 | `rastreabilidade` e `failure_reviews` mostram primeiro as entradas usadas no estado e depois o "Histórico (não usado no estado)" | ajuste 3 do M4.0 |
 
 ## 5. Proposta visual
 
-Esboço estático e navegável em [`proposta-visual/`](proposta-visual/), montado com o CSS, os
-ícones, a fonte e o Chart.js aprovados no M2 (sem CDN, CSP sem `unsafe-inline`). As páginas são
-geradas por `gerar_proposta.py` a partir dos documentos (`sh proposta-visual/gerar.sh` na raiz
-do repositório), e `conferir_campos.py` confere todos os valores: **424 campos, 0 diferentes**.
-Não é o painel: os filtros e o painel lateral aparecem no estado de cada captura, sem interação.
+Esboço estático em [`proposta-visual/`](proposta-visual/), gerado por `gerar_proposta.py` a
+partir dos documentos (`sh docs/dashboard/m4/m4.1/proposta-visual/gerar.sh`), com o CSS, os
+ícones e o Chart.js aprovados no M2, sem CDN e sem estilo inline (CSP do M3).
+`conferir_campos.py` confere cada valor com o documento: **1.205 campos, 0 diferentes**. Não é
+o painel: filtros e painel lateral aparecem no estado de cada captura, sem interação.
 
 | Página | Documento | O que mostra |
 |---|---|---|
-| `1-simulado-completo.html` | simulado do M2 | as três seções; Specification Quality sem alertas (estado vazio); Code Mutation desatualizado |
-| `2-simulado-painel-evidencias.html` | simulado do M2 | `#/qualidade?indicador=specification_compliance&item=CA-002`: painel lateral com as 3 evidências |
-| `3-simulado-sobreviventes.html` | simulado do M2 | atalho "Ver sobreviventes" do Overview: só os 2 Survived |
-| `4-revisao-m1-alertas.html` | revisão do M1 (real) | 15 alertas, 3 Critical, 3 bloqueados, desatualizado, conformidade e mutação "Sem dados" |
-| `5-revisao-m1-critical-evidencia.html` | revisão do M1 (real) | filtro de severidade Critical e painel lateral do AL-001 (linha 125) |
+| `1-demo-python-completo.html` | demo Python (1.1) | as três seções, estados por operador, colunas novas, glossário |
+| `2-demo-python-detalhe-criterio.html` | demo Python | painel do item 001: fontes requisito e critério, trecho, testes |
+| `3-demo-python-sobreviventes.html` | demo Python | atalho "Ver sobreviventes" e painel do mutante (original, mutado, lista vazia) |
+| `4-revisao-m1-alertas.html` | revisão do M1 (1.1) | 15 alertas com código, mensagem e linha; contagens por severidade; bloqueados |
+| `5-revisao-m1-critical-detalhe.html` | revisão do M1 | filtro Critical e painel do AL-001 (sugestão, termo N/A, reclassificação indisponível) |
+| `6-variante-reclassificacao.html` | variante | AL-004 Warning com o selo à parte "Reclassificado por pessoa: Critical" |
+| `7-variante-historico.html` | variante | revisão de falha usada no estado e outra só como histórico; exceção humana no item 002 |
+| `8-simulado-m2-contrato-1.0.html` | simulado do M2 (1.0) | caminho de compatibilidade: avisos de contrato 1.0 e painel só com evidências |
 
-Capturas em `proposta-visual/capturas/` (1440 × 900; claro e escuro nas páginas 1, 2 e 4).
+Capturas em `proposta-visual/capturas/` (1440 × 900; claro e escuro nas páginas 1, 2 e 4). As
+páginas abrem por `file://` sem erro no console, sem requisição externa e sem rolagem lateral.
 
-**Estrutura da tela.** Cabeçalho e barra lateral do M3 (Quality Report ativo), breadcrumb,
-faixa de simulado ou origem, abas das três seções (filtro `indicador`). Em cada seção: card de
-resumo `card-outline` com a cor da classificação (o mesmo do Overview), quadros de contagem com
-o nome do campo, gráfico de barras dos estados (só Compliance e Mutation, a partir de `counts`,
-com tabela acessível), motivos e limitações, e a tabela de itens com busca, filtro de estado ou
-severidade, ordenação e o botão Evidência.
-
-| Origem | Componentes |
-|---|---|
-| Aprovados no M2 | app-header, app-sidebar, breadcrumb, card, card-outline, badge, `sdqe-selo`, `sdqe-marcador`, `sdqe-inferido`, `sdqe-faixa-simulado`, `sdqe-mono`, tema claro e escuro, Chart.js com o preset do AdminLTE |
-| Reaproveitados do M3 | validação e carregamento do documento, estados da página, rotas no hash e aviso de filtros ignorados, rótulos de disponibilidade, `SEM_MOTIVO`, aviso de integridade, textos de mutante sobrevivente e de falha em investigação, `h()` sem HTML |
-| Do AdminLTE copiado, fora da aba Components (D-04) | `table`, `offcanvas`, `input-group`, `form-select`, `nav-pills` |
-| Novos | nenhum componente visual; só classes utilitárias do Bootstrap |
-
-**Cores dos estados de conformidade.** Comprovada = success; Não conformidade confirmada =
-danger com `bi-x-octagon-fill`; Falha em investigação = warning com `bi-search` (nunca a cor de
-confirmada); Indício e Parcial = info; Não verificado = secondary. Survived = warning com
-"Possível lacuna nos testes — requer investigação".
+**Estrutura.** A mesma da v1 (cabeçalho e barra lateral do M3, breadcrumb, faixa de origem, abas
+das três seções; em cada seção, resumo `card-outline`, contagens com o nome do campo, gráfico de
+estados com tabela acessível, motivos e limitações, tabela de itens). Novo: tabela "Estados por
+operador", colunas do `detail`, botão "Detalhe" (painel do item) no lugar de "Evidência" nas
+linhas, selo separado de reclassificação, tabela de bloqueados, filtros de código, canal e
+operador. Componentes: os aprovados no M2, os do M3 e os do RF-009; nenhuma cor nova.
 
 ## 6. Plano de testes (TDD)
 
-Cada critério ganha teste com o número no nome antes do código (`grep -r CA-0NN`), como no M3.
-A spec do M4.1 vive em `docs/dashboard/m4/m4.1/requisitos.md` e os testes ficam em
+Cada critério ganha teste com o número no nome antes do código, como no M3. Testes em
 `frontend/testes/unit/qualidade-*.test.ts` e `frontend/testes/e2e/qualidade.spec.ts`.
 
 | Camada | O que cobre | Critérios |
 |---|---|---|
-| Vitest (jsdom) | cada número contra o documento por `data-campo` (os dois documentos e as variantes); textos de aviso; N/A; estados; ordem; marcadores | CA-001, 003, 005 a 034 |
-| Vitest | `lerHash` com as chaves novas (`severidade`, `busca`, `ordem`, `item`), valores ignorados, busca com texto livre | CA-035 a 044 |
-| Vitest | painel de evidências: campos, referência quebrada, artefato ausente | CA-045 a 047, 050 |
+| Vitest (jsdom) | cada número e texto contra o documento por `data-campo`, nos três documentos e nas variantes; avisos de 1.0; ausente × null × vazio; glossário; reclassificação; histórico; exceção; bloqueados; problema do motor; integridade | CA-001, 003, 005 a 045 |
+| Vitest | `lerHash` com as chaves novas (`codigo`, `canal`, `operador`, `tipo=bloqueado`), valores ignorados, busca no detalhe, filtros de 1.1 ignorados em 1.0 | CA-046 a CA-057 |
+| Vitest | painel do item: fontes, campos, indisponíveis, entradas, evidência e trecho, referência quebrada, artefato ausente | CA-058 a CA-061, CA-064 |
 | Vitest | código-fonte sem `innerHTML` e afins | CA-002 |
-| Playwright (Chromium, `file://`) | cliques nos atalhos e cards do Overview, filtros pela interface, Esc e foco do painel, rota provisória dos outros relatórios, barra lateral | CA-043, 048, 049, 051 a 056 |
-| Playwright + axe-core | claro e escuro, painel aberto | CA-057 |
-| Playwright offline e `unshare -rn` | sem requisição externa, gráficos desenhados | CA-058 |
-| Playwright | XSS pelo documento e pelo hash; console e CSP | CA-044, 059, 060 |
-| Regressão visual | Overview igual às referências do M3 (local e CI); Quality Report com referências novas | CA-004, 061 |
-| CI `@compat` | Firefox e WebKit offline | CA-062 |
+| Playwright (Chromium, `file://`) | cliques nos atalhos e cards do Overview, filtros pela interface, Esc e foco do painel, `item=` no hash, rota provisória, barra lateral | CA-056, 062, 063, 065 a 070 |
+| Playwright + axe-core | claro e escuro, painel aberto, três documentos | CA-071 |
+| Playwright offline e `unshare -rn` | sem requisição externa, gráficos desenhados | CA-072 |
+| Playwright | XSS no documento, no `detail` e no trecho; console e CSP; texto longo sem rolagem lateral | CA-057, 073, 074, 077 |
+| Playwright | documento de volume (escala 1): seção pronta, tempo registrado na entrega | CA-078 |
+| Regressão visual | Overview igual às referências do M3 (local e CI) com 1.0 e 1.1; Quality Report com referências novas | CA-004, 075 |
+| CI `@compat` | Firefox e WebKit offline | CA-076 |
+| Catálogo | grupo novo no catálogo e tema sem variável nova | CA-079, 080 |
 
-Documentos: o simulado do M2, o documento da revisão do M1, as demos Python e TypeScript e as
-variantes do M3; variantes novas só onde faltar caso (bounds em Code Mutation já existe em
-`estados`; nova: item de conformidade citando `ev-inexistente`). Cobertura do frontend mantém a
-meta do M3 (90% linhas, 90% funções, 85% ramos). O `scripts/verificar.sh` do núcleo continua
-rodando sem mudança. Ordem de implementação: rotas e filtros, seções, painel, navegação a
-partir do Overview, acessibilidade e visual.
+Cobertura do frontend mantém a meta do M3 (90% linhas e funções, 85% ramos). O
+`scripts/verificar.sh` do núcleo continua rodando sem mudança. Ordem de implementação: catálogo
+(RF-009), rotas e filtros, seções, painel do item, navegação a partir do Overview,
+acessibilidade, volume e visual.
 
 ## 7. Revisão da spec pelo SDQE
 
-| Rodada | Spec | Critérios | Critical | Warning | Info |
-|---|---|---|---|---|---|
-| estrutural (`sdqe analisar --sem-ia`, 0.1.3 build `6b17187`) | v1 | 62 | 0 | 0 | 0 |
-| IA (computador do Tony, Remote Control) | v1 | 62 | pendente | | |
+| Rodada | Spec | Critérios | Critical | Warning | Info | Pendentes |
+|---|---|---|---|---|---|---|
+| estrutural (`sdqe analisar --sem-ia`, 0.1.3 build `6b17187`) | v1 | 62 | 0 | 0 | 0 | — |
+| estrutural (`sdqe analisar --sem-ia`, build `b89f856`) | v2 | 80 | 0 | 0 | 0 | 0 |
+| IA | v2 | 80 | não rodada | | | |
 
-Projeto da revisão em [`revisao-sdqe/`](revisao-sdqe/). A rodada com IA roda no seu computador,
-como no M3; o resultado e a v2 da spec entram aqui antes da aprovação.
+A primeira rodada estrutural da v2 deixou 2 critérios pendentes: citavam ids de dados (`CA-047`,
+`CA-082`) que o SDQE leu como dependências entre critérios. Isso levou à convenção "item nnn".
+A rodada com IA roda no seu computador por Remote Control, com custo; não rodei sem pedido. A
+v6 do M3 e a v3 do M4.0 também foram aprovadas sem a última rodada de IA.
 
 ## 8. Fora do escopo
 
-M4.2 a M4.6, mudanças no núcleo ou no contrato, `sdqe painel` (M5), tag e release.
+M4.2 a M4.6, mudanças no núcleo ou no contrato, `sdqe painel` (M5), tag e release. A correção
+da rota `#/mutacao-spec` (`NaoMedido`) fica no M4.4.

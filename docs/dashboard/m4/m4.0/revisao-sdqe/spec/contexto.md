@@ -1,0 +1,3 @@
+# Contexto
+
+O SDQE é uma ferramenta de qualidade orientada por especificação. O núcleo (Python, pacote sdqe.indicadores) grava o documento indicators com o comando `sdqe indicadores`, a partir dos artefatos de execução em .sdqe/runs/ (analysis.json, coverage.json, execution.json, mutation.json, spec_mutation.json, impact.json, test_quality.json, registros_humanos.json e manifest.json). O painel do dashboard só lê esse documento. Esta especificação descreve a versão 1.1 do documento (M4.0): campos opcionais que copiam dados que já existem nos artefatos, para os relatórios detalhados do M4. As fórmulas, as classificações e as regras do Quality Gate não mudam. A especificação completa dos indicadores 1.0 é docs/requisitos-indicadores.md (RF-000 a RF-009, CA-001 a CA-109).

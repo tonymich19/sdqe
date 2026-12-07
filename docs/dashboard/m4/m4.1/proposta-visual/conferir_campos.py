@@ -10,7 +10,7 @@ def valor(doc, ptr):
 
 def fmt(v):
     if v is None: return "N/A"
-    if isinstance(v, bool): return str(v)
+    if isinstance(v, bool): return "true" if v else "false"
     return str(v)
 
 total = erros = 0

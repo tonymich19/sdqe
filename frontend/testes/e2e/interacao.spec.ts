@@ -10,8 +10,7 @@ test("CA-052, CA-055 e CA-057: atalho, sidebar, título e voltar", async ({ page
   await expect(page).toHaveURL(/#\/rastreabilidade\?estado=sem_teste$/);
   await expect(page.locator("#titulo-pagina")).toHaveText("Traceability Matrix");
   await expect(page.locator("#titulo-pagina")).toBeFocused();
-  await expect(page.locator("#relatorio-pendente")).toHaveText("Relatório pendente: a tela detalhada será implementada no M4.");
-  await expect(page.locator("#filtros-reconhecidos")).toHaveText("estado = sem_teste");
+  await expect(page.locator("#tabela-matriz tbody tr[data-item]")).toHaveCount(1);
   await expect(page.locator("#navigation a.active")).toHaveAttribute("data-rota", "rastreabilidade");
   await expect(page).toHaveTitle("Traceability Matrix · SDQE");
   await page.locator('#navigation a[data-rota="qualidade"]').click();
@@ -24,9 +23,8 @@ test("CA-052, CA-055 e CA-057: atalho, sidebar, título e voltar", async ({ page
 });
 
 test("CA-053 e CA-054: filtros ignorados e rota desconhecida", async ({ page }) => {
-  await abrir(page, "simulado", "#/execucao?estado=falhou,inexistente&cor=azul");
-  await expect(page.locator("#filtros-reconhecidos li")).toHaveText(["estado = falhou"]);
-  await expect(page.locator("#filtros-ignorados li")).toHaveText(["estado = inexistente", "cor = azul"]);
+  await abrir(page, "simulado", "#/quality-gate?estado=inexistente&cor=azul");
+  await expect(page.locator("[data-ignorado]")).toHaveText(["estado=inexistente", "cor=azul"]);
   await page.evaluate(() => (location.hash = "#/nao-existe"));
   await expect(page.locator("#nao-encontrada")).toContainText("A rota #/nao-existe não existe");
   await expect(page.locator("#navigation a.active")).toHaveCount(0);

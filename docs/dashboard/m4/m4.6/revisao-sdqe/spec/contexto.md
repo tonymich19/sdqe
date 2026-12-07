@@ -1,0 +1,3 @@
+# Contexto
+
+O SDQE é uma ferramenta de qualidade orientada por especificação. O núcleo (Python) gera o documento indicators.v1 com o comando `sdqe indicadores`. O painel do dashboard é estático, em TypeScript, compilado para um script clássico que abre por file:// e só lê o documento indicators.v1. O Design System (AdminLTE 4.10.4 com o tema do SDQE) foi aprovado no M2 e o Overview foi implementado e aprovado no M3. Esta especificação descreve a Traceability Matrix (M4.2), a rota #/rastreabilidade do mesmo painel, que reaproveita os componentes do Quality Report (M4.1). Os demais relatórios (M4.3 a M4.6) e o comando `sdqe painel` (M5) estão fora deste escopo. O painel não calcula indicadores, contagens nem decisões do Quality Gate: só copia campos do documento.

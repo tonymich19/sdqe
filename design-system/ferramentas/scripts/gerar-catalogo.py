@@ -157,6 +157,56 @@ botoes = spec(
     ".btn.btn-primary · .btn.btn-tool · .btn.btn-sm.btn-outline-light",
 )
 
+# ---------------------------------------------------------------- Tabelas, filtros e painel lateral (M4.1, D-04)
+# Componentes do AdminLTE 4.10.4 copiado que o Quality Report usa e que não estavam nesta aba.
+# Mesmas classes do original; só o conteúdo de exemplo é do SDQE. Nenhuma cor, fonte ou
+# espaçamento novo (CA-079 e CA-080 do M4.1).
+ORIGEM_TABELA = "assets/overview/tables/simple.html"
+ORIGEM_FORM = "assets/overview/forms/elements.html"
+ORIGEM_UI = "assets/overview/UI/general.html"
+tabela = spec(
+    "Tabela compacta com destaque de linha",
+    '<div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0"><caption class="visually-hidden">Exemplo</caption>'
+    '<thead><tr><th scope="col" aria-sort="ascending">ID</th><th scope="col">Severidade</th><th scope="col">Código</th><th scope="col">Detalhe</th></tr></thead>'
+    '<tbody><tr><td class="sdqe-mono">AL-001</td><td><span class="sdqe-selo text-danger-emphasis"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i>Critical</span></td><td class="sdqe-mono">CONTRADICAO</td>'
+    '<td><button type="button" class="btn btn-outline-secondary btn-sm py-0">Detalhe</button></td></tr>'
+    '<tr><td class="sdqe-mono">AL-004</td><td><span class="sdqe-selo text-warning-emphasis"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Warning</span></td><td class="sdqe-mono">CASO_NAO_COBERTO</td>'
+    '<td><button type="button" class="btn btn-outline-secondary btn-sm py-0">Detalhe</button></td></tr></tbody></table></div>',
+    "table.table.table-sm.table-hover",
+    f"origem: {ORIGEM_TABELA}",
+)
+busca = spec(
+    "Busca",
+    '<div class="input-group input-group-sm"><span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>'
+    '<input class="form-control" type="search" aria-label="Pesquisar" placeholder="ID, código, mensagem ou texto"></div>',
+    ".input-group.input-group-sm > .input-group-text + .form-control",
+    f"origem: {ORIGEM_FORM}",
+)
+selecao = spec(
+    "Seleção",
+    '<label class="form-label small mb-1" for="ds-sel-estado">Estado</label><select class="form-select form-select-sm" id="ds-sel-estado">'
+    "<option>Todos</option><option>Survived</option><option>Killed</option></select>",
+    "select.form-select.form-select-sm",
+    f"origem: {ORIGEM_FORM}",
+)
+abas = spec(
+    "Abas",
+    '<nav class="nav nav-pills gap-1" aria-label="Exemplo de abas"><a class="nav-link active" aria-current="page" href="#g-tabelas">Specification Quality</a>'
+    '<a class="nav-link" href="#g-tabelas">Specification Compliance</a><a class="nav-link" href="#g-tabelas">Code Mutation</a></nav>',
+    ".nav.nav-pills > .nav-link",
+    f"origem: {ORIGEM_UI}",
+)
+painel_lateral = spec(
+    "Painel lateral",
+    '<div class="offcanvas offcanvas-end show position-static w-100 border" tabindex="-1" role="dialog" aria-labelledby="ds-painel-titulo">'
+    '<div class="offcanvas-header border-bottom"><h3 class="offcanvas-title fs-5" id="ds-painel-titulo">Detalhe de <span class="sdqe-mono">AL-001</span></h3>'
+    '<button type="button" class="btn-close" aria-label="Fechar"></button></div>'
+    '<div class="offcanvas-body small"><p class="text-body-secondary">Valores copiados do documento, agrupados pela fonte de cada campo.</p>'
+    '<dl class="row mb-0"><dt class="col-4 sdqe-mono">code</dt><dd class="col-8">CONTRADICAO</dd><dt class="col-4 sdqe-mono">line</dt><dd class="col-8">125</dd></dl></div></div>',
+    ".offcanvas.offcanvas-end",
+    f"origem: {ORIGEM_UI} (no painel abre à direita sobre a página; aqui aparece no lugar)",
+)
+
 GRUPOS = [
     ("tipografia", "Tipografia", tip),
     ("cores", "Cores", cor_html),
@@ -168,6 +218,7 @@ GRUPOS = [
     ("cards", "Cards e conteúdo", chat),
     ("status", "Status", badges),
     ("acoes", "Ações", botoes),
+    ("tabelas", "Tabelas, filtros e painel lateral", tabela + busca + selecao + abas + painel_lateral),
 ]
 
 menu = "".join(f'<li><a href="#g-{g}" data-grupo="{g}">{t}</a></li>' for g, t, _ in GRUPOS)

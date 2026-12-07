@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.1",
+  "kind": "run",
+  "generated_at": "2026-12-06T20:43:30.803580Z",
+  "run_id": "20261206T204330Z-8520ea",
+  "sdqe_version": "0.1.3",
+  "sdqe_build": "git 21933d87a072",
+  "command": "mutar-spec",
+  "status": "completa",
+  "inputs": {
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "e05f659b4122021e82286be4d9270ee9ce2659c416e5872f10ec511e872826b7",
+    "app_sha256": "0c08230e53d975d40ca2bbe2b779f5fd535220605d8660d7d353ece15ea3af43",
+    "tests_sha256": "a4da846811bb204a4949683536fb7db3c4529a02417bd64cd1246d4fa8bb430a",
+    "git_commit": null,
+    "prd_sha256": null,
+    "label": null,
+    "config_sha256": "2f1ed41e2c3a51242aff4cf9f5fc7b97bf0532b7e585053980ebf513545a025f",
+    "approvals_sha256": null,
+    "test_approvals_sha256": null,
+    "suite_approval_sha256": null,
+    "manual_results_sha256": null,
+    "failure_reviews_sha256": null,
+    "equivalences_sha256": null,
+    "spec_equivalences_sha256": null,
+    "traceability_sha256": null,
+    "spec_mutants_sha256": null,
+    "prd_decisions_sha256": null,
+    "test_files": [
+      {
+        "path": "tests/sdqe/test_sdqe_rf_001.py",
+        "sha256": "aa6a8bd7acfbeda55a876d69bcee8f54ebc5172ab9670305434deb39057a6d60"
+      },
+      {
+        "path": "tests/sdqe/test_sdqe_rf_002.py",
+        "sha256": "55a5911fbb5da284f6327fe46d6bdbf61f4e13e8e2d6590d8e11a7c53053ce96"
+      }
+    ]
+  },
+  "steps": {
+    "spec_mutation": "ok"
+  },
+  "artifacts": {
+    "spec_mutation": ".sdqe/runs/20261206T204330Z-8520ea/spec_mutation.json"
+  },
+  "errors": [],
+  "llm": null,
+  "ai_isolation": {
+    "verdict": "nao_usada",
+    "cli_version": null,
+    "validated_versions": [],
+    "profile": [],
+    "env_names": [],
+    "findings": [],
+    "note": "sonda sintética na mesma sessão de cada chamada; detecção de MCP, conectores, hooks, skills, memória e advisor. Reduz riscos; não é garantia absoluta"
+  },
+  "test_isolation": {
+    "mechanism": "restricted_env",
+    "note": "os testes rodam como processo comum do usuário, com ambiente de variáveis reduzido; têm acesso ao sistema de arquivos e à rede. restricted_env não é sandbox"
+  },
+  "finished_at": "2026-12-06T20:43:30.803567Z",
+  "quality_gate": {
+    "code": 0,
+    "status": "aprovado",
+    "profile": "padrao",
+    "reasons": []
+  },
+  "data_origin": "simulado",
+  "artifact_sha256": {
+    "spec_mutation": "714ef2923ff22491c66e82fc1922ff563da186def532d361431376bc480654ee"
+  },
+  "risk_gate": null
+}

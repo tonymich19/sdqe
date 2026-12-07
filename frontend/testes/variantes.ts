@@ -18,6 +18,17 @@ const ler = (p: string): Doc => JSON.parse(readFileSync(p, "utf8"));
 export const simulado = (): Doc => ler(CAMINHO_SIMULADO);
 export const demoPython = (): Doc => ler(CAMINHO_DEMO_PY);
 export const demoTs = (): Doc => ler(CAMINHO_DEMO_TS);
+// M4.0: documentos 1.1 calculados pelo núcleo a partir das demos congeladas em
+// tests/fixtures/indicadores-1.0/ e a projeção 1.0 de cada um (gerar_dados_painel.py).
+const dado = (nome: string) => (): Doc => ler(join(aqui, "dados", `${nome}.json`));
+// M4.1: revisão do M1 em contrato 1.1 (15 alertas reais, 3 bloqueados), gerada no M4.0.
+export const CAMINHO_REVISAO_M1 = join(REPO, "docs", "dashboard", "m4", "m4.0", "exemplos", "revisao-m1-indicators-1.1.json");
+export const revisaoM1 = (): Doc => ler(CAMINHO_REVISAO_M1);
+export const demoPythonV11 = (): Doc => ler(join(aqui, "dados", "demo-python-1.1.json"));
+export const PARES_1_1: Record<string, [() => Doc, () => Doc]> = {
+  "demo-python": [dado("demo-python-1.1"), dado("demo-python-1.1-projecao-1.0")],
+  "demo-ts": [dado("demo-ts-1.1"), dado("demo-ts-1.1-projecao-1.0")],
+};
 
 const XSS = ["<img src=x onerror=\"window.__xss=1\">", "</script><script>window.__xss=2</script>", "javascript:window.__xss=3", "\u2028&amp;"];
 
@@ -167,4 +178,13 @@ export const INVALIDAS: Record<string, () => Doc> = {
   "nao-objeto": () => [1, 2, 3],
 };
 
-export const REAIS: Record<string, () => Doc> = { simulado, "demo-python": demoPython, "demo-ts": demoTs };
+export const REAIS: Record<string, () => Doc> = {
+  simulado,
+  "demo-python": demoPython,
+  "demo-ts": demoTs,
+  "demo-python-1.1": PARES_1_1["demo-python"]![0],
+  "demo-python-1.1-projecao": PARES_1_1["demo-python"]![1],
+  "demo-ts-1.1": PARES_1_1["demo-ts"]![0],
+  "demo-ts-1.1-projecao": PARES_1_1["demo-ts"]![1],
+  "revisao-m1-1.1": revisaoM1,
+};

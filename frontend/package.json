@@ -9,6 +9,7 @@
     "gerar:conferir": "node scripts/gerar-contrato.mjs --conferir",
     "tipos": "tsc --noEmit",
     "build": "node scripts/build.mjs",
+    "empacotar": "node scripts/empacotar.mjs",
     "test": "vitest run",
     "test:cobertura": "vitest run --coverage",
     "e2e": "playwright test --trace off",

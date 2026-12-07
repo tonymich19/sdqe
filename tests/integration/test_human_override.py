@@ -769,6 +769,9 @@ def test_ca020_contagem_exata_com_quatro_criterios() -> None:
         def evidence(self, aid: str, ptr: str) -> str:
             return "e"
 
+        def pointed(self, aid: str, ptr: str) -> object:  # M4.0: origem do detalhe 1.1
+            return {}
+
     import sdqe.indicadores.calculos as calc
 
     orig = calc._measured

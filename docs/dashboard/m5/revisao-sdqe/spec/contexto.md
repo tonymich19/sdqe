@@ -1,0 +1,3 @@
+# Contexto
+
+O SDQE é uma ferramenta de qualidade orientada por especificação, com núcleo em Python e CLI `sdqe`. O núcleo grava os artefatos de cada execução em .sdqe/runs e gera o documento indicators.v1 com `sdqe indicadores`. O painel do dashboard (frontend/, M3 e M4) é estático, em TypeScript, compilado para um script clássico que abre por file:// e só lê o documento indicators.v1 a partir de dados.js. Esta especificação descreve o M5: o comando `sdqe painel`, que monta esse painel localmente a partir do documento, e a opção `--painel` dos comandos do fluxo. O M5 não muda indicadores, o Quality Gate, o contrato nem as telas do painel, e não depende de CI/CD, servidor ou rede.

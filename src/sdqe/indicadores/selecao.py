@@ -54,6 +54,8 @@ def required_inputs(indicator: str, reference: dict[str, str | None]) -> list[st
             "spec_mutants_sha256",
         ],
         "quality_gate": [*BASE, *APPROVALS, "manual_results_sha256", *prd],
+        # 1.1 (RF-016 do M4.0): não é indicador; segue as mesmas regras de seleção.
+        "change_impact": ["spec_sha256", "config_sha256", *prd],
     }
     return table[indicator]
 
@@ -66,6 +68,7 @@ ARTIFACT = {
     "code_mutation_score": "mutation",
     "specification_mutation_score": "spec_mutation",
     "quality_gate": "manifest",
+    "change_impact": "impact",
 }
 
 
@@ -79,6 +82,8 @@ def is_producer(indicator: str, run: Run) -> bool:
         return "mutation" in produced or run.command == "mutar"
     if indicator == "specification_mutation_score":
         return "spec_mutation" in produced or run.command == "mutar-spec"
+    if indicator == "change_impact":
+        return "impact" in run.manifest.artifacts
     return run.command == "ciclo"
 
 

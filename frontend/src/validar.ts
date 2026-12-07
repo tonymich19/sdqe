@@ -10,7 +10,9 @@ export interface Problema {
 
 export type Resultado = { ok: true; doc: IndicatorsDocument } | { ok: false; problemas: Problema[] };
 
-export const IDENTIFICADORES = { kind: "indicators", schema_version: "1.0", indicators_version: "indicators.v1" } as const;
+export const IDENTIFICADORES = { kind: "indicators", indicators_version: "indicators.v1" } as const;
+/** Versões do documento que o painel lê (M4.0: a 1.1 só acrescenta campos opcionais). */
+export const VERSOES = ["1.0", "1.1"] as const;
 
 export function mensagemAjv(e: ErroAjv): string {
   const p = e.params;
@@ -47,12 +49,18 @@ export function validarDocumento(dados: unknown): Resultado {
       problemas.push({ caminho: `/${campo}`, mensagem: `deveria ser ${JSON.stringify(valor)}; o documento traz ${JSON.stringify(obj[campo] ?? null)}` });
     }
   }
+  if (!(VERSOES as readonly unknown[]).includes(obj.schema_version)) {
+    problemas.push({
+      caminho: "/schema_version",
+      mensagem: `deveria ser ${VERSOES.map((v) => JSON.stringify(v)).join(" ou ")}; o documento traz ${JSON.stringify(obj.schema_version ?? null)}`,
+    });
+  }
   if (!validate(dados)) {
     const vistos = new Set(problemas.map((p) => p.caminho + "\u0000" + p.mensagem));
     for (const e of validate.errors ?? []) {
       const caminho = e.instancePath || "/";
       // o identificador errado já foi explicado acima, com o valor encontrado
-      if (e.keyword === "const" && caminho in { "/kind": 1, "/schema_version": 1, "/indicators_version": 1 }) continue;
+      if ((e.keyword === "const" || e.keyword === "enum") && caminho in { "/kind": 1, "/schema_version": 1, "/indicators_version": 1 }) continue;
       const mensagem = mensagemAjv(e);
       const chave = caminho + "\u0000" + mensagem;
       if (!vistos.has(chave)) {

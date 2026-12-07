@@ -4,11 +4,19 @@ import { anexar, h, icone, limpar } from "./dom";
 import { conferirReferencias } from "./evidencias";
 import { origem as visualOrigem } from "./formatar";
 import type { IndicatorsDocument } from "./gerado/contrato";
-import { desenharGraficos, destruirGraficos } from "./graficos";
+import { desenharGraficos, desenharGraficosQualidade, destruirGraficos } from "./graficos";
+import { fecharPainel } from "./painel-lateral";
 import { lerHash, ROTAS, type Rota } from "./rotas";
-import { invalido, naoEncontrada, pendente, semDados } from "./telas/estados";
+import { invalido, naoEncontrada, semDados } from "./telas/estados";
+import { qualityGate } from "./telas/quality-gate";
 import { overview } from "./telas/overview";
+import { abrirItemDoHash, lerFiltros, qualidade } from "./telas/qualidade";
+import * as exec from "./telas/execucao";
+import { impacto } from "./telas/impacto";
+import * as mspec from "./telas/mutacao-spec";
+import * as matriz from "./telas/rastreabilidade";
 import { lerJson, LIMITE_BYTES, validarDocumento, type Problema } from "./validar";
+
 
 export type Estado =
   | { tipo: "sem-dados" }
@@ -67,13 +75,19 @@ export function criarPainel(conteudo: HTMLElement, dados: unknown, win: Window =
     render(foco = false) {
       const rota = lerHash(win.location.hash);
       destruirGraficos();
+      fecharPainel(false);
       limpar(conteudo);
       conteudo.removeAttribute("aria-busy");
       let telas: HTMLElement[];
       if (rota.tipo === "desconhecida") telas = naoEncontrada(rota.caminho);
-      else if (rota.nome !== "overview") telas = pendente(rota.nome, rota.reconhecidos, rota.ignorados);
       else if (painel.estado.tipo === "sem-dados") telas = semDados();
       else if (painel.estado.tipo === "invalido") telas = invalido(painel.estado.problemas, painel.estado.origem);
+      else if (rota.nome === "qualidade") telas = qualidade(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
+      else if (rota.nome === "rastreabilidade") telas = matriz.rastreabilidade(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
+      else if (rota.nome === "execucao") telas = exec.execucao(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
+      else if (rota.nome === "mutacao-spec") telas = mspec.mutacaoSpec(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
+      else if (rota.nome === "quality-gate") telas = qualityGate(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
+      else if (rota.nome === "impacto") telas = impacto(painel.estado.doc, conferirReferencias(painel.estado.doc), rota.reconhecidos, rota.ignorados);
       else telas = overview(painel.estado.doc, conferirReferencias(painel.estado.doc));
       anexar(conteudo, telas);
       win.document.title = `${tituloRota(rota)} · SDQE`;
@@ -81,6 +95,25 @@ export function criarPainel(conteudo: HTMLElement, dados: unknown, win: Window =
       atualizarBarra(painel.estado, win.document);
       if (painel.estado.tipo === "valido" && rota.tipo === "rota" && rota.nome === "overview") desenharGraficos(painel.estado.doc, conteudo);
       if (foco) win.document.getElementById("titulo-pagina")?.focus();
+      if (painel.estado.tipo === "valido" && rota.tipo === "rota" && rota.nome === "qualidade") {
+        desenharGraficosQualidade(painel.estado.doc, conteudo);
+        abrirItemDoHash(painel.estado.doc, lerFiltros(painel.estado.doc, rota.reconhecidos).f);
+      }
+      if (painel.estado.tipo === "valido" && rota.tipo === "rota" && rota.nome === "rastreabilidade") {
+        const doc = painel.estado.doc;
+        desenharGraficosQualidade(doc, conteudo);
+        matriz.abrirItemDoHash(doc, matriz.lerFiltros(doc, rota.reconhecidos).f, conferirReferencias(doc));
+      }
+      if (painel.estado.tipo === "valido" && rota.tipo === "rota" && rota.nome === "execucao") {
+        const doc = painel.estado.doc;
+        desenharGraficosQualidade(doc, conteudo);
+        exec.abrirItemDoHash(doc, exec.lerFiltros(doc, rota.reconhecidos).f, conferirReferencias(doc));
+      }
+      if (painel.estado.tipo === "valido" && rota.tipo === "rota" && rota.nome === "mutacao-spec") {
+        const doc = painel.estado.doc;
+        desenharGraficosQualidade(doc, conteudo);
+        mspec.abrirItemDoHash(doc, mspec.lerFiltros(doc, rota.reconhecidos).f);
+      }
     },
     carregarTexto(texto, nome) {
       const r = lerJson(texto);

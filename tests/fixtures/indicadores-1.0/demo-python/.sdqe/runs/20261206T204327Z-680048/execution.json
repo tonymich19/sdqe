@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "kind": "execution",
+  "generated_at": "2026-12-06T20:43:27.912118Z",
+  "adapter": "python-pytest",
+  "command": [
+    "python3",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--continue-on-collection-errors",
+    "--junitxml=/tmp/sdqe-run-f_ei2nl0/junit.xml",
+    "-q",
+    "tests/sdqe"
+  ],
+  "exit_code": 0,
+  "results": [
+    {
+      "test_id": "tests.sdqe.test_sdqe_rf_001::test_ca_001_recusa_reserva_acima_do_estoque",
+      "name": "test_ca_001_recusa_reserva_acima_do_estoque",
+      "file": null,
+      "outcome": "passou",
+      "message": null,
+      "criterion_ids": [
+        "CA-001"
+      ],
+      "duration_s": null
+    },
+    {
+      "test_id": "tests.sdqe.test_sdqe_rf_001::test_ca_002_aceita_reserva_igual_ao_estoque",
+      "name": "test_ca_002_aceita_reserva_igual_ao_estoque",
+      "file": null,
+      "outcome": "passou",
+      "message": null,
+      "criterion_ids": [
+        "CA-002"
+      ],
+      "duration_s": null
+    },
+    {
+      "test_id": "tests.sdqe.test_sdqe_rf_002::test_ca_003_cadastrado_pedido_100_frete_gratis",
+      "name": "test_ca_003_cadastrado_pedido_100_frete_gratis",
+      "file": null,
+      "outcome": "passou",
+      "message": null,
+      "criterion_ids": [
+        "CA-003"
+      ],
+      "duration_s": null
+    },
+    {
+      "test_id": "tests.sdqe.test_sdqe_rf_002::test_ca_004_nao_cadastrado_pedido_150_frete_cobrado",
+      "name": "test_ca_004_nao_cadastrado_pedido_150_frete_cobrado",
+      "file": null,
+      "outcome": "passou",
+      "message": null,
+      "criterion_ids": [
+        "CA-004"
+      ],
+      "duration_s": null
+    },
+    {
+      "test_id": "tests.sdqe.test_sdqe_rf_002::test_ca_006_cadastrado_pedido_99_frete_cobrado",
+      "name": "test_ca_006_cadastrado_pedido_99_frete_cobrado",
+      "file": null,
+      "outcome": "passou",
+      "message": null,
+      "criterion_ids": [
+        "CA-006"
+      ],
+      "duration_s": null
+    }
+  ],
+  "expected_files": [
+    "tests/sdqe"
+  ],
+  "global_success": true,
+  "errors": []
+}

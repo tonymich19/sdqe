@@ -28,11 +28,11 @@ test.describe("@compat", () => {
     expect(r.externas).toEqual([]);
   });
 
-  test("CA-084: navegação por hash, rota pendente e página não encontrada", async ({ page }) => {
+  test("CA-084 (atualizado no M4.6): navegação por hash, filtro ignorado e página não encontrada", async ({ page }) => {
     const r = await abrir(page, "simulado");
-    await page.evaluate(() => (window.location.hash = "#/execucao?estado=falhou&cor=azul"));
-    await expect(page.locator("#titulo-pagina")).toHaveText("Test Execution");
-    await expect(page.locator("#conteudo")).toContainText("Relatório pendente");
+    await page.evaluate(() => (window.location.hash = "#/quality-gate?cor=azul"));
+    await expect(page.locator("#titulo-pagina")).toHaveText("Quality Gate Report");
+    await expect(page.locator("[data-ignorado]")).toHaveText("cor=azul");
     await page.evaluate(() => (window.location.hash = "#/nao-existe"));
     await expect(page.locator("#conteudo")).toContainText("Página não encontrada");
     expect(r.erros).toEqual([]);
@@ -59,4 +59,75 @@ test.describe("@compat", () => {
     expect(x.erros).toEqual([]);
     expect(VALIDAS.xss).toBeDefined();
   });
+  test("CA-076: Quality Report abre offline, filtra pelo hash e abre o painel lateral", async ({ page }) => {
+    const r = await abrir(page, "demo-python-1.1", "#/qualidade?indicador=code_mutation_score&estado=Survived");
+    await expect(page.locator("[data-secao]")).toHaveCount(1);
+    await expect(page.locator("#tabela-mutantes tbody tr")).toHaveCount(2);
+    await page.locator("#tabela-mutantes [data-painel-de]").first().click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.csp).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
+  test("CA-045 do M4.2: matriz abre offline, filtra pelo hash e abre o painel lateral", async ({ page }) => {
+    const r = await abrir(page, "demo-python-1.1", "#/rastreabilidade?requisito=RF-002");
+    await expect(page.locator("#tabela-matriz tbody tr[data-item]")).toHaveCount(3);
+    await page.locator("#tabela-matriz [data-painel-de]").first().click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
+  test("CA-043 do M4.3: relatório de execução abre offline, filtra pelo hash e abre o painel lateral", async ({ page }) => {
+    const r = await abrir(page, "simulado", "#/execucao?estado=falhou");
+    await expect(page.locator("#tabela-testes tbody tr[data-item]")).toHaveCount(2);
+    await page.locator("#tabela-testes [data-painel-de]").first().click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
+  test("CA-039 do M4.4: mutação da spec abre offline, filtra pelo hash e abre o painel lateral", async ({ page }) => {
+    const r = await abrir(page, "demo-python-1.1", "#/mutacao-spec?operador=remocao_condicao");
+    await expect(page.locator("#tabela-mutantes-spec tbody tr[data-item]")).toHaveCount(5);
+    await page.locator("#tabela-mutantes-spec [data-painel-de]").first().click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
+  test("CA-031 do M4.5: impacto abre offline, filtra pelo hash e abre o painel de evidência", async ({ page }) => {
+    const r = await abrir(page, "i-mudancas", "#/impacto?mudanca=adicionado");
+    await expect(page.locator("#tabela-criterios-impacto tbody tr[data-item]")).toHaveCount(1);
+    await page.locator('[data-bloco="resumo-impacto"] [data-painel-de]').click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
+  test("CA-038 do M4.6: quality gate abre offline, filtra pelo hash e abre o painel de evidência", async ({ page }) => {
+    const r = await abrir(page, "g-risco", "#/quality-gate?motivo=risco_nao_classificado");
+    await expect(page.locator("#tabela-motivos-gate tbody tr[data-motivo]")).toHaveCount(1);
+    await page.locator('[data-resumo="quality_gate"] [data-painel-de]').click();
+    await expect(page.locator("#painel-lateral")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#painel-lateral")).toHaveCount(0);
+    expect(await divergencias(page)).toEqual([]);
+    expect(r.erros).toEqual([]);
+    expect(r.externas).toEqual([]);
+  });
 });
+
+
+

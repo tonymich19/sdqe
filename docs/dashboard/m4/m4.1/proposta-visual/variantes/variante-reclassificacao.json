@@ -1,0 +1,1484 @@
+{
+ "artifacts": [
+  {
+   "id": "20261204T191515Z-7ff461/analysis",
+   "kind": "analysis",
+   "path": ".sdqe/runs/20261204T191515Z-7ff461/analysis.json",
+   "run_id": "20261204T191515Z-7ff461",
+   "sha256": "753b9c38534bb6b2167d1c6eff4684e0eda8d2e53f92b868cf6b1804c9f8af9e"
+  },
+  {
+   "id": "20261204T191515Z-7ff461/impact",
+   "kind": "impact",
+   "path": ".sdqe/runs/20261204T191515Z-7ff461/impact.json",
+   "run_id": "20261204T191515Z-7ff461",
+   "sha256": "37bbf1f4b9c58589949e8ffc5f95e4d0e23356d734e31f97dca841cc41f4dfbd"
+  }
+ ],
+ "as_of": "2026-12-04T19:17:45.085689Z",
+ "change_impact": {
+  "availability": "disponivel",
+  "availability_reason": null,
+  "detail": {
+   "criteria": [],
+   "criteria_to_revalidate": [],
+   "current": {
+    "app_sha256": "6f55315c0ad814b9f4bb625b3b9763e7e3234a993c8a4830594d5c184c4a2ef3",
+    "git_commit": null,
+    "label": null,
+    "prd_sha256": null,
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "e0c2e364e6bd8c914cf36a26dfacb4e549de6b4594ebb9e580779a7d0fc75d5a",
+    "tests_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "prd_rules_changed": [],
+   "previous": {
+    "app_sha256": "6f55315c0ad814b9f4bb625b3b9763e7e3234a993c8a4830594d5c184c4a2ef3",
+    "git_commit": null,
+    "label": null,
+    "prd_sha256": null,
+    "spec_path": "spec/requisitos.md",
+    "spec_sha256": "e0c2e364e6bd8c914cf36a26dfacb4e549de6b4594ebb9e580779a7d0fc75d5a",
+    "tests_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "requirements": [],
+   "sources": [
+    {
+     "evidence": [
+      "ev-87141b69204d"
+     ],
+     "fields": [
+      "previous",
+      "current",
+      "requirements",
+      "criteria",
+      "tests_to_review",
+      "unchanged",
+      "prd_rules_changed",
+      "criteria_to_revalidate"
+     ],
+     "role": "impacto"
+    }
+   ],
+   "tests_to_review": [],
+   "type": "impacto",
+   "unavailable_fields": [],
+   "unchanged": true
+  },
+  "freshness": "atual",
+  "mismatched_inputs": [],
+  "run_id": "20261204T191515Z-7ff461"
+ },
+ "evidence": [
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-14d8b8c7a970",
+   "line": 55,
+   "pointer": "/alerts/13"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-1a3b77aeb6b9",
+   "line": 129,
+   "pointer": "/alerts/8"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-201944cfdade",
+   "line": null,
+   "pointer": "/blocked_criteria/1"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-305da82ee5c7",
+   "line": 77,
+   "pointer": "/alerts/5"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-34dcded58120",
+   "line": 111,
+   "pointer": "/alerts/6"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-54701cb21811",
+   "line": 71,
+   "pointer": "/alerts/3"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-5dabded8c305",
+   "line": 74,
+   "pointer": "/alerts/14"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-67ea0dc6f986",
+   "line": 128,
+   "pointer": "/alerts/1"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-69a2a1069fdb",
+   "line": 151,
+   "pointer": "/alerts/12"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-6ab03be65517",
+   "line": null,
+   "pointer": "/criteria_found"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-8217f90d191e",
+   "line": null,
+   "pointer": "/blocked_criteria"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-834e280ec246",
+   "line": null,
+   "pointer": "/blocked_criteria/0"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-85aeff1d6b0e",
+   "line": null,
+   "pointer": "/blocked_criteria/2"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/impact",
+   "excerpt": null,
+   "id": "ev-87141b69204d",
+   "line": null,
+   "pointer": ""
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-a31c203a42c2",
+   "line": 135,
+   "pointer": "/alerts/9"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-baeaea74fddb",
+   "line": 125,
+   "pointer": "/alerts/0"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-d838bcc07d50",
+   "line": 151,
+   "pointer": "/alerts/11"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-e4a132454586",
+   "line": 149,
+   "pointer": "/alerts/2"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-ebced292c671",
+   "line": 76,
+   "pointer": "/alerts/4"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-f31f7fb6d13b",
+   "line": 125,
+   "pointer": "/alerts/7"
+  },
+  {
+   "artifact": "20261204T191515Z-7ff461/analysis",
+   "excerpt": null,
+   "id": "ev-fefe36288510",
+   "line": 148,
+   "pointer": "/alerts/10"
+  }
+ ],
+ "generator": {
+  "name": "sdqe",
+  "version": "fixture"
+ },
+ "glossary": {
+  "reasons": {},
+  "undefined": []
+ },
+ "indicators": {
+  "code_mutation_score": {
+   "availability": "ausente",
+   "availability_reason": {
+    "code": "sem_execucao",
+    "evidence": [],
+    "items": [],
+    "message": "nenhuma execução produziu este indicador"
+   },
+   "classification": null,
+   "counts": {},
+   "critical_history": [],
+   "data_origin": null,
+   "freshness": null,
+   "id": "code_mutation_score",
+   "items": [],
+   "label": "Code Mutation Score",
+   "latest_attempt": null,
+   "limitations": [],
+   "metric": {
+    "bounds": null,
+    "denominator": null,
+    "display": "N/A",
+    "evidence": [],
+    "inferred": false,
+    "label": "Code Mutation Score",
+    "name": "code_mutation_score",
+    "numerator": null,
+    "unit": "percent",
+    "value": null
+   },
+   "mismatched_inputs": [],
+   "reasons": [],
+   "required_inputs": [
+    "app_sha256",
+    "tests_sha256",
+    "config_sha256",
+    "equivalences_sha256"
+   ],
+   "secondary_metrics": [],
+   "source": null
+  },
+  "quality_gate": {
+   "availability": "ausente",
+   "availability_reason": {
+    "code": "sem_execucao",
+    "evidence": [],
+    "items": [],
+    "message": "nenhuma execução produziu este indicador"
+   },
+   "classification": null,
+   "counts": {},
+   "critical_history": [],
+   "data_origin": null,
+   "freshness": null,
+   "id": "quality_gate",
+   "items": [],
+   "label": "Quality Gate",
+   "latest_attempt": null,
+   "limitations": [],
+   "metric": {
+    "bounds": null,
+    "denominator": null,
+    "display": "N/A",
+    "evidence": [],
+    "inferred": false,
+    "label": "Quality Gate",
+    "name": "quality_gate",
+    "numerator": null,
+    "unit": "percent",
+    "value": null
+   },
+   "mismatched_inputs": [],
+   "reasons": [],
+   "required_inputs": [
+    "spec_sha256",
+    "app_sha256",
+    "tests_sha256",
+    "config_sha256",
+    "approvals_sha256",
+    "test_approvals_sha256",
+    "suite_approval_sha256",
+    "manual_results_sha256"
+   ],
+   "secondary_metrics": [],
+   "source": null
+  },
+  "requirement_coverage": {
+   "availability": "ausente",
+   "availability_reason": {
+    "code": "sem_execucao",
+    "evidence": [],
+    "items": [],
+    "message": "nenhuma execução produziu este indicador"
+   },
+   "classification": null,
+   "counts": {},
+   "critical_history": [],
+   "data_origin": null,
+   "freshness": null,
+   "id": "requirement_coverage",
+   "items": [],
+   "label": "Requirement Coverage",
+   "latest_attempt": null,
+   "limitations": [],
+   "metric": {
+    "bounds": null,
+    "denominator": null,
+    "display": "N/A",
+    "evidence": [],
+    "inferred": false,
+    "label": "Requirement Coverage",
+    "name": "requirement_coverage",
+    "numerator": null,
+    "unit": "percent",
+    "value": null
+   },
+   "mismatched_inputs": [],
+   "reasons": [],
+   "required_inputs": [
+    "spec_sha256",
+    "tests_sha256",
+    "config_sha256",
+    "approvals_sha256",
+    "test_approvals_sha256",
+    "suite_approval_sha256"
+   ],
+   "secondary_metrics": [],
+   "source": null
+  },
+  "specification_compliance": {
+   "availability": "ausente",
+   "availability_reason": {
+    "code": "sem_execucao",
+    "evidence": [],
+    "items": [],
+    "message": "nenhuma execução produziu este indicador"
+   },
+   "classification": null,
+   "counts": {},
+   "critical_history": [],
+   "data_origin": null,
+   "freshness": null,
+   "id": "specification_compliance",
+   "items": [],
+   "label": "Specification Compliance",
+   "latest_attempt": null,
+   "limitations": [],
+   "metric": {
+    "bounds": null,
+    "denominator": null,
+    "display": "N/A",
+    "evidence": [],
+    "inferred": false,
+    "label": "Conformidade comprovada",
+    "name": "proven_compliance",
+    "numerator": null,
+    "unit": "percent",
+    "value": null
+   },
+   "mismatched_inputs": [],
+   "reasons": [],
+   "required_inputs": [
+    "spec_sha256",
+    "app_sha256",
+    "tests_sha256",
+    "config_sha256",
+    "approvals_sha256",
+    "test_approvals_sha256",
+    "suite_approval_sha256",
+    "manual_results_sha256",
+    "failure_reviews_sha256",
+    "traceability_sha256"
+   ],
+   "secondary_metrics": [],
+   "source": null
+  },
+  "specification_mutation_score": {
+   "availability": "ausente",
+   "availability_reason": {
+    "code": "sem_execucao",
+    "evidence": [],
+    "items": [],
+    "message": "nenhuma execução produziu este indicador"
+   },
+   "classification": null,
+   "counts": {},
+   "critical_history": [],
+   "data_origin": null,
+   "freshness": null,
+   "id": "specification_mutation_score",
+   "items": [],
+   "label": "Specification Mutation Score",
+   "latest_attempt": null,
+   "limitations": [],
+   "metric": {
+    "bounds": null,
+    "denominator": null,
+    "display": "N/A",
+    "evidence": [],
+    "inferred": false,
+    "label": "Specification Mutation Score",
+    "name": "specification_mutation_score",
+    "numerator": null,
+    "unit": "percent",
+    "value": null
+   },
+   "mismatched_inputs": [],
+   "reasons": [],
+   "required_inputs": [
+    "spec_sha256",
+    "app_sha256",
+    "tests_sha256",
+    "config_sha256",
+    "spec_equivalences_sha256",
+    "traceability_sha256",
+    "spec_mutants_sha256"
+   ],
+   "secondary_metrics": [],
+   "source": null
+  },
+  "specification_quality": {
+   "availability": "disponivel",
+   "availability_reason": null,
+   "classification": "critico",
+   "counts": {
+    "alerts": 15,
+    "blocked": 3,
+    "criteria": 84,
+    "critical": 3,
+    "critical_problems": 0,
+    "info": 2,
+    "warning": 10
+   },
+   "critical_history": [
+    {
+     "finished_at": "2026-12-04T19:14:49.315875Z",
+     "items": [
+      "CA-082"
+     ],
+     "resolution": null,
+     "resolved": false,
+     "run_id": "20261204T191244Z-9ecddf"
+    },
+    {
+     "finished_at": "2026-12-04T19:17:45.085689Z",
+     "items": [
+      "CA-047",
+      "CA-075",
+      "CA-082"
+     ],
+     "resolution": null,
+     "resolved": false,
+     "run_id": "20261204T191515Z-7ff461"
+    }
+   ],
+   "data_origin": "nao_declarada",
+   "freshness": "atual",
+   "id": "specification_quality",
+   "items": [
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "CONTRADICAO",
+      "criterion_id": "CA-047",
+      "line": 125,
+      "message": "CA-047 e CA-075 não podem ser verdadeiros ao mesmo tempo.",
+      "requirement_id": "RF-007",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-baeaea74fddb"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Qual dos dois vale: CA-047 ou CA-075?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-baeaea74fddb"
+     ],
+     "evidence_level": null,
+     "id": "AL-001",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Critical"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "CONTRADICAO",
+      "criterion_id": "CA-075",
+      "line": 128,
+      "message": "CA-075 e CA-047 não podem ser verdadeiros ao mesmo tempo (bloqueio simétrico da contradição apontada em CA-047).",
+      "requirement_id": "RF-007",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-67ea0dc6f986"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Qual dos dois vale: CA-047 ou CA-075?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-67ea0dc6f986"
+     ],
+     "evidence_level": null,
+     "id": "AL-002",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Critical"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "TERMO_SEM_DEFINICAO",
+      "criterion_id": "CA-082",
+      "line": 149,
+      "message": "\"os artefatos de uma demo\": A spec não diz que demo é essa nem onde estão os artefatos dela; o teste teria de escolher o conjunto de entrada.",
+      "requirement_id": "RF-008",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-e4a132454586"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "O que exatamente \"os artefatos de uma demo\" inclui, para o teste conferir?",
+      "term": "os artefatos de uma demo",
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-e4a132454586"
+     ],
+     "evidence_level": null,
+     "id": "AL-003",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Critical"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "CASO_NAO_COBERTO",
+      "criterion_id": "CA-026",
+      "line": 71,
+      "message": "No CA-026, \"não for ok\" inclui a etapa execution \"pulado\" ou \"nao_aplicavel\", que pela RF-006 não torna a execução incompleta.",
+      "requirement_id": "RF-004",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-54701cb21811"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term",
+         "reclassification"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Com results vazio e etapa execution \"pulado\", a availability deve ser \"incompleto\" ou \"ausente\"?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [],
+      "reclassification": {
+       "original": "Warning",
+       "to": "Critical",
+       "by": "pessoa-revisora",
+       "on": "2026-12-05",
+       "origin": "terminal_interativo",
+       "confirmed_by": "pessoa-revisora"
+      }
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-54701cb21811"
+     ],
+     "evidence_level": null,
+     "id": "AL-004",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Warning"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "DETALHE_EM_ABERTO",
+      "criterion_id": "CA-072",
+      "line": 76,
+      "message": "Não está definido se hashes_checked inclui também o file_sha256 de cada teste usado, que a descrição exige conferir.",
+      "requirement_id": "RF-004",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-ebced292c671"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "hashes_checked deve listar também os file_sha256 conferidos?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-ebced292c671"
+     ],
+     "evidence_level": null,
+     "id": "AL-005",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Warning"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "CASO_NAO_COBERTO",
+      "criterion_id": "CA-073",
+      "line": 77,
+      "message": "O CA-073 espera classification \"adequado\", mas não diz que os 5 testes estão ligados a critérios. Um teste sem critério leva a \"atencao\".",
+      "requirement_id": "RF-004",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-305da82ee5c7"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Acrescentar \"todos ligados a critérios\", como no CA-024?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-305da82ee5c7"
+     ],
+     "evidence_level": null,
+     "id": "AL-006",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Warning"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "CASO_NAO_COBERTO",
+      "criterion_id": "CA-043",
+      "line": 111,
+      "message": "A spec não define a classification nem o conteúdo do campo gate do indicador Quality Gate quando o manifest tem quality_gate.",
+      "requirement_id": "RF-006",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-34dcded58120"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Qual classification o indicador Quality Gate recebe para os status \"aprovado\", \"reprovado\" e \"incompleto\"?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-34dcded58120"
+     ],
+     "evidence_level": null,
+     "id": "AL-007",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Warning"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "CASO_NAO_COBERTO",
+      "criterion_id": "CA-047",
+      "line": 125,
+      "message": "A condição de CA-047 (nenhuma medição posterior disponível e atual) não exclui um impact.json posterior com o item \"removido\". Nesse caso a descrição e o CA-075 dão resolved true, e o CA-047 dá resolved false.",
+      "requirement_id": "RF-007",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-f31f7fb6d13b"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Acrescentar ao CA-047 a condição \"e nenhum impact.json posterior lista o item com kind \\\"removido\\\"\"?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-f31f7fb6d13b"
+     ],
+     "evidence_level": null,
+     "id": "AL-008",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Warning"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "CASO_NAO_COBERTO",
+      "criterion_id": "CA-076",
+      "line": 129,
+      "message": "A regra de seleção usa a execução mais recente cujos hashes exigidos conferem com a referência. Se o ciclo posterior incompleto, ou o ciclo com coverage.json inválido, também confere em todos os hashes, a regra o escolheria, mas o CA-076 manda usar o ciclo anterior.",
+      "requirement_id": "RF-007",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-1a3b77aeb6b9"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Execuções incompletas ou com artefato não disponível ficam fora da seleção da medição, mesmo quando todos os hashes conferem?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-1a3b77aeb6b9"
+     ],
+     "evidence_level": null,
+     "id": "AL-009",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Warning"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "CASO_NAO_COBERTO",
+      "criterion_id": "CA-052",
+      "line": 135,
+      "message": "O CA-052 diz que um artefato inválido deixa o indicador com availability \"invalido\". O CA-076 diz que um coverage.json inválido numa tentativa posterior só aparece em latest_attempt. Não está claro se o CA-052 vale só para o artefato da execução selecionada.",
+      "requirement_id": "RF-007",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-a31c203a42c2"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "O CA-052 vale apenas para os artefatos da execução selecionada (fonte primária)?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-a31c203a42c2"
+     ],
+     "evidence_level": null,
+     "id": "AL-010",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Warning"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "DETALHE_EM_ABERTO",
+      "criterion_id": "CA-081",
+      "line": 148,
+      "message": "O critério não diz se a verificação é a de `sdqe indicadores` (código 2, sem gravar) ou a de `--verificar` (código 1).",
+      "requirement_id": "RF-008",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-fefe36288510"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Qual comando e qual código de saída o CA-081 deve verificar?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-fefe36288510"
+     ],
+     "evidence_level": null,
+     "id": "AL-011",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Warning"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "DETALHE_EM_ABERTO",
+      "criterion_id": "CA-084",
+      "line": 151,
+      "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+      "requirement_id": "RF-008",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-d838bcc07d50"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Como a rejeição deve ser sinalizada?",
+      "term": "sinal da rejeição",
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-d838bcc07d50"
+     ],
+     "evidence_level": null,
+     "id": "AL-012",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Warning"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "FRONTEIRA_ABERTA",
+      "criterion_id": "CA-084",
+      "line": 151,
+      "message": "Fronteira de \"diz que artefatos 1.1 não são lidos por leitores 1.0\" não escrita na spec: Qual é o texto exato ou a seção em que essa regra precisa aparecer? Cobertura parcial, só com os casos inequívocos: Dentro: o documento afirma que leitores 1.0 (ex.: SDQE 0.1.2) rejeitam artefatos 1.1. Fora: o documento chama a mudança de retrocompatível ou não fala da leitura de artefatos 1.1 por leitores 1.0.",
+      "requirement_id": "RF-008",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-69a2a1069fdb"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Qual é o texto exato ou a seção em que essa regra precisa aparecer?",
+      "term": "diz que artefatos 1.1 não são lidos por leitores 1.0",
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-69a2a1069fdb"
+     ],
+     "evidence_level": null,
+     "id": "AL-013",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Warning"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "REDACAO",
+      "criterion_id": "CA-020",
+      "line": 55,
+      "message": "A conformidade comprovada usa \"todos os critérios da spec\" como denominador, mas o critério só fala dos 6 critérios do coverage.json.",
+      "requirement_id": "RF-003",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-14d8b8c7a970"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Deixar explícito que a spec tem exatamente esses 6 critérios?",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-14d8b8c7a970"
+     ],
+     "evidence_level": null,
+     "id": "AL-014",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Info"
+    },
+    {
+     "confirmed_origin": null,
+     "detail": {
+      "code": "REDACAO",
+      "criterion_id": "CA-058",
+      "line": 74,
+      "message": "O critério fala em \"defeito instavel\", e a descrição fala em \"nível instavel\" no test_quality.json.",
+      "requirement_id": "RF-004",
+      "source": "semantica",
+      "sources": [
+       {
+        "evidence": [
+         "ev-5dabded8c305"
+        ],
+        "fields": [
+         "code",
+         "source",
+         "message",
+         "requirement_id",
+         "criterion_id",
+         "line",
+         "suggestion",
+         "term"
+        ],
+        "role": "alerta"
+       }
+      ],
+      "suggestion": "Usar o mesmo nome de campo e de valor da descrição.",
+      "term": null,
+      "type": "alerta",
+      "unavailable_fields": [
+       "reclassification"
+      ]
+     },
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-5dabded8c305"
+     ],
+     "evidence_level": null,
+     "id": "AL-015",
+     "inferred_fields": [],
+     "kind": "alerta",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "Info"
+    },
+    {
+     "confirmed_origin": null,
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-834e280ec246"
+     ],
+     "evidence_level": null,
+     "id": "CA-047",
+     "inferred_fields": [],
+     "kind": "criterio",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "bloqueado"
+    },
+    {
+     "confirmed_origin": null,
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-201944cfdade"
+     ],
+     "evidence_level": null,
+     "id": "CA-075",
+     "inferred_fields": [],
+     "kind": "criterio",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "bloqueado"
+    },
+    {
+     "confirmed_origin": null,
+     "equivalence_claim_pending": null,
+     "evidence": [
+      "ev-85aeff1d6b0e"
+     ],
+     "evidence_level": null,
+     "id": "CA-082",
+     "inferred_fields": [],
+     "kind": "criterio",
+     "limitations": [],
+     "origin": null,
+     "probable_origin": null,
+     "reasons": [],
+     "state": "bloqueado"
+    }
+   ],
+   "label": "Specification Quality",
+   "latest_attempt": null,
+   "limitations": [],
+   "metric": {
+    "bounds": null,
+    "denominator": 84,
+    "display": "96,4%",
+    "evidence": [
+     "ev-6ab03be65517",
+     "ev-8217f90d191e"
+    ],
+    "inferred": false,
+    "label": "Validation Readiness",
+    "name": "validation_readiness",
+    "numerator": 81,
+    "unit": "percent",
+    "value": 96.4
+   },
+   "mismatched_inputs": [],
+   "reasons": [
+    {
+     "code": "critical",
+     "evidence": [
+      "ev-baeaea74fddb",
+      "ev-67ea0dc6f986",
+      "ev-e4a132454586"
+     ],
+     "items": [
+      "CA-047",
+      "CA-075",
+      "CA-082"
+     ],
+     "message": "alerta Critical na spec"
+    },
+    {
+     "code": "warning",
+     "evidence": [
+      "ev-54701cb21811",
+      "ev-ebced292c671",
+      "ev-305da82ee5c7",
+      "ev-34dcded58120",
+      "ev-f31f7fb6d13b",
+      "ev-1a3b77aeb6b9",
+      "ev-a31c203a42c2",
+      "ev-fefe36288510",
+      "ev-d838bcc07d50",
+      "ev-69a2a1069fdb"
+     ],
+     "items": [
+      "AL-004",
+      "AL-005",
+      "AL-006",
+      "AL-007",
+      "AL-008",
+      "AL-009",
+      "AL-010",
+      "AL-011",
+      "AL-012",
+      "AL-013"
+     ],
+     "message": "alertas Warning na spec"
+    }
+   ],
+   "required_inputs": [
+    "spec_sha256",
+    "config_sha256"
+   ],
+   "secondary_metrics": [],
+   "source": {
+    "artifacts": [
+     "20261204T191515Z-7ff461/analysis"
+    ],
+    "command": "analisar",
+    "complementary": [],
+    "run_id": "20261204T191515Z-7ff461"
+   }
+  },
+  "test_pass_rate": {
+   "availability": "ausente",
+   "availability_reason": {
+    "code": "sem_execucao",
+    "evidence": [],
+    "items": [],
+    "message": "nenhuma execução produziu este indicador"
+   },
+   "classification": null,
+   "counts": {},
+   "critical_history": [],
+   "data_origin": null,
+   "freshness": null,
+   "id": "test_pass_rate",
+   "items": [],
+   "label": "Test Pass Rate",
+   "latest_attempt": null,
+   "limitations": [],
+   "metric": {
+    "bounds": null,
+    "denominator": null,
+    "display": "N/A",
+    "evidence": [],
+    "inferred": false,
+    "label": "Test Pass Rate",
+    "name": "test_pass_rate",
+    "numerator": null,
+    "unit": "percent",
+    "value": null
+   },
+   "mismatched_inputs": [],
+   "reasons": [],
+   "required_inputs": [
+    "app_sha256",
+    "tests_sha256",
+    "config_sha256"
+   ],
+   "secondary_metrics": [],
+   "source": null
+  }
+ },
+ "indicators_version": "indicators.v1",
+ "kind": "indicators",
+ "project": {
+  "data_origin": "nao_declarada"
+ },
+ "reference": {
+  "inputs": {
+   "app_sha256": "6f55315c0ad814b9f4bb625b3b9763e7e3234a993c8a4830594d5c184c4a2ef3",
+   "approvals_sha256": null,
+   "config_sha256": null,
+   "equivalences_sha256": null,
+   "failure_reviews_sha256": null,
+   "manual_results_sha256": null,
+   "prd_decisions_sha256": null,
+   "prd_sha256": null,
+   "spec_equivalences_sha256": null,
+   "spec_mutants_sha256": null,
+   "spec_sha256": "e0c2e364e6bd8c914cf36a26dfacb4e549de6b4594ebb9e580779a7d0fc75d5a",
+   "suite_approval_sha256": null,
+   "test_approvals_sha256": null,
+   "tests_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "traceability_sha256": null
+  },
+  "run_id": "20261204T191515Z-7ff461",
+  "source": "execucao_base"
+ },
+ "runs": [
+  {
+   "command": "analisar",
+   "data_origin": "nao_declarada",
+   "finished_at": "2026-12-04T19:17:45.085689Z",
+   "format": "0.1.2",
+   "inputs": {
+    "app_sha256": "6f55315c0ad814b9f4bb625b3b9763e7e3234a993c8a4830594d5c184c4a2ef3",
+    "approvals_sha256": null,
+    "config_sha256": null,
+    "equivalences_sha256": null,
+    "failure_reviews_sha256": null,
+    "manual_results_sha256": null,
+    "prd_decisions_sha256": null,
+    "prd_sha256": null,
+    "spec_equivalences_sha256": null,
+    "spec_mutants_sha256": null,
+    "spec_sha256": "e0c2e364e6bd8c914cf36a26dfacb4e549de6b4594ebb9e580779a7d0fc75d5a",
+    "suite_approval_sha256": null,
+    "test_approvals_sha256": null,
+    "tests_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "traceability_sha256": null
+   },
+   "quality_gate_status": null,
+   "run_id": "20261204T191515Z-7ff461",
+   "status": "completa"
+  }
+ ],
+ "schema_version": "1.1",
+ "snapshot": {
+  "completeness": {
+   "complete": false,
+   "incomplete": [],
+   "invalid": [],
+   "missing": [
+    "requirement_coverage",
+    "specification_compliance",
+    "test_pass_rate",
+    "code_mutation_score",
+    "specification_mutation_score",
+    "quality_gate"
+   ]
+  },
+  "newer_failed_attempts": [],
+  "quality": {
+   "counts": {
+    "adequado": 0,
+    "atencao": 0,
+    "critico": 1,
+    "sem_classificacao": 6
+   },
+   "unresolved_critical": [
+    {
+     "indicator": "specification_quality",
+     "items": [
+      "CA-082"
+     ],
+     "run_id": "20261204T191244Z-9ecddf"
+    },
+    {
+     "indicator": "specification_quality",
+     "items": [
+      "CA-047",
+      "CA-075",
+      "CA-082"
+     ],
+     "run_id": "20261204T191515Z-7ff461"
+    }
+   ]
+  },
+  "temporal": {
+   "consistent": true,
+   "stale": []
+  }
+ }
+}

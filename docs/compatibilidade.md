@@ -48,7 +48,28 @@ e um mutation.json da 0.1.3 contra os schemas congelados da 0.1.2
 - A 0.2.0 lê os artefatos `1.0` e `1.1` das versões anteriores com a mesma interpretação
   (`tests/unit/test_compat_020.py`). Como nas versões anteriores, a compatibilidade é só para
   frente: a 0.1.3 rejeita um `analysis.json` ou `coverage.json` `1.2`.
-- `indicators.v1` não mudou (hash do schema conferido em teste); critério marcado como não
-  aplicável sai do denominador dos indicadores.
+- `indicators.v1` não mudou na 0.2.0 (hash do schema 1.0 conferido em teste, sobre a cópia
+  congelada em `tests/fixtures/schemas-indicators-1.0/`); critério marcado como não aplicável
+  sai do denominador dos indicadores.
 - `sdqe.json` aceita `document_type` e `sources[]` (opcionais). Decisões de pessoa ficam em
   `.sdqe/decisoes-humanas.jsonl` (nova; gravada por `sdqe decidir`).
+
+## Indicadores 1.1 (M4.0 do dashboard)
+
+- `sdqe indicadores` grava `.sdqe/indicadores/indicators.v1.json` com `schema_version` `1.1`.
+  `kind` (`indicators`) e `indicators_version` (`indicators.v1`) não mudam. Decisão D-M40-04,
+  aprovada pelo Tony em 06/12/2026.
+- Os campos novos são aditivos e opcionais: `items[].detail` (cópia dos artefatos com a fonte de
+  cada campo, tabela em `docs/indicadores-detalhe.md`), itens dos critérios bloqueados em
+  `specification_quality`, `counts.critical`, `warning`, `info` e `critical_problems`,
+  `breakdown.by_operator` dos dois Mutation Scores, `gate_context` do Quality Gate,
+  `runs[].quality_gate_status`, `glossary`, `change_impact` e `evidence[].excerpt` preenchido.
+- Nenhuma fórmula, classificação, regra de seleção ou regra do Quality Gate muda: a projeção 1.0
+  de um documento 1.1 (`sdqe.indicadores.compat.projetar_1_0`) é igual ao documento que a 1.0
+  calcula para as mesmas execuções (`tests/unit/test_indicadores_equivalencia.py`).
+- O schema publicado aceita `schema_version` `1.0` e `1.1`: a 1.1 lê documentos 1.0, e o
+  `--verificar` não exige deles as regras novas. Leitores do schema 1.0 rejeitam documentos 1.1
+  (`additionalProperties` falso e `schema_version` fixo); a cópia do schema 1.0 fica em
+  `tests/fixtures/schemas-indicators-1.0/` e o teste confere essa rejeição. Como nas versões
+  anteriores, a compatibilidade é só para frente.
+- O painel (M3) aceita os dois: o validador gerado vem do schema publicado.

@@ -100,6 +100,17 @@ def _chamada_registro(cli: Any) -> dict[str, Any]:
     }
 
 
+def _gasto(log: Path) -> float:
+    """Custo já gasto nesta pasta de saída (retomada respeita o teto)."""
+    if not log.exists():
+        return 0.0
+    total = 0.0
+    for linha in log.read_text("utf-8").splitlines():
+        for c in json.loads(linha).get("chamadas", []):
+            total += c.get("custo_usd") or 0.0
+    return total
+
+
 def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915 - roteiro linear
     ap = argparse.ArgumentParser()
     ap.add_argument("--externos", type=Path, required=True)
@@ -111,6 +122,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915 - roteiro linea
     ap.add_argument("--execucoes", type=int, default=1)
     ap.add_argument("--cenario", choices=["A", "B"], default="A")
     ap.add_argument("--executar", action="store_true", help="faz chamadas PAGAS à IA")
+    ap.add_argument("--teto-usd", type=float, default=0.0, help="para ao atingir (0 = sem teto)")
     a = ap.parse_args(argv)
 
     dados = json.loads(GOLDEN.read_text("utf-8"))
@@ -134,7 +146,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915 - roteiro linea
 
     g2 = {c.id: c for c in golden_v2.load(GOLDEN).cases}
     a.saida.mkdir(parents=True, exist_ok=True)
-    log = (a.saida / "chamadas.jsonl").open("a", encoding="utf-8")
+    log_path = a.saida / "chamadas.jsonl"
+    gasto = _gasto(log_path)
+    log = log_path.open("a", encoding="utf-8")
     for n in range(1, a.execucoes + 1):
         for p in parts:
             for caso in casos:
@@ -142,6 +156,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915 - roteiro linea
                 destino = a.saida / "bruto" / p / f"{caso['id']}_r{n}.json"
                 if destino.exists():
                     continue  # retomada: nunca repete chamada já paga
+                if a.teto_usd and gasto >= a.teto_usd:
+                    print(f"teto de US$ {a.teto_usd} atingido (gasto US$ {gasto:.4f}); parando")
+                    return 3
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 t0 = time.monotonic()
                 if p == "sdqe":
@@ -149,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915 - roteiro linea
                     rep = golden_v2._analyze(g2[caso["id"]], sdqe_cli)
                     bruto: Any = rep.model_dump(mode="json") if rep is not None else None
                     pred = adaptadores.de_sdqe(rep) if rep is not None else None
-                    chamadas = [
+                    chamadas: list[dict[str, Any]] = [
                         {
                             "custo_usd": c.cost_usd,
                             "ok": c.ok,
@@ -197,6 +214,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915 - roteiro linea
                     + "\n"
                 )
                 log.flush()
+                gasto += sum(c.get("custo_usd") or 0.0 for c in chamadas)
+                print(f"{p} {caso['id']} r{n}: {registro['duracao_s']}s, gasto US$ {gasto:.4f}")
     return 0
 
 

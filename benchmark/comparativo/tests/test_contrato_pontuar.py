@@ -326,4 +326,5 @@ def test_prompt_inclui_texto_da_ferramenta_sem_alteracao(tmp_path):
     )
     assert prompts.sistema(tmp_path, "claude-sem-skills") == ""
     u = prompts.usuario("## RF-001\n- CA-001: x")
-    assert "## RF-001\n- CA-001: x" in u and prompts.APENDICE in u
+    assert "## RF-001\n- CA-001: x" in u
+    assert prompts.APENDICE in u

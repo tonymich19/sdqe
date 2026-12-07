@@ -151,3 +151,9 @@ decisão é NO-GO por falta de evidência, não por desempenho.
 ## 11. Desvios
 
 Nenhum até agora.
+
+## 12. Autorizações de custo
+
+| Data (UTC) | Quem | O que | Teto |
+| --- | --- | --- | --- |
+| 07/12/2026 05:38 | Tony (cartão de decisão no projeto) | Piloto + baseline: SDQE nos 33 casos dev × 3; os 7 participantes LLM não-SDQE em 5 casos dev (G2-009, G2-017, G2-040, G2-042, G2-046) × 1 | US$ 15 (estimativa US$ 12) |

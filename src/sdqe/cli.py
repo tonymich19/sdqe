@@ -88,7 +88,14 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915
         "recomendar", help="recomendações de testes manuais, exploratórios, E2E e lacunas (P1)"
     )
     c = sub.add_parser("ciclo", help="especificação -> alertas -> testes -> resultados")
-    c.add_argument("--sem-ia", action="store_true", help="só análise estrutural e execução")
+    modo = c.add_mutually_exclusive_group()
+    modo.add_argument("--sem-ia", action="store_true", help="só análise estrutural e execução")
+    modo.add_argument(
+        "--sem-analise-semantica",
+        action="store_true",
+        help="EXPERIMENTAL: desliga a análise, a decomposição e a revisão semânticas por IA; "
+        "a geração de testes por IA continua; o gate lista as dimensões não avaliadas",
+    )
     c.add_argument("--sem-execucao", action="store_true")
     c.add_argument("--mutacao", action="store_true", help="inclui testes de mutação")
     c.add_argument(
@@ -916,6 +923,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915
                 root, "ciclo", use_llm=not args.sem_ia, require_official=args.exigir_oficial
             )
             ctx.risk_gate = _risk_flag(ctx.project, args.gate_risco)
+            ctx.semantic_disabled = args.sem_analise_semantica
             manifest = run_cycle(
                 ctx, generate=not args.sem_ia, execute=not args.sem_execucao, mutate=args.mutacao
             )

@@ -32,7 +32,15 @@ from typing import Literal, TypeVar
 
 from pydantic import BaseModel
 
-from sdqe import __version__, approvals, decision_log, failure_reviews, risco, test_spec
+from sdqe import (
+    __version__,
+    approvals,
+    decision_log,
+    dimensoes,
+    failure_reviews,
+    risco,
+    test_spec,
+)
 from sdqe.adapters import TechAdapter, get_adapter
 from sdqe.agents import (
     coverage_impact,
@@ -117,6 +125,9 @@ class RunContext:
     llm_steps: dict[int, str] = field(default_factory=dict)
     require_official: bool = False
     risk_gate: bool = False
+    # Experimento (07/12, NS-01): ``ciclo --sem-analise-semantica``. Desliga só a análise, a
+    # decomposição e a revisão semânticas por IA; a IA segue disponível para a geração.
+    semantic_disabled: bool = False
 
     def _llm_calls(self) -> int:
         return len(getattr(self.llm, "calls", None) or [])
@@ -351,7 +362,7 @@ def run_cycle(  # noqa: PLR0915
     prd_doc, prd_report = _prd_step(ctx, doc)
     prd_ctx = PrdContext(prd_doc, prd_report) if prd_doc and prd_report else None
     intake_info, prof, registry = build_intake(project, spec_text)
-    llm_a = ctx.llm if prof.functional_checks else None
+    llm_a = ctx.llm if prof.functional_checks and not ctx.semantic_disabled else None
     prd_a = prd_ctx if prof.functional_checks else None
 
     def _analysis() -> AnalysisReport:
@@ -505,6 +516,9 @@ def run_cycle(  # noqa: PLR0915
     if mutate:
         ctx.step("mutation", lambda: _mutations(project, adapter))
 
+    if ctx.semantic_disabled:
+        # NS-04: o que foi e o que não foi avaliado, lido das etapas (nada simulado).
+        ctx.save("dimensoes", dimensoes.build(ctx.steps, has_prd=prd_ctx is not None))
     inputs = input_versions(project, doc.sha256)
     manifest = ctx.finish(inputs)
     if analysis is not None:
@@ -734,11 +748,24 @@ def _spec_mutation_lines(m: SpecMutationReport) -> list[str]:
     return lines
 
 
+def dimension_lines(ctx: RunContext) -> list[str]:
+    """NS-05: no modo experimental, o resumo diz o que foi e o que não foi avaliado."""
+    dims = ctx.reports.get("dimensoes")
+    if not isinstance(dims, dimensoes.DimensionsReport):
+        return []
+    return [
+        f"Modo experimental: análise semântica desativada ({dimensoes.FLAG}); nada foi simulado.",
+        f"  Dimensões não avaliadas: {', '.join(dims.not_evaluated()) or 'nenhuma'}",
+        f"  Dimensões avaliadas: {', '.join(dims.evaluated()) or 'nenhuma'}",
+    ]
+
+
 def summarize(ctx: RunContext, manifest: RunManifest) -> str:  # noqa: PLR0915
     lines = [
         f"SDQE {__version__} (build {manifest.sdqe_build or '?'}) · execução {manifest.run_id} · "
         f"{manifest.status.value}"
     ]
+    lines += dimension_lines(ctx)
     pr = ctx.reports.get("prd_analysis")
     if isinstance(pr, PrdAnalysisReport):
         lines.append(
@@ -958,12 +985,16 @@ def gate_lines(gate: QualityGate | None) -> list[str]:
     if gate is None:
         return []
     exc = next((r for r in gate.reasons if r.code == EXCEPTION_REASON), None)
-    if exc is None:
+    dim = next((r for r in gate.reasons if r.code == dimensoes.GATE_REASON), None)
+    parts = [f"perfil {gate.profile}"]
+    if exc is not None:
+        parts.append(f"exceções humanas em {', '.join(exc.items)}")
+    if dim is not None:
+        # NS-03: o gate só vale dentro do escopo avaliado; o resumo diz qual foi excluído.
+        parts.append(f"dimensões não avaliadas: {', '.join(dim.items)}")
+    if exc is None and dim is None:
         return []
-    return [
-        f"Quality Gate: {GATE_LABELS[gate.status]} (perfil {gate.profile}; exceções humanas em "
-        f"{', '.join(exc.items)})"
-    ]
+    return [f"Quality Gate: {GATE_LABELS[gate.status]} ({'; '.join(parts)})"]
 
 
 def _reason(code: str, artifact: str | None, items: list[str]) -> GateReason:
@@ -1102,13 +1133,19 @@ def evaluate_gate(
     if require_official:
         reasons += _official_reasons(ctx.reports.get("coverage"))
     reasons += _quality_reasons(ctx)
+    dims = ctx.reports.get("dimensoes")
+    if isinstance(dims, dimensoes.DimensionsReport) and (missing := dims.not_evaluated()):
+        # NS-03: dimensão desligada é motivo próprio. Como a exceção humana, sozinha não reprova
+        # o perfil padrão, mas a aprovação deixa de ser integral; no perfil oficial, reprova.
+        reasons.append(_reason(dimensoes.GATE_REASON, "dimensoes.json", missing))
     if (rg := risk_assessment(ctx)) is not None:
         # P2 (D-P2-08): o risco só acrescenta motivos; nunca remove os demais.
         reasons += [_reason(code, "manifest.json", items) for code, items in risco.reasons(rg)]
     reasons.sort(key=lambda r: (r.code, r.items))
     # D-HO-07: no perfil padrão, a exceção humana sozinha não reprova, mas a aprovação deixa de
     # ser integral ("aprovado_com_excecoes"). No perfil oficial, ela reprova.
-    blocking = [r for r in reasons if require_official or r.code != EXCEPTION_REASON]
+    informative = {EXCEPTION_REASON, dimensoes.GATE_REASON}
+    blocking = [r for r in reasons if require_official or r.code not in informative]
     code: Literal[0, 1, 2] = 2 if status is RunStatus.INCOMPLETE else 1 if blocking else 0
     gate_status: GateStatus = ("aprovado", "reprovado", "incompleto")[code]
     if code == 0 and reasons:

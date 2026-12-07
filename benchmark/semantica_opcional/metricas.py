@@ -145,6 +145,10 @@ def _mutacao(m: dict[str, Any] | None, prefixo: str) -> dict[str, Any]:
     }
 
 
+def _severidade(a: dict[str, Any] | None, sev: str) -> int:
+    return sum(1 for x in (a or {}).get("alerts") or [] if x.get("severity") == sev)
+
+
 def coletar_execucao(base: Path) -> dict[str, Any]:
     ex = _ler(base / "execucao.json") or {}
     runs = _runs(base / "projeto")
@@ -172,8 +176,8 @@ def coletar_execucao(base: Path) -> dict[str, Any]:
         if dims
         else None,
         "revisao_semantica": (a or {}).get("semantic_review"),
-        "alertas_critical": sum(1 for x in (a or {}).get("alerts") or [] if x["severity"] == "Critical"),
-        "alertas_warning": sum(1 for x in (a or {}).get("alerts") or [] if x["severity"] == "Warning"),
+        "alertas_critical": _severidade(a, "Critical"),
+        "alertas_warning": _severidade(a, "Warning"),
         "obrigacoes": len((a or {}).get("obligations") or []),
         "tempo_total_s": round(sum(p["duracao_s"] for p in ex.get("passos") or []), 3),
         "tempo_ciclo_s": next(

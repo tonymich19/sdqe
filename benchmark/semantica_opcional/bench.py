@@ -47,7 +47,7 @@ def _sdqe(projeto: Path, args: list[str], log: Path, timeout: int) -> dict[str, 
     cmd = [sys.executable, "-m", "sdqe.cli", "--projeto", str(projeto), *args]
     t0 = time.monotonic()
     try:
-        r = subprocess.run(  # noqa: S603 - comando montado aqui, sem shell
+        r = subprocess.run(
             cmd, capture_output=True, text=True, encoding="utf-8", timeout=timeout, check=False
         )
         code, out = r.returncode, r.stdout + ("\n[stderr]\n" + r.stderr if r.stderr else "")
@@ -117,16 +117,16 @@ def rodar(a: argparse.Namespace) -> int:
                     ),
                     encoding="utf-8",
                 )
-                print(
-                    f"{pid} {cen}-r{rep}: "
-                    + ", ".join(f"{r['args'][0]}={r['exit_code']} ({r['duracao_s']}s)" for r in regs)
+                resumo = ", ".join(
+                    f"{r['args'][0]}={r['exit_code']} ({r['duracao_s']}s)" for r in regs
                 )
+                print(f"{pid} {cen}-r{rep}: {resumo}")
     return 0
 
 
 def _git_head() -> str | None:
     try:
-        return subprocess.run(  # noqa: S603
+        return subprocess.run(
             ["git", "rev-parse", "--short=12", "HEAD"],  # noqa: S607
             capture_output=True,
             text=True,

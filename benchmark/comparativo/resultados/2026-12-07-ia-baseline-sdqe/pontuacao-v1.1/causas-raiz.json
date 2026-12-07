@@ -1,0 +1,407 @@
+{
+ "execucoes_reprovadas": 28,
+ "por_familia": {
+  "F2b_revisor_decisao_diferente": 12,
+  "F1_missing_info_rebaixa": 15,
+  "F3_marcador_dentro_de_aspas": 3,
+  "F4_parte_sem_obrigacao": 6,
+  "F2a_revisor_recorte_diferente": 9,
+  "F6_critical_inesperado": 3,
+  "F5_fronteira_nao_reduz_explicita": 2
+ },
+ "linhas": [
+  {
+   "caso": "G2-004",
+   "execucao": 1,
+   "aprovado": false,
+   "campos": [
+    "obligation"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-007",
+   "execucao": 1,
+   "aprovado": true,
+   "campos": [
+    "decision",
+    "obligation"
+   ],
+   "familias": [
+    "F3_marcador_dentro_de_aspas",
+    "F4_parte_sem_obrigacao"
+   ]
+  },
+  {
+   "caso": "G2-007",
+   "execucao": 2,
+   "aprovado": true,
+   "campos": [
+    "decision",
+    "obligation"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F3_marcador_dentro_de_aspas",
+    "F4_parte_sem_obrigacao"
+   ]
+  },
+  {
+   "caso": "G2-007",
+   "execucao": 3,
+   "aprovado": true,
+   "campos": [
+    "decision",
+    "obligation"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F3_marcador_dentro_de_aspas",
+    "F4_parte_sem_obrigacao"
+   ]
+  },
+  {
+   "caso": "G2-008",
+   "execucao": 1,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F2a_revisor_recorte_diferente",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-008",
+   "execucao": 2,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-011",
+   "execucao": 1,
+   "aprovado": false,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa"
+   ]
+  },
+  {
+   "caso": "G2-011",
+   "execucao": 2,
+   "aprovado": false,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa"
+   ]
+  },
+  {
+   "caso": "G2-011",
+   "execucao": 3,
+   "aprovado": false,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F2a_revisor_recorte_diferente"
+   ]
+  },
+  {
+   "caso": "G2-012",
+   "execucao": 1,
+   "aprovado": false,
+   "campos": [
+    "decision",
+    "obligation"
+   ],
+   "familias": [
+    "F4_parte_sem_obrigacao"
+   ]
+  },
+  {
+   "caso": "G2-012",
+   "execucao": 2,
+   "aprovado": false,
+   "campos": [
+    "decision",
+    "obligation"
+   ],
+   "familias": [
+    "F4_parte_sem_obrigacao"
+   ]
+  },
+  {
+   "caso": "G2-012",
+   "execucao": 3,
+   "aprovado": false,
+   "campos": [
+    "decision",
+    "obligation"
+   ],
+   "familias": [
+    "F4_parte_sem_obrigacao"
+   ]
+  },
+  {
+   "caso": "G2-014",
+   "execucao": 1,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa"
+   ]
+  },
+  {
+   "caso": "G2-014",
+   "execucao": 3,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-016",
+   "execucao": 1,
+   "aprovado": false,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "obrigacao_inventada",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F2a_revisor_recorte_diferente",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-016",
+   "execucao": 2,
+   "aprovado": false,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "obrigacao_inventada",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F2a_revisor_recorte_diferente",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-019",
+   "execucao": 1,
+   "aprovado": true,
+   "campos": [
+    "decision",
+    "obligation"
+   ],
+   "familias": [
+    "F2a_revisor_recorte_diferente",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-019",
+   "execucao": 2,
+   "aprovado": true,
+   "campos": [
+    "decision",
+    "obligation"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F2a_revisor_recorte_diferente",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-019",
+   "execucao": 3,
+   "aprovado": true,
+   "campos": [
+    "decision",
+    "obligation"
+   ],
+   "familias": [
+    "F2a_revisor_recorte_diferente",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-029",
+   "execucao": 2,
+   "aprovado": false,
+   "campos": [
+    "coverage.extent",
+    "critical_inesperado",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F6_critical_inesperado"
+   ]
+  },
+  {
+   "caso": "G2-040",
+   "execucao": 2,
+   "aprovado": true,
+   "campos": [
+    "critical_inesperado",
+    "obligation"
+   ],
+   "familias": [
+    "F6_critical_inesperado"
+   ]
+  },
+  {
+   "caso": "G2-042",
+   "execucao": 1,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-042",
+   "execucao": 3,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa"
+   ]
+  },
+  {
+   "caso": "G2-043",
+   "execucao": 1,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F2a_revisor_recorte_diferente",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-043",
+   "execucao": 2,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F1_missing_info_rebaixa",
+    "F2a_revisor_recorte_diferente",
+    "F2b_revisor_decisao_diferente"
+   ]
+  },
+  {
+   "caso": "G2-046",
+   "execucao": 1,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F5_fronteira_nao_reduz_explicita"
+   ]
+  },
+  {
+   "caso": "G2-046",
+   "execucao": 2,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "critical_inesperado",
+    "decision",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F6_critical_inesperado"
+   ]
+  },
+  {
+   "caso": "G2-046",
+   "execucao": 3,
+   "aprovado": true,
+   "campos": [
+    "coverage.extent",
+    "obligation",
+    "testability"
+   ],
+   "familias": [
+    "F5_fronteira_nao_reduz_explicita"
+   ]
+  }
+ ]
+}

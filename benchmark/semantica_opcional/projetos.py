@@ -139,8 +139,29 @@ PROJETOS: dict[str, Projeto] = {
                 "mutation": {"timeout_s": 300, "max_mutants": 20},
             },
         ),
+        Projeto(
+            id="pricepulse-s5",
+            origem="clone",
+            caminho="pricepulse-s5",
+            commit=None,  # o executor local registra o commit em execucao.json (sem publicar)
+            url=None,
+            licenca="privado do Tony: só cópia local; nada do projeto vai para o repositório",
+            limpar=("src/test/kotlin/com/tonycorreia/pricepulsebackend/sdqe",),
+        ),
     )
 }
+
+# Projeto local preparado à mão (PricePulse): o sdqe.json fica na própria pasta; o C usa
+# ``sdqe.C.json`` quando existe (suíte existente com outro filtro de teste).
+CONFIG_C = "sdqe.C.json"
+
+
+def _ligar(origem: Path, destino: Path) -> None:
+    """Dependências só para leitura; no Windows sem permissão de symlink, copia."""
+    try:
+        destino.symlink_to(origem, target_is_directory=True)
+    except OSError:
+        shutil.copytree(origem, destino, symlinks=True)
 
 
 def preparar(
@@ -180,11 +201,17 @@ def preparar(
     if p.dependencias and externos is not None:
         dep = (externos / p.caminho / p.dependencias).resolve()
         if dep.is_dir():
-            (destino / p.dependencias).symlink_to(dep, target_is_directory=True)
+            _ligar(dep, destino / p.dependencias)
     cfg_path = destino / "sdqe.json"
     cfg = dict(p.config) if p.config else json.loads(cfg_path.read_text(encoding="utf-8"))
     cfg["llm"] = {**cfg.get("llm", {}), **llm}
     if cenario == "C" and p.testes_existentes is not None:
         cfg["test_paths"] = list(p.testes_existentes)
+    alt = destino / CONFIG_C
+    if alt.is_file():
+        if cenario == "C":
+            cfg = json.loads(alt.read_text(encoding="utf-8"))
+            cfg["llm"] = {**cfg.get("llm", {}), **llm}
+        alt.unlink()
     cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return destino

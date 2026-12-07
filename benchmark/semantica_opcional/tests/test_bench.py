@@ -60,3 +60,24 @@ def test_folha_de_adjudicacao_vem_em_branco() -> None:
     (row,) = metricas.folha_adjudicacao([linha])
     assert row["rastreio_correto (sim/nao)"] == ""
     assert row["falha_e (defeito_real/falso_positivo/nao_se_aplica)"] == ""
+
+
+def test_projeto_local_usa_config_propria_e_config_c(tmp_path: Path) -> None:
+    ext = tmp_path / "ext"
+    src = ext / "pricepulse-s5"
+    gen = src / "src/test/kotlin/com/tonycorreia/pricepulsebackend/sdqe"
+    gen.mkdir(parents=True)
+    (gen / "SdqeRf001Test.kt").write_text("x", "utf-8")
+    (src / "sdqe.json").write_text(json.dumps({"test_paths": ["gerados"]}), "utf-8")
+    (src / "sdqe.C.json").write_text(json.dumps({"test_paths": ["existentes"]}), "utf-8")
+    p = PROJETOS["pricepulse-s5"]
+    a = preparar(
+        p, tmp_path / "a", externos=ext, materiais=None, llm={"model": "opus"}, cenario="A"
+    )
+    c = preparar(
+        p, tmp_path / "c", externos=ext, materiais=None, llm={"model": "opus"}, cenario="C"
+    )
+    assert json.loads((a / "sdqe.json").read_text("utf-8"))["test_paths"] == ["gerados"]
+    assert json.loads((c / "sdqe.json").read_text("utf-8"))["test_paths"] == ["existentes"]
+    assert not (a / "sdqe.C.json").exists()
+    assert not (a / "src/test/kotlin/com/tonycorreia/pricepulsebackend/sdqe").exists()

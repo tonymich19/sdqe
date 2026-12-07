@@ -107,7 +107,7 @@ def rodar(a: argparse.Namespace) -> int:
                             "repeticao": rep,
                             "inicio": inicio,
                             "fim": datetime.now(UTC).isoformat(),
-                            "commit_projeto": p.commit,
+                            "commit_projeto": p.commit or _git_head(_origem(p, a.externos)),
                             "llm": llm,
                             "sdqe_commit": _git_head(),
                             "passos": regs,
@@ -124,14 +124,20 @@ def rodar(a: argparse.Namespace) -> int:
     return 0
 
 
-def _git_head() -> str | None:
+def _origem(p: Any, externos: Path | None) -> Path | None:
+    return (externos / p.caminho) if p.origem == "clone" and externos else None
+
+
+def _git_head(onde: Path | None = None) -> str | None:
+    if onde is not None and not onde.is_dir():
+        return None
     try:
         return subprocess.run(
             ["git", "rev-parse", "--short=12", "HEAD"],  # noqa: S607
             capture_output=True,
             text=True,
             check=True,
-            cwd=Path(__file__).parent,
+            cwd=onde or Path(__file__).parent,
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None

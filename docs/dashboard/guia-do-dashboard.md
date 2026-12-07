@@ -61,7 +61,7 @@ disco local; nada é enviado. Revise o conteúdo antes de mandar a pasta a algu�
   `docs/dashboard/m6/evidencias/navegadores.md`); o roteiro completo de telas roda só no Chromium, e
   Firefox e WebKit rodam o roteiro `@compat` e a medição de volume.
 - Com documento grande (2.000 critérios, 5.000 testes, 3.000 mutantes), abrir um relatório leva de
-  0,4 s a pouco mais de 3 s, conforme o navegador (`docs/dashboard/m6/evidencias/volume.md`).
+  0,5 s a 4 s, conforme o navegador e o tamanho da lista (`docs/dashboard/m6/evidencias/volume.md`).
 - A tendência entre execuções não é um gráfico: o documento é uma fotografia; o histórico aparece
   como lista no Test Execution e no Quality Gate.
 - Suporte a outras tecnologias (Salesforce, Kotlin/Android, JS web) não foi validado com projeto

@@ -38,7 +38,7 @@ inferência, e a decisão continua com o núcleo e com as pessoas (Artigos V, VI
 | M4.5 | Change Impact Report | Spec (RF-000..007, CA-001..031), implementação e validação no PR #22 (`#/impacto`), entrega em [m4/m4.5/entrega.md](m4/m4.5/entrega.md) |
 | M4.6 | Quality Gate Report | Spec (RF-000..007, CA-001..038), implementação e validação no PR #22 (`#/quality-gate`; a página provisória do M3 saiu), entrega em [m4/m4.6/entrega.md](m4/m4.6/entrega.md) |
 | M5 | Geração local e integrada (`sdqe painel`) | Spec v2 (RF-001..009, CA-001..029), implementação e validação no PR #22 (`sdqe painel`, `--painel`, estáticos no pacote Python), entrega em [m5/entrega.md](m5/entrega.md) |
-| M6 | Validação e entrega final | Plano em [m6/plano-validacao.md](m6/plano-validacao.md); não iniciado |
+| M6 | Validação e entrega final | Plano em [m6/plano-validacao.md](m6/plano-validacao.md); validação feita no PR #22, entrega em [m6/entrega.md](m6/entrega.md) e guia em [guia-do-dashboard.md](guia-do-dashboard.md). PV-01..03 feitas; PV-04 (revisão das specs com IA) e PV-05 (revisão do glossário) dependem do Tony |
 
 Um marco só é concluído com implementação, testes, evidências e aprovação do Tony; spec escrita ou
 aprovada não conclui marco. Desde 06/12 22:37 UTC o Tony autorizou seguir M4.2 → M6 sem aprovações

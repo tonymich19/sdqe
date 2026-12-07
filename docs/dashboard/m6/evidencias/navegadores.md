@@ -24,3 +24,7 @@ também roda no Firefox e no WebKit; os tempos ficam em [volume.md](volume.md).
 
 Limites: o roteiro `@compat` não repete nesses navegadores a acessibilidade (axe-core) nem as
 capturas visuais, que são feitas no Chromium.
+
+No commit `f8f6558` (job 146302966789) o mesmo job passou a gerar o documento de volume: Chromium
+157 passaram e 0 pulados; Firefox e WebKit 11 cada (os 10 `@compat` e o PV-01 `@volume`). Tempos em
+[volume.md](volume.md).

@@ -2,8 +2,8 @@
 
 Plano escrito no alinhamento de 06/12/2026 (diretriz do Tony de 20:52 UTC, seção 8). O M6 consolida
 e valida a primeira versão completa do dashboard (Overview, seis relatórios e geração pelo M5).
-Começa depois do M4 e do M5. Nada aqui está executado; cada item vira evidência em
-`docs/dashboard/m6/evidencias/` quando rodar.
+Começa depois do M4 e do M5. Cada item vira evidência em `docs/dashboard/m6/evidencias/`.
+Executado em 07/12/2026: resultado em [entrega.md](entrega.md).
 
 ## 1. Validação funcional
 

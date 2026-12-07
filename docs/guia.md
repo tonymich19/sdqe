@@ -342,7 +342,7 @@ Change Impact e Quality Gate) e às evidências (roadmap em `docs/dashboard/ROAD
 documento de `sdqe indicadores` (`.sdqe/indicadores/indicators.v1.json`) e não recalcula nada.
 
 ```bash
-sdqe painel                      # usa o documento do projeto; sem ele, calcula das execuções gravadas
+sdqe painel                      # usa o documento do projeto; sem ele, ou se há execução mais nova, calcula das execuções gravadas
 sdqe painel --dados doc.json     # um documento específico
 sdqe painel --saida pasta/       # padrão: .sdqe/painel/
 sdqe painel --json               # um objeto JSON (dashboard, document, quality_gate_status, generated, problems)

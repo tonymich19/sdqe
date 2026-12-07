@@ -144,6 +144,28 @@ def test_ca_007_dados_iguais_ao_documento(copia: Path, capsys: pytest.CaptureFix
     assert _dados(copia / PAINEL) == d
 
 
+def test_documento_anterior_a_execucao_nova_e_recalculado(
+    copia: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Achado no PricePulse S7 (07/12): `sdqe painel` mostrava o documento gravado antes de um
+    ciclo novo. Com execução mais nova que as do documento, ele é calculado de novo."""
+    assert main(["--projeto", str(copia), "indicadores"]) == 0
+    antes = json.loads((copia / DOC).read_text(encoding="utf-8"))
+    assert main(["--projeto", str(copia), "analisar", "--sem-ia"]) in (0, 1)
+    nova = _runs(copia)[-1]
+    assert nova not in {r["run_id"] for r in antes["runs"]}
+    code, out = _run(copia, "painel", capsys=capsys)
+    assert code == 0
+    assert "calculado de novo" in out
+    depois = json.loads((copia / DOC).read_text(encoding="utf-8"))
+    assert nova in {r["run_id"] for r in depois["runs"]}
+    assert _dados(copia / PAINEL) == depois
+    # sem execução nova, o documento gravado é usado como está
+    code, out = _run(copia, "painel", capsys=capsys)
+    assert code == 0
+    assert "calculado de novo" not in out
+
+
 def test_ca_008_gate_reprovado_nao_vira_aprovacao(
     copia: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

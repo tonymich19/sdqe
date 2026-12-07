@@ -49,11 +49,18 @@ class Resultado:
     data_origin: str | None = None
     problems: list[str] = field(default_factory=list)
     motivo: str | None = None
+    recalculado: bool = False
 
     def linhas(self) -> list[str]:
         if not self.generated:
             return [*self.problems, f"Dashboard não gerado: {self.motivo}"]
+        nota = (
+            ["Documento de indicadores anterior à última execução: calculado de novo"]
+            if self.recalculado
+            else []
+        )
         return [
+            *nota,
             "Dashboard gerado",
             f"Abra no navegador: {self.dashboard}",
             AVISO,
@@ -184,6 +191,20 @@ def _resumo(res: Resultado, doc: dict[str, Any]) -> None:
     res.data_origin = origem or "nao_declarada"
 
 
+def _documento_atrasado(root: Path, padrao: Path) -> bool:
+    """True quando há execução gravada mais nova que todas as do documento padrão."""
+    pasta = root / ".sdqe" / "runs"
+    gravadas = sorted(p.name for p in pasta.iterdir() if p.is_dir()) if pasta.is_dir() else []
+    if not gravadas:
+        return False
+    try:
+        doc = json.loads(padrao.read_text(encoding="utf-8"))
+        usadas = [str(r.get("run_id")) for r in doc.get("runs") or [] if isinstance(r, dict)]
+    except (OSError, ValueError, AttributeError):
+        return False  # documento ilegível: a validação abaixo diz por quê
+    return not usadas or gravadas[-1] > max(usadas)
+
+
 def gerar(
     root: Path,
     *,
@@ -201,6 +222,11 @@ def gerar(
     saida = (saida or root / SAIDA_PADRAO).resolve()
     padrao = root / DOCUMENTO_PADRAO
     doc: Any
+    if dados is None and padrao.is_file() and not recalcular and _documento_atrasado(root, padrao):
+        # achado no PricePulse S7: um documento gravado antes de execuções novas mostrava os
+        # dados velhos sem aviso. Ele é derivado das execuções, então é calculado de novo.
+        recalcular = True
+        res.recalculado = True
     if dados is not None or (padrao.is_file() and not recalcular):
         res.document = (dados or padrao).resolve()
         try:

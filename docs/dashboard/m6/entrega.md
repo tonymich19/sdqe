@@ -97,3 +97,16 @@ caso (todas as linhas ficam).
 - Suporte declarado a outras tecnologias: sem projeto real autorizado.
 - PV-05: depende do Tony.
 - Os 101 Warnings da PV-04: registrados como dívida de spec, sem mudança.
+
+## 9. Achados no uso real (PricePulse-backend, 07/12/2026)
+
+Rodadas pedidas pelo Tony no computador dele, com IA: análise de 5 specs (S4, S5, S6, S7, S11;
+US$ 2,22) e ciclo completo da S7 em Kotlin (21 testes gerados, 21 passaram; mutação 42,9%;
+US$ 3,30). Os dados ficam no computador dele; nada do projeto entra neste repositório.
+
+| Achado | Gravidade | Correção |
+|---|---|---|
+| Clone no Windows com `core.autocrlf=true` convertia os estáticos do painel para CRLF e `sdqe painel` recusava todos | crítico (dashboard não abria no Windows) | `.gitattributes` com `src/sdqe/painel/estatico/** -text` (730a8d0), validado no Windows |
+| Item de problema Critical do motor dava `id_inexistente` e o documento não era gravado (pendência pré-existente) | crítico (dashboard não abria em spec real com conflito entre fontes) | verificação aceita o id do achado recalculado do mesmo `analysis.json` (59db424; `docs/pendencias/id-do-problema-do-motor.md`) |
+| `sdqe painel` usava o documento gravado antes de um ciclo novo, sem aviso | alto (dados velhos no dashboard) | documento anterior à última execução é calculado de novo, com aviso na saída |
+| `cmd` sem a pasta atual no PATH (`NoDefaultCurrentDirectoryInExePath=1` no ambiente da sessão) | ambiente | nenhuma; registrado |

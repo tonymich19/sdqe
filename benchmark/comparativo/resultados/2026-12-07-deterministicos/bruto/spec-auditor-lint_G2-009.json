@@ -1,0 +1,105 @@
+{
+  "artifact_audited": "spec.md",
+  "finding_count": 11,
+  "findings": [
+    {
+      "id": "SL-001",
+      "severity": "High",
+      "category": "Structure",
+      "line": null,
+      "title": "Missing required section: Problem Statement",
+      "evidence": "section not found",
+      "recommendation": "Add a `## Problem Statement` section or map the repository's equivalent heading explicitly."
+    },
+    {
+      "id": "SL-002",
+      "severity": "High",
+      "category": "Structure",
+      "line": null,
+      "title": "Missing required section: Personas",
+      "evidence": "section not found",
+      "recommendation": "Add a `## Personas` section or map the repository's equivalent heading explicitly."
+    },
+    {
+      "id": "SL-003",
+      "severity": "High",
+      "category": "Structure",
+      "line": null,
+      "title": "Missing required section: Value Assessment",
+      "evidence": "section not found",
+      "recommendation": "Add a `## Value Assessment` section or map the repository's equivalent heading explicitly."
+    },
+    {
+      "id": "SL-004",
+      "severity": "High",
+      "category": "Structure",
+      "line": null,
+      "title": "Missing required section: User Stories",
+      "evidence": "section not found",
+      "recommendation": "Add a `## User Stories` section or map the repository's equivalent heading explicitly."
+    },
+    {
+      "id": "SL-005",
+      "severity": "High",
+      "category": "Structure",
+      "line": null,
+      "title": "Missing required section: Design",
+      "evidence": "section not found",
+      "recommendation": "Add a `## Design` section or map the repository's equivalent heading explicitly."
+    },
+    {
+      "id": "SL-006",
+      "severity": "High",
+      "category": "Structure",
+      "line": null,
+      "title": "Missing required section: Tasks",
+      "evidence": "section not found",
+      "recommendation": "Add a `## Tasks` section or map the repository's equivalent heading explicitly."
+    },
+    {
+      "id": "SL-007",
+      "severity": "High",
+      "category": "Structure",
+      "line": null,
+      "title": "Missing required section: Out of Scope",
+      "evidence": "section not found",
+      "recommendation": "Add a `## Out of Scope` section or map the repository's equivalent heading explicitly."
+    },
+    {
+      "id": "SL-008",
+      "severity": "High",
+      "category": "Structure",
+      "line": null,
+      "title": "Missing required section: Future Considerations",
+      "evidence": "section not found",
+      "recommendation": "Add a `## Future Considerations` section or map the repository's equivalent heading explicitly."
+    },
+    {
+      "id": "SL-009",
+      "severity": "Medium",
+      "category": "Completeness",
+      "line": 5,
+      "title": "Unresolved placeholder marker",
+      "evidence": "- CA-002: Todo pedido deve pagar frete de R$ 10,00.",
+      "recommendation": "Convert the placeholder into a bounded Open Question or resolve it before implementation."
+    },
+    {
+      "id": "SL-010",
+      "severity": "High",
+      "category": "Acceptance Criteria",
+      "line": null,
+      "title": "No acceptance criteria bullets found",
+      "evidence": "no `Acceptance Criteria` bullets detected",
+      "recommendation": "Add acceptance criteria for each user story using EARS-style syntax."
+    },
+    {
+      "id": "SL-011",
+      "severity": "Low",
+      "category": "Design",
+      "line": null,
+      "title": "No Mermaid diagrams found",
+      "evidence": "no mermaid code fences detected",
+      "recommendation": "Add diagrams when data flow, sequence, state, or architecture would reduce agent ambiguity."
+    }
+  ]
+}

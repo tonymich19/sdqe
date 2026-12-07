@@ -1,0 +1,152 @@
+{
+ "participante": "analyze-spec",
+ "caso": "G2-009",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 34.49,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 34.49,
+   "custo_usd": 0.22472300000000003,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 4022,
+     "cache_read_tokens": 2015,
+     "cache_creation_tokens": 17982,
+     "cost_usd": 0.22472300000000003,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "# Análise da especificação: RF-001 — Reservas\n\n**Nível de profundidade:** Detalhado, por padrão. Não há indicadores claros de outro nível, e a presença de critérios de aceitação aponta para esse nível.\n**Modo:** não interativo. Não consigo ler nem gravar arquivos, então não gerei o `.analysis.md` nem o `.analysis.html`. As perguntas que eu faria a alguém foram registradas como achados.\n\n## Resumo\n\n| Categoria | Crítico | Alerta | Sugestão | Total |\n|---|---|---|---|---|\n| Inconsistências | 1 | 1 | 0 | 2 |\n| Informação ausente | 0 | 3 | 1 | 4 |\n| Ambiguidades | 0 | 1 | 0 | 1 |\n| Problemas de estrutura | 0 | 1 | 0 | 1 |\n| **Total** | **1** | **6** | **1** | **8** |\n\n**Avaliação geral:** a especificação não pode ser implementada como está. Os dois critérios de aceitação se contradizem para pedidos acima de R$ 100,00, e o título fala de \"Reservas\" enquanto o conteúdo trata de frete de pedidos. Faltam também o limite exato da faixa, a base de cálculo do valor e o enunciado do próprio requisito.\n\n## Achados\n\n### Crítico\n\n**FIND-001: CA-001 e CA-002 se contradizem**\n- **Categoria:** Inconsistências\n- **Local:** RF-001, CA-001 e CA-002\n- **Problema:** o CA-002 diz que \"Todo pedido deve pagar frete de R$ 10,00\". Isso inclui os pedidos acima de R$ 100,00, que pelo CA-001 têm frete grátis. Um pedido de R$ 150,00 não consegue cumprir os dois critérios ao mesmo tempo.\n- **Impacto:** quem implementar terá que escolher qual critério vale, e quem testar sempre verá um dos dois falhar.\n- **Pergunta pendente:** o CA-002 deveria valer só para pedidos de até R$ 100,00? Ou um dos critérios está obsoleto?\n- **Status:** Pendente\n\n### Alertas\n\n**FIND-002: título não combina com o conteúdo**\n- **Categoria:** Inconsistências\n- **Local:** título do RF-001\n- **Problema:** o título é \"Reservas\", mas os critérios tratam de frete de pedidos. Isso pode indicar requisito trocado, título errado ou critérios colados no lugar errado.\n- **Pergunta pendente:** este requisito é sobre reservas ou sobre o cálculo de frete de pedidos?\n- **Status:** Pendente\n\n**FIND-003: não está claro se R$ 100,00 exatos dá frete grátis**\n- **Categoria:** Ambiguidades\n- **Local:** CA-001\n- **Problema:** \"acima de R$ 100,00\" parece excluir o valor exato, mas a intenção não está confirmada. Um pedido de exatamente R$ 100,00 tem frete grátis ou não? E R$ 100,01? Também não se diz como arredondar centavos.\n- **Status:** Pendente\n\n**FIND-004: não se sabe qual valor do pedido entra na comparação**\n- **Categoria:** Informação ausente\n- **Local:** CA-001\n- **Problema:** não está definido se o valor comparado é o subtotal dos itens, o valor depois de descontos e cupons, o valor com impostos ou o valor com o próprio frete.\n- **Status:** Pendente\n\n**FIND-005: o alcance de \"todo pedido\" e do frete fixo não está definido**\n- **Categoria:** Informação ausente\n- **Local:** CA-002\n- **Problema:** não se diz se R$ 10,00 vale para qualquer destino, peso ou modalidade de entrega, nem o que acontece com retirada na loja, pedidos sem entrega física ou pedidos de valor zero.\n- **Status:** Pendente\n\n**FIND-006: falta o comportamento quando o valor do pedido muda**\n- **Categoria:** Informação ausente\n- **Local:** RF-001\n- **Problema:** não está descrito o que acontece se o valor cair abaixo do limite depois de aplicado o frete grátis, seja por remoção de item, cupom ou cancelamento parcial. Também não se diz em que momento o frete é recalculado: carrinho, checkout ou confirmação.\n- **Status:** Pendente\n\n**FIND-007: falta o enunciado do requisito**\n- **Categoria:** Problemas de estrutura\n- **Local:** RF-001\n- **Problema:** o requisito só tem critérios de aceitação. Não há descrição, ator, história de usuário nem objetivo. Para o nível Detalhado, faltam também as seções esperadas, como personas, histórias e requisitos não funcionais. Pode ser apenas um trecho do documento; se for o documento inteiro, ele fica abaixo dos limites mínimos.\n- **Status:** Pendente\n\n### Sugestões\n\n**FIND-008: falta dizer como o frete aparece para o usuário**\n- **Categoria:** Informação ausente\n- **Local:** RF-001\n- **Problema:** não se diz se o usuário deve ver o frete grátis ou o valor do frete, nem quanto falta para atingir o limite. Isso dificulta testar o comportamento de ponta a ponta.\n- **Status:** Pendente\n\n## Obrigações testáveis identificadas\n- CA-001: um pedido com valor acima de R$ 100,00 deve ter frete igual a R$ 0,00.\n- CA-002: todo pedido deve ter frete igual a R$ 10,00. Hoje essa obrigação conflita com a do CA-001.\n\n## Resultado em JSON\n\n```json\n{\"achados\": [\n{\"requisito\": \"CA-001/CA-002\", \"categoria\": \"Inconsistências\", \"severidade\": \"Crítico\", \"trecho\": \"CA-002: Todo pedido deve pagar frete de R$ 10,00.\", \"justificativa\": \"Pedidos acima de R$ 100,00 teriam frete grátis (CA-001) e, ao mesmo tempo, frete de R$ 10,00 (CA-002); os dois critérios não podem ser satisfeitos juntos.\", \"obrigacoes\": [\"Pedido com valor > R$ 100,00 tem frete R$ 0,00\", \"Todo pedido tem frete R$ 10,00\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Inconsistências\", \"severidade\": \"Alerta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas os critérios tratam de frete de pedidos.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidades\", \"severidade\": \"Alerta\", \"trecho\": \"Pedidos acima de R$ 100,00\", \"justificativa\": \"Não está confirmado se R$ 100,00 exatos dá frete grátis, nem como arredondar centavos.\", \"obrigacoes\": [\"Pedido de R$ 100,01 tem frete grátis\", \"Pedido de R$ 100,00 não tem frete grátis (se 'acima' for exclusivo)\"], \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Alerta\", \"trecho\": \"Pedidos acima de R$ 100,00\", \"justificativa\": \"Não se define a base de cálculo do valor: subtotal, com ou sem descontos, impostos ou frete.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-002\", \"categoria\": \"Informação ausente\", \"severidade\": \"Alerta\", \"trecho\": \"Todo pedido deve pagar frete de R$ 10,00.\", \"justificativa\": \"Não se diz como o frete fixo se aplica por destino, peso, modalidade, retirada na loja ou pedidos sem entrega.\", \"obrigacoes\": [\"Frete de R$ 10,00 aplicado ao pedido\"], \"confianca\": \"Média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Alerta\", \"trecho\": null, \"justificativa\": \"Falta o comportamento quando o valor do pedido cruza o limite depois de alterações e o momento do recálculo do frete.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Problemas de estrutura\", \"severidade\": \"Alerta\", \"trecho\": null, \"justificativa\": \"O requisito não tem enunciado, ator nem objetivo; só há critérios de aceitação.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Sugestão\", \"trecho\": null, \"justificativa\": \"Não se diz como o frete é exibido ao usuário.\", \"obrigacoes\": null, \"confianca\": \"Baixa\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001/CA-002",
+   "categoria": "contradicao",
+   "categoria_original": "Inconsistências",
+   "severidade_original": "Crítico",
+   "severidade_normalizada": null,
+   "trecho": "CA-002: Todo pedido deve pagar frete de R$ 10,00.",
+   "justificativa": "Pedidos acima de R$ 100,00 teriam frete grátis (CA-001) e, ao mesmo tempo, frete de R$ 10,00 (CA-002); os dois critérios não podem ser satisfeitos juntos.",
+   "obrigacoes": [
+    "Pedido com valor > R$ 100,00 tem frete R$ 0,00",
+    "Todo pedido tem frete R$ 10,00"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "Inconsistências",
+   "severidade_original": "Alerta",
+   "severidade_normalizada": null,
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas os critérios tratam de frete de pedidos.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidades",
+   "severidade_original": "Alerta",
+   "severidade_normalizada": null,
+   "trecho": "Pedidos acima de R$ 100,00",
+   "justificativa": "Não está confirmado se R$ 100,00 exatos dá frete grátis, nem como arredondar centavos.",
+   "obrigacoes": [
+    "Pedido de R$ 100,01 tem frete grátis",
+    "Pedido de R$ 100,00 não tem frete grátis (se 'acima' for exclusivo)"
+   ],
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Alerta",
+   "severidade_normalizada": null,
+   "trecho": "Pedidos acima de R$ 100,00",
+   "justificativa": "Não se define a base de cálculo do valor: subtotal, com ou sem descontos, impostos ou frete.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-002",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Alerta",
+   "severidade_normalizada": null,
+   "trecho": "Todo pedido deve pagar frete de R$ 10,00.",
+   "justificativa": "Não se diz como o frete fixo se aplica por destino, peso, modalidade, retirada na loja ou pedidos sem entrega.",
+   "obrigacoes": [
+    "Frete de R$ 10,00 aplicado ao pedido"
+   ],
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Alerta",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Falta o comportamento quando o valor do pedido cruza o limite depois de alterações e o momento do recálculo do frete.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "RF-001",
+   "categoria": "estrutura",
+   "categoria_original": "Problemas de estrutura",
+   "severidade_original": "Alerta",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "O requisito não tem enunciado, ator nem objetivo; só há critérios de aceitação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Sugestão",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Não se diz como o frete é exibido ao usuário.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Baixa"
+  }
+ ],
+ "adjudicado": true
+}

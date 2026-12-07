@@ -1,0 +1,210 @@
+{
+ "participante": "spec-driven-development",
+ "caso": "G2-017",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 30.78,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 30.78,
+   "custo_usd": 0.12490319999999999,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 3453,
+     "cache_read_tokens": 2016,
+     "cache_creation_tokens": 6927,
+     "cost_usd": 0.12490319999999999,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "## Revisão da especificação: RF-001 — Reservas\n\nEncontrei 12 problemas. Os três mais graves são o título que não combina com o critério, o \"processamento noturno\" sem definição e a ausência do estado de origem do pedido. Como a execução é não interativa, as perguntas que eu faria ao responsável estão registradas como achados.\n\n### Problemas encontrados\n\n1. **O título não combina com o critério (Alta).** O requisito se chama \"Reservas\", mas o único critério fala de \"pedido\", \"pagamento\" e \"Faturado\". Não fica claro se reserva e pedido são a mesma coisa, nem se o requisito trata de reservas ou de faturamento.\n   *Pergunta:* qual é o escopo do RF-001?\n\n2. **\"Processamento noturno\" não está definido (Alta).** Faltam horário, fuso, frequência, quem dispara o processo e quanto tempo ele pode levar. Sem isso, não dá para saber quando o critério está atendido nem montar um teste que dependa do horário.\n\n3. **O estado de origem e a máquina de estados não aparecem (Alta).** A spec não diz de qual estado o pedido sai (por exemplo, \"Pago\" ou \"Aguardando pagamento\"), quais estados existem nem quais transições são válidas. \"Passar a 'Faturado'\" pode partir de qualquer estado, inclusive de \"Cancelado\".\n\n4. **\"Pagamento aprovado\" não está definido (Alta).** Não se sabe quem aprova (gateway ou operador), qual campo ou evento marca a aprovação, nem se pagamentos parciais, parcelados ou com vários meios de pagamento contam.\n\n5. **Condição de fronteira no tempo (Média).** Não está dito o que acontece com um pagamento aprovado durante a execução do processamento, ou logo antes ou logo depois do corte. Ele entra nesta execução ou só na próxima?\n\n6. **Estorno ou cancelamento antes do processamento (Média).** O pagamento pode ser aprovado e depois estornado, contestado (chargeback) ou cancelado antes da execução noturna. A spec não diz se o pedido ainda deve ir para \"Faturado\".\n\n7. **Falhas, nova tentativa e idempotência (Média).** A spec não cobre:\n   - o que acontece se o processamento falhar ou não rodar;\n   - se o pedido é retomado na próxima execução;\n   - se rodar duas vezes pode faturar em duplicidade;\n   - se há alerta ou registro de log para o pedido que não foi faturado.\n\n8. **O prazo é ambíguo, e por isso o critério não pode ser verificado (Média).** \"Quando o processamento noturno rodar\" pode significar a primeira execução após a aprovação ou qualquer execução. Também não há um prazo máximo, como \"até D+1 às 06:00\".\n\n9. **Faltam os casos negativos (Média).** A spec não diz explicitamente que pedidos sem pagamento aprovado, com pagamento recusado ou pendente devem continuar fora de \"Faturado\".\n\n10. **Efeitos de \"Faturado\" não estão definidos (Média).** Não se sabe se a transição gera nota fiscal, notificação ao cliente, lançamento contábil ou integração com outros sistemas, nem como verificar esses efeitos.\n\n11. **A spec está incompleta para um requisito (Baixa).** Faltam objetivo, atores ou usuários, regras de negócio, requisitos não funcionais (volume de pedidos e janela de execução), dependências de sistemas externos e itens fora de escopo.\n\n12. **Formatação do estado (Baixa).** \"Faturado\" aparece entre aspas, sem dizer se é o valor literal no sistema ou só um rótulo de negócio. Isso afeta a assertiva do teste.\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"contradição/inconsistência de escopo\", \"severidade\": \"alta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas o único critério trata de pedido, pagamento e faturamento; a relação entre reserva e pedido não está definida.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"alta\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Faltam horário, fuso, frequência, gatilho e duração do processamento noturno.\", \"obrigacoes\": [\"O processamento noturno executa em horário e fuso definidos\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": \"o pedido deve passar a \\\"Faturado\\\"\", \"justificativa\": \"Não diz de qual estado o pedido sai nem quais estados e transições são válidos (por exemplo, pedido cancelado).\", \"obrigacoes\": [\"Somente pedidos no estado de origem definido transitam para Faturado\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"alta\", \"trecho\": \"Após o pagamento aprovado\", \"justificativa\": \"Não define o que é pagamento aprovado: fonte, evento ou campo, e se pagamentos parciais ou com vários meios contam.\", \"obrigacoes\": [\"Pedido com pagamento aprovado é elegível ao faturamento\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"média\", \"trecho\": \"Após o pagamento aprovado [...] quando o processamento noturno rodar\", \"justificativa\": \"Não diz em qual execução entra o pagamento aprovado durante o processamento ou perto do horário de corte.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"média\", \"trecho\": \"Após o pagamento aprovado\", \"justificativa\": \"Não diz o que acontece se houver estorno, chargeback ou cancelamento entre a aprovação e o processamento.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Não trata falha ou não execução do job, nova tentativa, idempotência nem alertas.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"critério não testável\", \"severidade\": \"média\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Não há prazo máximo verificável nem indicação de que deve ser a primeira execução após a aprovação.\", \"obrigacoes\": [\"O pedido está Faturado após a primeira execução do processamento noturno posterior à aprovação\"], \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": null, \"justificativa\": \"Faltam casos negativos: pedidos com pagamento pendente ou recusado não podem ir para Faturado.\", \"obrigacoes\": [\"Pedido sem pagamento aprovado não transita para Faturado\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": \"passar a \\\"Faturado\\\"\", \"justificativa\": \"Não define os efeitos da transição: nota fiscal, notificação, integrações.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"baixa\", \"trecho\": null, \"justificativa\": \"Faltam objetivo, atores, regras de negócio, requisitos não funcionais (volume e janela de execução), dependências externas e itens fora de escopo.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"baixa\", \"trecho\": \"\\\"Faturado\\\"\", \"justificativa\": \"Não diz se é o valor literal do estado no sistema ou só um rótulo de negócio.\", \"obrigacoes\": null, \"confianca\": \"baixa\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "contradição/inconsistência de escopo",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas o único critério trata de pedido, pagamento e faturamento; a relação entre reserva e pedido não está definida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Faltam horário, fuso, frequência, gatilho e duração do processamento noturno.",
+   "obrigacoes": [
+    "O processamento noturno executa em horário e fuso definidos"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "o pedido deve passar a \"Faturado\"",
+   "justificativa": "Não diz de qual estado o pedido sai nem quais estados e transições são válidos (por exemplo, pedido cancelado).",
+   "obrigacoes": [
+    "Somente pedidos no estado de origem definido transitam para Faturado"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "Após o pagamento aprovado",
+   "justificativa": "Não define o que é pagamento aprovado: fonte, evento ou campo, e se pagamentos parciais ou com vários meios contam.",
+   "obrigacoes": [
+    "Pedido com pagamento aprovado é elegível ao faturamento"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "Após o pagamento aprovado [...] quando o processamento noturno rodar",
+   "justificativa": "Não diz em qual execução entra o pagamento aprovado durante o processamento ou perto do horário de corte.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "Após o pagamento aprovado",
+   "justificativa": "Não diz o que acontece se houver estorno, chargeback ou cancelamento entre a aprovação e o processamento.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Não trata falha ou não execução do job, nova tentativa, idempotência nem alertas.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "nao_testavel",
+   "categoria_original": "critério não testável",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Não há prazo máximo verificável nem indicação de que deve ser a primeira execução após a aprovação.",
+   "obrigacoes": [
+    "O pedido está Faturado após a primeira execução do processamento noturno posterior à aprovação"
+   ],
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Faltam casos negativos: pedidos com pagamento pendente ou recusado não podem ir para Faturado.",
+   "obrigacoes": [
+    "Pedido sem pagamento aprovado não transita para Faturado"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "passar a \"Faturado\"",
+   "justificativa": "Não define os efeitos da transição: nota fiscal, notificação, integrações.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "Faltam objetivo, atores, regras de negócio, requisitos não funcionais (volume e janela de execução), dependências externas e itens fora de escopo.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": "\"Faturado\"",
+   "justificativa": "Não diz se é o valor literal do estado no sistema ou só um rótulo de negócio.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "baixa"
+  }
+ ],
+ "adjudicado": true
+}

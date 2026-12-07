@@ -1,0 +1,445 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-023",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 11.2,
+ "chamadas": [
+  {
+   "custo_usd": 0.053869799999999995,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1132,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3642,
+     "cost_usd": 0.053869799999999995,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:52:24.315616Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "0cd171254aa4e700545529a781f999e37993574f4ead3f99c2c01003c182d57f",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério não diz como fica o frete de um cliente que não é premium (por exemplo, com 4 pedidos pagos nos últimos 12 meses).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Como deve ser calculado o frete de um cliente que não é premium?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "A fonte 'glossario' fala em 'nos últimos 12 meses', mas não diz a partir de que data o período é contado nem se ele inclui o dia de referência. Isso afeta os casos de fronteira.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Os 'últimos 12 meses' são contados a partir da data do pedido atual ou de outra data? O dia de referência entra no período?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério não diz em que momento ou em que tela o frete grátis deve aparecer (cotação, carrinho, pedido finalizado).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Em que etapa o frete grátis deve ser aplicado e mostrado ao cliente premium?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O título 'Reservas' não combina com o critério, que trata de frete. Além disso, a descrição do requisito está vazia.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "semantica",
+    "suggestion": "O título 'Reservas' está correto para um requisito sobre frete de cliente premium? Qual seria a descrição do requisito?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [],
+  "blocked_criteria": [],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "9f359aec4919073cb86899265b847bc2d1a7f9aea3eca59600c9cdade127fc6c"
+    },
+    {
+     "id": "glossario",
+     "path": "fontes/glossario.md",
+     "type": "glossary",
+     "purpose": "fonte do caso do Golden",
+     "authority": "esclarece",
+     "sha256": "07652b35032e64207438255d2e46d475536eb6f8dc6b610cf39d2c7846e404a5"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-c384012d",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "Um cliente premium deve ter frete grátis.",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": null,
+    "observation": [],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "liberado",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": null,
+    "example": null,
+    "reasons": [],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "liberado",
+    "testability": "total",
+    "severity": "Warning",
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-001-c384012d"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [],
+  "not_applicable_criteria": [],
+  "semantic_problems": [],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-c384012d"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-c384012d"
+    ],
+    "alert_ids": [
+     "AL-003",
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-cffc87ed",
+    "key": "REDACAO|RF-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 4,
+   "affected_criteria": 1,
+   "blocked_obligations": 0,
+   "pending_obligations": 0
+  },
+  "reviews": [],
+  "reuse_context": {
+   "config_sha256": "4c74b7a8c8bfb697f38139fff0ccbce29bce7753cfc6878f6f6eb238406a52e6",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "3613e72eeb021176a7460d40c745d5bc4539358c1c30e1ff4f16e4033dfee031",
+    "glossario": "07652b35032e64207438255d2e46d475536eb6f8dc6b610cf39d2c7846e404a5"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz como fica o frete de um cliente que não é premium (por exemplo, com 4 pedidos pagos nos últimos 12 meses)."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A fonte 'glossario' fala em 'nos últimos 12 meses', mas não diz a partir de que data o período é contado nem se ele inclui o dia de referência. Isso afeta os casos de fronteira."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz em que momento ou em que tela o frete grátis deve aparecer (cotação, carrinho, pedido finalizado)."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "O título 'Reservas' não combina com o critério, que trata de frete. Além disso, a descrição do requisito está vazia."
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz como fica o frete de um cliente que não é premium (por exemplo, com 4 pedidos pagos nos últimos 12 meses).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "A fonte 'glossario' fala em 'nos últimos 12 meses', mas não diz a partir de que data o período é contado nem se ele inclui o dia de referência. Isso afeta os casos de fronteira.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz em que momento ou em que tela o frete grátis deve aparecer (cotação, carrinho, pedido finalizado).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O título 'Reservas' não combina com o critério, que trata de frete. Além disso, a descrição do requisito está vazia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": false
+}

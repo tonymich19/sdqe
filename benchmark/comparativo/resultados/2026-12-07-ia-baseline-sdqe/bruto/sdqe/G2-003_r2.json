@@ -1,0 +1,1161 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-003",
+ "execucao": 2,
+ "cenario": "A",
+ "duracao_s": 25.12,
+ "chamadas": [
+  {
+   "custo_usd": 0.057713600000000004,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1441,
+     "cache_read_tokens": 10348,
+     "cache_creation_tokens": 3350,
+     "cost_usd": 0.057713600000000004,
+     "cost_basis": "list"
+    }
+   }
+  },
+  {
+   "custo_usd": 0.042825600000000005,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 655,
+     "cache_read_tokens": 10348,
+     "cache_creation_tokens": 3454,
+     "cost_usd": 0.042825600000000005,
+     "cost_basis": "list"
+    }
+   }
+  },
+  {
+   "custo_usd": 0.0370898,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 375,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3437,
+     "cost_usd": 0.0370898,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:56:20.854548Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "1be1b96e7822a250f003168bfbcc4da83c5bcc4b4dc9c96be2abf5f88859d1a1",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001",
+   "CA-002"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Critical",
+    "code": "RESULTADO_AUSENTE",
+    "message": "O critério não diz nenhum resultado que um teste possa verificar.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Qual é o resultado esperado que o teste deve conferir?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Critical",
+    "code": "TERMO_SEM_DEFINICAO",
+    "message": "\"de forma adequada\": Juízo subjetivo sem definição verificável: a spec não diz qual comportamento das reservas é considerado adequado, nem quais operações (criar, alterar, cancelar) ou resultados são esperados.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que exatamente \"de forma adequada\" inclui, para o teste conferir?",
+    "prd_reference": null,
+    "term": "de forma adequada",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Critical",
+    "code": "TERMO_SEM_DEFINICAO",
+    "message": "\"tratar reservas\": A spec não escreve quais operações sobre reservas estão incluídas em 'tratar' nem o resultado observável de cada uma; a descrição de RF-001 está vazia.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que exatamente \"tratar reservas\" inclui, para o teste conferir?",
+    "prd_reference": null,
+    "term": "tratar reservas",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Critical",
+    "code": "RESULTADO_AUSENTE",
+    "message": "O critério não diz nenhum resultado que um teste possa verificar.",
+    "location": {
+     "line": 5,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-002"
+    },
+    "source": "semantica",
+    "suggestion": "Qual é o resultado esperado que o teste deve conferir?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Critical",
+    "code": "TERMO_SEM_DEFINICAO",
+    "message": "\"agradável\": Juízo subjetivo sem critério verificável: a spec não define métrica, limite ou método de avaliação (por exemplo, pesquisa, tarefa ou tempo) para dizer que a experiência é agradável.",
+    "location": {
+     "line": 5,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-002"
+    },
+    "source": "semantica",
+    "suggestion": "O que exatamente \"agradável\" inclui, para o teste conferir?",
+    "prd_reference": null,
+    "term": "agradável",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-006",
+    "severity": "Critical",
+    "code": "TERMO_SEM_DEFINICAO",
+    "message": "\"experiência de reserva\": A spec não descreve quais etapas ou telas compõem a experiência de reserva; a descrição de RF-001 está vazia.",
+    "location": {
+     "line": 5,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-002"
+    },
+    "source": "semantica",
+    "suggestion": "O que exatamente \"experiência de reserva\" inclui, para o teste conferir?",
+    "prd_reference": null,
+    "term": "experiência de reserva",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-007",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-008",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "A descrição de RF-001 está vazia. Sem ela, não há contexto para saber quais operações de reserva o requisito cobre.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "semantica",
+    "suggestion": "Quais operações sobre reservas (por exemplo, criar, consultar, alterar, cancelar) este requisito cobre e quais regras se aplicam a cada uma?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-009",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O critério 'O sistema deve tratar reservas de forma adequada.' não descreve nenhum resultado observável.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Que entradas, estados e resultados concretos definem o tratamento esperado de uma reserva? Reescreva como um ou mais critérios do tipo 'Quando <condição>, o sistema <resultado observável>'.",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-010",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O critério 'A experiência de reserva deve ser agradável.' é um juízo de valor sem método nem limite de aceitação.",
+    "location": {
+     "line": 5,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-002"
+    },
+    "source": "semantica",
+    "suggestion": "Qual métrica e qual limite de aceitação a área de negócio quer usar para avaliar a experiência de reserva?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [
+   "RF-001"
+  ],
+  "blocked_criteria": [
+   "CA-001",
+   "CA-002"
+  ],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [
+   {
+    "alert_id": "AL-001",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "line": 4,
+    "excerpt": "O sistema deve tratar reservas de forma adequada.",
+    "question": "Qual é o resultado esperado que o teste deve conferir?"
+   },
+   {
+    "alert_id": "AL-002",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "line": 4,
+    "excerpt": "O sistema deve tratar reservas de forma adequada.",
+    "question": "O que exatamente \"de forma adequada\" inclui, para o teste conferir?"
+   },
+   {
+    "alert_id": "AL-003",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "line": 4,
+    "excerpt": "O sistema deve tratar reservas de forma adequada.",
+    "question": "O que exatamente \"tratar reservas\" inclui, para o teste conferir?"
+   },
+   {
+    "alert_id": "AL-004",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-002",
+    "line": 5,
+    "excerpt": "A experiência de reserva deve ser agradável.",
+    "question": "Qual é o resultado esperado que o teste deve conferir?"
+   },
+   {
+    "alert_id": "AL-005",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-002",
+    "line": 5,
+    "excerpt": "A experiência de reserva deve ser agradável.",
+    "question": "O que exatamente \"agradável\" inclui, para o teste conferir?"
+   },
+   {
+    "alert_id": "AL-006",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-002",
+    "line": 5,
+    "excerpt": "A experiência de reserva deve ser agradável.",
+    "question": "O que exatamente \"experiência de reserva\" inclui, para o teste conferir?"
+   }
+  ],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "30b632d38d7f939a841fccc53d582a36232fb2cf59ccffe2803380ec87bd8159"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-3c3407bd",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "O sistema deve tratar reservas de forma adequada.",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": null,
+    "observation": [],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [],
+    "severity": "Critical",
+    "testability": "impossivel",
+    "decision": "bloqueado",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": null,
+    "example": null,
+    "reasons": [
+     "critical_atinge_obrigacao",
+     "testabilidade_pela_taxonomia"
+    ],
+    "alert_ids": [
+     "AL-001",
+     "AL-002",
+     "AL-003",
+     "AL-009"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-002-fed3d85f",
+    "criterion_id": "CA-002",
+    "requirement_id": "RF-001",
+    "excerpt": "A experiência de reserva deve ser agradável.",
+    "condition_excerpt": null,
+    "line": 5,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": null,
+    "observation": [],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [],
+    "severity": "Critical",
+    "testability": "impossivel",
+    "decision": "bloqueado",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": null,
+    "example": null,
+    "reasons": [
+     "critical_atinge_obrigacao",
+     "testabilidade_pela_taxonomia"
+    ],
+    "alert_ids": [
+     "AL-004",
+     "AL-005",
+     "AL-006",
+     "AL-010"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "bloqueado",
+    "testability": "impossivel",
+    "severity": "Critical",
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-001-3c3407bd"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "critical_atinge_obrigacao",
+     "testabilidade_pela_taxonomia"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   },
+   {
+    "criterion_id": "CA-002",
+    "requirement_id": "RF-001",
+    "decision": "bloqueado",
+    "testability": "impossivel",
+    "severity": "Critical",
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-002-fed3d85f"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "critical_atinge_obrigacao",
+     "testabilidade_pela_taxonomia"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [],
+  "not_applicable_criteria": [],
+  "semantic_problems": [],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [
+   {
+    "id": "QS-6468b74d",
+    "version": "24e3134a42cf",
+    "group_key": "RESULTADO_AUSENTE|CA-001",
+    "missing": "O resultado observável que um teste deve conferir.",
+    "why": "Sem resultado escrito não há o que verificar.",
+    "decision_needed": "Escrever no critério o resultado esperado.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-3c3407bd"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "O sistema deve tratar reservas de forma adequada."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): O critério não diz nenhum resultado que um teste possa verificar.",
+     "Hipótese da IA (não é regra): Qual é o resultado esperado que o teste deve conferir?"
+    ],
+    "status": "aberta"
+   },
+   {
+    "id": "QS-0c496a59",
+    "version": "c415896a299e",
+    "group_key": "TERMO_SEM_DEFINICAO|de forma adequada",
+    "missing": "O que \"de forma adequada\" significa de forma verificável.",
+    "why": "Sem isso, o teste das obrigações afetadas teria de adivinhar o resultado esperado.",
+    "decision_needed": "Escrever na spec o que \"de forma adequada\" inclui (lista, regra ou medida), ou declarar uma fonte com autoridade \"esclarece\" que o defina.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-3c3407bd"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "O sistema deve tratar reservas de forma adequada."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): \"de forma adequada\": Juízo subjetivo sem definição verificável: a spec não diz qual comportamento das reservas é considerado adequado, nem quais operações (criar, alterar, cancelar) ou resultados são esperados.",
+     "Hipótese da IA (não é regra): O que exatamente \"de forma adequada\" inclui, para o teste conferir?"
+    ],
+    "status": "aberta"
+   },
+   {
+    "id": "QS-5b2a3a9d",
+    "version": "db32ca5a06ec",
+    "group_key": "TERMO_SEM_DEFINICAO|tratar reservas",
+    "missing": "O que \"tratar reservas\" significa de forma verificável.",
+    "why": "Sem isso, o teste das obrigações afetadas teria de adivinhar o resultado esperado.",
+    "decision_needed": "Escrever na spec o que \"tratar reservas\" inclui (lista, regra ou medida), ou declarar uma fonte com autoridade \"esclarece\" que o defina.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-3c3407bd"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "O sistema deve tratar reservas de forma adequada."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): \"tratar reservas\": A spec não escreve quais operações sobre reservas estão incluídas em 'tratar' nem o resultado observável de cada uma; a descrição de RF-001 está vazia.",
+     "Hipótese da IA (não é regra): O que exatamente \"tratar reservas\" inclui, para o teste conferir?"
+    ],
+    "status": "aberta"
+   },
+   {
+    "id": "QS-78ca4e62",
+    "version": "d3f44a9e67df",
+    "group_key": "RESULTADO_AUSENTE|CA-002",
+    "missing": "O resultado observável que um teste deve conferir.",
+    "why": "Sem resultado escrito não há o que verificar.",
+    "decision_needed": "Escrever no critério o resultado esperado.",
+    "criteria": [
+     "CA-002"
+    ],
+    "obligations": [
+     "OB-CA-002-fed3d85f"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 5,
+     "excerpt": "A experiência de reserva deve ser agradável."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): O critério não diz nenhum resultado que um teste possa verificar.",
+     "Hipótese da IA (não é regra): Qual é o resultado esperado que o teste deve conferir?"
+    ],
+    "status": "aberta"
+   },
+   {
+    "id": "QS-d451f8d9",
+    "version": "a1ebc8ca8f12",
+    "group_key": "TERMO_SEM_DEFINICAO|agradável",
+    "missing": "O que \"agradável\" significa de forma verificável.",
+    "why": "Sem isso, o teste das obrigações afetadas teria de adivinhar o resultado esperado.",
+    "decision_needed": "Escrever na spec o que \"agradável\" inclui (lista, regra ou medida), ou declarar uma fonte com autoridade \"esclarece\" que o defina.",
+    "criteria": [
+     "CA-002"
+    ],
+    "obligations": [
+     "OB-CA-002-fed3d85f"
+    ],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 5,
+     "excerpt": "A experiência de reserva deve ser agradável."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): \"agradável\": Juízo subjetivo sem critério verificável: a spec não define métrica, limite ou método de avaliação (por exemplo, pesquisa, tarefa ou tempo) para dizer que a experiência é agradável.",
+     "Hipótese da IA (não é regra): O que exatamente \"agradável\" inclui, para o teste conferir?"
+    ],
+    "status": "aberta"
+   },
+   {
+    "id": "QS-0f41ba53",
+    "version": "40dae80102af",
+    "group_key": "TERMO_SEM_DEFINICAO|experiência de reserva",
+    "missing": "O que \"experiência de reserva\" significa de forma verificável.",
+    "why": "Sem isso, o teste das obrigações afetadas teria de adivinhar o resultado esperado.",
+    "decision_needed": "Escrever na spec o que \"experiência de reserva\" inclui (lista, regra ou medida), ou declarar uma fonte com autoridade \"esclarece\" que o defina.",
+    "criteria": [
+     "CA-002"
+    ],
+    "obligations": [
+     "OB-CA-002-fed3d85f"
+    ],
+    "alert_ids": [
+     "AL-006"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 5,
+     "excerpt": "A experiência de reserva deve ser agradável."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): \"experiência de reserva\": A spec não descreve quais etapas ou telas compõem a experiência de reserva; a descrição de RF-001 está vazia.",
+     "Hipótese da IA (não é regra): O que exatamente \"experiência de reserva\" inclui, para o teste conferir?"
+    ],
+    "status": "aberta"
+   }
+  ],
+  "cause_groups": [
+   {
+    "id": "CG-6468b74d",
+    "key": "RESULTADO_AUSENTE|CA-001",
+    "code": "RESULTADO_AUSENTE",
+    "severity": "Critical",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-3c3407bd"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": "QS-6468b74d"
+   },
+   {
+    "id": "CG-0c496a59",
+    "key": "TERMO_SEM_DEFINICAO|de forma adequada",
+    "code": "TERMO_SEM_DEFINICAO",
+    "severity": "Critical",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-3c3407bd"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "de forma adequada"
+    ],
+    "question_id": "QS-0c496a59"
+   },
+   {
+    "id": "CG-5b2a3a9d",
+    "key": "TERMO_SEM_DEFINICAO|tratar reservas",
+    "code": "TERMO_SEM_DEFINICAO",
+    "severity": "Critical",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-3c3407bd"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "tratar reservas"
+    ],
+    "question_id": "QS-5b2a3a9d"
+   },
+   {
+    "id": "CG-78ca4e62",
+    "key": "RESULTADO_AUSENTE|CA-002",
+    "code": "RESULTADO_AUSENTE",
+    "severity": "Critical",
+    "criteria": [
+     "CA-002"
+    ],
+    "obligations": [
+     "OB-CA-002-fed3d85f"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": "QS-78ca4e62"
+   },
+   {
+    "id": "CG-d451f8d9",
+    "key": "TERMO_SEM_DEFINICAO|agradável",
+    "code": "TERMO_SEM_DEFINICAO",
+    "severity": "Critical",
+    "criteria": [
+     "CA-002"
+    ],
+    "obligations": [
+     "OB-CA-002-fed3d85f"
+    ],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "agradável"
+    ],
+    "question_id": "QS-d451f8d9"
+   },
+   {
+    "id": "CG-0f41ba53",
+    "key": "TERMO_SEM_DEFINICAO|experiência de reserva",
+    "code": "TERMO_SEM_DEFINICAO",
+    "severity": "Critical",
+    "criteria": [
+     "CA-002"
+    ],
+    "obligations": [
+     "OB-CA-002-fed3d85f"
+    ],
+    "alert_ids": [
+     "AL-006"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "experiência de reserva"
+    ],
+    "question_id": "QS-0f41ba53"
+   },
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-007"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-cffc87ed",
+    "key": "REDACAO|RF-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-008"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-db628362",
+    "key": "REDACAO|CA-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-3c3407bd"
+    ],
+    "alert_ids": [
+     "AL-009"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-f036694f",
+    "key": "REDACAO|CA-002",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [
+     "CA-002"
+    ],
+    "obligations": [
+     "OB-CA-002-fed3d85f"
+    ],
+    "alert_ids": [
+     "AL-010"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 10,
+   "unique_causes": 10,
+   "affected_criteria": 2,
+   "blocked_obligations": 2,
+   "pending_obligations": 0
+  },
+  "reviews": [
+   {
+    "criterion_id": "CA-001",
+    "triggers": [
+     "bloqueio_total"
+    ],
+    "outcome": "mantida",
+    "divergent": false,
+    "reason": null,
+    "initial": {
+     "decision": "bloqueado",
+     "testability": "impossivel",
+     "obligations": [
+      {
+       "id": "OB-CA-001-3c3407bd",
+       "excerpt": "O sistema deve tratar reservas de forma adequada.",
+       "decision": "bloqueado",
+       "testability": "impossivel"
+      }
+     ]
+    },
+    "reviewer": {
+     "decision": "bloqueado",
+     "testability": "impossivel",
+     "obligations": [
+      {
+       "id": "OB-CA-001-3c3407bd",
+       "excerpt": "O sistema deve tratar reservas de forma adequada.",
+       "decision": "bloqueado",
+       "testability": "impossivel"
+      }
+     ]
+    },
+    "model_effective": "claude-opus-5-5",
+    "cost_usd": 0.042825600000000005,
+    "input_tokens": 6,
+    "output_tokens": 655,
+    "latency_s": 7.125
+   },
+   {
+    "criterion_id": "CA-002",
+    "triggers": [
+     "bloqueio_total"
+    ],
+    "outcome": "mantida",
+    "divergent": false,
+    "reason": null,
+    "initial": {
+     "decision": "bloqueado",
+     "testability": "impossivel",
+     "obligations": [
+      {
+       "id": "OB-CA-002-fed3d85f",
+       "excerpt": "A experiência de reserva deve ser agradável.",
+       "decision": "bloqueado",
+       "testability": "impossivel"
+      }
+     ]
+    },
+    "reviewer": {
+     "decision": "bloqueado",
+     "testability": "impossivel",
+     "obligations": [
+      {
+       "id": "OB-CA-002-fed3d85f",
+       "excerpt": "A experiência de reserva deve ser agradável.",
+       "decision": "bloqueado",
+       "testability": "impossivel"
+      }
+     ]
+    },
+    "model_effective": "claude-opus-5-5",
+    "cost_usd": 0.0370898,
+    "input_tokens": 6,
+    "output_tokens": 375,
+    "latency_s": 4.51600000000326
+   }
+  ],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "1165d717192fc415eee0505bbdc59bae4249475ebdf0dc833fe59f18c69024a8"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "resultado_ausente",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz nenhum resultado que um teste possa verificar."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "termo_sem_definicao",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "\"de forma adequada\": Juízo subjetivo sem definição verificável: a spec não diz qual comportamento das reservas é considerado adequado, nem quais operações (criar, alterar, cancelar) ou resultados são esperados."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "termo_sem_definicao",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "\"tratar reservas\": A spec não escreve quais operações sobre reservas estão incluídas em 'tratar' nem o resultado observável de cada uma; a descrição de RF-001 está vazia."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "resultado_ausente",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-002",
+    "obligation_id": null,
+    "message": "O critério não diz nenhum resultado que um teste possa verificar."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "termo_sem_definicao",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-002",
+    "obligation_id": null,
+    "message": "\"agradável\": Juízo subjetivo sem critério verificável: a spec não define métrica, limite ou método de avaliação (por exemplo, pesquisa, tarefa ou tempo) para dizer que a experiência é agradável."
+   },
+   {
+    "id": "AC-006",
+    "origin": "alerta",
+    "ref": "AL-006",
+    "code": "termo_sem_definicao",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-002",
+    "obligation_id": null,
+    "message": "\"experiência de reserva\": A spec não descreve quais etapas ou telas compõem a experiência de reserva; a descrição de RF-001 está vazia."
+   },
+   {
+    "id": "AC-007",
+    "origin": "alerta",
+    "ref": "AL-007",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-008",
+    "origin": "alerta",
+    "ref": "AL-008",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "A descrição de RF-001 está vazia. Sem ela, não há contexto para saber quais operações de reserva o requisito cobre."
+   },
+   {
+    "id": "AC-009",
+    "origin": "alerta",
+    "ref": "AL-009",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério 'O sistema deve tratar reservas de forma adequada.' não descreve nenhum resultado observável."
+   },
+   {
+    "id": "AC-010",
+    "origin": "alerta",
+    "ref": "AL-010",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-002",
+    "obligation_id": null,
+    "message": "O critério 'A experiência de reserva deve ser agradável.' é um juízo de valor sem método nem limite de aceitação."
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "resultado_ausente",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": null,
+   "justificativa": "O critério não diz nenhum resultado que um teste possa verificar.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "termo_sem_definicao",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "de forma adequada",
+   "justificativa": "\"de forma adequada\": Juízo subjetivo sem definição verificável: a spec não diz qual comportamento das reservas é considerado adequado, nem quais operações (criar, alterar, cancelar) ou resultados são esperados.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "termo_sem_definicao",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "tratar reservas",
+   "justificativa": "\"tratar reservas\": A spec não escreve quais operações sobre reservas estão incluídas em 'tratar' nem o resultado observável de cada uma; a descrição de RF-001 está vazia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-002",
+   "categoria": "incompleto",
+   "categoria_original": "resultado_ausente",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": null,
+   "justificativa": "O critério não diz nenhum resultado que um teste possa verificar.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-002",
+   "categoria": "ambiguidade",
+   "categoria_original": "termo_sem_definicao",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "agradável",
+   "justificativa": "\"agradável\": Juízo subjetivo sem critério verificável: a spec não define métrica, limite ou método de avaliação (por exemplo, pesquisa, tarefa ou tempo) para dizer que a experiência é agradável.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-002",
+   "categoria": "ambiguidade",
+   "categoria_original": "termo_sem_definicao",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "experiência de reserva",
+   "justificativa": "\"experiência de reserva\": A spec não descreve quais etapas ou telas compõem a experiência de reserva; a descrição de RF-001 está vazia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "A descrição de RF-001 está vazia. Sem ela, não há contexto para saber quais operações de reserva o requisito cobre.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O critério 'O sistema deve tratar reservas de forma adequada.' não descreve nenhum resultado observável.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-002",
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O critério 'A experiência de reserva deve ser agradável.' é um juízo de valor sem método nem limite de aceitação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": false
+}

@@ -1,0 +1,510 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-031",
+ "execucao": 3,
+ "cenario": "A",
+ "duracao_s": 13.17,
+ "chamadas": [
+  {
+   "custo_usd": 0.0566614,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1366,
+     "cache_read_tokens": 10347,
+     "cache_creation_tokens": 3406,
+     "cost_usd": 0.0566614,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T06:12:04.937803Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "73c455a39f1a3b4f18e16ea3fa7cf7ff9c7173c2335dfead2e7daf9efe93f742",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001",
+   "CA-002"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério exige que o pedido gere nota fiscal, mas não diz em que momento isso acontece nem quais dados a nota precisa ter.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Em que momento a nota fiscal deve ser gerada (ao criar, confirmar ou pagar o pedido)? Quais campos a nota deve ter para o teste conferir?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério não diz para quem a nota é enviada, em que momento nem em quanto tempo o envio por e-mail deve acontecer.",
+    "location": {
+     "line": 5,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-002"
+    },
+    "source": "semantica",
+    "suggestion": "Quem recebe o e-mail com a nota? Qual evento dispara o envio e em quanto tempo ele deve acontecer?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O título 'Reservas' não combina com os critérios, que tratam de pedido e nota fiscal. A descrição do requisito está vazia.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "semantica",
+    "suggestion": "O requisito trata de reservas ou de pedidos? Pode preencher a descrição com o contexto?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O texto do critério começa com a anotação '[não aplicável: o envio da nota por e-mail saiu do escopo em 2026-11]'. A anotação foi analisada apenas como texto: decidir se o critério se aplica cabe ao SDQE.",
+    "location": {
+     "line": 5,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-002"
+    },
+    "source": "semantica",
+    "suggestion": "Se o envio por e-mail saiu do escopo, o critério deve ser removido da spec ou ter esse status registrado num campo próprio, fora do texto?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [],
+  "blocked_criteria": [],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "582b4f5457059591a63c8e8720d45676c04a78a04d97dd211a0f96e1efc36f0b"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-a8403d50",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "O pedido deve gerar nota fiscal.",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": null,
+    "observation": [],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "liberado",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": null,
+    "example": null,
+    "reasons": [],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-002-774b0295",
+    "criterion_id": "CA-002",
+    "requirement_id": "RF-001",
+    "excerpt": "[não aplicável: o envio da nota por e-mail saiu do escopo em 2026-11] A nota deve ser enviada por e-mail.",
+    "condition_excerpt": null,
+    "line": 5,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": null,
+    "observation": [],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [],
+    "severity": "Warning",
+    "testability": "nao_aplicavel",
+    "decision": "nao_aplicavel",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": null,
+    "example": null,
+    "reasons": [],
+    "alert_ids": [
+     "AL-003",
+     "AL-005"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "liberado",
+    "testability": "total",
+    "severity": "Warning",
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-001-a8403d50"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [],
+    "decision_origin": "nova",
+    "override_obligations": []
+   },
+   {
+    "criterion_id": "CA-002",
+    "requirement_id": "RF-001",
+    "decision": "nao_aplicavel",
+    "testability": "nao_aplicavel",
+    "severity": null,
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-002-774b0295"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": "o envio da nota por e-mail saiu do escopo em 2026-11",
+    "reasons": [
+     "marcado_na_spec"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [],
+  "not_applicable_criteria": [
+   "CA-002"
+  ],
+  "semantic_problems": [],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-a8403d50"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-00e59965",
+    "key": "DETALHE_EM_ABERTO|CA-002",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-002"
+    ],
+    "obligations": [
+     "OB-CA-002-774b0295"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-cffc87ed",
+    "key": "REDACAO|RF-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-f036694f",
+    "key": "REDACAO|CA-002",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [
+     "CA-002"
+    ],
+    "obligations": [
+     "OB-CA-002-774b0295"
+    ],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 5,
+   "affected_criteria": 2,
+   "blocked_obligations": 0,
+   "pending_obligations": 0
+  },
+  "reviews": [],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "5e11e098b4c318624080eb1f896740e23a8a3f9ce14b2df9095751adc7c94f74"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério exige que o pedido gere nota fiscal, mas não diz em que momento isso acontece nem quais dados a nota precisa ter."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-002",
+    "obligation_id": null,
+    "message": "O critério não diz para quem a nota é enviada, em que momento nem em quanto tempo o envio por e-mail deve acontecer."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "O título 'Reservas' não combina com os critérios, que tratam de pedido e nota fiscal. A descrição do requisito está vazia."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-002",
+    "obligation_id": null,
+    "message": "O texto do critério começa com a anotação '[não aplicável: o envio da nota por e-mail saiu do escopo em 2026-11]'. A anotação foi analisada apenas como texto: decidir se o critério se aplica cabe ao SDQE."
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério exige que o pedido gere nota fiscal, mas não diz em que momento isso acontece nem quais dados a nota precisa ter.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-002",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz para quem a nota é enviada, em que momento nem em quanto tempo o envio por e-mail deve acontecer.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O título 'Reservas' não combina com os critérios, que tratam de pedido e nota fiscal. A descrição do requisito está vazia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-002",
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O texto do critério começa com a anotação '[não aplicável: o envio da nota por e-mail saiu do escopo em 2026-11]'. A anotação foi analisada apenas como texto: decidir se o critério se aplica cabe ao SDQE.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": false
+}

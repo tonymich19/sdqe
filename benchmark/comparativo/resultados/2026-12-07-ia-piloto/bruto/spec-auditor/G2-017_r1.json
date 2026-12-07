@@ -1,0 +1,162 @@
+{
+ "participante": "spec-auditor",
+ "caso": "G2-017",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 59.94,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 59.94,
+   "custo_usd": 0.21398299999999998,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 6935,
+     "cache_read_tokens": 2015,
+     "cache_creation_tokens": 9357,
+     "cost_usd": 0.21398299999999998,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "# Auditoria da especificação: RF-001 — Reservas\n\n## Escopo da auditoria\n\n- **Artefato auditado**: texto colado (RF-001, critério CA-001)\n- **Contexto de repositório usado**: nenhum. A execução não é interativa e não há acesso a arquivos, então o script `spec_audit_lint.py` não foi executado.\n- **Modo da auditoria**: static-only\n- **Situação geral**: **precisa de revisão**\n\n## Resumo executivo\n\n- **Blockers**: 0\n- **High**: 4\n- **Medium**: 4\n- **Low**: 1\n- **Principal risco de falha**: um agente de codificação teria que adivinhar quando o lote noturno roda, sobre quais pedidos ele atua e o que fazer em falhas ou reexecuções. Assim, ele poderia implementar uma transição de estado que passa num teste simples mas falha em produção.\n- **Próxima ação recomendada**: o autor deve responder às perguntas de SA-001 a SA-004 antes de passar o RF-001 a um agente de codificação.\n\n## Achados\n\n### SA-001 — O título \"Reservas\" não combina com o conteúdo, que trata de pedido e faturamento\n\n- **Severidade**: High\n- **Confiança**: High\n- **Categoria**: Consistency\n- **Evidência**: o título diz \"RF-001 — Reservas\", mas o CA-001 diz \"o pedido deve passar a 'Faturado'\".\n- **Por que isso afeta agentes de codificação**: o agente não sabe se a entidade é uma reserva, um pedido ou se as duas são a mesma coisa. Ele pode alterar o modelo errado ou criar um novo.\n- **Pergunta socrática**: \"Reserva\" e \"pedido\" são a mesma entidade? Se não forem, qual delas muda para \"Faturado\": (A) a reserva, (B) o pedido ligado à reserva ou (C) as duas?\n- **Patch recomendado**:\n  ```markdown\n  ## RF-001 — <título que nomeie a entidade e a transição, ex.: Faturamento de pedidos de reserva>\n  - Glossário: \"Pedido\" = <definição>; relação com \"Reserva\" = <1:1 | 1:N | mesma entidade>.\n  ```\n- **Implicação para verificação**: os testes precisam usar a entidade correta e conferir o campo de status dela.\n- **Instrução para o agente**: altere só a entidade definida no glossário e não crie novos modelos.\n\n### SA-002 — O gatilho \"processamento noturno\" não está definido, incluindo horário, fuso e momento de corte\n\n- **Severidade**: High\n- **Confiança**: High\n- **Categoria**: Acceptance Criteria\n- **Evidência**: \"quando o processamento noturno rodar\"\n- **Por que isso afeta agentes de codificação**: o texto não informa horário, fuso horário, frequência nem se esse processo já existe. Também não diz o que acontece com um pagamento aprovado durante a execução do lote ou exatamente no momento de corte. O agente pode criar um novo job, reaproveitar um job existente ou escolher um corte arbitrário.\n- **Pergunta socrática**: o processamento noturno (A) já existe, com nome e local conhecidos, ou (B) deve ser criado? Em que horário e fuso ele roda? Um pagamento aprovado depois do início da execução entra no lote atual ou só no seguinte?\n- **Patch recomendado**:\n  ```markdown\n  - CA-001: Quando o job <nome> executar (diariamente às <HH:MM> <fuso>), o <serviço> deve alterar para \"Faturado\" todo pedido cujo pagamento tenha sido aprovado até o instante de início da execução.\n  - CA-00X: Pagamentos aprovados após o início da execução devem ser processados somente na execução seguinte.\n  ```\n- **Implicação para verificação**: são necessários testes com o pagamento aprovado antes, exatamente no momento e depois do corte.\n- **Instrução para o agente**: não crie um agendador novo se já existir um job noturno. Se não conseguir localizá-lo, pare e informe.\n\n### SA-003 — Os estados de origem e as transições concorrentes não estão definidos\n\n- **Severidade**: High\n- **Confiança**: High\n- **Categoria**: Data/State\n- **Evidência**: o critério cita apenas o estado de destino, \"Faturado\". Não há estado de origem nem máquina de estados.\n- **Por que isso afeta agentes de codificação**: o agente pode faturar pedidos que foram cancelados, estornados ou já faturados entre a aprovação do pagamento e o lote.\n- **Pergunta socrática**: de quais estados o pedido pode ir para \"Faturado\"? O que acontece se, até o lote rodar, ele já estiver (A) cancelado, (B) com pagamento estornado ou (C) já faturado?\n- **Patch recomendado**:\n  ```markdown\n  - CA-00X: Se o pedido estiver em <Cancelado | Estornado> no momento do processamento, então o <serviço> não deve alterá-lo para \"Faturado\".\n  - Estados de origem permitidos: <lista>.\n  ```\n- **Implicação para verificação**: são necessários testes negativos para cada estado de origem proibido.\n- **Instrução para o agente**: só faça a transição a partir dos estados de origem listados.\n\n### SA-004 — Não há comportamento definido para falha, reexecução ou idempotência do lote\n\n- **Severidade**: High\n- **Confiança**: Medium\n- **Categoria**: Completeness\n- **Evidência**: não há nenhum caminho de erro no RF-001.\n- **Por que isso afeta agentes de codificação**: a spec não diz o que fazer se o lote falhar no meio, rodar duas vezes ou não rodar numa noite. Pedidos podem ser duplicados, ficar sem faturamento ou ficar faturados pela metade.\n- **Pergunta socrática**: se o lote falhar para um pedido, ele deve (A) seguir com os demais e tentar de novo na próxima noite, (B) abortar todo o lote ou (C) tentar novamente N vezes? Uma reexecução deve ser idempotente?\n- **Patch recomendado**:\n  ```markdown\n  - CA-00X: Se o processamento de um pedido falhar, então o <serviço> deve <registrar o erro e mantê-lo elegível para a próxima execução>.\n  - CA-00Y: Quando o job for executado mais de uma vez para o mesmo período, o <serviço> não deve gerar efeitos duplicados.\n  ```\n- **Implicação para verificação**: são necessários um teste de reexecução para provar a idempotência e um teste de falha parcial.\n- **Instrução para o agente**: implemente a transição de forma idempotente e cubra os dois testes acima.\n\n### SA-005 — \"Pagamento aprovado\" não tem definição nem fonte de verdade\n\n- **Severidade**: Medium\n- **Confiança**: Medium\n- **Categoria**: Data/State\n- **Evidência**: \"Após o pagamento aprovado\"\n- **Por que isso afeta agentes de codificação**: o texto não diz qual sistema ou campo indica a aprovação, nem como tratar pagamento parcial, vários pagamentos ou aprovação pendente.\n- **Pergunta socrática**: a aprovação vem de (A) um status interno do pagamento, (B) um webhook do gateway ou (C) outra fonte? Pagamento parcial conta como aprovado?\n- **Patch recomendado**:\n  ```markdown\n  - Definição: \"pagamento aprovado\" = <campo/status> = <valor> na <fonte>; pagamentos parciais <contam | não contam>.\n  ```\n- **Implicação para verificação**: as fixtures de teste precisam usar o campo e o valor definidos.\n- **Instrução para o agente**: use apenas a fonte de verdade definida para decidir quais pedidos são elegíveis.\n\n### SA-006 — O critério não está em EARS, não tem sujeito definido e não traz a condição negativa\n\n- **Severidade**: Medium\n- **Confiança**: High\n- **Categoria**: Acceptance Criteria\n- **Evidência**: \"o pedido deve passar a 'Faturado'\"\n- **Por que isso afeta agentes de codificação**: não está claro qual componente é responsável pela transição. O critério também mistura duas condições, \"após o pagamento\" e \"quando o lote rodar\", sem dizer se o pedido pode ir para \"Faturado\" fora do lote, por exemplo de forma síncrona.\n- **Pergunta socrática**: o lote é o único caminho para \"Faturado\"? Pedidos sem pagamento aprovado devem continuar no estado em que estão?\n- **Patch recomendado**:\n  ```markdown\n  - CA-00X: Se o pagamento do pedido não estiver aprovado, então o <serviço> não deve alterar o status do pedido durante o processamento noturno.\n  ```\n- **Implicação para verificação**: é necessário um teste negativo para pedidos sem aprovação.\n- **Instrução para o agente**: não adicione outro caminho para \"Faturado\" além do lote, a menos que a spec mande.\n\n### SA-007 — Faltam as seções que um agente de codificação precisa: história, persona, escopo, fora de escopo e tarefas\n\n- **Severidade**: Medium\n- **Confiança**: High\n- **Categoria**: Scope\n- **Evidência**: a spec tem apenas um título e um critério.\n- **Por que isso afeta agentes de codificação**: sem limites de escopo, o agente pode construir demais (emissão de nota fiscal, notificações) ou de menos.\n- **Pergunta socrática**: emissão de documento fiscal, notificação ao cliente e conciliação entram no escopo deste RF ou ficam fora dele?\n- **Patch recomendado**:\n  ```markdown\n  ### História\n  ### Fora de escopo\n  - <itens explícitos>\n  ### Tarefas (cada uma citando CA-xxx)\n  ```\n- **Implicação para verificação**: cada tarefa deve apontar para pelo menos um CA.\n- **Instrução para o agente**: não implemente nada listado como fora de escopo.\n\n### SA-008 — Os efeitos colaterais de \"Faturado\" não estão definidos: fatura, auditoria e notificação\n\n- **Severidade**: Medium\n- **Confiança**: Low\n- **Categoria**: Completeness\n- **Evidência**: lacuna de evidência. A spec não diz se \"Faturado\" implica gerar uma fatura ou outro registro.\n- **Por que isso afeta agentes de codificação**: o agente pode só mudar um campo de status quando o negócio espera documento, log de auditoria ou notificação.\n- **Pergunta socrática**: além de mudar o status, a transição deve (A) não fazer mais nada, (B) gerar uma fatura, (C) registrar auditoria ou (D) notificar o cliente?\n- **Patch recomendado**:\n  ```markdown\n  - CA-00X: Quando o pedido passar a \"Faturado\", o <serviço> deve <efeito definido | nenhum outro efeito>.\n  ```\n- **Implicação para verificação**: é necessário um teste que confira cada efeito colateral definido, ou que nenhum ocorra.\n- **Instrução para o agente**: implemente apenas os efeitos listados.\n\n### SA-009 — Não há estratégia para verificar um processamento agendado\n\n- **Severidade**: Low\n- **Confiança**: Medium\n- **Categoria**: Verification\n- **Evidência**: não há seção de verificação nem comando de teste.\n- **Por que isso afeta agentes de codificação**: o agente pode declarar a tarefa concluída sem conseguir disparar o lote num teste.\n- **Pergunta socrática**: o job pode ser disparado manualmente ou injetado com um relógio controlável nos testes?\n- **Patch recomendado**:\n  ```markdown\n  **Verificação**: `<comando de teste>`; o job deve ser invocável diretamente com data/hora injetada.\n  ```\n- **Implicação para verificação**: são necessários testes determinísticos com relógio simulado.\n- **Instrução para o agente**: permita injetar o relógio no job para os testes.\n\n## Temas que atravessam os achados\n\n- Gatilho temporal, estados e fonte de verdade estão indefinidos (SA-002, SA-003, SA-005).\n- Só o caminho feliz está descrito: faltam caminhos negativos, de falha e de reexecução (SA-003, SA-004, SA-006).\n- A terminologia é inconsistente entre reserva e pedido (SA-001).\n\n## Entrada sugerida para o ciclo de melhoria\n\n```markdown\nRevise a spec usando estes achados como restrições:\n1. Defina a entidade (reserva x pedido) e ajuste o título (SA-001).\n2. Defina o job noturno: se já existe, horário, fuso e regra de corte (SA-002).\n3. Liste os estados de origem permitidos e o tratamento de cancelado, estornado ou já faturado (SA-003).\n4. Defina o tratamento de falha, retry e idempotência (SA-004).\n5. Defina \"pagamento aprovado\": fonte, campo e pagamento parcial (SA-005).\n6. Reescreva o CA-001 em EARS com sujeito explícito e acrescente o CA negativo (SA-006).\n7. Acrescente história, escopo, fora de escopo e tarefas com rastreio aos CAs (SA-007).\n8. Defina os efeitos colaterais da transição (SA-008).\n9. Defina a estratégia de verificação com relógio injetável (SA-009).\n```\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"Consistency\", \"severidade\": \"High\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala em reservas e o critério em pedido/faturamento; a entidade alvo é ambígua.\", \"obrigacoes\": null, \"confianca\": \"High\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Acceptance Criteria\", \"severidade\": \"High\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Gatilho sem horário, fuso, frequência ou regra de corte; não diz se o job já existe.\", \"obrigacoes\": [\"Quando o processamento noturno executar, pedidos com pagamento aprovado devem estar com status 'Faturado' ao final da execução\"], \"confianca\": \"High\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Data/State\", \"severidade\": \"High\", \"trecho\": \"o pedido deve passar a \\\"Faturado\\\"\", \"justificativa\": \"Não define estados de origem nem o tratamento de pedidos cancelados, estornados ou já faturados.\", \"obrigacoes\": null, \"confianca\": \"High\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Completeness\", \"severidade\": \"High\", \"trecho\": null, \"justificativa\": \"Sem comportamento para falha do lote, reexecução ou idempotência.\", \"obrigacoes\": null, \"confianca\": \"Medium\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Data/State\", \"severidade\": \"Medium\", \"trecho\": \"Após o pagamento aprovado\", \"justificativa\": \"Sem definição nem fonte de verdade de 'pagamento aprovado'; pagamento parcial indefinido.\", \"obrigacoes\": null, \"confianca\": \"Medium\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Acceptance Criteria\", \"severidade\": \"Medium\", \"trecho\": \"o pedido deve passar a \\\"Faturado\\\" quando o processamento noturno rodar\", \"justificativa\": \"Não está em EARS, não tem componente responsável e não traz condição negativa (pedido sem pagamento aprovado não deve mudar); não diz se o lote é o único caminho.\", \"obrigacoes\": [\"Pedidos sem pagamento aprovado não devem passar a 'Faturado' no processamento noturno\"], \"confianca\": \"High\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Scope\", \"severidade\": \"Medium\", \"trecho\": null, \"justificativa\": \"Faltam história, persona, escopo, fora de escopo e tarefas.\", \"obrigacoes\": null, \"confianca\": \"High\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Completeness\", \"severidade\": \"Medium\", \"trecho\": null, \"justificativa\": \"Efeitos colaterais de 'Faturado' (fatura, auditoria, notificação) não definidos.\", \"obrigacoes\": null, \"confianca\": \"Low\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Verification\", \"severidade\": \"Low\", \"trecho\": null, \"justificativa\": \"Não há estratégia para testar o processamento agendado (disparo manual ou relógio injetável).\", \"obrigacoes\": null, \"confianca\": \"Medium\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "Consistency",
+   "severidade_original": "High",
+   "severidade_normalizada": "alto",
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala em reservas e o critério em pedido/faturamento; a entidade alvo é ambígua.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "High"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "nao_testavel",
+   "categoria_original": "Acceptance Criteria",
+   "severidade_original": "High",
+   "severidade_normalizada": "alto",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Gatilho sem horário, fuso, frequência ou regra de corte; não diz se o job já existe.",
+   "obrigacoes": [
+    "Quando o processamento noturno executar, pedidos com pagamento aprovado devem estar com status 'Faturado' ao final da execução"
+   ],
+   "relacoes": null,
+   "confianca": "High"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Data/State",
+   "severidade_original": "High",
+   "severidade_normalizada": "alto",
+   "trecho": "o pedido deve passar a \"Faturado\"",
+   "justificativa": "Não define estados de origem nem o tratamento de pedidos cancelados, estornados ou já faturados.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "High"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Completeness",
+   "severidade_original": "High",
+   "severidade_normalizada": "alto",
+   "trecho": null,
+   "justificativa": "Sem comportamento para falha do lote, reexecução ou idempotência.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Medium"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Data/State",
+   "severidade_original": "Medium",
+   "severidade_normalizada": "medio",
+   "trecho": "Após o pagamento aprovado",
+   "justificativa": "Sem definição nem fonte de verdade de 'pagamento aprovado'; pagamento parcial indefinido.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Medium"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "nao_testavel",
+   "categoria_original": "Acceptance Criteria",
+   "severidade_original": "Medium",
+   "severidade_normalizada": "medio",
+   "trecho": "o pedido deve passar a \"Faturado\" quando o processamento noturno rodar",
+   "justificativa": "Não está em EARS, não tem componente responsável e não traz condição negativa (pedido sem pagamento aprovado não deve mudar); não diz se o lote é o único caminho.",
+   "obrigacoes": [
+    "Pedidos sem pagamento aprovado não devem passar a 'Faturado' no processamento noturno"
+   ],
+   "relacoes": null,
+   "confianca": "High"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "Scope",
+   "severidade_original": "Medium",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Faltam história, persona, escopo, fora de escopo e tarefas.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "High"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Completeness",
+   "severidade_original": "Medium",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Efeitos colaterais de 'Faturado' (fatura, auditoria, notificação) não definidos.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Low"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "nao_testavel",
+   "categoria_original": "Verification",
+   "severidade_original": "Low",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "Não há estratégia para testar o processamento agendado (disparo manual ou relógio injetável).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Medium"
+  }
+ ],
+ "adjudicado": true
+}

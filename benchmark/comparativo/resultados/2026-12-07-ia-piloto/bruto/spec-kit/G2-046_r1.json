@@ -1,0 +1,160 @@
+{
+ "participante": "spec-kit",
+ "caso": "G2-046",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 31.62,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 31.62,
+   "custo_usd": 0.1331712,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 3416,
+     "cache_read_tokens": 2016,
+     "cache_creation_tokens": 8053,
+     "cost_usd": 0.1331712,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "## Revisão da especificação RF-001 — Reservas\n\nEncontrei 9 problemas. Os dois de severidade alta são a falta do valor do desconto e o desacordo entre o título do requisito e o critério de aceitação. Sem resolver esses dois, não dá para implementar nem testar o requisito.\n\nNão li nem gravei arquivos, porque a execução é não interativa. Por isso não consultei `.specify/extensions.yml` e nenhum hook foi verificado, nem os obrigatórios. Também não alterei a especificação nem o checklist de qualidade. As perguntas que eu faria ao usuário estão registradas abaixo como problemas.\n\n### Problemas encontrados\n\n1. **O título não combina com o critério (alta).** O requisito se chama \"Reservas\", mas o único critério fala de \"desconto\" em \"compras\". Não está claro se o desconto vale para reservas, para compras em geral ou para as duas coisas. Também não se sabe se \"compra\" e \"reserva\" são a mesma coisa nesse domínio.\n   - **Pergunta:** o desconto se aplica a reservas, a compras em geral ou às duas?\n\n2. **Falta o próprio requisito (alta).** RF-001 só tem o título. Não há uma frase dizendo o que o sistema deve fazer. O critério de aceitação fala de \"o desconto\" como se ele já tivesse sido definido em algum lugar.\n\n3. **Não se sabe se os limites entram na faixa (alta).** \"Entre R$ 100 e R$ 500\" não diz se uma compra de exatamente R$ 100,00 ou R$ 500,00 tem desconto. Sem isso, os testes de limite (R$ 99,99, R$ 100,00, R$ 500,00, R$ 500,01) ficam sem resultado esperado.\n   - **Pergunta:** a faixa inclui os dois limites, só um deles ou nenhum?\n\n4. **Falta o valor do desconto (alta).** Não se diz se é uma porcentagem ou um valor fixo, nem quanto é. Isso deixa o critério impossível de testar.\n   - **Pergunta:** qual é o desconto (por exemplo, 10% ou R$ 20)?\n\n5. **Não está definido sobre qual valor a faixa é medida (média).** A especificação não diz se a faixa é avaliada sobre:\n   - o total antes ou depois de impostos, taxas e frete;\n   - o total antes ou depois de outros descontos;\n   - o pedido inteiro ou cada item;\n   - a regra de arredondamento.\n   - **Pergunta:** a faixa é avaliada sobre o valor bruto do pedido, antes de taxas e de outros descontos?\n\n6. **Falta o comportamento fora da faixa (média).** Não se diz o que acontece com compras abaixo de R$ 100 ou acima de R$ 500. Pode ser simplesmente sem desconto, ou pode haver outra faixa.\n\n7. **Faltam as regras de quem pode receber o desconto (média).** A especificação não diz:\n   - se o desconto é automático ou depende de cupom ou de ação do usuário;\n   - quais usuários podem receber, ou se vale para qualquer um;\n   - em que período o desconto vale;\n   - se ele pode ser somado a outras promoções;\n   - se há limite de uso por cliente.\n\n8. **\"Deve valer\" é vago (baixa).** O texto não diz o que se pode verificar: onde o desconto aparece (carrinho, pagamento, comprovante) nem em que momento ele é calculado.\n\n9. **Faltam várias partes da especificação (média).** Não há:\n   - modelo de dados: entidades como reserva, compra e desconto;\n   - perfis de usuário;\n   - casos de erro e de exceção, como reserva cancelada depois do desconto, reembolso ou alteração do valor que tira a compra da faixa;\n   - requisitos de desempenho, segurança e registro de logs;\n   - escopo excluído;\n   - moeda e localização (só se cita R$).\n\n### Situação de cada área da especificação\n\n| Área | Situação |\n|---|---|\n| Escopo e comportamento | Faltando |\n| Domínio e dados | Faltando |\n| Fluxo de uso e experiência | Faltando |\n| Requisitos não funcionais | Faltando |\n| Integrações | Faltando |\n| Casos de borda e falhas | Incompleta |\n| Restrições técnicas | Faltando |\n| Terminologia | Incompleta (reserva × compra) |\n| Critérios de conclusão | Incompleta |\n| Pendências e termos vagos | Incompleta |\n\nComo sobram mais dúvidas importantes do que as 5 perguntas permitidas pelo processo, as áreas que ficaram de fora seriam marcadas como adiadas. Não recomendo seguir para o plano técnico (`/speckit.plan`). O próximo passo é responder às perguntas 1 a 5 e rodar `/speckit.clarify` de novo.\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"inconsistência terminológica\", \"severidade\": \"alta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas o critério fala de desconto em compras; não está claro a que o desconto se aplica.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": null, \"justificativa\": \"O requisito não tem enunciado; só há título e um critério que cita 'o desconto' sem defini-lo.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"alta\", \"trecho\": \"entre R$ 100 e R$ 500\", \"justificativa\": \"Não se sabe se os limites R$ 100 e R$ 500 recebem desconto.\", \"obrigacoes\": [\"Aplicar o desconto a compras com valor na faixa de R$ 100 a R$ 500\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": \"O desconto deve valer\", \"justificativa\": \"Não há tipo nem valor do desconto, então o resultado esperado não pode ser verificado.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"média\", \"trecho\": \"compras entre R$ 100 e R$ 500\", \"justificativa\": \"Não está definido o valor usado para a faixa (bruto ou líquido, com ou sem taxas e outros descontos, por pedido ou por item) nem o arredondamento.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": null, \"justificativa\": \"Falta o comportamento para compras abaixo de R$ 100 e acima de R$ 500.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": null, \"justificativa\": \"Faltam as regras de elegibilidade: aplicação automática ou por cupom, usuários, período, soma com outras promoções e limite de uso.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"critério não testável\", \"severidade\": \"baixa\", \"trecho\": \"deve valer\", \"justificativa\": \"Não diz onde nem quando o desconto aparece ou é calculado.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": null, \"justificativa\": \"Faltam modelo de dados, perfis, casos de erro (cancelamento, reembolso, alteração de valor), requisitos não funcionais e escopo excluído.\", \"obrigacoes\": null, \"confianca\": \"média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "inconsistência terminológica",
+   "severidade_original": "alta",
+   "severidade_normalizada": null,
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas o critério fala de desconto em compras; não está claro a que o desconto se aplica.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "O requisito não tem enunciado; só há título e um critério que cita 'o desconto' sem defini-lo.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "alta",
+   "severidade_normalizada": null,
+   "trecho": "entre R$ 100 e R$ 500",
+   "justificativa": "Não se sabe se os limites R$ 100 e R$ 500 recebem desconto.",
+   "obrigacoes": [
+    "Aplicar o desconto a compras com valor na faixa de R$ 100 a R$ 500"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": null,
+   "trecho": "O desconto deve valer",
+   "justificativa": "Não há tipo nem valor do desconto, então o resultado esperado não pode ser verificado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": "compras entre R$ 100 e R$ 500",
+   "justificativa": "Não está definido o valor usado para a faixa (bruto ou líquido, com ou sem taxas e outros descontos, por pedido ou por item) nem o arredondamento.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Falta o comportamento para compras abaixo de R$ 100 e acima de R$ 500.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Faltam as regras de elegibilidade: aplicação automática ou por cupom, usuários, período, soma com outras promoções e limite de uso.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "nao_testavel",
+   "categoria_original": "critério não testável",
+   "severidade_original": "baixa",
+   "severidade_normalizada": null,
+   "trecho": "deve valer",
+   "justificativa": "Não diz onde nem quando o desconto aparece ou é calculado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Faltam modelo de dados, perfis, casos de erro (cancelamento, reembolso, alteração de valor), requisitos não funcionais e escopo excluído.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  }
+ ],
+ "adjudicado": true
+}

@@ -1,0 +1,71 @@
+{
+ "por_execucao": {
+  "1": {
+   "passou": 22,
+   "falhou": 11
+  },
+  "2": {
+   "passou": 23,
+   "falhou": 10
+  },
+  "3": {
+   "passou": 26,
+   "falhou": 7
+  }
+ },
+ "oficial_aprovados": {
+  "1": {
+   "falhou": 7,
+   "passou": 6
+  },
+  "2": {
+   "falhou": 6,
+   "passou": 7
+  },
+  "3": {
+   "falhou": 5,
+   "passou": 8
+  }
+ },
+ "campos_divergentes": {
+  "decision": 24,
+  "testability": 17,
+  "coverage.extent": 17,
+  "obligation:a mensagem \"Salvo\"": 3,
+  "obligation:Toda reserva pode ser cancelada, exceto as que já começaram,": 3,
+  "obligation:não deve permitir duas reservas da mesma sala no mesmo horár": 3,
+  "obligation:fazer login com credenciais válidas": 3,
+  "obligation:o painel deve mostrar o nome do usuário": 3,
+  "critical_inesperado": 3,
+  "obligation:O desconto deve valer para compras entre R$ 100 e R$ 500": 3,
+  "obligation:gravar o registro": 2,
+  "obligation:O relatório deve ser gerado": 2,
+  "obligation:A senha deve conter no mínimo 8 e no máximo 64 caracteres, i": 2,
+  "obrigacao_inventada:O link de redefinição de senha deve expirar 30 minutos após ": 2,
+  "obligation:deve expirar 30 minutos após o envio; depois disso deve ser ": 2,
+  "obligation:de forma conveniente": 2,
+  "obligation:O carrinho deve aceitar de 1 a 10 itens, inclusive; fora des": 2,
+  "obligation:A temperatura informada deve ser maior que 0 e menor que 100": 2,
+  "obligation:o status deve mudar para Cancelada": 1,
+  "obligation:em tempo hábil": 1,
+  "obligation:Senhas fora desse intervalo devem ser recusadas": 1,
+  "obligation:o botão Sair deve encerrar a sessão": 1,
+  "obligation:Then a reserva deve ser <resultado>": 1,
+  "obligation:O sistema deve ser rápido": 1
+ },
+ "aprovados_por_caso": {
+  "G2-007": "FFF",
+  "G2-008": "FFP",
+  "G2-009": "PPP",
+  "G2-014": "FPF",
+  "G2-017": "PPP",
+  "G2-019": "FFF",
+  "G2-020": "PPP",
+  "G2-040": "PFP",
+  "G2-042": "FPF",
+  "G2-043": "FFP",
+  "G2-044": "PPP",
+  "G2-045": "PPP",
+  "G2-046": "FFF"
+ }
+}

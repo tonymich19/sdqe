@@ -1,0 +1,789 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-014",
+ "execucao": 3,
+ "cenario": "A",
+ "duracao_s": 25.09,
+ "chamadas": [
+  {
+   "custo_usd": 0.0628854,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1702,
+     "cache_read_tokens": 10347,
+     "cache_creation_tokens": 3344,
+     "cost_usd": 0.0628854,
+     "cost_basis": "list"
+    }
+   }
+  },
+  {
+   "custo_usd": 0.0531856,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1183,
+     "cache_read_tokens": 10348,
+     "cache_creation_tokens": 3429,
+     "cost_usd": 0.0531856,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T06:08:52.749300Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "5b7ca50db17c77fbe00c9badfb8c8f0c671b546702b90d62322063277fd1836d",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério não diz como tratar uma senha vazia ou ausente, nem se essa situação deve ter um tratamento diferente da recusa por tamanho.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Uma senha vazia ou não informada deve ser recusada da mesma forma que uma senha curta?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Como a rejeição deve ser sinalizada?",
+    "prd_reference": null,
+    "term": "sinal da rejeição",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério não diz em qual operação a regra de tamanho da senha vale (cadastro, alteração, redefinição).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Em quais operações a senha deve ser validada com esse intervalo?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "Não está definido como os caracteres são contados (por exemplo, caracteres Unicode compostos, emojis ou espaços no início e no fim).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Como os caracteres da senha devem ser contados para aplicar os limites de 8 e 64?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-006",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O título do requisito é \"Reservas\" e a descrição está vazia, mas o critério CA-001 trata de regras de senha.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "semantica",
+    "suggestion": "O título \"Reservas\" está correto para este requisito? Uma descrição dizendo a qual funcionalidade a senha pertence pode ser adicionada?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [],
+  "blocked_criteria": [],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "51a2fc6d2dcf6eaedf02b234ac54c64f7e6d59c3a0a1d2bcd38ed05a7c434f6d"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-6f772811",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "A senha deve conter no mínimo 8 e no máximo 64 caracteres, inclusive",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": "Operação que recebe uma senha (não especificada na spec).",
+    "action": null,
+    "expected_result": "Senhas com 8 a 64 caracteres, inclusive, são aceitas.",
+    "observation": [
+     "Submeter senhas com 8 e com 64 caracteres e verificar que não são recusadas por tamanho."
+    ],
+    "constraints": [
+     "mínimo 8",
+     "máximo 64",
+     "inclusive"
+    ],
+    "missing_info": [
+     "Em qual operação a senha é informada (cadastro, alteração de senha etc.)."
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "A senha deve conter no mínimo 8 e no máximo 64 caracteres, inclusive.",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "parcial",
+    "decision": "liberado",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "necessaria_e_suficiente",
+    "example": null,
+    "reasons": [
+     "classificacao_incoerente"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004",
+     "AL-005"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-001-a4bcfaba",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "Senhas fora desse intervalo devem ser recusadas",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": "Operação que recebe uma senha (não especificada na spec).",
+    "action": null,
+    "expected_result": "Senhas com menos de 8 ou mais de 64 caracteres são recusadas.",
+    "observation": [
+     "Submeter senhas com 7 e com 65 caracteres e verificar a recusa."
+    ],
+    "constraints": [
+     "menos de 8 caracteres",
+     "mais de 64 caracteres"
+    ],
+    "missing_info": [
+     "Em qual operação a senha é informada (cadastro, alteração de senha etc.)."
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "Senhas fora desse intervalo devem ser recusadas.",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "parcial",
+    "decision": "liberado",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "necessaria_e_suficiente",
+    "example": null,
+    "reasons": [
+     "classificacao_incoerente"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004",
+     "AL-005"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "liberado_parcialmente",
+    "testability": "parcial",
+    "severity": "Warning",
+    "feasibility": "viavel",
+    "obligations": [
+     "OB-CA-001-6f772811",
+     "OB-CA-001-a4bcfaba"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "classificacao_incoerente"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [
+   "CA-001"
+  ],
+  "pending_review_criteria": [],
+  "not_applicable_criteria": [],
+  "semantic_problems": [
+   {
+    "code": "classificacao_incoerente",
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-6f772811",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "code": "classificacao_incoerente",
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-a4bcfaba",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "code": "divergencia_revisor",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; OB-CA-001-6f772811: liberado/parcial x liberado/total; OB-CA-001-a4bcfaba: liberado/parcial x liberado/total"
+   }
+  ],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [
+   {
+    "id": "QS-27ffb7d9",
+    "version": "efe14c237efa",
+    "group_key": "divergencia_revisor|CA-001",
+    "missing": "Qual leitura do critério vale: duas avaliações independentes chegaram a decisões diferentes.",
+    "why": "Sem uma leitura confirmada por pessoa, o teste pode verificar a coisa errada.",
+    "decision_needed": "Confirmar a leitura ou reescrever o critério; as duas avaliações estão no relatório.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-6f772811",
+     "OB-CA-001-a4bcfaba"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "divergencia_revisor"
+    ],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "A senha deve conter no mínimo 8 e no máximo 64 caracteres, inclusive. Senhas fora desse intervalo devem ser recusadas."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; OB-CA-001-6f772811: liberado/parcial x liberado/total; OB-CA-001-a4bcfaba: liberado/parcial x liberado/total"
+    ],
+    "status": "aberta"
+   }
+  ],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-6f772811",
+     "OB-CA-001-a4bcfaba"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-f67d907b",
+    "key": "DETALHE_EM_ABERTO|sinal da rejeição",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-6f772811",
+     "OB-CA-001-a4bcfaba"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "sinal da rejeição"
+    ],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-6f772811",
+     "OB-CA-001-a4bcfaba"
+    ],
+    "alert_ids": [
+     "AL-004",
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-cffc87ed",
+    "key": "REDACAO|RF-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-006"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-27ffb7d9",
+    "key": "divergencia_revisor|CA-001",
+    "code": "divergencia_revisor",
+    "severity": null,
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-6f772811",
+     "OB-CA-001-a4bcfaba"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "divergencia_revisor"
+    ],
+    "terms": [],
+    "question_id": "QS-27ffb7d9"
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 6,
+   "unique_causes": 6,
+   "affected_criteria": 1,
+   "blocked_obligations": 0,
+   "pending_obligations": 0
+  },
+  "reviews": [
+   {
+    "criterion_id": "CA-001",
+    "triggers": [
+     "liberacao_parcial"
+    ],
+    "outcome": "pendente_revisao",
+    "divergent": true,
+    "reason": "decisão do critério liberado_parcialmente x liberado; OB-CA-001-6f772811: liberado/parcial x liberado/total; OB-CA-001-a4bcfaba: liberado/parcial x liberado/total",
+    "initial": {
+     "decision": "liberado_parcialmente",
+     "testability": "parcial",
+     "obligations": [
+      {
+       "id": "OB-CA-001-6f772811",
+       "excerpt": "A senha deve conter no mínimo 8 e no máximo 64 caracteres, inclusive",
+       "decision": "liberado",
+       "testability": "parcial"
+      },
+      {
+       "id": "OB-CA-001-a4bcfaba",
+       "excerpt": "Senhas fora desse intervalo devem ser recusadas",
+       "decision": "liberado",
+       "testability": "parcial"
+      }
+     ]
+    },
+    "reviewer": {
+     "decision": "liberado",
+     "testability": "total",
+     "obligations": [
+      {
+       "id": "OB-CA-001-6f772811",
+       "excerpt": "A senha deve conter no mínimo 8 e no máximo 64 caracteres, inclusive",
+       "decision": "liberado",
+       "testability": "total"
+      },
+      {
+       "id": "OB-CA-001-a4bcfaba",
+       "excerpt": "Senhas fora desse intervalo devem ser recusadas",
+       "decision": "liberado",
+       "testability": "total"
+      }
+     ]
+    },
+    "model_effective": "claude-opus-5-5",
+    "cost_usd": 0.0531856,
+    "input_tokens": 6,
+    "output_tokens": 1183,
+    "latency_s": 10.514999999955762
+   }
+  ],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "fdcb977aeb0ab2c289933eced973ac148b45ca77644afd21f326cbf38cbaa6c6"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz como tratar uma senha vazia ou ausente, nem se essa situação deve ter um tratamento diferente da recusa por tamanho."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem)."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz em qual operação a regra de tamanho da senha vale (cadastro, alteração, redefinição)."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Não está definido como os caracteres são contados (por exemplo, caracteres Unicode compostos, emojis ou espaços no início e no fim)."
+   },
+   {
+    "id": "AC-006",
+    "origin": "alerta",
+    "ref": "AL-006",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "O título do requisito é \"Reservas\" e a descrição está vazia, mas o critério CA-001 trata de regras de senha."
+   },
+   {
+    "id": "AC-007",
+    "origin": "problema",
+    "ref": "semantic_problems/0",
+    "code": "classificacao_incoerente",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-6f772811",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "id": "AC-008",
+    "origin": "problema",
+    "ref": "semantic_problems/1",
+    "code": "classificacao_incoerente",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-a4bcfaba",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "id": "AC-009",
+    "origin": "problema",
+    "ref": "semantic_problems/2",
+    "code": "divergencia_revisor",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; OB-CA-001-6f772811: liberado/parcial x liberado/total; OB-CA-001-a4bcfaba: liberado/parcial x liberado/total"
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz como tratar uma senha vazia ou ausente, nem se essa situação deve ter um tratamento diferente da recusa por tamanho.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "sinal da rejeição",
+   "justificativa": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz em qual operação a regra de tamanho da senha vale (cadastro, alteração, redefinição).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Não está definido como os caracteres são contados (por exemplo, caracteres Unicode compostos, emojis ou espaços no início e no fim).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O título do requisito é \"Reservas\" e a descrição está vazia, mas o critério CA-001 trata de regras de senha.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "classificacao_incoerente",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "classificacao_incoerente",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "divergencia_revisor",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; OB-CA-001-6f772811: liberado/parcial x liberado/total; OB-CA-001-a4bcfaba: liberado/parcial x liberado/total",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": true
+}

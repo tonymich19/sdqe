@@ -1,0 +1,127 @@
+{
+ "schema_version": "1.3",
+ "kind": "analysis",
+ "generated_at": "2026-12-07T05:32:48.236457Z",
+ "spec_path": "spec.md",
+ "spec_sha256": "86c53592c034050096ca07bc0dc958c538bda4d995d3c3ee22ebb0163c93f304",
+ "requirements_found": [
+  "RF-001"
+ ],
+ "criteria_found": [
+  "CA-001"
+ ],
+ "alerts": [],
+ "blocked_requirements": [],
+ "blocked_criteria": [],
+ "semantic_review": "nao_executada",
+ "prd_sha256": null,
+ "prd_comparison": "nao_aplicavel",
+ "clarifications": [],
+ "errors": [],
+ "intake": {
+  "declared_type": "gherkin",
+  "suggested_type": "gherkin",
+  "effective_type": "gherkin",
+  "markers": [
+   "gherkin:feature",
+   "gherkin:scenario"
+  ],
+  "functional_checks": true,
+  "may_release": true,
+  "sources": [
+   {
+    "id": "spec",
+    "path": "spec.md",
+    "type": "gherkin",
+    "purpose": "especificação aprovada: define o comportamento esperado",
+    "authority": "define_comportamento",
+    "sha256": "86c53592c034050096ca07bc0dc958c538bda4d995d3c3ee22ebb0163c93f304"
+   }
+  ],
+  "suspected_losses": [],
+  "limitations": []
+ },
+ "obligations": [
+  {
+   "id": "OB-CA-001-bcb16d3f",
+   "criterion_id": "CA-001",
+   "requirement_id": "RF-001",
+   "excerpt": "Then a reserva deve ser <resultado>",
+   "condition_excerpt": null,
+   "line": 8,
+   "implicit": true,
+   "precondition": null,
+   "action": null,
+   "expected_result": null,
+   "observation": [],
+   "constraints": [],
+   "missing_info": [],
+   "depends_on": [],
+   "evidence": [],
+   "severity": null,
+   "testability": "indeterminada",
+   "decision": "liberado",
+   "feasibility": "nao_determinada",
+   "operational": {
+    "needs": [],
+    "availability": "nao_determinada",
+    "manual_execution": "nao_determinada",
+    "automation": "nao_determinada"
+   },
+   "condition_kind": null,
+   "example": null,
+   "reasons": [],
+   "alert_ids": [],
+   "decision_origin": "nova",
+   "reused_from": null,
+   "override": null,
+   "severity_reclassification": null
+  }
+ ],
+ "criterion_decisions": [
+  {
+   "criterion_id": "CA-001",
+   "requirement_id": "RF-001",
+   "decision": "liberado",
+   "testability": "indeterminada",
+   "severity": null,
+   "feasibility": "nao_determinada",
+   "obligations": [
+    "OB-CA-001-bcb16d3f"
+   ],
+   "unresolved": [],
+   "not_applicable_reason": null,
+   "reasons": [],
+   "decision_origin": "nova",
+   "override_obligations": []
+  }
+ ],
+ "partially_released_criteria": [],
+ "pending_review_criteria": [],
+ "not_applicable_criteria": [],
+ "semantic_problems": [],
+ "decision_rules_version": "0.2.0-m7.4",
+ "questions": [],
+ "cause_groups": [],
+ "semantic_summary": {
+  "raw_alerts": 0,
+  "unique_causes": 0,
+  "affected_criteria": 0,
+  "blocked_obligations": 0,
+  "pending_obligations": 0
+ },
+ "reviews": [],
+ "reuse_context": {
+  "config_sha256": "05aec085b1eeeef17099c3bd4eeb22349e09047918fefb07ac37957dc2d51fa5",
+  "prompt_version": "fc1f12f17901",
+  "model": "padrao_da_conta",
+  "sources_sha256": {
+   "spec": "1eeb1133a2622aa73547a5adbd37b86085cfbe8a7058288edb4dbfb31ab380c6"
+  }
+ },
+ "unconfirmed_decisions": [],
+ "expired_decisions": [],
+ "unconfirmed_reclassifications": [],
+ "expired_reclassifications": [],
+ "findings": []
+}

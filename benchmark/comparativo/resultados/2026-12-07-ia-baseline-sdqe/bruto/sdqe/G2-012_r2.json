@@ -1,0 +1,579 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-012",
+ "execucao": 2,
+ "cenario": "A",
+ "duracao_s": 12.61,
+ "chamadas": [
+  {
+   "custo_usd": 0.056698,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1381,
+     "cache_read_tokens": 10350,
+     "cache_creation_tokens": 3373,
+     "cost_usd": 0.056698,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:59:07.531023Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "d4a304eaa81aacaae3877e6916baed3ea8249cf6880f25211cbc08be01e59fdf",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério não diz o que acontece quando duas reservas da mesma sala chegam ao mesmo tempo, nem qual delas conta como 'a segunda'.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Em pedidos simultâneos, como o sistema decide qual reserva é 'a segunda'?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Como a rejeição deve ser sinalizada?",
+    "prd_reference": null,
+    "term": "sinal da rejeição",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "FRONTEIRA_ABERTA",
+    "message": "Fronteira de \"mesmo horário\" não escrita na spec: Reservas com sobreposição parcial ou que só se encostam (uma termina quando a outra começa) contam como 'mesmo horário'? Cobertura parcial, só com os casos inequívocos: Dentro: duas reservas da mesma sala com início e fim idênticos. Fora: duas reservas da mesma sala em horários sem nenhuma interseção (por exemplo, em dias diferentes).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Reservas com sobreposição parcial ou que só se encostam (uma termina quando a outra começa) contam como 'mesmo horário'?",
+    "prd_reference": null,
+    "term": "mesmo horário",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "A descrição de RF-001 está vazia.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "semantica",
+    "suggestion": "Qual é o objetivo e o escopo do requisito 'Reservas'?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [
+   "RF-001"
+  ],
+  "blocked_criteria": [
+   "CA-001"
+  ],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "c229f1b5654b2ca10527a7a52aa06eae81c6c03549206a52ba6b78b68cf62115"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-724554f9",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "a segunda deve ser recusada",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": "Já existe uma reserva gravada para a sala no horário.",
+    "action": "Tentar criar uma segunda reserva da mesma sala no mesmo horário.",
+    "expected_result": "A segunda reserva é recusada.",
+    "observation": [
+     "Resposta da operação de criação de reserva indica recusa (o sinal da recusa não está fixado na spec).",
+     "detalhe de implementação em aberto: Como a recusa é sinalizada (código, status ou mensagem)."
+    ],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "O sistema não deve permitir duas reservas da mesma sala no mesmo horário",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "liberado",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [
+      {
+       "kind": "dados",
+       "excerpt": "duas reservas da mesma sala no mesmo horário",
+       "origin": "ia"
+      }
+     ],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "necessaria_e_suficiente",
+    "example": null,
+    "reasons": [
+     "detalhe_de_implementacao_nao_reduz"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "pendente_revisao",
+    "testability": "total",
+    "severity": "Warning",
+    "feasibility": "viavel",
+    "obligations": [
+     "OB-CA-001-724554f9"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "detalhe_de_implementacao_nao_reduz"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [
+   "CA-001"
+  ],
+  "not_applicable_criteria": [],
+  "semantic_problems": [
+   {
+    "code": "trecho_nao_conferido",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Obrigação descartada: o trecho 'a segunda deve ser [...] não gravada' não está no critério."
+   },
+   {
+    "code": "parte_material_sem_obrigacao",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Parte do critério sem obrigação: 'não deve permitir duas reservas da mesma'"
+   },
+   {
+    "code": "marcador_logico_perdido",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Marcadores lógicos do critério fora das obrigações: não"
+   }
+  ],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-724554f9"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-f67d907b",
+    "key": "DETALHE_EM_ABERTO|sinal da rejeição",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-724554f9"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "sinal da rejeição"
+    ],
+    "question_id": null
+   },
+   {
+    "id": "CG-65ac6f6b",
+    "key": "FRONTEIRA_ABERTA|mesmo horário",
+    "code": "FRONTEIRA_ABERTA",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-724554f9"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "mesmo horário"
+    ],
+    "question_id": null
+   },
+   {
+    "id": "CG-cffc87ed",
+    "key": "REDACAO|RF-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 5,
+   "affected_criteria": 1,
+   "blocked_obligations": 0,
+   "pending_obligations": 0
+  },
+  "reviews": [],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "1f64ef779ead375ec2b5b7dbb7dd487ba0ed47197f1ba0df37254a83c7f20c35"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz o que acontece quando duas reservas da mesma sala chegam ao mesmo tempo, nem qual delas conta como 'a segunda'."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem)."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "fronteira_aberta",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Fronteira de \"mesmo horário\" não escrita na spec: Reservas com sobreposição parcial ou que só se encostam (uma termina quando a outra começa) contam como 'mesmo horário'? Cobertura parcial, só com os casos inequívocos: Dentro: duas reservas da mesma sala com início e fim idênticos. Fora: duas reservas da mesma sala em horários sem nenhuma interseção (por exemplo, em dias diferentes)."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "A descrição de RF-001 está vazia."
+   },
+   {
+    "id": "AC-006",
+    "origin": "problema",
+    "ref": "semantic_problems/0",
+    "code": "trecho_nao_conferido",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Obrigação descartada: o trecho 'a segunda deve ser [...] não gravada' não está no critério."
+   },
+   {
+    "id": "AC-007",
+    "origin": "problema",
+    "ref": "semantic_problems/1",
+    "code": "parte_material_sem_obrigacao",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Parte do critério sem obrigação: 'não deve permitir duas reservas da mesma'"
+   },
+   {
+    "id": "AC-008",
+    "origin": "problema",
+    "ref": "semantic_problems/2",
+    "code": "marcador_logico_perdido",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Marcadores lógicos do critério fora das obrigações: não"
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz o que acontece quando duas reservas da mesma sala chegam ao mesmo tempo, nem qual delas conta como 'a segunda'.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "sinal da rejeição",
+   "justificativa": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "fronteira_aberta",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "mesmo horário",
+   "justificativa": "Fronteira de \"mesmo horário\" não escrita na spec: Reservas com sobreposição parcial ou que só se encostam (uma termina quando a outra começa) contam como 'mesmo horário'? Cobertura parcial, só com os casos inequívocos: Dentro: duas reservas da mesma sala com início e fim idênticos. Fora: duas reservas da mesma sala em horários sem nenhuma interseção (por exemplo, em dias diferentes).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "A descrição de RF-001 está vazia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "trecho_nao_conferido",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Obrigação descartada: o trecho 'a segunda deve ser [...] não gravada' não está no critério.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "parte_material_sem_obrigacao",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Parte do critério sem obrigação: 'não deve permitir duas reservas da mesma'",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "marcador_logico_perdido",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Marcadores lógicos do critério fora das obrigações: não",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": false
+}

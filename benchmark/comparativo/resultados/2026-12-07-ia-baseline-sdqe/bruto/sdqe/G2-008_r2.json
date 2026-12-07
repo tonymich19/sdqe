@@ -1,0 +1,753 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-008",
+ "execucao": 2,
+ "cenario": "A",
+ "duracao_s": 24.83,
+ "chamadas": [
+  {
+   "custo_usd": 0.058797999999999996,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1510,
+     "cache_read_tokens": 10350,
+     "cache_creation_tokens": 3313,
+     "cost_usd": 0.058797999999999996,
+     "cost_basis": "list"
+    }
+   }
+  },
+  {
+   "custo_usd": 0.0493978,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1004,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3403,
+     "cost_usd": 0.0493978,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:57:58.866909Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "cad9204135a51dc69eed39a841ea7ef26d4dc6e02af4fcb73d218c49438b5d85",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Critical",
+    "code": "TERMO_SEM_DEFINICAO",
+    "message": "\"em tempo hábil\": Qualificador subjetivo de prazo: a spec não define tempo máximo, métrica nem limite para a geração do relatório, então o teste teria de adivinhar o prazo aceitável.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que exatamente \"em tempo hábil\" inclui, para o teste conferir?",
+    "prd_reference": null,
+    "term": "em tempo hábil",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Critical",
+    "code": "TERMO_SEM_DEFINICAO",
+    "message": "\"O relatório\": A spec não identifica qual relatório é esse, o que ele contém nem o que dispara sua geração (descrição do RF-001 vazia), então o teste não sabe qual artefato produzir e verificar.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que exatamente \"O relatório\" inclui, para o teste conferir?",
+    "prd_reference": null,
+    "term": "O relatório",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério não diz qual ação ou evento dispara a geração do relatório nem em que formato ele é entregue.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que dispara a geração do relatório (pedido do usuário, agendamento, outro evento) e em que formato ou canal ele fica disponível?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O requisito 'Reservas' tem descrição vazia, e o critério fala de 'O relatório' sem dizer qual é nem ligá-lo a reservas.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Preencher a descrição do RF-001 e trocar 'O relatório' pelo nome e pelo conteúdo do relatório de reservas pretendido. Também trocar 'em tempo hábil' por um prazo mensurável definido pelo negócio.",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [
+   "RF-001"
+  ],
+  "blocked_criteria": [
+   "CA-001"
+  ],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [
+   {
+    "alert_id": "AL-001",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "line": 4,
+    "excerpt": "O relatório deve ser gerado em tempo hábil.",
+    "question": "O que exatamente \"em tempo hábil\" inclui, para o teste conferir?"
+   },
+   {
+    "alert_id": "AL-002",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "line": 4,
+    "excerpt": "O relatório deve ser gerado em tempo hábil.",
+    "question": "O que exatamente \"O relatório\" inclui, para o teste conferir?"
+   }
+  ],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "8ffb14e66d468f31dcce65795f3dac94d594849b90bb8def110b3abdfd0a741d"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-c9bad6b9",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "O relatório deve ser gerado",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": "O relatório é gerado",
+    "observation": [
+     "Verificar se, depois do gatilho, existe um relatório gerado (arquivo, tela ou registro)"
+    ],
+    "constraints": [],
+    "missing_info": [
+     "Qual relatório deve ser gerado e qual é o seu conteúdo",
+     "Qual ação ou evento dispara a geração do relatório",
+     "Qual é o prazo que corresponde a 'em tempo hábil' (fica fora desta obrigação e retido como qualificador)"
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "O relatório deve ser gerado em tempo hábil.",
+      "line": 4
+     }
+    ],
+    "severity": "Critical",
+    "testability": "indeterminada",
+    "decision": "pendente_revisao",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": null,
+    "example": null,
+    "reasons": [
+     "qualificador_retido",
+     "critical_atinge_obrigacao",
+     "classificacao_incoerente",
+     "testabilidade_pela_taxonomia",
+     "divergencia_revisor"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-004",
+     "AL-005"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-001-15d2706e",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "em tempo hábil",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": null,
+    "observation": [],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [],
+    "severity": "Critical",
+    "testability": "indeterminada",
+    "decision": "bloqueado",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": null,
+    "example": null,
+    "reasons": [
+     "qualificador_retido",
+     "critical_atinge_obrigacao",
+     "testabilidade_pela_taxonomia"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "pendente_revisao",
+    "testability": "indeterminada",
+    "severity": "Critical",
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-001-c9bad6b9",
+     "OB-CA-001-15d2706e"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "classificacao_incoerente",
+     "critical_atinge_obrigacao",
+     "divergencia_revisor",
+     "qualificador_retido",
+     "testabilidade_pela_taxonomia"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [
+   "CA-001"
+  ],
+  "not_applicable_criteria": [],
+  "semantic_problems": [
+   {
+    "code": "divergencia_revisor",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A revisão independente divergiu: decisão do critério bloqueado x liberado_parcialmente; OB-CA-001-c9bad6b9: bloqueado/indeterminada x liberado/parcial"
+   }
+  ],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [
+   {
+    "id": "QS-06cfdba3",
+    "version": "6876c08c1a40",
+    "group_key": "TERMO_SEM_DEFINICAO|em tempo hábil",
+    "missing": "O que \"em tempo hábil\" significa de forma verificável.",
+    "why": "Sem isso, o teste das obrigações afetadas teria de adivinhar o resultado esperado.",
+    "decision_needed": "Escrever na spec o que \"em tempo hábil\" inclui (lista, regra ou medida), ou declarar uma fonte com autoridade \"esclarece\" que o defina.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-15d2706e"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "O relatório deve ser gerado em tempo hábil."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): \"em tempo hábil\": Qualificador subjetivo de prazo: a spec não define tempo máximo, métrica nem limite para a geração do relatório, então o teste teria de adivinhar o prazo aceitável.",
+     "Hipótese da IA (não é regra): O que exatamente \"em tempo hábil\" inclui, para o teste conferir?"
+    ],
+    "status": "aberta"
+   },
+   {
+    "id": "QS-cd13d4d5",
+    "version": "abf0f32f22a9",
+    "group_key": "TERMO_SEM_DEFINICAO|o relatório",
+    "missing": "O que \"O relatório\" significa de forma verificável.",
+    "why": "Sem isso, o teste das obrigações afetadas teria de adivinhar o resultado esperado.",
+    "decision_needed": "Escrever na spec o que \"O relatório\" inclui (lista, regra ou medida), ou declarar uma fonte com autoridade \"esclarece\" que o defina.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-c9bad6b9"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "O relatório deve ser gerado em tempo hábil."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): \"O relatório\": A spec não identifica qual relatório é esse, o que ele contém nem o que dispara sua geração (descrição do RF-001 vazia), então o teste não sabe qual artefato produzir e verificar.",
+     "Hipótese da IA (não é regra): O que exatamente \"O relatório\" inclui, para o teste conferir?"
+    ],
+    "status": "aberta"
+   },
+   {
+    "id": "QS-27ffb7d9",
+    "version": "3faa4e3cf8a5",
+    "group_key": "divergencia_revisor|CA-001",
+    "missing": "Qual leitura do critério vale: duas avaliações independentes chegaram a decisões diferentes.",
+    "why": "Sem uma leitura confirmada por pessoa, o teste pode verificar a coisa errada.",
+    "decision_needed": "Confirmar a leitura ou reescrever o critério; as duas avaliações estão no relatório.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-15d2706e",
+     "OB-CA-001-c9bad6b9"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "divergencia_revisor"
+    ],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "O relatório deve ser gerado em tempo hábil."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): A revisão independente divergiu: decisão do critério bloqueado x liberado_parcialmente; OB-CA-001-c9bad6b9: bloqueado/indeterminada x liberado/parcial"
+    ],
+    "status": "aberta"
+   }
+  ],
+  "cause_groups": [
+   {
+    "id": "CG-06cfdba3",
+    "key": "TERMO_SEM_DEFINICAO|em tempo hábil",
+    "code": "TERMO_SEM_DEFINICAO",
+    "severity": "Critical",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-15d2706e"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "em tempo hábil"
+    ],
+    "question_id": "QS-06cfdba3"
+   },
+   {
+    "id": "CG-cd13d4d5",
+    "key": "TERMO_SEM_DEFINICAO|o relatório",
+    "code": "TERMO_SEM_DEFINICAO",
+    "severity": "Critical",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-c9bad6b9"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "O relatório"
+    ],
+    "question_id": "QS-cd13d4d5"
+   },
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-c9bad6b9"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-db628362",
+    "key": "REDACAO|CA-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-c9bad6b9"
+    ],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-27ffb7d9",
+    "key": "divergencia_revisor|CA-001",
+    "code": "divergencia_revisor",
+    "severity": null,
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-15d2706e",
+     "OB-CA-001-c9bad6b9"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "divergencia_revisor"
+    ],
+    "terms": [],
+    "question_id": "QS-27ffb7d9"
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 6,
+   "affected_criteria": 1,
+   "blocked_obligations": 1,
+   "pending_obligations": 1
+  },
+  "reviews": [
+   {
+    "criterion_id": "CA-001",
+    "triggers": [
+     "bloqueio_total"
+    ],
+    "outcome": "pendente_revisao",
+    "divergent": true,
+    "reason": "decisão do critério bloqueado x liberado_parcialmente; OB-CA-001-c9bad6b9: bloqueado/indeterminada x liberado/parcial",
+    "initial": {
+     "decision": "bloqueado",
+     "testability": "indeterminada",
+     "obligations": [
+      {
+       "id": "OB-CA-001-c9bad6b9",
+       "excerpt": "O relatório deve ser gerado",
+       "decision": "bloqueado",
+       "testability": "indeterminada"
+      },
+      {
+       "id": "OB-CA-001-15d2706e",
+       "excerpt": "em tempo hábil",
+       "decision": "bloqueado",
+       "testability": "indeterminada"
+      }
+     ]
+    },
+    "reviewer": {
+     "decision": "liberado_parcialmente",
+     "testability": "parcial",
+     "obligations": [
+      {
+       "id": "OB-CA-001-c9bad6b9",
+       "excerpt": "O relatório deve ser gerado",
+       "decision": "liberado",
+       "testability": "parcial"
+      },
+      {
+       "id": "OB-CA-001-15d2706e",
+       "excerpt": "em tempo hábil",
+       "decision": "bloqueado",
+       "testability": "indeterminada"
+      }
+     ]
+    },
+    "model_effective": "claude-opus-5-5",
+    "cost_usd": 0.0493978,
+    "input_tokens": 6,
+    "output_tokens": 1004,
+    "latency_s": 10.311999999976251
+   }
+  ],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "888999db515fc7e1fbd7bf1cfa345066a84cb82d3e8ae0723813149382f1ccc2"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "termo_sem_definicao",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "\"em tempo hábil\": Qualificador subjetivo de prazo: a spec não define tempo máximo, métrica nem limite para a geração do relatório, então o teste teria de adivinhar o prazo aceitável."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "termo_sem_definicao",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "\"O relatório\": A spec não identifica qual relatório é esse, o que ele contém nem o que dispara sua geração (descrição do RF-001 vazia), então o teste não sabe qual artefato produzir e verificar."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz qual ação ou evento dispara a geração do relatório nem em que formato ele é entregue."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O requisito 'Reservas' tem descrição vazia, e o critério fala de 'O relatório' sem dizer qual é nem ligá-lo a reservas."
+   },
+   {
+    "id": "AC-006",
+    "origin": "problema",
+    "ref": "semantic_problems/0",
+    "code": "divergencia_revisor",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A revisão independente divergiu: decisão do critério bloqueado x liberado_parcialmente; OB-CA-001-c9bad6b9: bloqueado/indeterminada x liberado/parcial"
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "termo_sem_definicao",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "em tempo hábil",
+   "justificativa": "\"em tempo hábil\": Qualificador subjetivo de prazo: a spec não define tempo máximo, métrica nem limite para a geração do relatório, então o teste teria de adivinhar o prazo aceitável.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "termo_sem_definicao",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "O relatório",
+   "justificativa": "\"O relatório\": A spec não identifica qual relatório é esse, o que ele contém nem o que dispara sua geração (descrição do RF-001 vazia), então o teste não sabe qual artefato produzir e verificar.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz qual ação ou evento dispara a geração do relatório nem em que formato ele é entregue.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O requisito 'Reservas' tem descrição vazia, e o critério fala de 'O relatório' sem dizer qual é nem ligá-lo a reservas.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "divergencia_revisor",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "A revisão independente divergiu: decisão do critério bloqueado x liberado_parcialmente; OB-CA-001-c9bad6b9: bloqueado/indeterminada x liberado/parcial",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": true
+}

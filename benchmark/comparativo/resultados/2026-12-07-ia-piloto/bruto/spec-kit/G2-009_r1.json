@@ -1,0 +1,135 @@
+{
+ "participante": "spec-kit",
+ "caso": "G2-009",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 27.28,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 27.28,
+   "custo_usd": 0.12373479999999999,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 2945,
+     "cache_read_tokens": 2014,
+     "cache_creation_tokens": 8051,
+     "cost_usd": 0.12373479999999999,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "## Revisão da especificação: RF-001 — Reservas\n\nEsta execução não é interativa e não tive acesso a arquivos. Por isso, não rodei o script de pré-requisitos nem consultei `.specify/extensions.yml`, e nenhum hook foi verificado, nem mesmo os obrigatórios. A especificação não foi alterada. As perguntas que o processo de esclarecimento faria aparecem abaixo como problemas.\n\n### Problemas encontrados\n\n1. **Contradição entre CA-001 e CA-002 (crítica).** CA-002 diz que \"Todo pedido deve pagar frete de R$ 10,00\", mas CA-001 dá frete grátis a pedidos acima de R$ 100,00. Um pedido de R$ 150,00 não consegue cumprir os dois critérios, então não dá para escrever um teste que passe em ambos.\n   - *Pergunta:* o frete de R$ 10,00 vale só para pedidos até o limite, sendo o frete grátis uma exceção? Ou CA-002 deve prevalecer?\n\n2. **Valor exato do limite não definido (alta).** \"Acima de R$ 100,00\" deixa em aberto o pedido de exatamente R$ 100,00. Tudo indica que ele pagaria frete, mas isso precisa estar escrito, pois é o caso de teste de fronteira mais importante.\n   - *Pergunta:* um pedido de exatamente R$ 100,00 tem frete grátis?\n\n3. **Não se sabe qual valor é comparado com o limite (alta).** A especificação não diz se o valor do pedido inclui ou não descontos, cupons, impostos ou o próprio frete. Isso muda o resultado perto de R$ 100,00.\n   - *Pergunta:* qual valor é comparado com R$ 100,00: subtotal bruto ou valor depois dos descontos?\n\n4. **Título não combina com o conteúdo (média).** O requisito se chama \"Reservas\", mas os critérios falam de \"pedidos\" e \"frete\". Não está claro se reserva e pedido são a mesma coisa, nem se reservas, que normalmente não são enviadas, têm frete.\n   - *Pergunta:* \"reserva\" e \"pedido\" são o mesmo conceito neste sistema?\n\n5. **Falta a descrição do requisito (média).** O RF-001 só tem critérios de aceitação. Não há enunciado do comportamento, do objetivo nem dos atores envolvidos.\n\n6. **Faltam regras sobre o frete (média).** Não se sabe se os R$ 10,00 são fixos para qualquer região, peso ou modalidade de entrega. Também não há moeda e arredondamento definidos para valores com centavos, como R$ 100,004.\n\n7. **Faltam casos de exceção e mudanças de estado (baixa/média).** A especificação não diz o que acontece com o frete quando o valor do pedido muda depois de calculado, por exemplo ao remover um item, aplicar um cupom ou cancelar parte do pedido. Também não trata pedidos de valor zero ou inválido.\n\n### Resumo da cobertura\n| Categoria | Status |\n|---|---|\n| Escopo e comportamento funcional | Faltando: não há enunciado e o título não combina com o conteúdo |\n| Domínio e modelo de dados | Parcial: \"pedido\" e \"reserva\" não estão definidos |\n| Casos de exceção e fronteira | Faltando: valor exato do limite e mudanças no pedido |\n| Terminologia | Parcial: reserva × pedido |\n| Testabilidade dos critérios | Faltando: CA-001 e CA-002 se contradizem |\n| Requisitos não funcionais, integrações e conformidade | Ausentes, mas de baixo impacto aqui |\n\n**Próximo passo sugerido:** resolver primeiro a contradição e o limite (problemas 1–3) e rodar o esclarecimento de novo antes de seguir para o plano. Se avançar sem isso, aumenta o risco de ter que refazer trabalho.\n\n```json\n{\"achados\": [\n{\"requisito\": \"CA-001/CA-002\", \"categoria\": \"contradição\", \"severidade\": \"crítica\", \"trecho\": \"CA-002: Todo pedido deve pagar frete de R$ 10,00.\", \"justificativa\": \"Pedidos acima de R$ 100,00 não conseguem ter frete grátis e pagar R$ 10,00 ao mesmo tempo.\", \"obrigacoes\": [\"Pedido com valor > R$ 100,00 tem frete R$ 0,00\", \"Pedido com valor <= R$ 100,00 paga frete de R$ 10,00 (se esta for a interpretação certa)\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"alta\", \"trecho\": \"Pedidos acima de R$ 100,00 devem ter frete grátis.\", \"justificativa\": \"Não diz o que acontece com um pedido de exatamente R$ 100,00.\", \"obrigacoes\": [\"Definir o frete para um pedido de exatamente R$ 100,00\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"alta\", \"trecho\": \"Pedidos acima de R$ 100,00\", \"justificativa\": \"Não define se o valor do pedido inclui descontos, impostos ou frete.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"inconsistência terminológica\", \"severidade\": \"média\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas os critérios tratam de pedidos e frete.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": null, \"justificativa\": \"O requisito não tem enunciado, objetivo nem atores; só critérios.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-002\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": \"frete de R$ 10,00\", \"justificativa\": \"Não diz se o frete é fixo para qualquer região, peso ou modalidade, nem como são feitos os arredondamentos.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"casos de exceção ausentes\", \"severidade\": \"baixa\", \"trecho\": null, \"justificativa\": \"Não trata mudanças no valor do pedido (remover item, cupom, cancelamento) nem pedidos de valor zero ou inválido.\", \"obrigacoes\": null, \"confianca\": \"média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001/CA-002",
+   "categoria": "contradicao",
+   "categoria_original": "contradição",
+   "severidade_original": "crítica",
+   "severidade_normalizada": null,
+   "trecho": "CA-002: Todo pedido deve pagar frete de R$ 10,00.",
+   "justificativa": "Pedidos acima de R$ 100,00 não conseguem ter frete grátis e pagar R$ 10,00 ao mesmo tempo.",
+   "obrigacoes": [
+    "Pedido com valor > R$ 100,00 tem frete R$ 0,00",
+    "Pedido com valor <= R$ 100,00 paga frete de R$ 10,00 (se esta for a interpretação certa)"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "alta",
+   "severidade_normalizada": null,
+   "trecho": "Pedidos acima de R$ 100,00 devem ter frete grátis.",
+   "justificativa": "Não diz o que acontece com um pedido de exatamente R$ 100,00.",
+   "obrigacoes": [
+    "Definir o frete para um pedido de exatamente R$ 100,00"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "alta",
+   "severidade_normalizada": null,
+   "trecho": "Pedidos acima de R$ 100,00",
+   "justificativa": "Não define se o valor do pedido inclui descontos, impostos ou frete.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "inconsistência terminológica",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas os critérios tratam de pedidos e frete.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "O requisito não tem enunciado, objetivo nem atores; só critérios.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-002",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": "frete de R$ 10,00",
+   "justificativa": "Não diz se o frete é fixo para qualquer região, peso ou modalidade, nem como são feitos os arredondamentos.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "casos de exceção ausentes",
+   "severidade_original": "baixa",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Não trata mudanças no valor do pedido (remover item, cupom, cancelamento) nem pedidos de valor zero ou inválido.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  }
+ ],
+ "adjudicado": true
+}

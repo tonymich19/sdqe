@@ -1,0 +1,178 @@
+{
+ "participante": "spec-auditor",
+ "caso": "G2-042",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 55.97,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 55.97,
+   "custo_usd": 0.20499500000000004,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 6468,
+     "cache_read_tokens": 2015,
+     "cache_creation_tokens": 9401,
+     "cost_usd": 0.20499500000000004,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "# Auditoria da especificação: RF-001 — Reservas\n\n## Escopo da auditoria\n\n- **O que foi auditado:** o texto da especificação colado na mensagem (RF-001, critério CA-001).\n- **Contexto do repositório:** nenhum. Não tive acesso a arquivos, então não li AGENTS.md, README nem código, e não rodei o `spec_audit_lint.py`. A auditoria vale só para o texto recebido.\n- **Modo:** apenas leitura do texto.\n- **Situação geral:** **bloqueada**. O critério de 1 a 10 itens até é testável nas bordas, mas um agente de código não consegue implementar o RF sem adivinhar. O RF se chama \"Reservas\" e não descreve o que é uma reserva, e falta definir o que conta como item e em que momento o limite é verificado.\n\n## Resumo executivo\n\n- **Bloqueadores:** 1\n- **Alta:** 3\n- **Média:** 4\n- **Baixa:** 2\n- **Principal risco:** o agente escolher sozinho o que conta como \"item\" e onde validar o limite. Isso gera uma implementação que passa num teste simples e contraria a intenção do autor.\n- **Próximo passo recomendado:** o autor responde às perguntas de SA-001 a SA-004 antes de qualquer implementação.\n\n## Achados\n\n### SA-001: O RF \"Reservas\" não diz nada sobre reservas\n- **Severidade:** Bloqueador. **Confiança:** Alta. **Categoria:** Completude.\n- **Evidência:** o título é \"RF-001 — Reservas\", mas o único critério fala de \"carrinho\" e de \"compra\".\n- **Risco para agentes:** o agente pode implementar só a validação de quantidade e dar o RF por concluído, ou inventar o fluxo de reserva inteiro (criar, expirar, cancelar, liberar estoque).\n- **Pergunta para o autor:** o RF-001 cobre (a) só o limite de itens do carrinho, (b) a reserva de estoque ou de vagas ao montar o carrinho, ou (c) outro fluxo de reserva? Que comportamentos de reserva estão fora do escopo?\n- **Correção sugerida:** renomear o RF para refletir só o limite do carrinho, ou acrescentar critérios para o ciclo de vida da reserva e uma seção \"Fora de escopo\".\n- **Verificação:** cada critério novo precisa de um teste ligado ao ID dele.\n- **Instrução para o agente:** implemente só o que tiver critério com ID. Não crie lógica de reserva que não esteja especificada.\n\n### SA-002: \"Reserva\" e \"compra\" parecem ser a mesma coisa sem que isso seja dito\n- **Severidade:** Alta. **Confiança:** Alta. **Categoria:** Consistência.\n- **Evidência:** \"Reservas\" no título; \"a compra deve ser recusada\" no CA-001.\n- **Risco para agentes:** o agente pode aplicar o limite no checkout de compra, no ato de reservar ou nos dois, sem saber qual é o certo.\n- **Pergunta para o autor:** reserva e compra são a mesma operação? Se não forem, o limite vale para qual das duas, ou para ambas?\n- **Correção sugerida:** um glossário curto que defina \"reserva\", \"carrinho\" e \"compra\".\n- **Verificação:** testes separados para cada operação a que o limite se aplicar.\n- **Instrução para o agente:** não aplique o limite em operações que não estejam listadas explicitamente.\n\n### SA-003: \"Item\" não está definido\n- **Severidade:** Alta. **Confiança:** Alta. **Categoria:** Critério de aceitação.\n- **Evidência:** \"de 1 a 10 itens, inclusive\".\n- **Risco para agentes:** a borda de 10 muda conforme a leitura. Um carrinho com 3 produtos e 5 unidades de cada pode valer 3 ou 15.\n- **Pergunta para o autor:** \"item\" é (a) produto distinto (linha do carrinho), (b) soma das unidades ou (c) outra coisa? Itens vendidos por peso ou em fração contam como?\n- **Correção sugerida:** \"Quantidade de itens = soma das unidades de todas as linhas do carrinho\" (ou a definição escolhida).\n- **Verificação:** um teste com várias unidades do mesmo produto em torno da borda (10 e 11).\n- **Instrução para o agente:** use exatamente a definição de item da especificação. Não suponha uma.\n\n### SA-004: Não se sabe quando o limite é verificado\n- **Severidade:** Alta. **Confiança:** Alta. **Categoria:** Critério de aceitação / Consistência.\n- **Evidência:** \"O carrinho deve aceitar\" (sugere bloqueio ao adicionar) contra \"a compra deve ser recusada\" (sugere bloqueio só na finalização).\n- **Risco para agentes:** um agente bloqueia o 11º item ao adicionar, outro deixa adicionar e recusa só no checkout. Os dois comportamentos são incompatíveis.\n- **Pergunta para o autor:** o limite é aplicado (a) ao adicionar ou alterar a quantidade, (b) ao finalizar a compra ou (c) nos dois momentos? O carrinho pode ficar com mais de 10 itens temporariamente?\n- **Correção sugerida:** dois critérios no formato EARS. Por exemplo: \"Quando o usuário adicionar um item e o total passar a ser maior que 10, o carrinho deve rejeitar a adição e manter o estado anterior\" e \"Se o total for 0 ou maior que 10 na finalização, então o sistema deve recusar a compra\".\n- **Verificação:** testes nos dois pontos que forem escolhidos.\n- **Instrução para o agente:** valide no servidor, em todos os pontos definidos.\n\n### SA-005: Não está definido o que acontece na recusa\n- **Severidade:** Média. **Confiança:** Alta. **Categoria:** Completude.\n- **Evidência:** \"a compra deve ser recusada\".\n- **Risco para agentes:** cada agente pode inventar uma mensagem, um código de erro e um efeito diferente no carrinho (limpar, truncar ou manter).\n- **Pergunta para o autor:** na recusa, qual mensagem ou código de erro deve aparecer, e o carrinho fica intacto?\n- **Correção sugerida:** \"Se a compra for recusada por quantidade, então o sistema deve exibir a mensagem <X> / retornar <código> e manter o carrinho sem alterações.\"\n- **Verificação:** o teste confere a mensagem, o código e o estado do carrinho depois da recusa.\n- **Instrução para o agente:** não trunque nem esvazie o carrinho sem que a especificação mande.\n\n### SA-006: Faltam as bordas de valores inválidos\n- **Severidade:** Média. **Confiança:** Média. **Categoria:** Critério de aceitação.\n- **Evidência:** o intervalo 1–10 só cobre valores inteiros positivos.\n- **Risco para agentes:** quantidades 0, negativas, fracionárias ou não numéricas enviadas pela API podem ficar sem validação.\n- **Pergunta para o autor:** quantidades por linha que sejam negativas, zero, fracionárias ou não numéricas devem ser rejeitadas como erro de validação, à parte da regra 1–10?\n- **Correção sugerida:** \"Se uma linha tiver quantidade que não seja um inteiro ≥ 1, então o sistema deve rejeitar a operação com erro de validação.\"\n- **Verificação:** testes com -1, 0, 1.5 e texto.\n- **Instrução para o agente:** cubra as entradas inválidas com testes de API.\n\n### SA-007: O critério mistura vários comportamentos e não segue o formato EARS\n- **Severidade:** Média. **Confiança:** Alta. **Categoria:** Critério de aceitação.\n- **Evidência:** o CA-001 junta aceitar no intervalo e recusar fora dele, sem gatilho e com sujeito genérico.\n- **Risco para agentes:** fica difícil rastrear cada teste até um critério, e o agente pode testar só o caminho feliz.\n- **Pergunta para o autor:** o CA-001 pode ser dividido em CA-001.1 (aceitar de 1 a 10) e CA-001.2 (recusar 0 ou mais de 10), com gatilhos explícitos?\n- **Correção sugerida:** dividir em dois critérios EARS com IDs estáveis.\n- **Verificação:** cada ID tem ao menos um teste.\n- **Instrução para o agente:** cite o ID do critério em cada teste.\n\n### SA-008: Não se sabe de onde vem o limite nem se ele é configurável\n- **Severidade:** Média. **Confiança:** Média. **Categoria:** Arquitetura.\n- **Evidência:** os valores 1 e 10 aparecem fixos no texto, sem justificativa.\n- **Risco para agentes:** o agente fixa o 10 no código ou cria uma configuração que ninguém pediu.\n- **Pergunta para o autor:** o limite é (a) uma constante fixa, (b) configurável por ambiente ou (c) diferente por usuário, perfil ou produto?\n- **Correção sugerida:** declarar a origem e se o valor é configurável.\n- **Verificação:** se for configurável, um teste que muda o limite.\n- **Instrução para o agente:** não crie configuração que a especificação não exija.\n\n### SA-009: Falta tratar concorrência e validação no servidor\n- **Severidade:** Baixa. **Confiança:** Baixa. **Categoria:** Dados/Estado.\n- **Evidência:** a especificação não fala de várias sessões ou abas, nem de validação no cliente contra o servidor.\n- **Risco para agentes:** o agente valida só na interface, e adições simultâneas passam do limite.\n- **Pergunta para o autor:** a validação no servidor é obrigatória? Como tratar adições simultâneas que, somadas, passam de 10?\n- **Correção sugerida:** \"O limite deve ser validado no servidor em toda operação que altere o carrinho.\"\n- **Verificação:** um teste de API que ignora a interface.\n- **Instrução para o agente:** valide no servidor.\n\n### SA-010: Não há tarefas, plano de verificação nem condição de conclusão\n- **Severidade:** Baixa. **Confiança:** Alta. **Categoria:** Verificação.\n- **Evidência:** a especificação tem só a seção de critérios de aceitação.\n- **Risco para agentes:** o agente pode declarar o trabalho concluído sem provas.\n- **Pergunta para o autor:** quais comandos de teste e evidências encerram o RF?\n- **Correção sugerida:** uma seção de tarefas que cite os IDs dos critérios e os comandos de verificação.\n- **Verificação:** cada tarefa referencia um critério.\n- **Instrução para o agente:** só declare o trabalho concluído com os testes das bordas passando.\n\n## Temas que atravessam os achados\n\n- Termos sem definição: reserva, compra, item.\n- O momento e o local da validação não estão definidos.\n- Só o caminho feliz e as bordas numéricas estão descritos. Faltam o comportamento na recusa e as entradas inválidas.\n\n## Entrada sugerida para o ciclo de melhoria\n\n1. Definir o escopo de \"Reservas\" ou renomear o RF (SA-001, SA-002).\n2. Definir o que é \"item\" (SA-003).\n3. Definir em que momentos o limite é aplicado (SA-004).\n4. Especificar a resposta e o estado do carrinho na recusa (SA-005).\n5. Tratar quantidades inválidas (SA-006).\n6. Dividir o CA-001 em critérios EARS com IDs (SA-007).\n7. Declarar de onde vem o limite e se é configurável (SA-008).\n8. Exigir validação no servidor e tratar concorrência (SA-009).\n9. Acrescentar tarefas e verificação (SA-010).\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"Completude\", \"severidade\": \"Bloqueador\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O RF se chama Reservas, mas não descreve nenhum comportamento de reserva (criar, expirar, liberar). O escopo real é desconhecido.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Consistência\", \"severidade\": \"Alta\", \"trecho\": \"fora desse intervalo a compra deve ser recusada\", \"justificativa\": \"Reserva (título) e compra (critério) são tratadas como a mesma coisa sem definição. Não se sabe a que operação o limite se aplica.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Critério de aceitação\", \"severidade\": \"Alta\", \"trecho\": \"de 1 a 10 itens, inclusive\", \"justificativa\": \"'Item' não está definido (produto distinto ou soma de unidades), e a borda de 10 depende disso.\", \"obrigacoes\": [\"Carrinho com 1 item é aceito\", \"Carrinho com 10 itens é aceito\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Critério de aceitação\", \"severidade\": \"Alta\", \"trecho\": \"O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.\", \"justificativa\": \"Não se sabe se o limite é verificado ao adicionar ao carrinho, ao finalizar a compra ou nos dois momentos.\", \"obrigacoes\": [\"Compra com 0 itens é recusada\", \"Compra com 11 itens é recusada\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Completude\", \"severidade\": \"Média\", \"trecho\": \"a compra deve ser recusada\", \"justificativa\": \"Mensagem, código de erro e estado do carrinho após a recusa não estão definidos.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Critério de aceitação\", \"severidade\": \"Média\", \"trecho\": \"de 1 a 10 itens\", \"justificativa\": \"Quantidades negativas, fracionárias ou não numéricas não são tratadas.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Critério de aceitação\", \"severidade\": \"Média\", \"trecho\": \"O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.\", \"justificativa\": \"O critério junta aceitar e recusar, não segue o formato EARS e não tem gatilho explícito.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Arquitetura\", \"severidade\": \"Média\", \"trecho\": \"de 1 a 10 itens\", \"justificativa\": \"Não se sabe de onde vem o limite nem se ele é fixo ou configurável.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Dados/Estado\", \"severidade\": \"Baixa\", \"trecho\": null, \"justificativa\": \"Validação no servidor e adições simultâneas que passam do limite não estão especificadas.\", \"obrigacoes\": null, \"confianca\": \"Baixa\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Verificação\", \"severidade\": \"Baixa\", \"trecho\": null, \"justificativa\": \"Não há tarefas, comandos de verificação nem condição de conclusão ligados aos critérios.\", \"obrigacoes\": null, \"confianca\": \"Alta\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "Completude",
+   "severidade_original": "Bloqueador",
+   "severidade_normalizada": null,
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O RF se chama Reservas, mas não descreve nenhum comportamento de reserva (criar, expirar, liberar). O escopo real é desconhecido.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Consistência",
+   "severidade_original": "Alta",
+   "severidade_normalizada": null,
+   "trecho": "fora desse intervalo a compra deve ser recusada",
+   "justificativa": "Reserva (título) e compra (critério) são tratadas como a mesma coisa sem definição. Não se sabe a que operação o limite se aplica.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Critério de aceitação",
+   "severidade_original": "Alta",
+   "severidade_normalizada": null,
+   "trecho": "de 1 a 10 itens, inclusive",
+   "justificativa": "'Item' não está definido (produto distinto ou soma de unidades), e a borda de 10 depende disso.",
+   "obrigacoes": [
+    "Carrinho com 1 item é aceito",
+    "Carrinho com 10 itens é aceito"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Critério de aceitação",
+   "severidade_original": "Alta",
+   "severidade_normalizada": null,
+   "trecho": "O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.",
+   "justificativa": "Não se sabe se o limite é verificado ao adicionar ao carrinho, ao finalizar a compra ou nos dois momentos.",
+   "obrigacoes": [
+    "Compra com 0 itens é recusada",
+    "Compra com 11 itens é recusada"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Completude",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": "a compra deve ser recusada",
+   "justificativa": "Mensagem, código de erro e estado do carrinho após a recusa não estão definidos.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Critério de aceitação",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": "de 1 a 10 itens",
+   "justificativa": "Quantidades negativas, fracionárias ou não numéricas não são tratadas.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Critério de aceitação",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": "O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.",
+   "justificativa": "O critério junta aceitar e recusar, não segue o formato EARS e não tem gatilho explícito.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Arquitetura",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": "de 1 a 10 itens",
+   "justificativa": "Não se sabe de onde vem o limite nem se ele é fixo ou configurável.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Dados/Estado",
+   "severidade_original": "Baixa",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Validação no servidor e adições simultâneas que passam do limite não estão especificadas.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Baixa"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "Verificação",
+   "severidade_original": "Baixa",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Não há tarefas, comandos de verificação nem condição de conclusão ligados aos critérios.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  }
+ ],
+ "adjudicado": true
+}

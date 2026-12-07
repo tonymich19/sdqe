@@ -1,0 +1,174 @@
+{
+ "participante": "problem-based-srs",
+ "caso": "G2-046",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 27.98,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 27.98,
+   "custo_usd": 0.21623499999999998,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 3108,
+     "cache_read_tokens": 2015,
+     "cache_creation_tokens": 19206,
+     "cost_usd": 0.21623499999999998,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "## Revisão da especificação RF-001 — Reservas\n\nA especificação não pode ser testada como está. O título trata de reservas, mas o único critério trata de desconto em compras. O requisito não tem enunciado. Faltam o valor do desconto, os limites exatos da faixa e o comportamento fora dela. Como não havia ninguém para responder, cada pergunta que eu faria aparece abaixo como um achado.\n\n### Achados\n\n| # | Item | Categoria | Severidade | Achado | Pergunta em aberto |\n|---|------|-----------|------------|--------|--------------------|\n| 1 | RF-001 | Contradição / escopo | Alta | O título é \"Reservas\", mas o único critério fala de \"desconto\" em \"compras\". O título e o conteúdo não combinam. | O requisito trata de reservas, de compras ou de desconto em reservas? |\n| 2 | RF-001 | Informação ausente | Alta | Falta o enunciado do requisito (formato \"O sistema deve…\"). Só há um critério de aceitação, sem o comportamento que ele verifica. | Qual comportamento o sistema deve ter? |\n| 3 | CA-001 | Critério não testável | Alta | Não se diz o valor do desconto (percentual ou valor fixo). Não é possível calcular o resultado esperado. | Qual é o valor ou o percentual do desconto? |\n| 4 | CA-001 | Condição de fronteira | Alta | \"entre R$ 100 e R$ 500\" não diz se os limites entram na faixa. Compras de exatamente R$ 100,00 e R$ 500,00 ficam sem resultado definido. | Os limites são inclusivos ou exclusivos? |\n| 5 | CA-001 | Ambiguidade | Média | \"compras\" não define qual valor conta: subtotal ou total, antes ou depois de impostos, frete e outros descontos. | Qual valor da compra o sistema compara com a faixa? |\n| 6 | CA-001 | Informação ausente | Média | Falta o comportamento fora da faixa (abaixo de R$ 100 e acima de R$ 500). Não há caso negativo. | Fora da faixa não há desconto, ou existe outra regra? |\n| 7 | CA-001 | Ambiguidade | Média | \"deve valer\" não diz se o desconto é automático ou depende de cupom, de quem compra, de período ou de canal. | Quais são as condições para ter o desconto e como ele é aplicado? |\n| 8 | CA-001 | Dependência indefinida | Média | Não se diz se o desconto se acumula com outros descontos, nem em que ordem são aplicados. | O desconto se acumula com outras promoções? |\n| 9 | CA-001 | Precisão / fronteira | Baixa | Não há regra de arredondamento nem de precisão de centavos (por exemplo, R$ 99,995). Também não se diz se só vale a moeda real (BRL). | Qual regra de arredondamento vale? Outras moedas entram? |\n| 10 | RF-001 | Rastreabilidade | Média | O requisito não aponta um problema do cliente (CP) nem uma necessidade do cliente (CN), como pede o método. Também usa o formato antigo com hífen (RF-001). | Qual problema do negócio esse desconto resolve? |\n\n### Obrigações testáveis identificadas\n- CA-001: aplicar desconto a compras com valor entre R$ 100 e R$ 500. Isso só fica testável depois que os achados 3, 4 e 5 forem resolvidos.\n\nNão reescrevi a especificação. Não li nem gravei arquivos, e não executei os passos de registro nem de validação de arquivos que o skill pede.\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"contradição\", \"severidade\": \"alta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título é reservas, mas o único critério trata de desconto em compras.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": null, \"justificativa\": \"Falta o enunciado do requisito; só existe o critério de aceitação.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"critério não testável\", \"severidade\": \"alta\", \"trecho\": \"O desconto deve valer\", \"justificativa\": \"Não se diz o valor nem o percentual do desconto, então o resultado esperado não pode ser calculado.\", \"obrigacoes\": [\"Aplicar desconto a compras com valor entre R$ 100 e R$ 500\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"alta\", \"trecho\": \"entre R$ 100 e R$ 500\", \"justificativa\": \"Não se diz se os limites R$ 100,00 e R$ 500,00 entram na faixa.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"média\", \"trecho\": \"compras\", \"justificativa\": \"Não se define qual valor da compra conta (subtotal ou total; com ou sem impostos, frete e outros descontos).\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": \"entre R$ 100 e R$ 500\", \"justificativa\": \"Falta o comportamento para valores fora da faixa.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"média\", \"trecho\": \"deve valer\", \"justificativa\": \"Não se diz se o desconto é automático nem quais condições de elegibilidade valem.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"dependência indefinida\", \"severidade\": \"média\", \"trecho\": \"O desconto\", \"justificativa\": \"Não se diz se o desconto se acumula com outras promoções nem a ordem de aplicação.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"baixa\", \"trecho\": \"R$ 100 e R$ 500\", \"justificativa\": \"Faltam a regra de arredondamento e a precisão de centavos.\", \"obrigacoes\": null, \"confianca\": \"baixa\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"rastreabilidade\", \"severidade\": \"média\", \"trecho\": \"RF-001\", \"justificativa\": \"O requisito não aponta CP nem CN e usa o formato antigo com hífen.\", \"obrigacoes\": null, \"confianca\": \"média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "contradição",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título é reservas, mas o único critério trata de desconto em compras.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": null,
+   "justificativa": "Falta o enunciado do requisito; só existe o critério de aceitação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "nao_testavel",
+   "categoria_original": "critério não testável",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "O desconto deve valer",
+   "justificativa": "Não se diz o valor nem o percentual do desconto, então o resultado esperado não pode ser calculado.",
+   "obrigacoes": [
+    "Aplicar desconto a compras com valor entre R$ 100 e R$ 500"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "entre R$ 100 e R$ 500",
+   "justificativa": "Não se diz se os limites R$ 100,00 e R$ 500,00 entram na faixa.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "compras",
+   "justificativa": "Não se define qual valor da compra conta (subtotal ou total; com ou sem impostos, frete e outros descontos).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "entre R$ 100 e R$ 500",
+   "justificativa": "Falta o comportamento para valores fora da faixa.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "deve valer",
+   "justificativa": "Não se diz se o desconto é automático nem quais condições de elegibilidade valem.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "dependencia_indefinida",
+   "categoria_original": "dependência indefinida",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "O desconto",
+   "justificativa": "Não se diz se o desconto se acumula com outras promoções nem a ordem de aplicação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": "R$ 100 e R$ 500",
+   "justificativa": "Faltam a regra de arredondamento e a precisão de centavos.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "baixa"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "rastreabilidade",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "RF-001",
+   "justificativa": "O requisito não aponta CP nem CN e usa o formato antigo com hífen.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  }
+ ],
+ "adjudicado": true
+}

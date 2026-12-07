@@ -1,0 +1,149 @@
+{
+ "participante": "analyze-spec",
+ "caso": "G2-042",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 32.39,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 32.39,
+   "custo_usd": 0.2166792,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 3623,
+     "cache_read_tokens": 2016,
+     "cache_creation_tokens": 17974,
+     "cost_usd": 0.2166792,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "# Análise da especificação: RF-001 — Reservas\n\n**Nível de detalhe:** Detalhado. A spec não segue nenhum modelo reconhecível, então usei o nível padrão. É só um fragmento: um requisito e um critério de aceitação.\n**Modo:** não interativo. Não li nem gravei arquivos. As perguntas que eu faria à pessoa aparecem como achados.\n\n## Resumo\n\n| Categoria | Crítico | Alerta | Sugestão | Total |\n|---|---|---|---|---|\n| Inconsistências | 1 | 0 | 0 | 1 |\n| Informação ausente | 0 | 2 | 0 | 2 |\n| Ambiguidades | 0 | 3 | 0 | 3 |\n| Problemas de estrutura | 0 | 1 | 0 | 1 |\n| **Total** | **1** | **6** | **0** | **7** |\n\n**Avaliação geral:** o limite de 1 a 10 é claro e dá para testar nos extremos. O maior problema é que o título fala de \"Reservas\" e o critério fala de carrinho e compra. Também não se sabe o que conta como \"item\", em que momento a recusa acontece e como ela aparece para o usuário.\n\n## Achados\n\n### Crítico\n\n**FIND-001: o título não bate com o conteúdo (Reservas × carrinho/compra)**\n- Categoria: Inconsistências. Local: título do RF-001 e CA-001.\n- Problema: o requisito se chama \"Reservas\", mas o único critério trata de carrinho e compra. Não dá para saber se reserva é sinônimo de compra, se é uma etapa antes dela ou se é outro fluxo.\n- Impacto: o critério pode ser implementado no fluxo errado.\n- Pergunta em aberto: a regra vale para reservas, para compras ou para as duas?\n\n### Alertas\n\n**FIND-002: \"item\" não está definido**\n- Categoria: Ambiguidades. Local: CA-001.\n- Problema: não se sabe se \"item\" é cada produto diferente ou cada unidade. Exemplo: 3 unidades do mesmo produto contam como 1 ou como 3?\n- Impacto: o limite de 10 pode ser contado de dois jeitos diferentes, e cada jeito dá um resultado de teste diferente.\n\n**FIND-003: não está claro quando a recusa acontece**\n- Categoria: Ambiguidades. Local: CA-001.\n- Problema: \"o carrinho deve aceitar\" sugere que o 11º item é bloqueado na hora de adicionar. Já \"a compra deve ser recusada\" sugere que a validação é só na finalização. Não se sabe se o carrinho pode ter mais de 10 itens antes de finalizar.\n- Pergunta em aberto: adicionar o 11º item deve ser impedido ou só a finalização deve falhar?\n\n**FIND-004: o caso do carrinho vazio não está claro**\n- Categoria: Ambiguidades. Local: CA-001.\n- Problema: pelo texto, o carrinho \"aceita\" de 1 a 10. Mas um carrinho começa vazio, com 0 itens. Não se sabe se 0 só bloqueia a finalização ou se tem outra consequência, como esconder o botão de finalizar.\n- Pergunta em aberto: com 0 itens, o comportamento esperado é a mensagem de recusa ou a ação de finalizar nem aparecer?\n\n**FIND-005: o comportamento da recusa não está definido**\n- Categoria: Informação ausente. Local: CA-001.\n- Problema: faltam a mensagem ou o código de erro, a informação de se o carrinho fica como está e quem recebe o aviso.\n- Impacto: dá para testar se a compra foi recusada, mas não se ela foi recusada do jeito certo.\n\n**FIND-006: o RF-001 não tem descrição nem história de usuário**\n- Categoria: Informação ausente. Local: RF-001.\n- Problema: falta o enunciado do requisito, com ator, objetivo e escopo. Também não se sabe se existe alguma outra regra de reserva ou compra além do limite de quantidade.\n- Pergunta em aberto: o CA-001 é o único critério do RF-001?\n\n**FIND-007: faltam as seções esperadas para este nível**\n- Categoria: Problemas de estrutura. Local: documento inteiro.\n- Problema: não há resumo, personas, histórias, requisitos não funcionais nem dependências. Os mínimos do nível Detalhado não são atingidos.\n- Observação: dei severidade de alerta, e não crítica, porque o texto pode ser um trecho de um documento maior. Isso precisa ser confirmado.\n\n## Obrigações que dá para testar no CA-001\n- Uma compra com 1 item deve ser aceita.\n- Uma compra com 10 itens deve ser aceita.\n- Uma compra com 0 itens deve ser recusada.\n- Uma compra com 11 ou mais itens deve ser recusada.\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"Inconsistências\", \"severidade\": \"Critical\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas o único critério trata de carrinho e compra. Não se sabe a qual fluxo a regra se aplica.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidades\", \"severidade\": \"Warning\", \"trecho\": \"de 1 a 10 itens\", \"justificativa\": \"Não se sabe se 'item' é cada produto diferente ou cada unidade, então o limite pode ser contado de dois jeitos.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidades\", \"severidade\": \"Warning\", \"trecho\": \"O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.\", \"justificativa\": \"Não está claro se o 11º item é bloqueado ao ser adicionado ou só na finalização.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidades\", \"severidade\": \"Warning\", \"trecho\": \"de 1 a 10 itens, inclusive\", \"justificativa\": \"Todo carrinho começa vazio. O que acontece com 0 itens (recusa ao finalizar ou ação indisponível) não está definido.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Warning\", \"trecho\": \"a compra deve ser recusada\", \"justificativa\": \"Faltam a mensagem ou o código de erro e o estado do carrinho depois da recusa.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Warning\", \"trecho\": null, \"justificativa\": \"O requisito não tem descrição, ator nem objetivo. Não se sabe se o CA-001 é o único critério.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": null, \"categoria\": \"Problemas de estrutura\", \"severidade\": \"Warning\", \"trecho\": null, \"justificativa\": \"Faltam as seções esperadas (resumo, personas, histórias, requisitos não funcionais, dependências). O texto pode ser só um trecho de um documento maior.\", \"obrigacoes\": null, \"confianca\": \"baixa\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Obrigações identificadas\", \"severidade\": null, \"trecho\": \"O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.\", \"justificativa\": \"Limite claro e testável nos extremos.\", \"obrigacoes\": [\"Aceitar compra com 1 item\", \"Aceitar compra com 10 itens\", \"Recusar compra com 0 itens\", \"Recusar compra com 11 ou mais itens\"], \"confianca\": \"alta\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "Inconsistências",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas o único critério trata de carrinho e compra. Não se sabe a qual fluxo a regra se aplica.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidades",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "de 1 a 10 itens",
+   "justificativa": "Não se sabe se 'item' é cada produto diferente ou cada unidade, então o limite pode ser contado de dois jeitos.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidades",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.",
+   "justificativa": "Não está claro se o 11º item é bloqueado ao ser adicionado ou só na finalização.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidades",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "de 1 a 10 itens, inclusive",
+   "justificativa": "Todo carrinho começa vazio. O que acontece com 0 itens (recusa ao finalizar ou ação indisponível) não está definido.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "a compra deve ser recusada",
+   "justificativa": "Faltam a mensagem ou o código de erro e o estado do carrinho depois da recusa.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O requisito não tem descrição, ator nem objetivo. Não se sabe se o CA-001 é o único critério.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "Problemas de estrutura",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Faltam as seções esperadas (resumo, personas, histórias, requisitos não funcionais, dependências). O texto pode ser só um trecho de um documento maior.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "baixa"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Obrigações identificadas",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": "O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.",
+   "justificativa": "Limite claro e testável nos extremos.",
+   "obrigacoes": [
+    "Aceitar compra com 1 item",
+    "Aceitar compra com 10 itens",
+    "Recusar compra com 0 itens",
+    "Recusar compra com 11 ou mais itens"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  }
+ ],
+ "adjudicado": true
+}

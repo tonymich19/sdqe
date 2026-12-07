@@ -1,0 +1,188 @@
+{
+ "participante": "analyze-spec",
+ "caso": "G2-017",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 41.47,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 41.47,
+   "custo_usd": 0.23324300000000003,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 4480,
+     "cache_read_tokens": 2015,
+     "cache_creation_tokens": 17902,
+     "cost_usd": 0.23324300000000003,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "# Análise da especificação: RF-001 — Reservas\n\n**Nível de detalhe:** Detalhado. O texto não tem nenhum indicador claro de nível, então usei o padrão da metodologia. Como o trecho é curto, não marquei como problema a falta das seções do modelo completo (personas, arquitetura etc.).\n**Modo:** não interativo. Não li nem gravei arquivos (relatório `.analysis.md`/`.html` não gerado). As perguntas que eu faria ao autor estão registradas como achados.\n\n## Resumo\n\n| Categoria | Crítico | Aviso | Sugestão | Total |\n|---|---|---|---|---|\n| Inconsistências | 1 | 0 | 0 | 1 |\n| Informação ausente | 1 | 4 | 0 | 5 |\n| Ambiguidades | 0 | 3 | 1 | 4 |\n| Problemas de estrutura | 0 | 0 | 1 | 1 |\n| **Total** | **2** | **7** | **2** | **11** |\n\n**Avaliação geral:** o requisito não pode ser implementado como está. O título fala de \"Reservas\", mas o único critério fala de \"pedido\" e \"Faturado\". O requisito também não diz o que deve fazer. O CA-001 depende de um evento sem horário definido (\"processamento noturno\") e cobre só o caminho feliz, sem fronteiras nem cenários de falha.\n\n## Achados\n\n### Críticos\n\n**FIND-001: o título do requisito não bate com o objeto do critério** (Inconsistências)\n- Local: título \"RF-001 — Reservas\" × CA-001\n- O requisito se chama \"Reservas\", mas o critério trata de um \"pedido\" que passa a \"Faturado\". Não se sabe se reserva e pedido são a mesma coisa, se a reserva gera um pedido ou se o critério foi colado no requisito errado.\n- Impacto: risco de implementar a regra na entidade errada.\n- Pergunta ao autor: qual é a relação entre reserva e pedido?\n\n**FIND-002: o requisito não tem descrição** (Informação ausente)\n- Local: RF-001\n- Só existe o critério de aceitação. Faltam o enunciado funcional (o que o sistema deve fazer com as reservas), quem é o ator e qual é o objetivo.\n- Impacto: não dá para saber se um critério só basta, nem conferir se ele cobre o requisito.\n\n### Avisos\n\n**FIND-003: \"processamento noturno\" não está definido** (Ambiguidades)\n- Trecho: \"quando o processamento noturno rodar\"\n- Faltam horário, fuso, frequência e duração máxima. Também não se sabe se é um único job ou vários.\n- Impacto: o critério não pode ser testado de forma determinística e não há prazo máximo para a mudança de status.\n\n**FIND-004: condições de fronteira não definidas** (Informação ausente)\n- Trecho: \"Após o pagamento aprovado [...] quando o processamento noturno rodar\"\n- Não está claro qual execução do processamento pega um pagamento aprovado perto do horário de corte (por exemplo, às 23:59) ou com o job já em andamento. Não há data ou hora de corte.\n- Pergunta ao autor: qual é o critério de corte?\n\n**FIND-005: só o caminho feliz está coberto** (Informação ausente)\n- Local: CA-001\n- Nada é dito para estes casos:\n  - pagamento recusado ou pendente (o status fica como está?);\n  - pagamento estornado ou cancelado entre a aprovação e o processamento;\n  - falha ou não execução do processamento noturno (há nova tentativa? alerta?);\n  - processamento rodando duas vezes (idempotência).\n\n**FIND-006: \"pagamento aprovado\" não está definido** (Ambiguidades)\n- Trecho: \"Após o pagamento aprovado\"\n- Não se sabe quem aprova (gateway, adquirente, operador), qual evento ou campo marca a aprovação, nem como tratar pagamento parcial ou parcelado.\n\n**FIND-007: estado de origem e transições não definidos** (Informação ausente)\n- Trecho: \"o pedido deve passar a 'Faturado'\"\n- Falta dizer de quais status o pedido pode passar para \"Faturado\" e o que acontece se ele estiver cancelado ou expirado. Também não existe um ciclo de status documentado.\n\n**FIND-008: dependências externas não listadas** (Informação ausente)\n- Local: RF-001 / CA-001\n- O critério depende de um sistema de pagamento e de um job em lote, mas nenhum dos dois aparece como dependência, nem com interface ou responsável.\n\n**FIND-009: \"Faturado\" não está definido** (Ambiguidades)\n- Trecho: \"passar a 'Faturado'\"\n- Não se sabe se é só uma mudança de status ou se também inclui emitir nota ou fatura, notificar o cliente ou fazer lançamento contábil. O efeito colateral esperado não está especificado.\n\n### Sugestões\n\n**FIND-010: o uso de \"deve\" não está padronizado** (Ambiguidades)\n- Trecho: \"o pedido deve passar\"\n- O documento não define a convenção (DEVE/PODE, no estilo da RFC 2119). Com um critério só, o impacto é baixo.\n\n**FIND-011: o critério mistura regra de negócio e mecanismo técnico** (Problemas de estrutura)\n- Trecho: \"quando o processamento noturno rodar\"\n- O agendamento em lote é um detalhe de implementação. Seria melhor dizer a regra (pagamento aprovado leva a Faturado) e o prazo máximo (por exemplo, até D+1 às 06:00), deixando o mecanismo para uma seção técnica.\n\n## Obrigações testáveis identificadas\n- CA-001: depois que o processamento noturno rodar, um pedido com pagamento aprovado deve estar com status \"Faturado\". Só dá para testar parcialmente enquanto FIND-003, FIND-004 e FIND-006 não forem resolvidos.\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"Inconsistências\", \"severidade\": \"Crítico\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas o critério trata de pedido e de faturamento. Não se sabe a relação entre as duas entidades ou se o critério está no requisito errado.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Crítico\", \"trecho\": null, \"justificativa\": \"O requisito não tem enunciado funcional, ator nem objetivo. Só existe um critério de aceitação.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidades\", \"severidade\": \"Aviso\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Horário, fuso, frequência e prazo máximo não definidos, então o teste não é determinístico.\", \"obrigacoes\": [\"O pedido com pagamento aprovado deve estar com status Faturado depois da execução do processamento noturno\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Aviso\", \"trecho\": \"Após o pagamento aprovado, o pedido deve passar a \\\"Faturado\\\" quando o processamento noturno rodar.\", \"justificativa\": \"Não há horário de corte para pagamentos aprovados perto do horário do job ou durante a execução dele.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Aviso\", \"trecho\": \"Após o pagamento aprovado\", \"justificativa\": \"Só o caminho feliz está coberto. Faltam pagamento recusado ou pendente, estorno antes do processamento, falha ou não execução do job e idempotência.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidades\", \"severidade\": \"Aviso\", \"trecho\": \"pagamento aprovado\", \"justificativa\": \"Não se sabe quem aprova, qual evento ou campo marca a aprovação, nem como tratar pagamento parcial ou parcelado.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Aviso\", \"trecho\": \"o pedido deve passar a \\\"Faturado\\\"\", \"justificativa\": \"Os estados de origem permitidos e o tratamento de pedidos cancelados ou expirados não estão definidos.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Aviso\", \"trecho\": \"processamento noturno\", \"justificativa\": \"O sistema de pagamento e o job em lote são dependências não listadas, sem interface nem responsável.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidades\", \"severidade\": \"Aviso\", \"trecho\": \"passar a \\\"Faturado\\\"\", \"justificativa\": \"Não se sabe se Faturado implica efeitos colaterais, como emissão de nota, notificação ou lançamento contábil, ou se é só mudança de status.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidades\", \"severidade\": \"Sugestão\", \"trecho\": \"deve passar\", \"justificativa\": \"Não há convenção definida para os níveis de obrigação (DEVE/PODE).\", \"obrigacoes\": null, \"confianca\": \"Baixa\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Problemas de estrutura\", \"severidade\": \"Sugestão\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"O critério mistura a regra de negócio com o mecanismo de implementação. Seria melhor indicar um prazo máximo em vez do job.\", \"obrigacoes\": null, \"confianca\": \"Média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "Inconsistências",
+   "severidade_original": "Crítico",
+   "severidade_normalizada": null,
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas o critério trata de pedido e de faturamento. Não se sabe a relação entre as duas entidades ou se o critério está no requisito errado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Crítico",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "O requisito não tem enunciado funcional, ator nem objetivo. Só existe um critério de aceitação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidades",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Horário, fuso, frequência e prazo máximo não definidos, então o teste não é determinístico.",
+   "obrigacoes": [
+    "O pedido com pagamento aprovado deve estar com status Faturado depois da execução do processamento noturno"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "Após o pagamento aprovado, o pedido deve passar a \"Faturado\" quando o processamento noturno rodar.",
+   "justificativa": "Não há horário de corte para pagamentos aprovados perto do horário do job ou durante a execução dele.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "Após o pagamento aprovado",
+   "justificativa": "Só o caminho feliz está coberto. Faltam pagamento recusado ou pendente, estorno antes do processamento, falha ou não execução do job e idempotência.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidades",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "pagamento aprovado",
+   "justificativa": "Não se sabe quem aprova, qual evento ou campo marca a aprovação, nem como tratar pagamento parcial ou parcelado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "o pedido deve passar a \"Faturado\"",
+   "justificativa": "Os estados de origem permitidos e o tratamento de pedidos cancelados ou expirados não estão definidos.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "processamento noturno",
+   "justificativa": "O sistema de pagamento e o job em lote são dependências não listadas, sem interface nem responsável.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidades",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "passar a \"Faturado\"",
+   "justificativa": "Não se sabe se Faturado implica efeitos colaterais, como emissão de nota, notificação ou lançamento contábil, ou se é só mudança de status.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidades",
+   "severidade_original": "Sugestão",
+   "severidade_normalizada": null,
+   "trecho": "deve passar",
+   "justificativa": "Não há convenção definida para os níveis de obrigação (DEVE/PODE).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Baixa"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "estrutura",
+   "categoria_original": "Problemas de estrutura",
+   "severidade_original": "Sugestão",
+   "severidade_normalizada": null,
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "O critério mistura a regra de negócio com o mecanismo de implementação. Seria melhor indicar um prazo máximo em vez do job.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  }
+ ],
+ "adjudicado": true
+}

@@ -1,0 +1,190 @@
+{
+ "participante": "problem-based-srs",
+ "caso": "G2-017",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 31.23,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 31.22,
+   "custo_usd": 0.224611,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 3520,
+     "cache_read_tokens": 2015,
+     "cache_creation_tokens": 19223,
+     "cost_usd": 0.224611,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "Encontrei 11 problemas na especificação RF-001. Os mais graves são três: não existe um enunciado de requisito, o título \"Reservas\" não combina com o conteúdo sobre pedido e faturamento, e o \"processamento noturno\" não está definido. A execução não é interativa, então registrei como problemas as perguntas que eu faria.\n\n**Contexto:** não consegui ler nenhum arquivo, então trabalhei só com o texto recebido. Não executei o protocolo de registro da skill, porque ele exige gravar arquivos. Também não fiz a validação ZigZag completa, porque não há problemas do cliente (CP) nem necessidades do cliente (CN) para rastrear.\n\n## Problemas encontrados\n\n1. **Falta o enunciado do requisito (alta).** RF-001 tem só um título e um critério de aceitação. Não há uma frase \"O sistema deve [verbo] [objeto] [condição]\" que diga o comportamento esperado.\n2. **O título não combina com o conteúdo (alta).** O título é \"Reservas\", mas o CA-001 fala de pedido, pagamento e faturamento. Não se sabe se \"reserva\" e \"pedido\" são a mesma coisa nem qual é o escopo do requisito.\n3. **Termos diferentes para a mesma coisa (média).** \"Reserva\" e \"pedido\" aparecem sem um glossário. A regra \"uma palavra, um significado\" é violada.\n4. **\"Processamento noturno\" não está definido (alta).** Faltam o horário, o fuso horário, a frequência e o componente responsável. É uma dependência externa sem contrato.\n5. **\"Pagamento aprovado\" é ambíguo (média).** Não está claro quem aprova: o gateway, o adquirente ou uma pessoa. Também não está claro qual evento ou estado conta como aprovado.\n6. **Falta uma condição de fronteira (alta).** Não se sabe o que acontece se o pagamento for aprovado durante o processamento noturno ou logo depois do horário de corte. Também não se sabe se o pedido entra no ciclo atual ou no seguinte.\n7. **Faltam casos de falha (alta).** A especificação não diz o que acontece se o processamento noturno não rodar ou falhar. Faltam reprocessamento, idempotência (não faturar duas vezes) e prazo máximo.\n8. **Faltam transições de estado (média).** Não se sabe qual é o estado anterior a \"Faturado\". Também faltam os casos de pagamento estornado, cancelado ou contestado antes do processamento, pagamento parcial e mais de um pagamento.\n9. **O critério não é testável com precisão (média).** \"Quando o processamento noturno rodar\" não tem um limite de tempo verificável, como \"até 06:00 do dia seguinte\". Também não define o que observar, por exemplo o estado, um registro de auditoria ou uma notificação.\n10. **Voz passiva e ator não nomeado (baixa).** Em \"o pedido deve passar a 'Faturado'\", não se sabe se a mudança é feita pelo sistema, pelo processo em lote ou por um operador.\n11. **Não há rastreabilidade (média).** Não há uma necessidade do cliente (CN) nem um problema do cliente (CP) de origem. O formato de ID com hífen (RF-001, CA-001) é o formato antigo. O formato pontuado seria, por exemplo, FR.{cp}.{cn}.{n}.\n\n## Perguntas em aberto\n\n- O requisito trata de reservas ou de pedidos?\n- Qual é o horário exato e o fuso do processamento noturno, e o que acontece se ele falhar?\n- Qual estado o pedido deve ter se o pagamento for estornado antes do processamento?\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": \"## RF-001 — Reservas\", \"justificativa\": \"Não existe o enunciado do requisito. Só há o título e um critério de aceitação.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"contradição\", \"severidade\": \"alta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas o critério trata de pedido, pagamento e faturamento.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"média\", \"trecho\": \"o pedido deve passar a \\\"Faturado\\\"\", \"justificativa\": \"Os termos 'pedido' e 'reserva' são usados sem um glossário e não se sabe se são a mesma entidade.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"dependência indefinida\", \"severidade\": \"alta\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Não estão definidos o horário, o fuso, a frequência nem o responsável pelo processamento noturno.\", \"obrigacoes\": [\"O processamento noturno deve mudar o estado dos pedidos com pagamento aprovado para 'Faturado'\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"média\", \"trecho\": \"Após o pagamento aprovado\", \"justificativa\": \"Não se sabe quem aprova o pagamento nem qual evento ou estado conta como aprovado.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"alta\", \"trecho\": \"Após o pagamento aprovado, o pedido deve passar a \\\"Faturado\\\" quando o processamento noturno rodar\", \"justificativa\": \"Não se sabe o que acontece com um pagamento aprovado durante o processamento ou depois do horário de corte.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Não há tratamento para a falha ou a ausência da execução, nem reprocessamento, idempotência ou prazo máximo.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": \"o pedido deve passar a \\\"Faturado\\\"\", \"justificativa\": \"Faltam o estado anterior e os casos de estorno, cancelamento, pagamento parcial ou mais de um pagamento antes do processamento.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"critério não testável\", \"severidade\": \"média\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Não há limite de tempo verificável nem evidência observável definida.\", \"obrigacoes\": [\"O estado do pedido deve ser 'Faturado' depois da execução do processamento noturno seguinte à aprovação do pagamento\"], \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"redação\", \"severidade\": \"baixa\", \"trecho\": \"o pedido deve passar a \\\"Faturado\\\"\", \"justificativa\": \"A frase está na voz passiva e não nomeia o ator que muda o estado.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"rastreabilidade\", \"severidade\": \"média\", \"trecho\": \"RF-001\", \"justificativa\": \"Não há CN nem CP de origem, e o ID usa o formato antigo com hífen.\", \"obrigacoes\": null, \"confianca\": \"alta\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "## RF-001 — Reservas",
+   "justificativa": "Não existe o enunciado do requisito. Só há o título e um critério de aceitação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "contradição",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas o critério trata de pedido, pagamento e faturamento.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "o pedido deve passar a \"Faturado\"",
+   "justificativa": "Os termos 'pedido' e 'reserva' são usados sem um glossário e não se sabe se são a mesma entidade.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "dependencia_indefinida",
+   "categoria_original": "dependência indefinida",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Não estão definidos o horário, o fuso, a frequência nem o responsável pelo processamento noturno.",
+   "obrigacoes": [
+    "O processamento noturno deve mudar o estado dos pedidos com pagamento aprovado para 'Faturado'"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "Após o pagamento aprovado",
+   "justificativa": "Não se sabe quem aprova o pagamento nem qual evento ou estado conta como aprovado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "Após o pagamento aprovado, o pedido deve passar a \"Faturado\" quando o processamento noturno rodar",
+   "justificativa": "Não se sabe o que acontece com um pagamento aprovado durante o processamento ou depois do horário de corte.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Não há tratamento para a falha ou a ausência da execução, nem reprocessamento, idempotência ou prazo máximo.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "o pedido deve passar a \"Faturado\"",
+   "justificativa": "Faltam o estado anterior e os casos de estorno, cancelamento, pagamento parcial ou mais de um pagamento antes do processamento.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "nao_testavel",
+   "categoria_original": "critério não testável",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Não há limite de tempo verificável nem evidência observável definida.",
+   "obrigacoes": [
+    "O estado do pedido deve ser 'Faturado' depois da execução do processamento noturno seguinte à aprovação do pagamento"
+   ],
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "redação",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": "o pedido deve passar a \"Faturado\"",
+   "justificativa": "A frase está na voz passiva e não nomeia o ator que muda o estado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "rastreabilidade",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "RF-001",
+   "justificativa": "Não há CN nem CP de origem, e o ID usa o formato antigo com hífen.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  }
+ ],
+ "adjudicado": true
+}

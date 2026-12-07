@@ -1,0 +1,191 @@
+{
+ "participante": "problem-based-srs",
+ "caso": "G2-042",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 32.19,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 32.19,
+   "custo_usd": 0.22651900000000003,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 3591,
+     "cache_read_tokens": 2015,
+     "cache_creation_tokens": 19284,
+     "cost_usd": 0.22651900000000003,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "## Revisão da especificação RF-001: Reservas\n\nEncontrei 10 problemas. Três têm severidade alta: o título não corresponde ao conteúdo, o requisito não tem enunciado e a palavra \"item\" não está definida. A especificação tem uma única regra testável, que é o intervalo de 1 a 10 itens. O resto do comportamento não está definido.\n\nEsta revisão é não interativa. As perguntas que eu faria na entrevista estão registradas como problemas.\n\n### Problemas encontrados\n\n1. **O título não corresponde ao conteúdo (alta).** O título fala de \"Reservas\", mas o critério fala de \"carrinho\" e \"compra\". Não fica claro se o requisito trata de reserva, de compra ou das duas. *Pergunta:* qual é o domínio real deste requisito?\n\n2. **O requisito não tem enunciado (alta).** RF-001 tem só um critério de aceitação. Faltam o comportamento, o ator e o sistema, no formato \"O sistema deve [verbo] [objeto] [condição]\". Também falta saber o que acontece quando a compra dá certo.\n\n3. **Não há rastreabilidade (média).** O requisito não aponta para nenhuma necessidade (CN) nem para nenhum problema (CP). A razão do limite de 10 itens não aparece. Sem essa razão, ninguém pode validar se o limite está correto. *Pergunta:* que problema de negócio exige esse limite?\n\n4. **A palavra \"item\" é ambígua (alta).** Não está definido se \"item\" é um produto diferente ou uma unidade. Por exemplo, não se sabe se 10 unidades do mesmo produto contam como 10 itens ou como 1 item. O resultado dos testes muda conforme a resposta.\n\n5. **O carrinho e a compra parecem dizer coisas diferentes (média).** O carrinho \"deve aceitar\" de 1 a 10 itens, mas a recusa vale para \"a compra\". Faltam duas respostas:\n   - O carrinho deixa adicionar o 11º item, ou bloqueia a adição?\n   - A validação acontece quando o usuário adiciona o item, quando finaliza a compra, ou nos dois momentos?\n\n6. **O carrinho vazio contradiz o intervalo (média).** Pela regra, o carrinho deveria rejeitar 0 itens. Mas um carrinho vazio é o estado inicial normal. É preciso separar dois casos: o carrinho pode existir vazio, mas a compra com 0 itens é recusada.\n\n7. **A recusa não está descrita (média).** Não se sabe que mensagem o usuário recebe, que código de erro o sistema retorna, nem se o carrinho fica como está ou é alterado. Sem isso, não dá para verificar a recusa.\n\n8. **Faltam alguns casos de fronteira (média).** O texto cobre 1, 10 e \"fora do intervalo\". Não diz nada sobre:\n   - quantidade negativa, fracionária ou não numérica;\n   - alteração de quantidade que passa de 10 (por exemplo, de 8 para 12);\n   - item que se torna indisponível e deixa o carrinho abaixo de 1.\n\n9. **O escopo do limite não está definido (baixa).** Não se sabe se o limite vale por carrinho, por pedido, por usuário ou por sessão. Também não se sabe se compras simultâneas podem somar mais de 10.\n\n10. **Os IDs e o idioma não seguem a metodologia (baixa).** Os IDs usam hífen (`RF-001`, `CA-001`), que é o formato antigo. A metodologia pede a notação com pontos (`FR.{cp}.{cn}.{n}`) e texto no padrão STE.\n\n### O que pode ser testado hoje\n- Com 1 item e com 10 itens, a compra é aceita.\n- Com 0 itens, a compra é recusada.\n- Com 11 itens ou mais, a compra é recusada.\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"contradição/inconsistência\", \"severidade\": \"alta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas o critério fala de carrinho e compra.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": null, \"justificativa\": \"O requisito não tem enunciado com sistema, ator, comportamento e resultado de sucesso. Tem só um critério de aceitação.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"rastreabilidade ausente\", \"severidade\": \"média\", \"trecho\": null, \"justificativa\": \"Não há CN nem CP de origem. A razão do limite de 10 itens não aparece.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"alta\", \"trecho\": \"de 1 a 10 itens\", \"justificativa\": \"Não está definido se item é um produto diferente ou uma unidade.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"média\", \"trecho\": \"O carrinho deve aceitar [...] a compra deve ser recusada\", \"justificativa\": \"Não está definido se o limite vale ao adicionar itens ao carrinho ou só ao finalizar a compra.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"média\", \"trecho\": \"de 1 a 10 itens, inclusive\", \"justificativa\": \"O carrinho vazio é um estado inicial normal, mas a regra parece proibi-lo. É preciso separar o estado do carrinho da validação da compra.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"critério não testável\", \"severidade\": \"média\", \"trecho\": \"a compra deve ser recusada\", \"justificativa\": \"A recusa não tem mensagem, código de erro nem efeito definido sobre o carrinho.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"média\", \"trecho\": \"fora desse intervalo\", \"justificativa\": \"Não trata quantidade negativa, fracionária ou não numérica, alteração de quantidade acima de 10, nem item que se torna indisponível.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"baixa\", \"trecho\": \"O carrinho\", \"justificativa\": \"Não está definido se o limite vale por carrinho, pedido, usuário ou sessão.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"conformidade com a notação\", \"severidade\": \"baixa\", \"trecho\": \"RF-001\", \"justificativa\": \"Os IDs usam hífen, que é o formato antigo, em vez da notação com pontos da metodologia.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"obrigações identificadas\", \"severidade\": null, \"trecho\": \"O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.\", \"justificativa\": \"Estas são as obrigações testáveis do critério.\", \"obrigacoes\": [\"Aceitar a compra com 1 item\", \"Aceitar a compra com 10 itens\", \"Recusar a compra com 0 itens\", \"Recusar a compra com 11 itens ou mais\"], \"confianca\": \"alta\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "contradição/inconsistência",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas o critério fala de carrinho e compra.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": null,
+   "justificativa": "O requisito não tem enunciado com sistema, ator, comportamento e resultado de sucesso. Tem só um critério de aceitação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "rastreabilidade ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Não há CN nem CP de origem. A razão do limite de 10 itens não aparece.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "de 1 a 10 itens",
+   "justificativa": "Não está definido se item é um produto diferente ou uma unidade.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "O carrinho deve aceitar [...] a compra deve ser recusada",
+   "justificativa": "Não está definido se o limite vale ao adicionar itens ao carrinho ou só ao finalizar a compra.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "de 1 a 10 itens, inclusive",
+   "justificativa": "O carrinho vazio é um estado inicial normal, mas a regra parece proibi-lo. É preciso separar o estado do carrinho da validação da compra.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "nao_testavel",
+   "categoria_original": "critério não testável",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "a compra deve ser recusada",
+   "justificativa": "A recusa não tem mensagem, código de erro nem efeito definido sobre o carrinho.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "fora desse intervalo",
+   "justificativa": "Não trata quantidade negativa, fracionária ou não numérica, alteração de quantidade acima de 10, nem item que se torna indisponível.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": "O carrinho",
+   "justificativa": "Não está definido se o limite vale por carrinho, pedido, usuário ou sessão.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "conformidade com a notação",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": "RF-001",
+   "justificativa": "Os IDs usam hífen, que é o formato antigo, em vez da notação com pontos da metodologia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "obrigações identificadas",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": "O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.",
+   "justificativa": "Estas são as obrigações testáveis do critério.",
+   "obrigacoes": [
+    "Aceitar a compra com 1 item",
+    "Aceitar a compra com 10 itens",
+    "Recusar a compra com 0 itens",
+    "Recusar a compra com 11 itens ou mais"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  }
+ ],
+ "adjudicado": true
+}

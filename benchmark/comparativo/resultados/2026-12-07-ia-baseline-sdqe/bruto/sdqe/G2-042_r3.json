@@ -1,0 +1,732 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-042",
+ "execucao": 3,
+ "cenario": "A",
+ "duracao_s": 32.14,
+ "chamadas": [
+  {
+   "custo_usd": 0.06845360000000002,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1954,
+     "cache_read_tokens": 10348,
+     "cache_creation_tokens": 3410,
+     "cost_usd": 0.06845360000000002,
+     "cost_basis": "list"
+    }
+   }
+  },
+  {
+   "custo_usd": 0.062582,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1624,
+     "cache_read_tokens": 10350,
+     "cache_creation_tokens": 3501,
+     "cost_usd": 0.062582,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T06:13:33.286357Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "e988ef55214a8e850dd2a69e51a189918f90aa7ab233c479cd20d3e7fff18e92",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério diz \"o carrinho deve aceitar\" e \"a compra deve ser recusada\". Não fica claro se um carrinho com mais de 10 itens pode existir sem ser finalizado.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O carrinho pode guardar mais de 10 itens enquanto a compra não é finalizada?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Como a rejeição deve ser sinalizada?",
+    "prd_reference": null,
+    "term": "sinal da rejeição",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério não diz em que momento a recusa acontece: ao adicionar o item que ultrapassa o limite ou ao finalizar a compra.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "A recusa ocorre ao adicionar o 11º item ao carrinho, ao finalizar a compra, ou nos dois momentos?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Warning",
+    "code": "FRONTEIRA_ABERTA",
+    "message": "Fronteira de \"itens\" não escrita na spec: Os itens são contados por unidade (soma das quantidades) ou por produto distinto? Ex.: 1 produto com quantidade 11 está dentro ou fora do intervalo? Cobertura parcial, só com os casos inequívocos: Um carrinho com um único produto de quantidade 1 tem 1 item (dentro); um carrinho com 11 produtos distintos, cada um de quantidade 1, tem 11 itens (fora); um carrinho vazio tem 0 itens (fora).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Os itens são contados por unidade (soma das quantidades) ou por produto distinto? Ex.: 1 produto com quantidade 11 está dentro ou fora do intervalo?",
+    "prd_reference": null,
+    "term": "itens",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-006",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O título do requisito é \"Reservas\", mas o critério trata de carrinho e compra. Além disso, a descrição está vazia.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O título \"Reservas\" corresponde ao conteúdo do critério, ou deveria se referir a carrinho/compra?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [],
+  "blocked_criteria": [],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "760f210b5591f84f6ae3413e2ce0a0206b42516fd597238b5f1d6af4467de9f6"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-baf886c0",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "O carrinho deve aceitar de 1 a 10 itens, inclusive",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": "Carrinho com quantidade de itens entre 1 e 10, inclusive (valores de fronteira 1 e 10).",
+    "action": "Finalizar a compra com o carrinho.",
+    "expected_result": "O carrinho aceita de 1 a 10 itens, inclusive.",
+    "observation": [
+     "Compra aceita com 1 item",
+     "Compra aceita com 10 itens"
+    ],
+    "constraints": [],
+    "missing_info": [
+     "Se itens são contados por unidade ou por produto distinto"
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "O carrinho deve aceitar de 1 a 10 itens, inclusive",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "parcial",
+    "decision": "liberado",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "necessaria_e_suficiente",
+    "example": null,
+    "reasons": [
+     "classificacao_incoerente"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004",
+     "AL-005",
+     "AL-006"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-001-10fe5065",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "fora desse intervalo a compra deve ser recusada",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": "Carrinho com quantidade de itens fora do intervalo de 1 a 10 (valores de fronteira 0 e 11).",
+    "action": "Finalizar a compra com o carrinho.",
+    "expected_result": "A compra é recusada.",
+    "observation": [
+     "Compra recusada com 0 itens",
+     "Compra recusada com 11 itens",
+     "detalhe de implementação em aberto: Como a recusa é sinalizada (código, status ou mensagem)"
+    ],
+    "constraints": [],
+    "missing_info": [
+     "Se itens são contados por unidade ou por produto distinto"
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "fora desse intervalo a compra deve ser recusada",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "parcial",
+    "decision": "liberado",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "necessaria_e_suficiente",
+    "example": null,
+    "reasons": [
+     "detalhe_de_implementacao_nao_reduz",
+     "classificacao_incoerente"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004",
+     "AL-006"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "liberado_parcialmente",
+    "testability": "parcial",
+    "severity": "Warning",
+    "feasibility": "viavel",
+    "obligations": [
+     "OB-CA-001-baf886c0",
+     "OB-CA-001-10fe5065"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "classificacao_incoerente",
+     "detalhe_de_implementacao_nao_reduz"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [
+   "CA-001"
+  ],
+  "pending_review_criteria": [],
+  "not_applicable_criteria": [],
+  "semantic_problems": [
+   {
+    "code": "classificacao_incoerente",
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-baf886c0",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "code": "classificacao_incoerente",
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-10fe5065",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   }
+  ],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-10fe5065",
+     "OB-CA-001-baf886c0"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-f67d907b",
+    "key": "DETALHE_EM_ABERTO|sinal da rejeição",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-10fe5065",
+     "OB-CA-001-baf886c0"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "sinal da rejeição"
+    ],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-10fe5065",
+     "OB-CA-001-baf886c0"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-53250ee8",
+    "key": "FRONTEIRA_ABERTA|itens",
+    "code": "FRONTEIRA_ABERTA",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-baf886c0"
+    ],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "itens"
+    ],
+    "question_id": null
+   },
+   {
+    "id": "CG-db628362",
+    "key": "REDACAO|CA-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-10fe5065",
+     "OB-CA-001-baf886c0"
+    ],
+    "alert_ids": [
+     "AL-006"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 6,
+   "unique_causes": 6,
+   "affected_criteria": 1,
+   "blocked_obligations": 0,
+   "pending_obligations": 0
+  },
+  "reviews": [
+   {
+    "criterion_id": "CA-001",
+    "triggers": [
+     "liberacao_parcial"
+    ],
+    "outcome": "mantida",
+    "divergent": false,
+    "reason": null,
+    "initial": {
+     "decision": "liberado_parcialmente",
+     "testability": "parcial",
+     "obligations": [
+      {
+       "id": "OB-CA-001-baf886c0",
+       "excerpt": "O carrinho deve aceitar de 1 a 10 itens, inclusive",
+       "decision": "liberado",
+       "testability": "parcial"
+      },
+      {
+       "id": "OB-CA-001-10fe5065",
+       "excerpt": "fora desse intervalo a compra deve ser recusada",
+       "decision": "liberado",
+       "testability": "parcial"
+      }
+     ]
+    },
+    "reviewer": {
+     "decision": "liberado_parcialmente",
+     "testability": "parcial",
+     "obligations": [
+      {
+       "id": "OB-CA-001-baf886c0",
+       "excerpt": "O carrinho deve aceitar de 1 a 10 itens, inclusive",
+       "decision": "liberado",
+       "testability": "parcial"
+      },
+      {
+       "id": "OB-CA-001-10fe5065",
+       "excerpt": "fora desse intervalo a compra deve ser recusada",
+       "decision": "liberado",
+       "testability": "parcial"
+      }
+     ]
+    },
+    "model_effective": "claude-opus-5-5",
+    "cost_usd": 0.062582,
+    "input_tokens": 6,
+    "output_tokens": 1624,
+    "latency_s": 14.797000000020489
+   }
+  ],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "ce23c8dff8a98453ee6266e9e5e9640320442fd1406fc4c44811d99eab28aba3"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério diz \"o carrinho deve aceitar\" e \"a compra deve ser recusada\". Não fica claro se um carrinho com mais de 10 itens pode existir sem ser finalizado."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem)."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz em que momento a recusa acontece: ao adicionar o item que ultrapassa o limite ou ao finalizar a compra."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "fronteira_aberta",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Fronteira de \"itens\" não escrita na spec: Os itens são contados por unidade (soma das quantidades) ou por produto distinto? Ex.: 1 produto com quantidade 11 está dentro ou fora do intervalo? Cobertura parcial, só com os casos inequívocos: Um carrinho com um único produto de quantidade 1 tem 1 item (dentro); um carrinho com 11 produtos distintos, cada um de quantidade 1, tem 11 itens (fora); um carrinho vazio tem 0 itens (fora)."
+   },
+   {
+    "id": "AC-006",
+    "origin": "alerta",
+    "ref": "AL-006",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O título do requisito é \"Reservas\", mas o critério trata de carrinho e compra. Além disso, a descrição está vazia."
+   },
+   {
+    "id": "AC-007",
+    "origin": "problema",
+    "ref": "semantic_problems/0",
+    "code": "classificacao_incoerente",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-baf886c0",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "id": "AC-008",
+    "origin": "problema",
+    "ref": "semantic_problems/1",
+    "code": "classificacao_incoerente",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-10fe5065",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério diz \"o carrinho deve aceitar\" e \"a compra deve ser recusada\". Não fica claro se um carrinho com mais de 10 itens pode existir sem ser finalizado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "sinal da rejeição",
+   "justificativa": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz em que momento a recusa acontece: ao adicionar o item que ultrapassa o limite ou ao finalizar a compra.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "fronteira_aberta",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "itens",
+   "justificativa": "Fronteira de \"itens\" não escrita na spec: Os itens são contados por unidade (soma das quantidades) ou por produto distinto? Ex.: 1 produto com quantidade 11 está dentro ou fora do intervalo? Cobertura parcial, só com os casos inequívocos: Um carrinho com um único produto de quantidade 1 tem 1 item (dentro); um carrinho com 11 produtos distintos, cada um de quantidade 1, tem 11 itens (fora); um carrinho vazio tem 0 itens (fora).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O título do requisito é \"Reservas\", mas o critério trata de carrinho e compra. Além disso, a descrição está vazia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "classificacao_incoerente",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "classificacao_incoerente",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": true
+}

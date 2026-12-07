@@ -1,0 +1,151 @@
+{
+ "participante": "problem-based-srs",
+ "caso": "G2-009",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 31.05,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 31.05,
+   "custo_usd": 0.2225748,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 3411,
+     "cache_read_tokens": 2014,
+     "cache_creation_tokens": 19241,
+     "cost_usd": 0.2225748,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "## Revisão da especificação RF-001 — Reservas\n\nA especificação tem um requisito com dois critérios de aceitação, e esses critérios se contradizem. Usei como referência a validação ZigZag e o padrão de escrita da metodologia Problem-Based SRS. Ninguém estava disponível para responder perguntas, então registrei cada pergunta como um problema encontrado.\n\n### Problemas encontrados\n\n1. **Contradição entre CA-001 e CA-002 (crítica).**\n   - CA-001 diz que pedidos acima de R$ 100,00 têm frete grátis.\n   - CA-002 diz que *todo* pedido paga R$ 10,00 de frete.\n   - Para um pedido de R$ 150,00, os dois critérios não podem passar ao mesmo tempo. Nenhum teste consegue satisfazer os dois.\n   - **Pergunta:** qual regra prevalece? CA-002 deveria valer só para pedidos de até R$ 100,00?\n\n2. **Valor de fronteira indefinido (alta).**\n   - \"Acima de R$ 100,00\" deixa em aberto o pedido de exatamente R$ 100,00.\n   - Também não diz qual valor entra na comparação: subtotal dos itens, valor depois de descontos ou cupons, ou valor com impostos.\n   - **Pergunta:** a regra é \"> 100,00\" ou \"≥ 100,00\"? Qual valor do pedido é comparado?\n\n3. **Título não combina com o conteúdo (alta).**\n   - O título fala em \"Reservas\", mas os critérios falam de \"pedidos\" e \"frete\".\n   - Isso fere a regra de um termo para um significado.\n   - **Pergunta:** o requisito trata de reservas ou do cálculo do frete de pedidos? \"Reserva\" e \"pedido\" são a mesma coisa?\n\n4. **Falta o enunciado do requisito (alta).**\n   - O RF-001 tem só um título e critérios. Não existe uma frase do tipo \"O sistema deve [verbo] [objeto] [condição]\".\n   - Sem isso, não se sabe qual comportamento o sistema deve ter nem quem executa a ação.\n\n5. **Falta rastreabilidade (alta).**\n   - O RF-001 não aponta para nenhuma Customer Need (CN) nem Customer Problem (CP).\n   - Na validação ZigZag, ele é um requisito órfão.\n   - **Pergunta:** qual problema de negócio justifica a regra de frete? Exemplos: aumentar o ticket médio ou cumprir uma política comercial.\n\n6. **IDs no formato legado (baixa).**\n   - `RF-001` e `CA-001` usam hífen. Esse formato continua válido, mas não deve ser usado em artefatos novos.\n   - A notação canônica é `FR.{cp}.{cn}.{n}`, que exige saber a CN e o CP de origem.\n\n7. **Escopo e condições ausentes (média).** A especificação não diz:\n   - se a regra vale para todas as regiões, modalidades de entrega e tipos de cliente;\n   - se \"frete grátis\" significa valor R$ 0,00 ou desconto igual ao frete;\n   - quando o frete é calculado (carrinho ou checkout);\n   - o que acontece se o valor mudar depois do cálculo, por exemplo quando um item é removido ou um cupom é aplicado;\n   - como tratar pedido de valor zero ou cancelado.\n\n8. **O valor fixo de R$ 10,00 pode entrar em conflito com outras regras (média).**\n   - Não se sabe se o frete é sempre fixo ou se depende de peso, distância ou transportadora.\n   - Também não se sabe se existem outras regras de frete com prioridade sobre esta.\n\n### Perguntas que bloqueiam a especificação\n- Qual critério prevalece quando o pedido passa de R$ 100,00?\n- O limite inclui o valor de R$ 100,00?\n- Qual valor do pedido entra na comparação?\n- O assunto do requisito é \"reservas\" ou \"pedidos\"?\n- Qual CN e qual CP este requisito atende?\n\n```json\n{\"achados\": [\n{\"requisito\": \"CA-001/CA-002\", \"categoria\": \"contradição\", \"severidade\": \"crítica\", \"trecho\": \"CA-002: Todo pedido deve pagar frete de R$ 10,00.\", \"justificativa\": \"CA-001 dá frete grátis acima de R$ 100,00. CA-002 cobra R$ 10,00 de todo pedido. Nenhum pedido acima de R$ 100,00 satisfaz os dois.\", \"obrigacoes\": [\"Pedido com valor acima de R$ 100,00 tem frete R$ 0,00\", \"Todo pedido tem frete de R$ 10,00\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"alta\", \"trecho\": \"Pedidos acima de R$ 100,00\", \"justificativa\": \"Não define se R$ 100,00 exato tem frete grátis. Não define qual valor é comparado (subtotal, com desconto ou com impostos).\", \"obrigacoes\": [\"Pedido com valor > R$ 100,00 tem frete grátis\"], \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"ambiguidade terminológica\", \"severidade\": \"alta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas os critérios tratam de frete de pedidos. Não se sabe se os termos são equivalentes.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": null, \"justificativa\": \"Falta o enunciado do requisito com ator, verbo, objeto e condição. Só existem o título e os critérios.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"rastreabilidade\", \"severidade\": \"alta\", \"trecho\": null, \"justificativa\": \"O requisito não aponta para nenhuma CN nem CP. Na validação ZigZag ele é órfão.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"padrão de identificação\", \"severidade\": \"baixa\", \"trecho\": \"RF-001\", \"justificativa\": \"Usa o formato legado com hífen. A notação canônica é FR.{cp}.{cn}.{n}, que exige saber o pai.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"escopo indefinido\", \"severidade\": \"média\", \"trecho\": \"Pedidos acima de R$ 100,00 devem ter frete grátis.\", \"justificativa\": \"Não define regiões, modalidades de entrega, momento do cálculo, recálculo quando o valor muda, nem o significado de frete grátis.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-002\", \"categoria\": \"dependência indefinida\", \"severidade\": \"média\", \"trecho\": \"frete de R$ 10,00\", \"justificativa\": \"Não diz se o frete é sempre fixo ou se depende de peso, distância ou transportadora. Não diz se outras regras têm prioridade.\", \"obrigacoes\": [\"Frete padrão igual a R$ 10,00\"], \"confianca\": \"média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001/CA-002",
+   "categoria": "contradicao",
+   "categoria_original": "contradição",
+   "severidade_original": "crítica",
+   "severidade_normalizada": "critico",
+   "trecho": "CA-002: Todo pedido deve pagar frete de R$ 10,00.",
+   "justificativa": "CA-001 dá frete grátis acima de R$ 100,00. CA-002 cobra R$ 10,00 de todo pedido. Nenhum pedido acima de R$ 100,00 satisfaz os dois.",
+   "obrigacoes": [
+    "Pedido com valor acima de R$ 100,00 tem frete R$ 0,00",
+    "Todo pedido tem frete de R$ 10,00"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "Pedidos acima de R$ 100,00",
+   "justificativa": "Não define se R$ 100,00 exato tem frete grátis. Não define qual valor é comparado (subtotal, com desconto ou com impostos).",
+   "obrigacoes": [
+    "Pedido com valor > R$ 100,00 tem frete grátis"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade terminológica",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas os critérios tratam de frete de pedidos. Não se sabe se os termos são equivalentes.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": null,
+   "justificativa": "Falta o enunciado do requisito com ator, verbo, objeto e condição. Só existem o título e os critérios.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "rastreabilidade",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": null,
+   "justificativa": "O requisito não aponta para nenhuma CN nem CP. Na validação ZigZag ele é órfão.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "padrão de identificação",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": "RF-001",
+   "justificativa": "Usa o formato legado com hífen. A notação canônica é FR.{cp}.{cn}.{n}, que exige saber o pai.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "RF-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "escopo indefinido",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "Pedidos acima de R$ 100,00 devem ter frete grátis.",
+   "justificativa": "Não define regiões, modalidades de entrega, momento do cálculo, recálculo quando o valor muda, nem o significado de frete grátis.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "problem-based-srs",
+   "requisito": "CA-002",
+   "categoria": "dependencia_indefinida",
+   "categoria_original": "dependência indefinida",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "frete de R$ 10,00",
+   "justificativa": "Não diz se o frete é sempre fixo ou se depende de peso, distância ou transportadora. Não diz se outras regras têm prioridade.",
+   "obrigacoes": [
+    "Frete padrão igual a R$ 10,00"
+   ],
+   "relacoes": null,
+   "confianca": "média"
+  }
+ ],
+ "adjudicado": true
+}

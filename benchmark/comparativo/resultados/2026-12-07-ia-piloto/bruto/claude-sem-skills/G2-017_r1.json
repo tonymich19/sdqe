@@ -1,0 +1,176 @@
+{
+ "participante": "claude-sem-skills",
+ "caso": "G2-017",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 43.27,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 43.27,
+   "custo_usd": 0.140397,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 10,
+     "output_tokens": 5407,
+     "cache_read_tokens": 4005,
+     "cache_creation_tokens": 3927,
+     "cost_usd": 0.140397,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "## Revisão da especificação RF-001 — Reservas\n\nA especificação tem um único critério de aceitação e nenhum texto que descreva o requisito. Encontrei 10 problemas: 4 de severidade alta, 5 média e 1 baixa. As perguntas que eu faria a um responsável estão registradas como problemas.\n\n### Problemas encontrados\n\n1. **O título não bate com o conteúdo (alta).** O requisito se chama \"Reservas\", mas o critério fala de \"pedido\", \"pagamento\" e \"Faturado\". Não está claro se reserva e pedido são a mesma coisa. Também não está claro se o critério pertence a outro requisito.\n2. **Falta a descrição do requisito (alta).** O RF-001 tem só o CA-001. Não há objetivo, ator, gatilho nem escopo. O critério de aceitação não tem um enunciado ao qual se referir.\n3. **O \"processamento noturno\" não está definido (alta).** Não se diz se ele já existe ou se faz parte desta entrega. Também faltam horário, fuso, frequência e quem o dispara. É uma dependência externa sem especificação.\n4. **Não há prazo nem corte de horário (média).** Uma aprovação pode chegar perto do horário do processamento ou durante a execução. A especificação não diz se esse pedido entra na mesma execução ou na seguinte. Não há prazo máximo para a mudança de status.\n5. **\"Pagamento aprovado\" é ambíguo (média).** Faltam respostas para estas perguntas:\n   - Quem aprova: gateway, adquirente ou um processo manual?\n   - Pagamento parcial conta como aprovado?\n   - Um pedido com vários pagamentos precisa de todos aprovados?\n6. **O modelo de status não existe (média).** Não há estado de origem definido para o pedido nem lista de estados válidos. Falta dizer o que acontece com pedidos cancelados ou já faturados, e se a regra é idempotente quando o processamento roda de novo.\n7. **Faltam os casos negativos e as exceções (alta).** A especificação não cobre estes casos:\n   - pagamento recusado ou pendente;\n   - estorno ou chargeback entre a aprovação e o processamento;\n   - falha do processamento noturno: reexecução, alerta, estado parcial.\n8. **O critério é difícil de testar (média).** O resultado depende de um processo agendado que não está especificado. Não se sabe se o teste pode disparar o processamento manualmente. Também não há forma observável definida para verificar o status: tela, API ou log.\n9. **\"Faturado\" pode implicar mais do que uma troca de status (média).** Não se diz se faturar inclui emitir nota fiscal, gerar documento ou notificar alguém. Também falta a regra de arredondamento e fronteira de data, ou seja, qual data de faturamento vale.\n10. **Não há requisitos não funcionais nem de auditoria (baixa).** Faltam volume esperado, tempo máximo do processamento e registro de quem e quando mudou o status.\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"inconsistência\", \"severidade\": \"alta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas o critério trata de pedido, pagamento e faturamento; a relação entre reserva e pedido não está definida.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": null, \"justificativa\": \"O requisito não tem descrição: faltam objetivo, ator, gatilho e escopo.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"dependência indefinida\", \"severidade\": \"alta\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"O processamento noturno não está especificado: faltam horário, fuso, frequência, disparo e se ele faz parte do escopo.\", \"obrigacoes\": [\"O pedido com pagamento aprovado passa a 'Faturado' na execução do processamento noturno\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"média\", \"trecho\": \"Após o pagamento aprovado\", \"justificativa\": \"Não há horário de corte: se a aprovação ocorrer perto ou durante a execução, não se sabe se o pedido entra nela ou na seguinte, nem qual é o prazo máximo.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"média\", \"trecho\": \"pagamento aprovado\", \"justificativa\": \"Não se define quem aprova nem como tratar pagamento parcial ou vários pagamentos no mesmo pedido.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": \"o pedido deve passar a \\\"Faturado\\\"\", \"justificativa\": \"Faltam estado de origem, estados válidos, tratamento de pedidos cancelados ou já faturados e idempotência na reexecução.\", \"obrigacoes\": [\"Somente pedidos em estado elegível passam a 'Faturado'\"], \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"cenário negativo ausente\", \"severidade\": \"alta\", \"trecho\": null, \"justificativa\": \"Não há comportamento definido para pagamento recusado ou pendente, estorno antes do processamento ou falha do processamento.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"critério não testável\", \"severidade\": \"média\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"O resultado depende de um processo agendado; não se diz como dispará-lo no teste nem por onde observar o status.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"média\", \"trecho\": \"\\\"Faturado\\\"\", \"justificativa\": \"Não se diz se faturar envolve outros efeitos, como emissão de nota ou notificação, nem qual data de faturamento vale.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"requisito não funcional ausente\", \"severidade\": \"baixa\", \"trecho\": null, \"justificativa\": \"Faltam volume, tempo máximo do processamento e registro de auditoria da mudança de status.\", \"obrigacoes\": null, \"confianca\": \"média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "inconsistência",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas o critério trata de pedido, pagamento e faturamento; a relação entre reserva e pedido não está definida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": null,
+   "justificativa": "O requisito não tem descrição: faltam objetivo, ator, gatilho e escopo.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-001",
+   "categoria": "dependencia_indefinida",
+   "categoria_original": "dependência indefinida",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "O processamento noturno não está especificado: faltam horário, fuso, frequência, disparo e se ele faz parte do escopo.",
+   "obrigacoes": [
+    "O pedido com pagamento aprovado passa a 'Faturado' na execução do processamento noturno"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "Após o pagamento aprovado",
+   "justificativa": "Não há horário de corte: se a aprovação ocorrer perto ou durante a execução, não se sabe se o pedido entra nela ou na seguinte, nem qual é o prazo máximo.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "pagamento aprovado",
+   "justificativa": "Não se define quem aprova nem como tratar pagamento parcial ou vários pagamentos no mesmo pedido.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "o pedido deve passar a \"Faturado\"",
+   "justificativa": "Faltam estado de origem, estados válidos, tratamento de pedidos cancelados ou já faturados e idempotência na reexecução.",
+   "obrigacoes": [
+    "Somente pedidos em estado elegível passam a 'Faturado'"
+   ],
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "cenário negativo ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": null,
+   "justificativa": "Não há comportamento definido para pagamento recusado ou pendente, estorno antes do processamento ou falha do processamento.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-001",
+   "categoria": "nao_testavel",
+   "categoria_original": "critério não testável",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "O resultado depende de um processo agendado; não se diz como dispará-lo no teste nem por onde observar o status.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "\"Faturado\"",
+   "justificativa": "Não se diz se faturar envolve outros efeitos, como emissão de nota ou notificação, nem qual data de faturamento vale.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "requisito não funcional ausente",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "Faltam volume, tempo máximo do processamento e registro de auditoria da mudança de status.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  }
+ ],
+ "adjudicado": true
+}

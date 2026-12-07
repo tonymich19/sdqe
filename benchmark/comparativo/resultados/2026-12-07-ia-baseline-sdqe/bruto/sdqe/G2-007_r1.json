@@ -1,0 +1,651 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-007",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 11.02,
+ "chamadas": [
+  {
+   "custo_usd": 0.0520258,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1163,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3334,
+     "cost_usd": 0.0520258,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:47:59.485042Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "e418c9911de5e7119fde47cd429271285cb3798fe7cca84b913e4e4bffa2861f",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Critical",
+    "code": "TERMO_SEM_DEFINICAO",
+    "message": "\"rapidamente\": A spec não define prazo ou métrica de tempo para a exibição da mensagem; o teste teria de adivinhar o limite.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que exatamente \"rapidamente\" inclui, para o teste conferir?",
+    "prd_reference": null,
+    "term": "rapidamente",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério não descreve o comportamento quando salvar falha (por exemplo, dados inválidos ou erro na gravação).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que o sistema deve exibir e fazer se a gravação do registro não for concluída?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério não diz qual registro é gravado nem quais campos devem ser persistidos.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Que dados da reserva devem estar no registro gravado após salvar?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "A descrição do requisito \"Reservas\" está vazia, então não fica claro o contexto da ação de salvar.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "semantica",
+    "suggestion": "Qual é o objetivo do requisito e a que entidade se refere \"o registro\"?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [
+   "RF-001"
+  ],
+  "blocked_criteria": [
+   "CA-001"
+  ],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [
+   {
+    "alert_id": "AL-001",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "line": 4,
+    "excerpt": "Ao salvar, o sistema deve exibir rapidamente a mensagem \"Salvo\" e gravar o registro.",
+    "question": "O que exatamente \"rapidamente\" inclui, para o teste conferir?"
+   }
+  ],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "fdece504394ce6c863c0e34611f6b2b29514726352f4c3cff6d0b3d9b3873f1e"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-f998f2ce",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "gravar o registro",
+    "condition_excerpt": "Ao salvar",
+    "line": 4,
+    "implicit": false,
+    "precondition": null,
+    "action": "salvar",
+    "expected_result": "o registro é gravado",
+    "observation": [
+     "Consultar o registro após salvar, pela interface, API ou banco de dados"
+    ],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "e gravar o registro",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "liberado",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "suficiente",
+    "example": null,
+    "reasons": [
+     "qualificador_retido"
+    ],
+    "alert_ids": [
+     "AL-003",
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-001-5b11bce5",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "rapidamente",
+    "condition_excerpt": "Ao salvar",
+    "line": 4,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": null,
+    "observation": [],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [],
+    "severity": "Critical",
+    "testability": "indeterminada",
+    "decision": "bloqueado",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "suficiente",
+    "example": null,
+    "reasons": [
+     "qualificador_retido",
+     "critical_atinge_obrigacao",
+     "testabilidade_pela_taxonomia"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "pendente_revisao",
+    "testability": "parcial",
+    "severity": "Critical",
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-001-f998f2ce",
+     "OB-CA-001-5b11bce5"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "critical_atinge_obrigacao",
+     "qualificador_retido",
+     "testabilidade_pela_taxonomia"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [
+   "CA-001"
+  ],
+  "not_applicable_criteria": [],
+  "semantic_problems": [
+   {
+    "code": "obrigacao_sem_resultado",
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-139fd5b9",
+    "message": "O trecho 'exibir rapidamente a mensagem \"Salvo\"' não tem resultado verificável próprio; exceções e alternativas ficam junto do resultado a que se referem."
+   },
+   {
+    "code": "parte_material_sem_obrigacao",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Parte do critério sem obrigação: 'deve exibir rapidamente a mensagem \"Salv'"
+   },
+   {
+    "code": "marcador_logico_perdido",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Marcadores lógicos do critério fora das obrigações: Salvo"
+   }
+  ],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [
+   {
+    "id": "QS-d2632e49",
+    "version": "d8db4093312d",
+    "group_key": "TERMO_SEM_DEFINICAO|rapidamente",
+    "missing": "O que \"rapidamente\" significa de forma verificável.",
+    "why": "Sem isso, o teste das obrigações afetadas teria de adivinhar o resultado esperado.",
+    "decision_needed": "Escrever na spec o que \"rapidamente\" inclui (lista, regra ou medida), ou declarar uma fonte com autoridade \"esclarece\" que o defina.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-5b11bce5"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "Ao salvar, o sistema deve exibir rapidamente a mensagem \"Salvo\" e gravar o registro."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): \"rapidamente\": A spec não define prazo ou métrica de tempo para a exibição da mensagem; o teste teria de adivinhar o limite.",
+     "Hipótese da IA (não é regra): O que exatamente \"rapidamente\" inclui, para o teste conferir?"
+    ],
+    "status": "aberta"
+   }
+  ],
+  "cause_groups": [
+   {
+    "id": "CG-d2632e49",
+    "key": "TERMO_SEM_DEFINICAO|rapidamente",
+    "code": "TERMO_SEM_DEFINICAO",
+    "severity": "Critical",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-5b11bce5"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "rapidamente"
+    ],
+    "question_id": "QS-d2632e49"
+   },
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-f998f2ce"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-f998f2ce"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-cffc87ed",
+    "key": "REDACAO|RF-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 5,
+   "affected_criteria": 1,
+   "blocked_obligations": 1,
+   "pending_obligations": 0
+  },
+  "reviews": [],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "40a643b9195765e27b54e8eef5b12c909b33049b32dc2b5528b304b4a5931ce9"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "termo_sem_definicao",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "\"rapidamente\": A spec não define prazo ou métrica de tempo para a exibição da mensagem; o teste teria de adivinhar o limite."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não descreve o comportamento quando salvar falha (por exemplo, dados inválidos ou erro na gravação)."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz qual registro é gravado nem quais campos devem ser persistidos."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "A descrição do requisito \"Reservas\" está vazia, então não fica claro o contexto da ação de salvar."
+   },
+   {
+    "id": "AC-006",
+    "origin": "problema",
+    "ref": "semantic_problems/0",
+    "code": "obrigacao_sem_resultado",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-139fd5b9",
+    "message": "O trecho 'exibir rapidamente a mensagem \"Salvo\"' não tem resultado verificável próprio; exceções e alternativas ficam junto do resultado a que se referem."
+   },
+   {
+    "id": "AC-007",
+    "origin": "problema",
+    "ref": "semantic_problems/1",
+    "code": "parte_material_sem_obrigacao",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Parte do critério sem obrigação: 'deve exibir rapidamente a mensagem \"Salv'"
+   },
+   {
+    "id": "AC-008",
+    "origin": "problema",
+    "ref": "semantic_problems/2",
+    "code": "marcador_logico_perdido",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Marcadores lógicos do critério fora das obrigações: Salvo"
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "termo_sem_definicao",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "rapidamente",
+   "justificativa": "\"rapidamente\": A spec não define prazo ou métrica de tempo para a exibição da mensagem; o teste teria de adivinhar o limite.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não descreve o comportamento quando salvar falha (por exemplo, dados inválidos ou erro na gravação).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz qual registro é gravado nem quais campos devem ser persistidos.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "A descrição do requisito \"Reservas\" está vazia, então não fica claro o contexto da ação de salvar.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "obrigacao_sem_resultado",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "O trecho 'exibir rapidamente a mensagem \"Salvo\"' não tem resultado verificável próprio; exceções e alternativas ficam junto do resultado a que se referem.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "parte_material_sem_obrigacao",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Parte do critério sem obrigação: 'deve exibir rapidamente a mensagem \"Salv'",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "marcador_logico_perdido",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Marcadores lógicos do critério fora das obrigações: Salvo",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": true
+}

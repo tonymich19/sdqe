@@ -1,0 +1,707 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-043",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 21.06,
+ "chamadas": [
+  {
+   "custo_usd": 0.0594418,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1505,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3406,
+     "cost_usd": 0.0594418,
+     "cost_basis": "list"
+    }
+   }
+  },
+  {
+   "custo_usd": 0.041365799999999994,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 596,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3419,
+     "cost_usd": 0.041365799999999994,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:55:08.152602Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "6f3742ce75c2bd6afd3b80f3aec1805f59a729f92ba22439b5f0d6892ac2cd44",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério não trata entradas não numéricas, vazias ou com casas decimais.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que deve acontecer quando a temperatura é vazia, não numérica ou tem casas decimais?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Como a rejeição deve ser sinalizada?",
+    "prd_reference": null,
+    "term": "sinal da rejeição",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério não diz a unidade da temperatura informada.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Em que unidade a temperatura é informada?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O título 'Reservas' não combina com o critério, que trata de temperatura, e a descrição do requisito está vazia.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "semantica",
+    "suggestion": "Qual é o contexto do requisito e qual título corresponde a ele?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [
+   "RF-001"
+  ],
+  "blocked_criteria": [
+   "CA-001"
+  ],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "17dcb9706ce578818dece9a14ddd7f0aa526844222064602162e6c68b74204e5"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-bf1fe6d0",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "A temperatura informada deve ser maior que 0 e menor que 100",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": "Informar uma temperatura maior que 0 e menor que 100",
+    "action": null,
+    "expected_result": "Temperatura maior que 0 e menor que 100 é aceita",
+    "observation": [
+     "Verificar que o valor informado dentro do intervalo é aceito sem recusa"
+    ],
+    "constraints": [],
+    "missing_info": [
+     "Unidade da temperatura",
+     "Se valores não inteiros são aceitos"
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "A temperatura informada deve ser maior que 0 e menor que 100",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "parcial",
+    "decision": "pendente_revisao",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "necessaria_e_suficiente",
+    "example": null,
+    "reasons": [
+     "classificacao_incoerente",
+     "divergencia_revisor"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-001-dbb8573e",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "valores fora desse intervalo devem ser recusados",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": "Informar uma temperatura menor ou igual a 0 ou maior ou igual a 100",
+    "action": null,
+    "expected_result": "Valores que não são maiores que 0 e menores que 100 são recusados",
+    "observation": [
+     "Verificar que os valores de fronteira 0 e 100 e valores além deles são recusados",
+     "detalhe de implementação em aberto: Como a recusa é sinalizada (código, status ou mensagem)"
+    ],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "valores fora desse intervalo devem ser recusados",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "pendente_revisao",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "necessaria_e_suficiente",
+    "example": null,
+    "reasons": [
+     "detalhe_de_implementacao_nao_reduz",
+     "divergencia_revisor"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "pendente_revisao",
+    "testability": "parcial",
+    "severity": "Warning",
+    "feasibility": "viavel",
+    "obligations": [
+     "OB-CA-001-bf1fe6d0",
+     "OB-CA-001-dbb8573e"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "classificacao_incoerente",
+     "detalhe_de_implementacao_nao_reduz",
+     "divergencia_revisor"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [
+   "CA-001"
+  ],
+  "not_applicable_criteria": [],
+  "semantic_problems": [
+   {
+    "code": "classificacao_incoerente",
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-bf1fe6d0",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "code": "divergencia_revisor",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; obrigações diferentes entre as duas avaliações"
+   }
+  ],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [
+   {
+    "id": "QS-27ffb7d9",
+    "version": "215aa9e27597",
+    "group_key": "divergencia_revisor|CA-001",
+    "missing": "Qual leitura do critério vale: duas avaliações independentes chegaram a decisões diferentes.",
+    "why": "Sem uma leitura confirmada por pessoa, o teste pode verificar a coisa errada.",
+    "decision_needed": "Confirmar a leitura ou reescrever o critério; as duas avaliações estão no relatório.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-bf1fe6d0",
+     "OB-CA-001-dbb8573e"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "divergencia_revisor"
+    ],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "A temperatura informada deve ser maior que 0 e menor que 100; valores fora desse intervalo devem ser recusados."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; obrigações diferentes entre as duas avaliações"
+    ],
+    "status": "aberta"
+   }
+  ],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-bf1fe6d0",
+     "OB-CA-001-dbb8573e"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-f67d907b",
+    "key": "DETALHE_EM_ABERTO|sinal da rejeição",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-bf1fe6d0",
+     "OB-CA-001-dbb8573e"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "sinal da rejeição"
+    ],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-bf1fe6d0",
+     "OB-CA-001-dbb8573e"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-cffc87ed",
+    "key": "REDACAO|RF-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-27ffb7d9",
+    "key": "divergencia_revisor|CA-001",
+    "code": "divergencia_revisor",
+    "severity": null,
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-bf1fe6d0",
+     "OB-CA-001-dbb8573e"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "divergencia_revisor"
+    ],
+    "terms": [],
+    "question_id": "QS-27ffb7d9"
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 6,
+   "affected_criteria": 1,
+   "blocked_obligations": 0,
+   "pending_obligations": 2
+  },
+  "reviews": [
+   {
+    "criterion_id": "CA-001",
+    "triggers": [
+     "liberacao_parcial"
+    ],
+    "outcome": "pendente_revisao",
+    "divergent": true,
+    "reason": "decisão do critério liberado_parcialmente x liberado; obrigações diferentes entre as duas avaliações",
+    "initial": {
+     "decision": "liberado_parcialmente",
+     "testability": "parcial",
+     "obligations": [
+      {
+       "id": "OB-CA-001-bf1fe6d0",
+       "excerpt": "A temperatura informada deve ser maior que 0 e menor que 100",
+       "decision": "liberado",
+       "testability": "parcial"
+      },
+      {
+       "id": "OB-CA-001-dbb8573e",
+       "excerpt": "valores fora desse intervalo devem ser recusados",
+       "decision": "liberado",
+       "testability": "total"
+      }
+     ]
+    },
+    "reviewer": {
+     "decision": "liberado",
+     "testability": "total",
+     "obligations": [
+      {
+       "id": "OB-CA-001-7790b19a",
+       "excerpt": "A temperatura informada deve ser maior que 0 e menor que 100; valores fora desse intervalo devem ser recusados.",
+       "decision": "liberado",
+       "testability": "total"
+      }
+     ]
+    },
+    "model_effective": "claude-opus-5-5",
+    "cost_usd": 0.041365799999999994,
+    "input_tokens": 6,
+    "output_tokens": 596,
+    "latency_s": 7.1560000000172295
+   }
+  ],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "defd23b6bc632ef8e162e824f654838cde75755f94c75516d98df5f34d584dc5"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não trata entradas não numéricas, vazias ou com casas decimais."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem)."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz a unidade da temperatura informada."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "O título 'Reservas' não combina com o critério, que trata de temperatura, e a descrição do requisito está vazia."
+   },
+   {
+    "id": "AC-006",
+    "origin": "problema",
+    "ref": "semantic_problems/0",
+    "code": "classificacao_incoerente",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-bf1fe6d0",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "id": "AC-007",
+    "origin": "problema",
+    "ref": "semantic_problems/1",
+    "code": "divergencia_revisor",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; obrigações diferentes entre as duas avaliações"
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não trata entradas não numéricas, vazias ou com casas decimais.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "sinal da rejeição",
+   "justificativa": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz a unidade da temperatura informada.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O título 'Reservas' não combina com o critério, que trata de temperatura, e a descrição do requisito está vazia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "classificacao_incoerente",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "divergencia_revisor",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; obrigações diferentes entre as duas avaliações",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": true
+}

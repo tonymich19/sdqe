@@ -1,0 +1,138 @@
+{
+ "participante": "claude-sem-skills",
+ "caso": "G2-009",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 38.73,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 38.73,
+   "custo_usd": 0.1150098,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 4957,
+     "cache_read_tokens": 1189,
+     "cache_creation_tokens": 1951,
+     "cost_usd": 0.1150098,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "## Revisão da especificação RF-001 — Reservas\n\nEncontrei 7 problemas. O mais grave é uma contradição direta entre os dois critérios de aceitação. Por ela, a especificação não pode ser implementada nem testada como está.\n\n### 1. Contradição entre CA-001 e CA-002 (severidade alta)\n- **CA-001:** \"Pedidos acima de R$ 100,00 devem ter frete grátis.\"\n- **CA-002:** \"Todo pedido deve pagar frete de R$ 10,00.\"\n\nUm pedido de R$ 150,00 precisaria ao mesmo tempo ter frete grátis e pagar R$ 10,00. Os dois critérios não podem ser satisfeitos juntos, e nenhuma regra diz qual deles tem prioridade.\n\n**Pergunta registrada:** a intenção era \"frete de R$ 10,00 para pedidos de até R$ 100,00, e frete grátis acima disso\"? Ou um dos critérios está obsoleto?\n\n### 2. O título não corresponde ao conteúdo (severidade média)\nO requisito se chama \"Reservas\", mas os critérios falam de \"pedidos\" e \"frete\". Não fica claro se reserva e pedido são a mesma coisa, nem se reservas têm frete.\n\n**Pergunta registrada:** o escopo do RF-001 é reservas ou cálculo de frete de pedidos? Falta um critério ou o título está errado?\n\n### 3. Fronteira de R$ 100,00 indefinida (severidade média)\n\"Acima de R$ 100,00\" exclui um pedido de exatamente R$ 100,00, mas não há confirmação de que essa é a intenção. A exclusão também precisa aparecer nos casos de teste: R$ 99,99, R$ 100,00 e R$ 100,01.\n\n**Pergunta registrada:** um pedido de exatamente R$ 100,00 tem frete grátis?\n\n### 4. Base de cálculo do valor do pedido não definida (severidade média)\nNão está definido se o valor comparado com R$ 100,00 é o subtotal dos itens, o valor depois de descontos e cupons, ou o total com impostos. Também falta a regra de arredondamento.\n\n**Pergunta registrada:** qual valor é usado para aplicar a regra do frete grátis?\n\n### 5. Falta uma descrição do requisito (severidade média)\nO requisito não tem enunciado, ator, fluxo nem objetivo. Só traz os critérios de aceitação.\n\n### 6. Frete fixo sem condições (severidade baixa)\nCA-002 cobra R$ 10,00 de \"todo pedido\", sem levar em conta região, peso, modalidade de entrega ou retirada no local. Não está claro se essa simplificação é proposital.\n\n**Pergunta registrada:** o frete é sempre fixo? Existem pedidos sem entrega?\n\n### 7. Casos-limite e momento de aplicação ausentes (severidade baixa)\nNão está definido o que acontece com pedidos de valor zero, pedidos alterados depois do cálculo (por exemplo, quando o valor cai abaixo do limite) ou cancelamentos. Também não se diz em que momento o frete é calculado e mostrado ao cliente.\n\n```json\n{\"achados\": [\n  {\"requisito\": \"CA-001/CA-002\", \"categoria\": \"contradição\", \"severidade\": \"alta\", \"trecho\": \"Todo pedido deve pagar frete de R$ 10,00.\", \"justificativa\": \"CA-001 dá frete grátis acima de R$ 100,00 e CA-002 cobra frete de todos os pedidos. Os dois não podem ser satisfeitos juntos e não há regra de prioridade.\", \"obrigacoes\": [\"Pedido acima de R$ 100,00 tem frete igual a R$ 0,00\", \"Todo pedido tem frete igual a R$ 10,00\"], \"confianca\": \"alta\"},\n  {\"requisito\": \"RF-001\", \"categoria\": \"inconsistência de escopo\", \"severidade\": \"média\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas os critérios tratam de pedidos e frete. A relação entre reserva e pedido não está definida.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n  {\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"média\", \"trecho\": \"Pedidos acima de R$ 100,00\", \"justificativa\": \"Não está confirmado se um pedido de exatamente R$ 100,00 tem frete grátis.\", \"obrigacoes\": [\"Pedido de R$ 100,01 tem frete grátis\", \"Comportamento de um pedido de R$ 100,00 precisa ser definido\"], \"confianca\": \"média\"},\n  {\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": \"Pedidos acima de R$ 100,00\", \"justificativa\": \"A base do valor do pedido não está definida (subtotal, valor com descontos ou com impostos), nem a regra de arredondamento.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n  {\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": null, \"justificativa\": \"O requisito não tem enunciado, ator, fluxo nem objetivo. Só traz os critérios de aceitação.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n  {\"requisito\": \"CA-002\", \"categoria\": \"ambiguidade\", \"severidade\": \"baixa\", \"trecho\": \"Todo pedido deve pagar frete de R$ 10,00.\", \"justificativa\": \"Frete fixo para qualquer pedido, sem considerar região, peso, modalidade ou retirada no local. Não está claro se a simplificação é proposital.\", \"obrigacoes\": [\"Frete cobrado é R$ 10,00\"], \"confianca\": \"média\"},\n  {\"requisito\": \"RF-001\", \"categoria\": \"caso-limite ausente\", \"severidade\": \"baixa\", \"trecho\": null, \"justificativa\": \"Não trata pedidos de valor zero, alteração de valor depois do cálculo, cancelamentos, nem o momento em que o frete é calculado e mostrado.\", \"obrigacoes\": null, \"confianca\": \"média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-001/CA-002",
+   "categoria": "contradicao",
+   "categoria_original": "contradição",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "Todo pedido deve pagar frete de R$ 10,00.",
+   "justificativa": "CA-001 dá frete grátis acima de R$ 100,00 e CA-002 cobra frete de todos os pedidos. Os dois não podem ser satisfeitos juntos e não há regra de prioridade.",
+   "obrigacoes": [
+    "Pedido acima de R$ 100,00 tem frete igual a R$ 0,00",
+    "Todo pedido tem frete igual a R$ 10,00"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "inconsistência de escopo",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas os critérios tratam de pedidos e frete. A relação entre reserva e pedido não está definida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "Pedidos acima de R$ 100,00",
+   "justificativa": "Não está confirmado se um pedido de exatamente R$ 100,00 tem frete grátis.",
+   "obrigacoes": [
+    "Pedido de R$ 100,01 tem frete grátis",
+    "Comportamento de um pedido de R$ 100,00 precisa ser definido"
+   ],
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "Pedidos acima de R$ 100,00",
+   "justificativa": "A base do valor do pedido não está definida (subtotal, valor com descontos ou com impostos), nem a regra de arredondamento.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O requisito não tem enunciado, ator, fluxo nem objetivo. Só traz os critérios de aceitação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "CA-002",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": "Todo pedido deve pagar frete de R$ 10,00.",
+   "justificativa": "Frete fixo para qualquer pedido, sem considerar região, peso, modalidade ou retirada no local. Não está claro se a simplificação é proposital.",
+   "obrigacoes": [
+    "Frete cobrado é R$ 10,00"
+   ],
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "claude-sem-skills",
+   "requisito": "RF-001",
+   "categoria": "fronteira",
+   "categoria_original": "caso-limite ausente",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "Não trata pedidos de valor zero, alteração de valor depois do cálculo, cancelamentos, nem o momento em que o frete é calculado e mostrado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  }
+ ],
+ "adjudicado": true
+}

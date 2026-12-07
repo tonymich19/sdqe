@@ -1,0 +1,180 @@
+{
+ "participante": "spec-auditor",
+ "caso": "G2-009",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 50.48,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 50.48,
+   "custo_usd": 0.1912112,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 5774,
+     "cache_read_tokens": 2016,
+     "cache_creation_tokens": 9413,
+     "cost_usd": 0.1912112,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "# Auditoria de especificação: RF-001 — Reservas\n\n## Escopo da auditoria\n\n- **O que foi auditado**: o texto colado na mensagem (RF-001, com CA-001 e CA-002).\n- **Contexto do repositório usado**: nenhum. A execução é não interativa e eu não podia ler arquivos. Não rodei o `spec_audit_lint.py` nem li `AGENTS.md`, `README.md` ou outros documentos.\n- **Modo**: só o texto da especificação.\n- **Prontidão**: **bloqueada**.\n\n## Resumo\n\n- **Bloqueadores**: 1 | **Alta**: 3 | **Média**: 4 | **Baixa**: 2\n- **Maior risco**: CA-001 e CA-002 se contradizem. Um agente de código vai escolher um dos dois sem avisar, e um dos testes vai falhar ou nem vai ser escrito.\n- **Próximo passo**: o autor precisa resolver a contradição, a fronteira de R$ 100,00 e a base de cálculo antes de alguém implementar.\n\nComo não havia ninguém para responder, cada pergunta virou um achado. Os patches são só sugestões pontuais; não reescrevi a especificação.\n\n## Achados\n\n### SA-001: CA-001 e CA-002 se contradizem\n- **Severidade**: Bloqueador | **Confiança**: Alta | **Categoria**: Consistência\n- **Evidência**: CA-001 diz \"Pedidos acima de R$ 100,00 devem ter frete grátis.\" CA-002 diz \"Todo pedido deve pagar frete de R$ 10,00.\"\n- **Por que importa**: um pedido de R$ 150,00 teria que ter frete grátis e pagar R$ 10,00 de frete ao mesmo tempo. Um agente vai priorizar um dos critérios sem avisar, e nenhuma implementação consegue cumprir os dois.\n- **Pergunta**: CA-002 vale só para pedidos de até R$ 100,00, ou seja, CA-001 é uma exceção a CA-002? Ou um dos dois critérios está obsoleto?\n- **Patch sugerido**: limitar CA-002 com \"Se o valor do pedido for menor ou igual a R$ 100,00, então o sistema deve cobrar frete de R$ 10,00.\"\n- **Verificação**: um teste com pedido acima do limite (frete 0) e outro abaixo do limite (frete R$ 10,00).\n- **Instrução ao agente**: não implemente o cálculo de frete enquanto a regra de precedência entre CA-001 e CA-002 não estiver definida.\n\n### SA-002: o título \"Reservas\" não combina com o conteúdo, que fala de pedidos e frete\n- **Severidade**: Alta | **Confiança**: Alta | **Categoria**: Consistência / Escopo\n- **Evidência**: o título é \"RF-001 — Reservas\", mas os critérios falam só de \"Pedidos\" e \"frete\".\n- **Por que importa**: o agente pode procurar no código um módulo de reservas que não tem relação com o pedido, ou concluir que reserva e pedido são a mesma coisa.\n- **Pergunta**: o requisito trata de (a) cálculo de frete de pedidos, (b) reservas que geram frete, ou (c) o título está errado?\n- **Verificação**: o título e o glossário precisam usar o mesmo termo que o código.\n- **Instrução ao agente**: confirme qual entidade (Pedido ou Reserva) recebe a regra antes de alterar qualquer arquivo.\n\n### SA-003: não está claro o que acontece com um pedido de exatamente R$ 100,00\n- **Severidade**: Alta | **Confiança**: Alta | **Categoria**: Critérios de aceitação\n- **Evidência**: \"acima de R$ 100,00\"\n- **Por que importa**: o texto sugere que R$ 100,00 paga frete, mas não diz isso explicitamente. Com a contradição do SA-001, R$ 100,00 não tem regra definida. Também não está dito se R$ 100,01 já ganha frete grátis.\n- **Pergunta**: R$ 100,00 paga frete (limite estrito, `> 100,00`) ou recebe frete grátis (`>= 100,00`)?\n- **Verificação**: testes de fronteira com R$ 99,99, R$ 100,00 e R$ 100,01.\n\n### SA-004: não está definido qual valor do pedido é comparado com o limite\n- **Severidade**: Alta | **Confiança**: Alta | **Categoria**: Completude / Dados\n- **Evidência**: \"Pedidos acima de R$ 100,00\": a especificação não diz qual valor entra na comparação.\n- **Por que importa**: o agente pode usar o subtotal dos itens, o total depois dos descontos, o total com impostos ou o total que já inclui o frete. Isso cria uma dependência circular: com o frete de R$ 10,00, um pedido de R$ 95,00 passaria a R$ 105,00.\n- **Pergunta**: o limite é comparado com (a) o subtotal antes dos descontos, (b) o subtotal depois de cupons ou descontos, ou (c) o total com impostos? O frete fica fora dessa conta?\n- **Verificação**: testes com cupom que faz o pedido passar para baixo ou para cima do limite.\n\n### SA-005: os critérios não seguem EARS e não dizem quem responde nem quando\n- **Severidade**: Média | **Confiança**: Alta | **Categoria**: Critérios de aceitação\n- **Evidência**: CA-001 e CA-002 não têm gatilho (\"Quando…\"), condição nem componente responsável.\n- **Por que importa**: não dá para saber se o frete é calculado no carrinho, no checkout, na criação do pedido ou na fatura. Cada agente pode colocar a regra em um lugar diferente.\n- **Pergunta**: em que momento o frete é calculado (ao montar o carrinho, no checkout ou ao confirmar o pedido) e qual componente é dono da regra?\n\n### SA-006: falta dizer o que acontece quando o pedido muda depois do cálculo do frete\n- **Severidade**: Média | **Confiança**: Média | **Categoria**: Dados/Estado\n- **Evidência**: não há nenhum critério sobre alteração, cancelamento parcial ou devolução.\n- **Por que importa**: se um item for removido e o pedido cair abaixo de R$ 100,00, ninguém sabe se o frete volta a ser cobrado. O mesmo vale para devoluções parciais depois do pagamento.\n- **Pergunta**: o frete é recalculado quando o pedido muda (a) só antes do pagamento, (b) também depois do pagamento, ou (c) nunca, ficando congelado na confirmação?\n\n### SA-007: não está claro se o frete de R$ 10,00 vale em qualquer situação\n- **Severidade**: Média | **Confiança**: Média | **Categoria**: Completude\n- **Evidência**: \"Todo pedido deve pagar frete de R$ 10,00.\"\n- **Por que importa**: a especificação não fala de região, modalidade de entrega, retirada na loja, produto digital ou peso. O agente pode ignorar a lógica de frete que já existe no sistema ou sobrescrevê-la.\n- **Pergunta**: o valor fixo substitui o cálculo de frete atual? Há exceções, como retirada na loja ou entrega fora da área atendida?\n\n### SA-008: faltam histórias de usuário, tarefas, verificação e fora de escopo\n- **Severidade**: Média | **Confiança**: Alta | **Categoria**: Verificação / Robustez para agentes\n- **Evidência**: o documento só tem título e dois critérios.\n- **Por que importa**: sem tarefas que citem CA-001 e CA-002 e sem comandos de teste, ninguém consegue comprovar que o trabalho está pronto. O agente pode declarar o trabalho concluído sem provas.\n- **Pergunta**: quais comandos de teste ou build comprovam a entrega, e quais arquivos ou módulos podem ser alterados?\n\n### SA-009: não há regras para valores inválidos ou pedido vazio\n- **Severidade**: Baixa | **Confiança**: Média | **Categoria**: Completude\n- **Evidência**: não há nenhum critério com condição de erro.\n- **Pergunta**: o que acontece com pedido de valor zero, valor negativo depois de desconto, ou pedido sem itens?\n\n### SA-010: a forma de exibir o frete e o arredondamento não estão definidos\n- **Severidade**: Baixa | **Confiança**: Baixa | **Categoria**: Completude\n- **Evidência**: \"devem ter frete grátis\": não diz se o frete aparece como R$ 0,00, com um rótulo \"Frete grátis\", ou se a linha some.\n- **Pergunta**: como o frete grátis aparece para o cliente? Qual precisão monetária usar (2 casas decimais, tipo decimal)?\n\n## Temas que se repetem\n- As regras de negócio não dizem qual vale primeiro, onde terminam nem sobre qual valor são calculadas (SA-001, SA-003, SA-004).\n- Não está definido onde a regra mora nem como ela muda ao longo do pedido (SA-005, SA-006).\n\n## Entrada para a próxima rodada de melhoria\n1. Resolver qual critério prevalece entre CA-001 e CA-002 (SA-001).\n2. Corrigir o título ou o domínio do requisito (SA-002).\n3. Dizer se o limite é `>` ou `>=` R$ 100,00 e qual valor entra na comparação (SA-003, SA-004).\n4. Reescrever os critérios em EARS, com gatilho e componente responsável (SA-005).\n5. Definir o recálculo quando o pedido muda e as exceções ao frete fixo (SA-006, SA-007).\n6. Acrescentar tarefas que citem os CAs, comandos de verificação e casos de erro (SA-008, SA-009, SA-010).\n\n```json\n{\"achados\": [\n{\"requisito\": \"CA-001/CA-002\", \"categoria\": \"Consistência\", \"severidade\": \"Bloqueador\", \"trecho\": \"Todo pedido deve pagar frete de R$ 10,00.\", \"justificativa\": \"CA-002 obriga todo pedido a pagar frete, o que contradiz o frete grátis de CA-001 para pedidos acima de R$ 100,00.\", \"obrigacoes\": [\"Pedido com valor acima de R$ 100,00 tem frete igual a R$ 0,00\", \"Pedido com valor até o limite tem frete igual a R$ 10,00\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Consistência/Escopo\", \"severidade\": \"Alta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de Reservas, mas os critérios tratam de pedidos e frete.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Condição de fronteira\", \"severidade\": \"Alta\", \"trecho\": \"Pedidos acima de R$ 100,00\", \"justificativa\": \"Não está explícito como fica um pedido de exatamente R$ 100,00 (> ou >=), e a contradição com CA-002 deixa esse caso sem regra.\", \"obrigacoes\": [\"Pedido de R$ 100,01 tem frete grátis\", \"Pedido de R$ 100,00 tem comportamento de frete definido\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Alta\", \"trecho\": \"Pedidos acima de R$ 100,00\", \"justificativa\": \"Não diz qual valor é comparado com o limite (subtotal, com descontos, com impostos, com ou sem frete).\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001/CA-002\", \"categoria\": \"Critério não testável/ambíguo\", \"severidade\": \"Média\", \"trecho\": \"devem ter frete grátis\", \"justificativa\": \"Os critérios não seguem EARS: faltam gatilho, momento do cálculo e componente responsável.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Dados/Estado\", \"severidade\": \"Média\", \"trecho\": null, \"justificativa\": \"Não define se o frete é recalculado quando o pedido é alterado, cancelado parcialmente ou devolvido.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-002\", \"categoria\": \"Informação ausente\", \"severidade\": \"Média\", \"trecho\": \"Todo pedido deve pagar frete de R$ 10,00.\", \"justificativa\": \"Não diz se o valor fixo vale para qualquer região ou modalidade, nem se substitui o cálculo de frete atual.\", \"obrigacoes\": [\"Pedido elegível é cobrado com frete de R$ 10,00\"], \"confianca\": \"Média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Verificação\", \"severidade\": \"Média\", \"trecho\": null, \"justificativa\": \"Faltam histórias de usuário, tarefas, rastreio dos CAs, comandos de verificação e fora de escopo.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Baixa\", \"trecho\": null, \"justificativa\": \"Não trata pedido vazio, de valor zero ou com valor negativo depois de desconto.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidade\", \"severidade\": \"Baixa\", \"trecho\": \"devem ter frete grátis\", \"justificativa\": \"Não define como o frete grátis aparece para o cliente nem a precisão monetária.\", \"obrigacoes\": null, \"confianca\": \"Baixa\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001/CA-002",
+   "categoria": "outro",
+   "categoria_original": "Consistência",
+   "severidade_original": "Bloqueador",
+   "severidade_normalizada": null,
+   "trecho": "Todo pedido deve pagar frete de R$ 10,00.",
+   "justificativa": "CA-002 obriga todo pedido a pagar frete, o que contradiz o frete grátis de CA-001 para pedidos acima de R$ 100,00.",
+   "obrigacoes": [
+    "Pedido com valor acima de R$ 100,00 tem frete igual a R$ 0,00",
+    "Pedido com valor até o limite tem frete igual a R$ 10,00"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "Consistência/Escopo",
+   "severidade_original": "Alta",
+   "severidade_normalizada": null,
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de Reservas, mas os critérios tratam de pedidos e frete.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "Condição de fronteira",
+   "severidade_original": "Alta",
+   "severidade_normalizada": null,
+   "trecho": "Pedidos acima de R$ 100,00",
+   "justificativa": "Não está explícito como fica um pedido de exatamente R$ 100,00 (> ou >=), e a contradição com CA-002 deixa esse caso sem regra.",
+   "obrigacoes": [
+    "Pedido de R$ 100,01 tem frete grátis",
+    "Pedido de R$ 100,00 tem comportamento de frete definido"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Alta",
+   "severidade_normalizada": null,
+   "trecho": "Pedidos acima de R$ 100,00",
+   "justificativa": "Não diz qual valor é comparado com o limite (subtotal, com descontos, com impostos, com ou sem frete).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001/CA-002",
+   "categoria": "nao_testavel",
+   "categoria_original": "Critério não testável/ambíguo",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": "devem ter frete grátis",
+   "justificativa": "Os critérios não seguem EARS: faltam gatilho, momento do cálculo e componente responsável.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "Dados/Estado",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Não define se o frete é recalculado quando o pedido é alterado, cancelado parcialmente ou devolvido.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-002",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": "Todo pedido deve pagar frete de R$ 10,00.",
+   "justificativa": "Não diz se o valor fixo vale para qualquer região ou modalidade, nem se substitui o cálculo de frete atual.",
+   "obrigacoes": [
+    "Pedido elegível é cobrado com frete de R$ 10,00"
+   ],
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "Verificação",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Faltam histórias de usuário, tarefas, rastreio dos CAs, comandos de verificação e fora de escopo.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Baixa",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Não trata pedido vazio, de valor zero ou com valor negativo depois de desconto.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidade",
+   "severidade_original": "Baixa",
+   "severidade_normalizada": null,
+   "trecho": "devem ter frete grátis",
+   "justificativa": "Não define como o frete grátis aparece para o cliente nem a precisão monetária.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Baixa"
+  }
+ ],
+ "adjudicado": true
+}

@@ -1,0 +1,508 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-034",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 15.14,
+ "chamadas": [
+  {
+   "custo_usd": 0.062441800000000006,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1659,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3396,
+     "cost_usd": 0.062441800000000006,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:53:35.502046Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "8bb6a42cabc6b30d596f05f5588b32aab7db7fcec31f89e2021ff6c974316ca3",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério não diz o que acontece com um e-mail preenchido mas em formato inválido, nem o que a API responde quando o e-mail é válido.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Qual deve ser a resposta da API para um e-mail preenchido com formato inválido e para uma criação de cliente bem-sucedida?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério cobre o e-mail vazio, mas não diz se um campo de e-mail ausente ou só com espaços em branco conta como \"e-mail vazio\".",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Um e-mail ausente na requisição ou formado só por espaços também deve receber 422 sem criar o cliente?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O status 422 está fixado, mas o corpo da resposta de erro (mensagem ou campo indicado) não está.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "A resposta 422 deve indicar o campo e-mail ou trazer alguma mensagem específica?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O título do requisito é \"Reservas\" e a descrição está vazia, mas o critério trata da criação de cliente. Por isso não fica claro qual operação da API está sendo descrita.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Preencher a descrição dizendo qual operação cria o cliente e como ela se relaciona com \"Reservas\".",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [],
+  "blocked_criteria": [],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "46e6a5acd27d3b37b38cc7e1daef2c78dec1303b7bab5c72cb7d4f22dfdc2adf"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-30b49a62",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "a API deve responder 422",
+    "condition_excerpt": "Com o e-mail vazio",
+    "line": 4,
+    "implicit": false,
+    "precondition": "Com o e-mail vazio",
+    "action": "Enviar à API uma requisição de criação de cliente com o e-mail vazio",
+    "expected_result": "A API responde 422",
+    "observation": [
+     "Código de status HTTP da resposta à requisição de criação de cliente"
+    ],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "Com o e-mail vazio, a API deve responder 422 e não criar o cliente.",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "liberado",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "suficiente",
+    "example": null,
+    "reasons": [],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004",
+     "AL-005"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-001-24a2fc7a",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "não criar o cliente",
+    "condition_excerpt": "Com o e-mail vazio",
+    "line": 4,
+    "implicit": false,
+    "precondition": "Com o e-mail vazio",
+    "action": "Enviar à API uma requisição de criação de cliente com o e-mail vazio e depois verificar se o cliente existe",
+    "expected_result": "O cliente não é criado",
+    "observation": [
+     "Consultar os clientes existentes depois da requisição e confirmar que nenhum cliente novo foi criado",
+     "Comparar a quantidade de clientes antes e depois da requisição"
+    ],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "Com o e-mail vazio, a API deve responder 422 e não criar o cliente.",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "liberado",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [
+      {
+       "kind": "dados",
+       "excerpt": "não criar o cliente",
+       "origin": "ia"
+      }
+     ],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "suficiente",
+    "example": null,
+    "reasons": [],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004",
+     "AL-005"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "liberado",
+    "testability": "total",
+    "severity": "Warning",
+    "feasibility": "viavel",
+    "obligations": [
+     "OB-CA-001-30b49a62",
+     "OB-CA-001-24a2fc7a"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [],
+  "not_applicable_criteria": [],
+  "semantic_problems": [],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-24a2fc7a",
+     "OB-CA-001-30b49a62"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-24a2fc7a",
+     "OB-CA-001-30b49a62"
+    ],
+    "alert_ids": [
+     "AL-003",
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-db628362",
+    "key": "REDACAO|CA-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-24a2fc7a",
+     "OB-CA-001-30b49a62"
+    ],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 4,
+   "affected_criteria": 1,
+   "blocked_obligations": 0,
+   "pending_obligations": 0
+  },
+  "reviews": [],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "305e9fb38c9628f7ea4273e66d0a1f69eea0c866f1bbaa558b8c8fcb537101ab"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz o que acontece com um e-mail preenchido mas em formato inválido, nem o que a API responde quando o e-mail é válido."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério cobre o e-mail vazio, mas não diz se um campo de e-mail ausente ou só com espaços em branco conta como \"e-mail vazio\"."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O status 422 está fixado, mas o corpo da resposta de erro (mensagem ou campo indicado) não está."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O título do requisito é \"Reservas\" e a descrição está vazia, mas o critério trata da criação de cliente. Por isso não fica claro qual operação da API está sendo descrita."
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz o que acontece com um e-mail preenchido mas em formato inválido, nem o que a API responde quando o e-mail é válido.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério cobre o e-mail vazio, mas não diz se um campo de e-mail ausente ou só com espaços em branco conta como \"e-mail vazio\".",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O status 422 está fixado, mas o corpo da resposta de erro (mensagem ou campo indicado) não está.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O título do requisito é \"Reservas\" e a descrição está vazia, mas o critério trata da criação de cliente. Por isso não fica claro qual operação da API está sendo descrita.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": false
+}

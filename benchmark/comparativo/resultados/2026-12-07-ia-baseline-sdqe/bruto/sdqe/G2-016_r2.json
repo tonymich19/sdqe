@@ -1,0 +1,724 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-016",
+ "execucao": 2,
+ "cenario": "A",
+ "duracao_s": 25.97,
+ "chamadas": [
+  {
+   "custo_usd": 0.067086,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1896,
+     "cache_read_tokens": 10350,
+     "cache_creation_tokens": 3384,
+     "cost_usd": 0.067086,
+     "cost_basis": "list"
+    }
+   }
+  },
+  {
+   "custo_usd": 0.0439338,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 708,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3460,
+     "cost_usd": 0.0439338,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:59:58.605350Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "ab0e541bc2770b4400877c6d06668ca57fa58c5a3177def631dad49d16e40f0a",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério não cobre o reuso do link dentro dos 30 minutos nem o pedido de um novo link antes de o anterior expirar.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O link pode ser usado mais de uma vez dentro dos 30 minutos? Pedir um novo link invalida o anterior?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Como a rejeição deve ser sinalizada?",
+    "prd_reference": null,
+    "term": "sinal da rejeição",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério não diz se o link ainda é aceito exatamente no instante dos 30 minutos.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "No instante exato dos 30 minutos, o link ainda é aceito ou já é recusado?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O título \"Reservas\" não combina com o critério, que trata de redefinição de senha. Além disso, a descrição está vazia.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "semantica",
+    "suggestion": "O título correto deste requisito é outro, por exemplo um sobre redefinição de senha? A descrição pode ser preenchida?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [
+   "RF-001"
+  ],
+  "blocked_criteria": [
+   "CA-001"
+  ],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "bc1cc105c4ccc3d341639b312a490c77bad3ebe6a5c951a1f368a8a654081092"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-23e19eb3",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "O link de redefinição de senha deve expirar 30 minutos após o envio",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": "Link de redefinição de senha enviado",
+    "action": "Usar o link antes e depois de passarem 30 minutos do envio",
+    "expected_result": "O link expira 30 minutos após o envio",
+    "observation": [
+     "Usar o link antes dos 30 minutos e verificar que não está expirado",
+     "Usar o link depois dos 30 minutos e verificar que está expirado"
+    ],
+    "constraints": [],
+    "missing_info": [
+     "Como o link se comporta exatamente no instante dos 30 minutos"
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "O link de redefinição de senha deve expirar 30 minutos após o envio",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "parcial",
+    "decision": "pendente_revisao",
+    "feasibility": "automatizavel",
+    "operational": {
+     "needs": [
+      {
+       "kind": "controle_de_relogio",
+       "excerpt": "expirar",
+       "origin": "regra"
+      },
+      {
+       "kind": "controle_de_relogio",
+       "excerpt": "30 minutos",
+       "origin": "regra"
+      }
+     ],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "necessaria_e_suficiente",
+    "example": null,
+    "reasons": [
+     "classificacao_incoerente",
+     "divergencia_revisor"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-001-bfc6859e",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "depois disso deve ser recusado",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": "Já se passaram mais de 30 minutos desde o envio do link de redefinição de senha",
+    "action": "Usar o link de redefinição de senha",
+    "expected_result": "O link é recusado",
+    "observation": [
+     "Verificar que o uso do link é recusado e que a senha não é redefinida",
+     "detalhe de implementação em aberto: Como a recusa é sinalizada (mensagem, status ou código)"
+    ],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "depois disso deve ser recusado",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "pendente_revisao",
+    "feasibility": "automatizavel",
+    "operational": {
+     "needs": [
+      {
+       "kind": "controle_de_relogio",
+       "excerpt": "depois disso deve ser recusado",
+       "origin": "ia"
+      }
+     ],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "necessaria_e_suficiente",
+    "example": null,
+    "reasons": [
+     "detalhe_de_implementacao_nao_reduz",
+     "divergencia_revisor"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "pendente_revisao",
+    "testability": "parcial",
+    "severity": "Warning",
+    "feasibility": "automatizavel",
+    "obligations": [
+     "OB-CA-001-23e19eb3",
+     "OB-CA-001-bfc6859e"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "classificacao_incoerente",
+     "detalhe_de_implementacao_nao_reduz",
+     "divergencia_revisor"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [
+   "CA-001"
+  ],
+  "not_applicable_criteria": [],
+  "semantic_problems": [
+   {
+    "code": "classificacao_incoerente",
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-23e19eb3",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "code": "divergencia_revisor",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; obrigações diferentes entre as duas avaliações"
+   }
+  ],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [
+   {
+    "id": "QS-27ffb7d9",
+    "version": "0aee608674ac",
+    "group_key": "divergencia_revisor|CA-001",
+    "missing": "Qual leitura do critério vale: duas avaliações independentes chegaram a decisões diferentes.",
+    "why": "Sem uma leitura confirmada por pessoa, o teste pode verificar a coisa errada.",
+    "decision_needed": "Confirmar a leitura ou reescrever o critério; as duas avaliações estão no relatório.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-23e19eb3",
+     "OB-CA-001-bfc6859e"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "divergencia_revisor"
+    ],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "O link de redefinição de senha deve expirar 30 minutos após o envio; depois disso deve ser recusado."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; obrigações diferentes entre as duas avaliações"
+    ],
+    "status": "aberta"
+   }
+  ],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-23e19eb3",
+     "OB-CA-001-bfc6859e"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-f67d907b",
+    "key": "DETALHE_EM_ABERTO|sinal da rejeição",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-23e19eb3",
+     "OB-CA-001-bfc6859e"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "sinal da rejeição"
+    ],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-23e19eb3",
+     "OB-CA-001-bfc6859e"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-cffc87ed",
+    "key": "REDACAO|RF-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-27ffb7d9",
+    "key": "divergencia_revisor|CA-001",
+    "code": "divergencia_revisor",
+    "severity": null,
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-23e19eb3",
+     "OB-CA-001-bfc6859e"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "divergencia_revisor"
+    ],
+    "terms": [],
+    "question_id": "QS-27ffb7d9"
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 6,
+   "affected_criteria": 1,
+   "blocked_obligations": 0,
+   "pending_obligations": 2
+  },
+  "reviews": [
+   {
+    "criterion_id": "CA-001",
+    "triggers": [
+     "liberacao_parcial"
+    ],
+    "outcome": "pendente_revisao",
+    "divergent": true,
+    "reason": "decisão do critério liberado_parcialmente x liberado; obrigações diferentes entre as duas avaliações",
+    "initial": {
+     "decision": "liberado_parcialmente",
+     "testability": "parcial",
+     "obligations": [
+      {
+       "id": "OB-CA-001-23e19eb3",
+       "excerpt": "O link de redefinição de senha deve expirar 30 minutos após o envio",
+       "decision": "liberado",
+       "testability": "parcial"
+      },
+      {
+       "id": "OB-CA-001-bfc6859e",
+       "excerpt": "depois disso deve ser recusado",
+       "decision": "liberado",
+       "testability": "total"
+      }
+     ]
+    },
+    "reviewer": {
+     "decision": "liberado",
+     "testability": "total",
+     "obligations": [
+      {
+       "id": "OB-CA-001-be926240",
+       "excerpt": "O link de redefinição de senha deve expirar 30 minutos após o envio; depois disso deve ser recusado.",
+       "decision": "liberado",
+       "testability": "total"
+      }
+     ]
+    },
+    "model_effective": "claude-opus-5-5",
+    "cost_usd": 0.0439338,
+    "input_tokens": 6,
+    "output_tokens": 708,
+    "latency_s": 8.671999999962281
+   }
+  ],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "94c56b4b739c76429f26a5cfc8667ae97ac221b57d6403ee3fcadf20e5beaea1"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não cobre o reuso do link dentro dos 30 minutos nem o pedido de um novo link antes de o anterior expirar."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem)."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz se o link ainda é aceito exatamente no instante dos 30 minutos."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "O título \"Reservas\" não combina com o critério, que trata de redefinição de senha. Além disso, a descrição está vazia."
+   },
+   {
+    "id": "AC-006",
+    "origin": "problema",
+    "ref": "semantic_problems/0",
+    "code": "classificacao_incoerente",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-23e19eb3",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "id": "AC-007",
+    "origin": "problema",
+    "ref": "semantic_problems/1",
+    "code": "divergencia_revisor",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; obrigações diferentes entre as duas avaliações"
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não cobre o reuso do link dentro dos 30 minutos nem o pedido de um novo link antes de o anterior expirar.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "sinal da rejeição",
+   "justificativa": "A rejeição é verificável, mas a spec não fixa como ela é sinalizada (código, status ou mensagem).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz se o link ainda é aceito exatamente no instante dos 30 minutos.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O título \"Reservas\" não combina com o critério, que trata de redefinição de senha. Além disso, a descrição está vazia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "classificacao_incoerente",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "divergencia_revisor",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "A revisão independente divergiu: decisão do critério liberado_parcialmente x liberado; obrigações diferentes entre as duas avaliações",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": false
+}

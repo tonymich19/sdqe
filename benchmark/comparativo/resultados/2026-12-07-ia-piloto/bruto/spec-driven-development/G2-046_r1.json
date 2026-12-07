@@ -1,0 +1,164 @@
+{
+ "participante": "spec-driven-development",
+ "caso": "G2-046",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 38.69,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 38.69,
+   "custo_usd": 0.15363480000000002,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 4904,
+     "cache_read_tokens": 2014,
+     "cache_creation_tokens": 6891,
+     "cost_usd": 0.15363480000000002,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "Revisão da especificação RF-001 — Reservas.\n\nEsta revisão é sem interação: não há como confirmar nada com um responsável, então registrei como achados os pontos que eu perguntaria.\n\n**1. O título não combina com o critério (contradição de escopo, alta)**\nO requisito se chama \"Reservas\", mas o único critério fala de \"desconto\" em \"compras\". Não dá para saber se o desconto é sobre o valor de uma reserva, se \"compra\" quer dizer o mesmo que \"reserva\", ou se o critério foi parar no requisito errado.\n\n**2. Falta a descrição do requisito (informação ausente, alta)**\nRF-001 não tem enunciado: não diz o objetivo, quem usa nem qual comportamento entrega sobre reservas. O único conteúdo é um critério de aceitação, que não basta para dizer o que o requisito exige.\n\n**3. O valor do desconto não está definido (informação ausente, alta)**\n\"O desconto deve valer\" não diz se é percentual ou valor fixo, nem quanto. Sem isso, não dá para escrever um teste que confira o valor final.\n\n**4. Os limites da faixa são ambíguos (fronteira, alta)**\n\"entre R$ 100 e R$ 500\" não diz se R$ 100,00 e R$ 500,00 entram na faixa. Também não define como tratar valores fracionados nos limites, como R$ 99,99 e R$ 500,01, nem como arredondar.\n\n**5. A base de cálculo é indefinida (ambiguidade, média)**\nNão está claro qual valor é comparado com a faixa: subtotal ou total, antes ou depois de taxas e impostos, com ou sem outros descontos, por item ou pelo pedido inteiro.\n\n**6. O comportamento fora da faixa não foi especificado (informação ausente, média)**\nO critério só cobre o caso positivo. Não diz explicitamente que abaixo de R$ 100 ou acima de R$ 500 não há desconto. Também não diz se acima de R$ 500 cabe outro desconto ou um desconto limitado a um teto.\n\n**7. Faltam as condições de aplicação (dependência indefinida, média)**\nNão diz se o desconto é automático ou exige cupom, nem quais usuários, produtos ou tipos de reserva podem receber. Também não define vigência nem se ele se acumula com outras promoções.\n\n**8. Moeda e localidade (fronteira, baixa)**\nNão diz o que fazer com valores em outra moeda nem se a conversão vem antes da verificação da faixa.\n\n**9. A especificação está incompleta pelo processo de spec-driven development (informação ausente, baixa)**\nFaltam as seções exigidas pelo processo: Objective, Success Criteria testáveis, Boundaries (Always/Ask first/Never), Out of Scope e Open Questions. Também não há versão no título.\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"contradição\", \"severidade\": \"alta\", \"trecho\": \"## RF-001 — Reservas\", \"justificativa\": \"O requisito se chama Reservas, mas o único critério trata de desconto em compras; o escopo fica incoerente.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": null, \"justificativa\": \"O requisito não tem enunciado, objetivo nem descrição do comportamento esperado para reservas.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"alta\", \"trecho\": \"O desconto deve valer\", \"justificativa\": \"Não diz o tipo nem o valor do desconto (percentual ou fixo); não é testável.\", \"obrigacoes\": [\"Aplicar desconto a compras dentro da faixa definida\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"alta\", \"trecho\": \"entre R$ 100 e R$ 500\", \"justificativa\": \"Não diz se os limites R$ 100 e R$ 500 são inclusivos ou exclusivos, nem como tratar centavos e arredondamento.\", \"obrigacoes\": [\"Aplicar desconto quando o valor está entre R$ 100 e R$ 500\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"ambiguidade\", \"severidade\": \"média\", \"trecho\": \"para compras\", \"justificativa\": \"A base de cálculo é indefinida: subtotal ou total, com ou sem taxas e outros descontos, por item ou por pedido.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"informação ausente\", \"severidade\": \"média\", \"trecho\": \"entre R$ 100 e R$ 500\", \"justificativa\": \"Não diz o comportamento para valores fora da faixa (abaixo de R$ 100 ou acima de R$ 500).\", \"obrigacoes\": [\"Não aplicar desconto a compras fora da faixa (inferido, não explícito)\"], \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"dependência indefinida\", \"severidade\": \"média\", \"trecho\": \"O desconto deve valer\", \"justificativa\": \"Faltam as condições de elegibilidade: automático ou por cupom, usuários e produtos elegíveis, vigência e acúmulo com outras promoções.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"condição de fronteira\", \"severidade\": \"baixa\", \"trecho\": \"R$ 100 e R$ 500\", \"justificativa\": \"Não diz como tratar outras moedas nem se a conversão vem antes da verificação da faixa.\", \"obrigacoes\": null, \"confianca\": \"baixa\"},\n{\"requisito\": null, \"categoria\": \"informação ausente\", \"severidade\": \"baixa\", \"trecho\": null, \"justificativa\": \"Faltam seções exigidas pelo processo: objetivo, critérios de sucesso, Boundaries, Out of Scope, Open Questions e versão no título.\", \"obrigacoes\": null, \"confianca\": \"média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "contradição",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "## RF-001 — Reservas",
+   "justificativa": "O requisito se chama Reservas, mas o único critério trata de desconto em compras; o escopo fica incoerente.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": null,
+   "justificativa": "O requisito não tem enunciado, objetivo nem descrição do comportamento esperado para reservas.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "O desconto deve valer",
+   "justificativa": "Não diz o tipo nem o valor do desconto (percentual ou fixo); não é testável.",
+   "obrigacoes": [
+    "Aplicar desconto a compras dentro da faixa definida"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "alta",
+   "severidade_normalizada": "alto",
+   "trecho": "entre R$ 100 e R$ 500",
+   "justificativa": "Não diz se os limites R$ 100 e R$ 500 são inclusivos ou exclusivos, nem como tratar centavos e arredondamento.",
+   "obrigacoes": [
+    "Aplicar desconto quando o valor está entre R$ 100 e R$ 500"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "ambiguidade",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "para compras",
+   "justificativa": "A base de cálculo é indefinida: subtotal ou total, com ou sem taxas e outros descontos, por item ou por pedido.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "entre R$ 100 e R$ 500",
+   "justificativa": "Não diz o comportamento para valores fora da faixa (abaixo de R$ 100 ou acima de R$ 500).",
+   "obrigacoes": [
+    "Não aplicar desconto a compras fora da faixa (inferido, não explícito)"
+   ],
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "dependencia_indefinida",
+   "categoria_original": "dependência indefinida",
+   "severidade_original": "média",
+   "severidade_normalizada": "medio",
+   "trecho": "O desconto deve valer",
+   "justificativa": "Faltam as condições de elegibilidade: automático ou por cupom, usuários e produtos elegíveis, vigência e acúmulo com outras promoções.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "condição de fronteira",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": "R$ 100 e R$ 500",
+   "justificativa": "Não diz como tratar outras moedas nem se a conversão vem antes da verificação da faixa.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "baixa"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-driven-development",
+   "requisito": null,
+   "categoria": "incompleto",
+   "categoria_original": "informação ausente",
+   "severidade_original": "baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "Faltam seções exigidas pelo processo: objetivo, critérios de sucesso, Boundaries, Out of Scope, Open Questions e versão no título.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  }
+ ],
+ "adjudicado": true
+}

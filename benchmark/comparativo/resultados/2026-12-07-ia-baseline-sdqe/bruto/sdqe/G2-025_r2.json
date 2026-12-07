@@ -1,0 +1,434 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-025",
+ "execucao": 2,
+ "cenario": "A",
+ "duracao_s": 10.08,
+ "chamadas": [
+  {
+   "custo_usd": 0.050589800000000004,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 970,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3637,
+     "cost_usd": 0.050589800000000004,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T06:01:59.910745Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "b0a72e8fb0ed5740b440520acf985dc9989f141eb20e3e25f4b3a53629bd1021",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério não diz o que acontece quando chega uma cobrança em outra moeda que não BRL.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Uma cobrança com moeda diferente de BRL deve ser rejeitada? Se sim, como essa rejeição é sinalizada?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O requisito se chama \"Reservas\", mas o critério fala de \"Pedidos\", e a descrição está vazia. Não fica claro se \"Pedidos\" e \"Reservas\" são a mesma coisa.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "\"Pedidos\" em CA-001 são as \"Reservas\" do título de RF-001? Se forem, vale usar o mesmo termo nos dois lugares.",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [
+   "RF-001"
+  ],
+  "blocked_criteria": [
+   "CA-001"
+  ],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "a340562f0ccbcc8ca0f3132f5e1c2f5799b80f40e34f09da67afcc0100c59e37"
+    },
+    {
+     "id": "openapi",
+     "path": "fontes/openapi.md",
+     "type": "api_contract",
+     "purpose": "fonte do caso do Golden",
+     "authority": "esclarece",
+     "sha256": "0b0bdb5e336a249ade563b8841667a5e0d63571dd1b97b78e08bebb8906760b4"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-6fc37188",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "Pedidos devem ser cobrados em BRL.",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": null,
+    "observation": [],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "pendente_revisao",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": null,
+    "example": null,
+    "reasons": [
+     "conflito_entre_fontes"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "pendente_revisao",
+    "testability": "total",
+    "severity": "Warning",
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-001-6fc37188"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "conflito_entre_fontes"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [
+   "CA-001"
+  ],
+  "not_applicable_criteria": [],
+  "semantic_problems": [
+   {
+    "code": "conflito_entre_fontes",
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-6fc37188",
+    "message": "A fonte openapi diz 'currency: enum [USD]', em conflito com o critério: A fonte declarada permite somente USD no campo currency, enquanto o critério exige que os pedidos sejam cobrados em BRL. A spec continua sendo a regra; o conflito precisa ser resolvido pela pessoa. A spec continua valendo até uma pessoa decidir."
+   }
+  ],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [
+   {
+    "id": "QS-88d781fa",
+    "version": "f53061453ab3",
+    "group_key": "conflito_entre_fontes|CA-001",
+    "missing": "Qual regra vale entre a spec e a fonte declarada que a contradiz.",
+    "why": "A spec continua valendo, mas a fonte diz outra coisa; o teste pode estar errado.",
+    "decision_needed": "Corrigir a spec ou a fonte. Até lá a spec vale e a obrigação fica pendente.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-6fc37188"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "conflito_entre_fontes"
+    ],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "Pedidos devem ser cobrados em BRL."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): A fonte openapi diz 'currency: enum [USD]', em conflito com o critério: A fonte declarada permite somente USD no campo currency, enquanto o critério exige que os pedidos sejam cobrados em BRL. A spec continua sendo a regra; o conflito precisa ser resolvido pela pessoa. A spec continua valendo até uma pessoa decidir."
+    ],
+    "status": "aberta"
+   }
+  ],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-6fc37188"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-db628362",
+    "key": "REDACAO|CA-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-6fc37188"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-88d781fa",
+    "key": "conflito_entre_fontes|CA-001",
+    "code": "conflito_entre_fontes",
+    "severity": null,
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-6fc37188"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "conflito_entre_fontes"
+    ],
+    "terms": [],
+    "question_id": "QS-88d781fa"
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 3,
+   "unique_causes": 4,
+   "affected_criteria": 1,
+   "blocked_obligations": 0,
+   "pending_obligations": 1
+  },
+  "reviews": [],
+  "reuse_context": {
+   "config_sha256": "6c17dd3f35e69faa33a3182f5b2800db3de71c5d6f0ff52e96733c96036d8daf",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "8234cb562a188241d4e1ac5f068b14298dd71b64a138157efdd817e8ebbd41c6",
+    "openapi": "0b0bdb5e336a249ade563b8841667a5e0d63571dd1b97b78e08bebb8906760b4"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não diz o que acontece quando chega uma cobrança em outra moeda que não BRL."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O requisito se chama \"Reservas\", mas o critério fala de \"Pedidos\", e a descrição está vazia. Não fica claro se \"Pedidos\" e \"Reservas\" são a mesma coisa."
+   },
+   {
+    "id": "AC-004",
+    "origin": "problema",
+    "ref": "semantic_problems/0",
+    "code": "conflito_entre_fontes",
+    "severity": "Critical",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-6fc37188",
+    "message": "A fonte openapi diz 'currency: enum [USD]', em conflito com o critério: A fonte declarada permite somente USD no campo currency, enquanto o critério exige que os pedidos sejam cobrados em BRL. A spec continua sendo a regra; o conflito precisa ser resolvido pela pessoa. A spec continua valendo até uma pessoa decidir."
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não diz o que acontece quando chega uma cobrança em outra moeda que não BRL.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O requisito se chama \"Reservas\", mas o critério fala de \"Pedidos\", e a descrição está vazia. Não fica claro se \"Pedidos\" e \"Reservas\" são a mesma coisa.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "conflito_entre_fontes",
+   "categoria_original": "conflito_entre_fontes",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "A fonte openapi diz 'currency: enum [USD]', em conflito com o critério: A fonte declarada permite somente USD no campo currency, enquanto o critério exige que os pedidos sejam cobrados em BRL. A spec continua sendo a regra; o conflito precisa ser resolvido pela pessoa. A spec continua valendo até uma pessoa decidir.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": false
+}

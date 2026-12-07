@@ -1,0 +1,180 @@
+{
+ "participante": "spec-auditor",
+ "caso": "G2-046",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 55.72,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 55.72,
+   "custo_usd": 0.20592700000000003,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 6517,
+     "cache_read_tokens": 2015,
+     "cache_creation_tokens": 9395,
+     "cost_usd": 0.20592700000000003,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "# Auditoria de especificação: RF-001 — Reservas\n\n## Escopo da auditoria\n\n- **Artefato auditado**: texto colado (RF-001, com um único critério, CA-001)\n- **Contexto de repositório usado**: nenhum. Não li nem gravei arquivos e não rodei o lint estático.\n- **Modo da auditoria**: somente estático\n- **Prontidão geral**: **bloqueada**\n\n## Resumo executivo\n\n- **Bloqueadores**: 2\n- **Alta**: 2\n- **Média**: 4\n- **Baixa**: 2\n- **Principal risco de falha**: um agente de código teria que inventar o valor do desconto, se os limites entram na faixa, sobre qual valor a faixa se aplica e até mesmo o domínio (reserva ou compra). Assim, ele pode entregar algo que passa nos próprios testes e mesmo assim contraria a intenção do autor.\n- **Próxima ação recomendada**: o autor deve responder às perguntas de SA-001 a SA-004 antes de qualquer implementação. Como a execução não é interativa, cada pergunta está registrada como achado.\n\n## Achados\n\n### SA-001 — Valor do desconto não definido\n- **Severidade**: Bloqueador · **Confiança**: Alta · **Categoria**: Completude\n- **Evidência**: CA-001: \"O desconto deve valer…\". O texto não informa percentual, valor fixo nem fórmula.\n- **Por que isso importa para agentes de código**: o agente vai inventar um valor (por exemplo, 10%) ou criar só uma \"flag de elegibilidade\" sem calcular nada. Nenhum teste consegue confirmar o resultado esperado.\n- **Pergunta socrática**: o desconto é (a) um percentual fixo, (b) um valor fixo em R$ ou (c) varia por faixa? Qual é o valor?\n- **Patch sugerido**: `- CA-00X: Quando a compra for elegível, o sistema deve aplicar desconto de [TBD: percentual ou valor] sobre [TBD: base de cálculo].`\n- **Implicação para verificação**: é preciso um teste que confira o valor final para uma compra de referência.\n- **Instrução para o agente**: não implemente o cálculo enquanto o valor do desconto não estiver definido na especificação.\n\n### SA-002 — O título \"Reservas\" não combina com o critério sobre \"compras\"\n- **Severidade**: Bloqueador · **Confiança**: Alta · **Categoria**: Consistência\n- **Evidência**: o título diz \"RF-001 — Reservas\", mas o CA-001 fala em \"compras entre R$ 100 e R$ 500\".\n- **Por que isso importa**: o agente não sabe se o desconto vale para reservas, para compras em geral ou para uma reserva que gera compra. Ele pode implementar no módulo errado.\n- **Pergunta socrática**: o desconto se aplica (a) ao valor de uma reserva, (b) a uma compra/pedido independente ou (c) à compra que confirma uma reserva?\n- **Patch sugerido**: alinhar o título e o critério ao mesmo termo de domínio. Se \"reserva\" e \"compra\" forem coisas diferentes, incluir um glossário curto.\n- **Implicação para verificação**: os testes precisam exercitar a entidade correta.\n- **Instrução para o agente**: use apenas a entidade de domínio que a especificação nomear depois de corrigida.\n\n### SA-003 — Não está claro se os limites R$ 100 e R$ 500 entram na faixa\n- **Severidade**: Alta · **Confiança**: Alta · **Categoria**: Critérios de aceitação\n- **Evidência**: \"entre R$ 100 e R$ 500\"\n- **Por que isso importa**: \"entre\" pode ser lido como inclusivo ou exclusivo em cada ponta. Dois agentes podem implementar `>=`/`<=` ou `>`/`<` de formas diferentes.\n- **Pergunta socrática**: a faixa é [100,00; 500,00], (100,00; 500,00), [100,00; 500,00) ou (100,00; 500,00]?\n- **Patch sugerido**: `Se o valor da compra for ≥ R$ 100,00 e ≤ R$ 500,00 [TBD: confirmar se os limites entram]…`\n- **Implicação para verificação**: testes de fronteira com R$ 99,99, 100,00, 100,01, 499,99, 500,00 e 500,01.\n- **Instrução para o agente**: escreva os testes de fronteira antes da lógica de comparação.\n\n### SA-004 — Base de cálculo da faixa não definida\n- **Severidade**: Alta · **Confiança**: Média · **Categoria**: Completude\n- **Evidência**: o critério diz apenas \"compras entre…\".\n- **Por que isso importa**: o texto não diz se o valor considerado é bruto ou líquido, nem se inclui taxas, frete, impostos ou outros descontos. Também não diz se a faixa é avaliada antes ou depois do próprio desconto. Uma compra de R$ 520 com outro desconto, por exemplo, pode ou não cair na faixa.\n- **Pergunta socrática**: a elegibilidade usa (a) o subtotal dos itens, (b) o total com taxas e frete ou (c) o total depois de outros descontos?\n- **Patch sugerido**: `Para fins deste requisito, \"valor da compra\" = [TBD: definição].`\n- **Implicação para verificação**: testes com taxas e descontos combinados.\n- **Instrução para o agente**: não suponha a base de cálculo. Use a definição explícita.\n\n### SA-005 — Comportamento fora da faixa não especificado\n- **Severidade**: Média · **Confiança**: Alta · **Categoria**: Critérios de aceitação\n- **Evidência**: o CA-001 só descreve o caso positivo.\n- **Por que isso importa**: o agente pode deixar de tratar compras abaixo de R$ 100 ou acima de R$ 500, ou aplicar algum desconto parcial nelas.\n- **Pergunta socrática**: fora da faixa, nenhum desconto deve ser aplicado, ou existe outra regra (como um teto de desconto acima de R$ 500)?\n- **Patch sugerido**: `Se o valor da compra estiver fora da faixa, o sistema não deve aplicar o desconto.`\n- **Implicação para verificação**: testes negativos dos dois lados da faixa.\n- **Instrução para o agente**: implemente e teste explicitamente o caminho de não aplicação.\n\n### SA-006 — Critério fora do formato EARS e sem responsável pela ação\n- **Severidade**: Média · **Confiança**: Alta · **Categoria**: Critérios de aceitação\n- **Evidência**: \"O desconto deve valer…\". O critério não tem gatilho, componente responsável nem resposta observável.\n- **Por que isso importa**: não fica claro quando o desconto é avaliado (no carrinho, no checkout, ao confirmar a reserva) nem qual componente calcula.\n- **Pergunta socrática**: em que momento e em qual componente o desconto é calculado e mostrado ao usuário?\n- **Patch sugerido**: `Quando <gatilho>, o <componente> deve <resposta observável>.`\n- **Implicação para verificação**: o teste precisa observar o resultado em um ponto definido, como o total exibido ou o valor gravado.\n- **Instrução para o agente**: mapeie cada critério para um componente nomeado.\n\n### SA-007 — Ciclo de vida não definido (alteração, cancelamento, reembolso)\n- **Severidade**: Média · **Confiança**: Média · **Categoria**: Dados/Estado\n- **Evidência**: lacuna de evidência. A especificação não menciona o que acontece quando o valor muda depois que o desconto foi aplicado.\n- **Por que isso importa**: se a compra ou reserva for alterada e sair da faixa, ou for cancelada, o agente não sabe se recalcula o desconto, se mantém o valor e como faz o reembolso.\n- **Pergunta socrática**: quando o valor muda e sai da faixa, o desconto é (a) recalculado, (b) mantido ou (c) a alteração é bloqueada? E como fica o reembolso?\n- **Patch sugerido**: incluir um critério para alteração e outro para cancelamento.\n- **Implicação para verificação**: testes de transição de estado.\n- **Instrução para o agente**: não altere o fluxo de alteração ou cancelamento sem um critério explícito.\n\n### SA-008 — Elegibilidade e acúmulo com outros descontos não definidos\n- **Severidade**: Média · **Confiança**: Média · **Categoria**: Completude\n- **Evidência**: lacuna de evidência. Não há persona, público elegível, período de validade nem regra de acúmulo.\n- **Por que isso importa**: o agente pode aplicar o desconto a todos os usuários, para sempre, somado a qualquer promoção.\n- **Pergunta socrática**: o desconto vale para todos os clientes e sem prazo? Ele se acumula com outros descontos ou cupons?\n- **Patch sugerido**: incluir uma seção de escopo com elegibilidade, vigência e regra de acúmulo, ou listar esses pontos como Open Questions.\n- **Implicação para verificação**: testes com usuário não elegível e com descontos concorrentes.\n- **Instrução para o agente**: na ausência de regra, não faça o desconto se acumular. Registre isso como premissa.\n\n### SA-009 — Arredondamento e precisão monetária não definidos\n- **Severidade**: Baixa · **Confiança**: Média · **Categoria**: Dados/Estado\n- **Evidência**: lacuna de evidência. Os valores estão em R$, mas não há regra de arredondamento.\n- **Por que isso importa**: um percentual sobre centavos pode gerar diferenças de R$ 0,01 entre implementações.\n- **Pergunta socrática**: o valor descontado é arredondado para 2 casas decimais por meio-para-cima, por arredondamento bancário ou por truncamento?\n- **Patch sugerido**: `O valor final deve ser arredondado para 2 casas por [TBD: regra].`\n- **Implicação para verificação**: teste com valor que gere fração de centavo.\n- **Instrução para o agente**: use tipo decimal, nunca ponto flutuante, para valores monetários.\n\n### SA-010 — Faltam história de usuário, tarefas e verificação\n- **Severidade**: Baixa · **Confiança**: Alta · **Categoria**: Verificação\n- **Evidência**: a especificação tem só o título e o CA-001.\n- **Por que isso importa**: sem tarefas que citem o CA-001 e sem comandos de teste, o agente não tem um critério objetivo de conclusão.\n- **Pergunta socrática**: quais comandos de teste e quais tarefas comprovam o CA-001?\n- **Patch sugerido**: incluir uma seção de tarefas em que cada tarefa cite `CA-001`.\n- **Implicação para verificação**: rastreabilidade entre critério e tarefa.\n- **Instrução para o agente**: só declare a entrega concluída com testes que citem o CA-001 passando.\n\n## Temas que atravessam os achados\n\n- A especificação descreve apenas a condição de elegibilidade. O efeito (valor e cálculo), o domínio e os casos negativos estão ausentes.\n- Várias decisões de fronteira e de dados ficam para o agente adivinhar.\n\n## Entrada sugerida para o ciclo de melhoria\n\n1. Definir o valor ou a fórmula do desconto (SA-001).\n2. Unificar o domínio entre reserva e compra (SA-002).\n3. Dizer se os limites R$ 100 e R$ 500 entram na faixa (SA-003).\n4. Definir a base de cálculo do \"valor da compra\" (SA-004).\n5. Incluir um critério negativo para valores fora da faixa (SA-005).\n6. Reescrever o critério em EARS, com gatilho e componente responsável (SA-006).\n7. Definir o comportamento em alteração e cancelamento (SA-007).\n8. Definir elegibilidade, vigência e acúmulo (SA-008).\n9. Definir a regra de arredondamento (SA-009).\n10. Incluir tarefas e verificação rastreadas ao CA-001 (SA-010).\n\n```json\n{\"achados\": [\n{\"requisito\": \"CA-001\", \"categoria\": \"Completude\", \"severidade\": \"Bloqueador\", \"trecho\": \"O desconto deve valer\", \"justificativa\": \"Não há percentual, valor fixo nem fórmula; o agente teria que inventar o valor.\", \"obrigacoes\": [\"Aplicar um desconto de valor definido a compras elegíveis\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Consistência\", \"severidade\": \"Bloqueador\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala em reservas e o critério fala em compras; o domínio é ambíguo.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Critérios de aceitação\", \"severidade\": \"Alta\", \"trecho\": \"entre R$ 100 e R$ 500\", \"justificativa\": \"Não se sabe se os limites entram na faixa.\", \"obrigacoes\": [\"Aplicar desconto quando o valor estiver dentro da faixa [100; 500] (inclusão dos limites a definir)\", \"Comportamento definido em exatamente R$ 100,00 e R$ 500,00\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Completude\", \"severidade\": \"Alta\", \"trecho\": \"compras entre R$ 100 e R$ 500\", \"justificativa\": \"Não está definida a base de cálculo (subtotal, taxas, frete, outros descontos).\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Critérios de aceitação\", \"severidade\": \"Média\", \"trecho\": \"O desconto deve valer para compras entre R$ 100 e R$ 500.\", \"justificativa\": \"Não há caso negativo para valores abaixo de R$ 100 ou acima de R$ 500.\", \"obrigacoes\": [\"Não aplicar desconto a compras abaixo de R$ 100\", \"Não aplicar desconto a compras acima de R$ 500\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Critérios de aceitação\", \"severidade\": \"Média\", \"trecho\": \"O desconto deve valer\", \"justificativa\": \"Fora do formato EARS: sem gatilho, sem componente responsável e sem resposta observável.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Dados/Estado\", \"severidade\": \"Média\", \"trecho\": null, \"justificativa\": \"Não há regra para alteração de valor, cancelamento ou reembolso depois que o desconto foi aplicado.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Completude\", \"severidade\": \"Média\", \"trecho\": null, \"justificativa\": \"Elegibilidade de clientes, vigência e acúmulo com outros descontos não estão definidos.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Dados/Estado\", \"severidade\": \"Baixa\", \"trecho\": null, \"justificativa\": \"Não há regra de arredondamento e precisão monetária para o valor descontado.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Verificação\", \"severidade\": \"Baixa\", \"trecho\": null, \"justificativa\": \"Faltam história de usuário, tarefas e comandos de verificação rastreados ao CA-001.\", \"obrigacoes\": null, \"confianca\": \"Alta\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Completude",
+   "severidade_original": "Bloqueador",
+   "severidade_normalizada": null,
+   "trecho": "O desconto deve valer",
+   "justificativa": "Não há percentual, valor fixo nem fórmula; o agente teria que inventar o valor.",
+   "obrigacoes": [
+    "Aplicar um desconto de valor definido a compras elegíveis"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "Consistência",
+   "severidade_original": "Bloqueador",
+   "severidade_normalizada": null,
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala em reservas e o critério fala em compras; o domínio é ambíguo.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Critérios de aceitação",
+   "severidade_original": "Alta",
+   "severidade_normalizada": null,
+   "trecho": "entre R$ 100 e R$ 500",
+   "justificativa": "Não se sabe se os limites entram na faixa.",
+   "obrigacoes": [
+    "Aplicar desconto quando o valor estiver dentro da faixa [100; 500] (inclusão dos limites a definir)",
+    "Comportamento definido em exatamente R$ 100,00 e R$ 500,00"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Completude",
+   "severidade_original": "Alta",
+   "severidade_normalizada": null,
+   "trecho": "compras entre R$ 100 e R$ 500",
+   "justificativa": "Não está definida a base de cálculo (subtotal, taxas, frete, outros descontos).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Critérios de aceitação",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": "O desconto deve valer para compras entre R$ 100 e R$ 500.",
+   "justificativa": "Não há caso negativo para valores abaixo de R$ 100 ou acima de R$ 500.",
+   "obrigacoes": [
+    "Não aplicar desconto a compras abaixo de R$ 100",
+    "Não aplicar desconto a compras acima de R$ 500"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Critérios de aceitação",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": "O desconto deve valer",
+   "justificativa": "Fora do formato EARS: sem gatilho, sem componente responsável e sem resposta observável.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "Dados/Estado",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Não há regra para alteração de valor, cancelamento ou reembolso depois que o desconto foi aplicado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "Completude",
+   "severidade_original": "Média",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Elegibilidade de clientes, vigência e acúmulo com outros descontos não estão definidos.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Dados/Estado",
+   "severidade_original": "Baixa",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Não há regra de arredondamento e precisão monetária para o valor descontado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-auditor",
+   "requisito": "RF-001",
+   "categoria": "outro",
+   "categoria_original": "Verificação",
+   "severidade_original": "Baixa",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Faltam história de usuário, tarefas e comandos de verificação rastreados ao CA-001.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  }
+ ],
+ "adjudicado": true
+}

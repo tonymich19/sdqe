@@ -1,0 +1,204 @@
+{
+ "participante": "requirements-clarity",
+ "caso": "G2-017",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 35.84,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 35.84,
+   "custo_usd": 0.11659460000000002,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 3920,
+     "cache_read_tokens": 2013,
+     "cache_creation_tokens": 4721,
+     "cost_usd": 0.11659460000000002,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "## Revisão da especificação RF-001: Reservas\n\n**Pontuação de clareza:** cerca de 12/100 pela rubrica da skill. O mínimo para gerar o PRD é 90.\n- Clareza funcional: cerca de 8/30\n- Especificidade técnica: cerca de 2/25\n- Completude de implementação: 0/25\n- Contexto de negócio: cerca de 2/20\n\n**O que está claro:**\n- Existe um gatilho: o pagamento aprovado.\n- Existe um estado final: \"Faturado\".\n- A mudança de estado é feita em lote, no processamento noturno.\n\nNinguém pode responder perguntas nesta execução. Por isso, cada pergunta que eu faria entrou como problema na lista abaixo.\n\n### Problemas encontrados\n\n1. **Inconsistência de domínio (RF-001 e CA-001).** O título é \"Reservas\", mas o único critério fala de \"pedido\" e de \"Faturado\". A especificação não diz se reserva e pedido são a mesma coisa nem como se relacionam.\n   - Pergunta: o requisito trata do ciclo de vida da reserva ou do pedido gerado a partir dela?\n\n2. **Falta a descrição do requisito (RF-001).** Só há um critério de aceitação. Não há enunciado do que o sistema deve fazer, nem objetivo, nem usuários, nem escopo do que está fora.\n   - Perguntas: qual problema de negócio isso resolve e quem usa?\n\n3. **Dependência indefinida: \"processamento noturno\" (CA-001).** Não diz:\n   - em que horário roda e em qual fuso;\n   - com que frequência roda, nem se roda em feriados e fins de semana;\n   - qual componente executa o processo;\n   - o que acontece se o lote falhar ou não rodar: se há nova tentativa, reprocessamento ou alerta.\n\n4. **Dependência indefinida: \"pagamento aprovado\" (CA-001).** Não define:\n   - quem aprova (gateway, adquirente ou backoffice);\n   - como o sistema fica sabendo da aprovação (webhook ou consulta periódica);\n   - o que conta como aprovado: pré-autorização, captura ou liquidação.\n\n5. **Condição de fronteira sem definição: momento da aprovação (CA-001).** Não diz o que acontece com um pagamento aprovado durante a execução do lote, nem se existe horário de corte. Também não diz se um pagamento aprovado logo depois do lote só fica \"Faturado\" no dia seguinte.\n\n6. **Condição de fronteira sem definição: estado do pagamento muda antes do lote (CA-001).** Não cobre:\n   - estorno ou chargeback antes do lote rodar;\n   - pagamento parcial ou dividido em vários meios;\n   - pagamento duplicado;\n   - pedido cancelado depois da aprovação e antes do lote.\n\n7. **Máquina de estados incompleta (CA-001).** Faltam:\n   - o estado de origem;\n   - as transições que podem levar a \"Faturado\";\n   - o estado do pedido entre a aprovação e o lote;\n   - o que acontece se o pedido já estiver \"Faturado\" ou em outro estado final. A idempotência do reprocessamento não está definida.\n\n8. **Critério difícil de testar (CA-001).** \"Quando o processamento noturno rodar\" não define prazo nem ambiente de teste. Não diz se o lote pode ser disparado manualmente nos testes nem o que deve ser verificado além do status, como data e hora do faturamento, registro de auditoria ou documento fiscal.\n\n9. **Falta o tratamento de erros (CA-001).** Não diz o que acontece se o faturamento de um pedido falhar dentro do lote:\n   - se o lote para inteiro ou pula o pedido;\n   - como o erro é registrado;\n   - quem é notificado.\n\n10. **Requisitos não funcionais ausentes (RF-001).** Faltam o volume esperado por lote, a janela máxima de execução, auditoria e rastreabilidade, e segurança e permissões.\n\n11. **Efeitos colaterais não ditos (CA-001).** \"Faturado\" sugere emissão de nota fiscal, integração contábil ou aviso ao cliente. Nada disso está dito nem excluído.\n\n12. **Justificativa do lote (checagens KISS e YAGNI) (RF-001).** A especificação não explica por que o faturamento espera o processamento noturno em vez de acontecer logo após a aprovação. Pode ser uma restrição real (fiscal ou de sistema legado) ou só complexidade desnecessária.\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"Contradição/inconsistência de domínio\", \"severidade\": \"Alta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala de reservas, mas o critério trata de pedido e faturamento; a relação entre reserva e pedido não é definida.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Alta\", \"trecho\": null, \"justificativa\": \"Não há enunciado funcional, objetivo, usuários-alvo nem escopo do que está fora; só existe um critério de aceitação.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Dependência indefinida\", \"severidade\": \"Alta\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Horário, fuso, frequência, responsável e comportamento em caso de falha ou não execução do lote não são definidos.\", \"obrigacoes\": [\"O processamento noturno deve mudar para 'Faturado' os pedidos com pagamento aprovado\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidade\", \"severidade\": \"Alta\", \"trecho\": \"Após o pagamento aprovado\", \"justificativa\": \"Não diz quem aprova, como o sistema é avisado nem se aprovado significa autorização, captura ou liquidação.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Condição de fronteira\", \"severidade\": \"Média\", \"trecho\": \"Após o pagamento aprovado, o pedido deve passar a \\\"Faturado\\\" quando o processamento noturno rodar.\", \"justificativa\": \"Não trata aprovação durante a execução do lote nem horário de corte.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Condição de fronteira\", \"severidade\": \"Alta\", \"trecho\": \"Após o pagamento aprovado\", \"justificativa\": \"Não cobre estorno, chargeback, cancelamento, pagamento parcial ou duplicado entre a aprovação e o lote.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Média\", \"trecho\": \"o pedido deve passar a \\\"Faturado\\\"\", \"justificativa\": \"Faltam estado de origem, estados intermediários, transições permitidas e idempotência para pedidos já faturados.\", \"obrigacoes\": [\"Pedido com pagamento aprovado deve ter status 'Faturado' após a execução do lote\"], \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Critério não testável\", \"severidade\": \"Média\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Não tem prazo verificável, forma de disparar o lote em teste nem evidências esperadas além do status.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Média\", \"trecho\": null, \"justificativa\": \"Não diz o que fazer quando o faturamento de um pedido falha no lote, como o erro é registrado nem quem é notificado.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Requisitos não funcionais ausentes\", \"severidade\": \"Média\", \"trecho\": null, \"justificativa\": \"Faltam volume, janela máxima de execução, auditoria, segurança e permissões.\", \"obrigacoes\": null, \"confianca\": \"Alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidade\", \"severidade\": \"Média\", \"trecho\": \"\\\"Faturado\\\"\", \"justificativa\": \"Não diz se faturar implica nota fiscal, integração contábil ou aviso ao cliente.\", \"obrigacoes\": null, \"confianca\": \"Média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Justificativa ausente (KISS/YAGNI)\", \"severidade\": \"Baixa\", \"trecho\": \"quando o processamento noturno rodar\", \"justificativa\": \"Não explica por que o faturamento espera o lote noturno em vez de acontecer logo após a aprovação.\", \"obrigacoes\": null, \"confianca\": \"Média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "Contradição/inconsistência de domínio",
+   "severidade_original": "Alta",
+   "severidade_normalizada": "alto",
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala de reservas, mas o critério trata de pedido e faturamento; a relação entre reserva e pedido não é definida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Alta",
+   "severidade_normalizada": "alto",
+   "trecho": null,
+   "justificativa": "Não há enunciado funcional, objetivo, usuários-alvo nem escopo do que está fora; só existe um critério de aceitação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "CA-001",
+   "categoria": "dependencia_indefinida",
+   "categoria_original": "Dependência indefinida",
+   "severidade_original": "Alta",
+   "severidade_normalizada": "alto",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Horário, fuso, frequência, responsável e comportamento em caso de falha ou não execução do lote não são definidos.",
+   "obrigacoes": [
+    "O processamento noturno deve mudar para 'Faturado' os pedidos com pagamento aprovado"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidade",
+   "severidade_original": "Alta",
+   "severidade_normalizada": "alto",
+   "trecho": "Após o pagamento aprovado",
+   "justificativa": "Não diz quem aprova, como o sistema é avisado nem se aprovado significa autorização, captura ou liquidação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "Condição de fronteira",
+   "severidade_original": "Média",
+   "severidade_normalizada": "medio",
+   "trecho": "Após o pagamento aprovado, o pedido deve passar a \"Faturado\" quando o processamento noturno rodar.",
+   "justificativa": "Não trata aprovação durante a execução do lote nem horário de corte.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "Condição de fronteira",
+   "severidade_original": "Alta",
+   "severidade_normalizada": "alto",
+   "trecho": "Após o pagamento aprovado",
+   "justificativa": "Não cobre estorno, chargeback, cancelamento, pagamento parcial ou duplicado entre a aprovação e o lote.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Média",
+   "severidade_normalizada": "medio",
+   "trecho": "o pedido deve passar a \"Faturado\"",
+   "justificativa": "Faltam estado de origem, estados intermediários, transições permitidas e idempotência para pedidos já faturados.",
+   "obrigacoes": [
+    "Pedido com pagamento aprovado deve ter status 'Faturado' após a execução do lote"
+   ],
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "CA-001",
+   "categoria": "nao_testavel",
+   "categoria_original": "Critério não testável",
+   "severidade_original": "Média",
+   "severidade_normalizada": "medio",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Não tem prazo verificável, forma de disparar o lote em teste nem evidências esperadas além do status.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Média",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Não diz o que fazer quando o faturamento de um pedido falha no lote, como o erro é registrado nem quem é notificado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "Requisitos não funcionais ausentes",
+   "severidade_original": "Média",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Faltam volume, janela máxima de execução, auditoria, segurança e permissões.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidade",
+   "severidade_original": "Média",
+   "severidade_normalizada": "medio",
+   "trecho": "\"Faturado\"",
+   "justificativa": "Não diz se faturar implica nota fiscal, integração contábil ou aviso ao cliente.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "requirements-clarity",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "Justificativa ausente (KISS/YAGNI)",
+   "severidade_original": "Baixa",
+   "severidade_normalizada": "baixo",
+   "trecho": "quando o processamento noturno rodar",
+   "justificativa": "Não explica por que o faturamento espera o lote noturno em vez de acontecer logo após a aprovação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "Média"
+  }
+ ],
+ "adjudicado": true
+}

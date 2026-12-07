@@ -1,0 +1,176 @@
+{
+ "participante": "analyze-spec",
+ "caso": "G2-046",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 34.33,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 34.33,
+   "custo_usd": 0.22331120000000002,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 3965,
+     "cache_read_tokens": 2016,
+     "cache_creation_tokens": 17948,
+     "cost_usd": 0.22331120000000002,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "# Análise da especificação: RF-001 — Reservas\n\n**Nível de profundidade detectado**: Detalhado. A especificação não tem indicadores claros de nenhum nível; ela tem apenas um requisito com critério de aceitação, então usei o nível padrão.\n**Modo de execução**: não interativo. Não li nem gravei arquivos, e por isso não gerei os arquivos `.analysis.md` e `.analysis.html`. As perguntas que eu faria ao autor aparecem como achados.\n\n## Resumo\n\n| Categoria | Crítico | Aviso | Sugestão | Total |\n|---|---|---|---|---|\n| Inconsistências | 1 | 0 | 0 | 1 |\n| Informação ausente | 2 | 3 | 0 | 5 |\n| Ambiguidades | 0 | 2 | 0 | 2 |\n| Problemas de estrutura | 1 | 0 | 1 | 2 |\n| **Total** | **4** | **5** | **1** | **10** |\n\n**Avaliação geral**: o único critério não combina com o tema do requisito: o título fala de reservas e o critério fala de desconto em compras. Também faltam o valor do desconto e se os limites da faixa estão incluídos. Do jeito que está, o critério não dá para testar sem ambiguidade.\n\n## Achados\n\n### Críticos\n\n**FIND-001 — O título do requisito não combina com o critério** (Inconsistências)\n- Local: RF-001 \"Reservas\" e CA-001\n- Problema: o requisito se chama \"Reservas\", mas o único critério trata de desconto em \"compras\". Não fica claro se reservas e compras são a mesma coisa, se o desconto vale para reservas ou se o critério foi colocado no requisito errado.\n- Pergunta ao autor: o desconto vale para reservas? \"Compra\" quer dizer o mesmo que \"reserva\"?\n\n**FIND-002 — O desconto não tem valor definido** (Informação ausente)\n- Local: CA-001\n- Problema: o critério cita \"O desconto\" com artigo definido, mas não diz qual é o percentual ou o valor fixo, nem onde isso está definido. Assim, não dá para verificar se o desconto foi calculado certo.\n- Pergunta ao autor: qual é o valor ou percentual do desconto, e sobre qual base ele é calculado?\n\n**FIND-003 — Não se sabe se R$ 100 e R$ 500 estão incluídos na faixa** (Informação ausente, condição de fronteira)\n- Local: CA-001, \"entre R$ 100 e R$ 500\"\n- Problema: \"entre\" não diz se os limites entram na faixa. Compras de exatamente R$ 100,00 e R$ 500,00 podem ter resultados diferentes conforme a leitura. Também não está definido como tratar centavos, como R$ 99,99 ou R$ 500,01.\n- Pergunta ao autor: o intervalo é [100, 500], (100, 500) ou algum dos intervalos mistos?\n\n**FIND-004 — O requisito não tem descrição** (Problemas de estrutura)\n- Local: RF-001\n- Problema: RF-001 tem só o título e um critério. Não diz o que o sistema deve fazer, não tem história de usuário e não diz quem é o ator. No nível Detalhado, a especificação também fica abaixo dos mínimos de seções, funcionalidades, histórias e métricas.\n- Pergunta ao autor: qual é o comportamento esperado de \"Reservas\"? Este documento é um trecho de uma especificação maior?\n\n### Avisos\n\n**FIND-005 — Não diz o que acontece fora da faixa** (Informação ausente)\n- Local: CA-001\n- Problema: não está dito se compras abaixo de R$ 100 ou acima de R$ 500 ficam sem desconto, recebem outro desconto ou geram alguma mensagem para o usuário.\n\n**FIND-006 — Não se sabe sobre qual valor a faixa é medida** (Ambiguidades)\n- Local: CA-001, \"compras entre R$ 100 e R$ 500\"\n- Problema: não diz se o valor considerado é antes ou depois de impostos, taxas, frete ou outros descontos. Também não diz se é por item, por pedido ou por reserva.\n\n**FIND-007 — Não diz quem tem direito nem por quanto tempo** (Informação ausente)\n- Local: CA-001\n- Problema: não diz se o desconto vale para todos os clientes, se tem prazo de validade ou se é aplicado automaticamente ou só com cupom.\n\n**FIND-008 — Não diz se o desconto se soma a outros** (Informação ausente)\n- Local: CA-001\n- Problema: não está definido se esse desconto pode ser combinado com outras promoções, nem em que ordem os descontos são aplicados.\n\n**FIND-009 — \"Deve valer\" é vago** (Ambiguidades)\n- Local: CA-001, \"deve valer\"\n- Problema: \"valer\" não diz se o desconto deve ser aplicado automaticamente, mostrado ao usuário ou apenas aceito quando o usuário o pede. Por isso não se sabe qual resultado o teste deve observar.\n\n### Sugestões\n\n**FIND-010 — Faltam cenários de exemplo** (Problemas de estrutura)\n- Local: CA-001\n- Recomendação: incluir exemplos com valores na fronteira e nos dois lados de cada limite: R$ 99,99, R$ 100,00, R$ 500,00 e R$ 500,01. Os resultados esperados devem ser definidos quando os achados 002 e 003 forem respondidos.\n\n```json\n{\"achados\": [\n {\"requisito\": \"RF-001\", \"categoria\": \"Inconsistências\", \"severidade\": \"Crítico\", \"trecho\": \"## RF-001 — Reservas\", \"justificativa\": \"O título trata de reservas, mas o único critério trata de desconto em compras; não se sabe se são a mesma coisa nem se o critério está no requisito certo.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n {\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Crítico\", \"trecho\": \"O desconto deve valer\", \"justificativa\": \"O valor ou percentual do desconto e a base de cálculo não estão definidos.\", \"obrigacoes\": [\"Aplicar desconto a compras dentro da faixa definida\"], \"confianca\": \"alta\"},\n {\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente (condição de fronteira)\", \"severidade\": \"Crítico\", \"trecho\": \"entre R$ 100 e R$ 500\", \"justificativa\": \"Não se sabe se os limites R$ 100 e R$ 500 estão incluídos, nem como tratar centavos perto deles.\", \"obrigacoes\": [\"Compra com valor dentro da faixa recebe desconto\"], \"confianca\": \"alta\"},\n {\"requisito\": \"RF-001\", \"categoria\": \"Problemas de estrutura\", \"severidade\": \"Crítico\", \"trecho\": null, \"justificativa\": \"O requisito não tem descrição, ator nem história de usuário; a especificação fica abaixo dos mínimos do nível Detalhado.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n {\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Aviso\", \"trecho\": \"compras entre R$ 100 e R$ 500\", \"justificativa\": \"Não diz o que acontece com compras abaixo de R$ 100 ou acima de R$ 500.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n {\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidades\", \"severidade\": \"Aviso\", \"trecho\": \"compras entre R$ 100 e R$ 500\", \"justificativa\": \"Não diz se o valor é antes ou depois de impostos, taxas e outros descontos, nem se é por item, por pedido ou por reserva.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n {\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Aviso\", \"trecho\": \"O desconto deve valer\", \"justificativa\": \"Não diz quem tem direito, qual a validade e se a aplicação é automática ou por cupom.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n {\"requisito\": \"CA-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"Aviso\", \"trecho\": null, \"justificativa\": \"Não diz se o desconto pode ser somado a outras promoções nem em que ordem os descontos são aplicados.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n {\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidades\", \"severidade\": \"Aviso\", \"trecho\": \"deve valer\", \"justificativa\": \"Não diz se o desconto deve ser aplicado, exibido ou apenas aceito, então não se sabe o que o teste deve observar.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n {\"requisito\": \"CA-001\", \"categoria\": \"Problemas de estrutura\", \"severidade\": \"Sugestão\", \"trecho\": null, \"justificativa\": \"Faltam exemplos com valores na fronteira (99,99; 100,00; 500,00; 500,01) e os resultados esperados.\", \"obrigacoes\": null, \"confianca\": \"média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "Inconsistências",
+   "severidade_original": "Crítico",
+   "severidade_normalizada": null,
+   "trecho": "## RF-001 — Reservas",
+   "justificativa": "O título trata de reservas, mas o único critério trata de desconto em compras; não se sabe se são a mesma coisa nem se o critério está no requisito certo.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Crítico",
+   "severidade_normalizada": null,
+   "trecho": "O desconto deve valer",
+   "justificativa": "O valor ou percentual do desconto e a base de cálculo não estão definidos.",
+   "obrigacoes": [
+    "Aplicar desconto a compras dentro da faixa definida"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "Informação ausente (condição de fronteira)",
+   "severidade_original": "Crítico",
+   "severidade_normalizada": null,
+   "trecho": "entre R$ 100 e R$ 500",
+   "justificativa": "Não se sabe se os limites R$ 100 e R$ 500 estão incluídos, nem como tratar centavos perto deles.",
+   "obrigacoes": [
+    "Compra com valor dentro da faixa recebe desconto"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "RF-001",
+   "categoria": "estrutura",
+   "categoria_original": "Problemas de estrutura",
+   "severidade_original": "Crítico",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "O requisito não tem descrição, ator nem história de usuário; a especificação fica abaixo dos mínimos do nível Detalhado.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "compras entre R$ 100 e R$ 500",
+   "justificativa": "Não diz o que acontece com compras abaixo de R$ 100 ou acima de R$ 500.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidades",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "compras entre R$ 100 e R$ 500",
+   "justificativa": "Não diz se o valor é antes ou depois de impostos, taxas e outros descontos, nem se é por item, por pedido ou por reserva.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "O desconto deve valer",
+   "justificativa": "Não diz quem tem direito, qual a validade e se a aplicação é automática ou por cupom.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Não diz se o desconto pode ser somado a outras promoções nem em que ordem os descontos são aplicados.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidades",
+   "severidade_original": "Aviso",
+   "severidade_normalizada": null,
+   "trecho": "deve valer",
+   "justificativa": "Não diz se o desconto deve ser aplicado, exibido ou apenas aceito, então não se sabe o que o teste deve observar.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "analyze-spec",
+   "requisito": "CA-001",
+   "categoria": "estrutura",
+   "categoria_original": "Problemas de estrutura",
+   "severidade_original": "Sugestão",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Faltam exemplos com valores na fronteira (99,99; 100,00; 500,00; 500,01) e os resultados esperados.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  }
+ ],
+ "adjudicado": true
+}

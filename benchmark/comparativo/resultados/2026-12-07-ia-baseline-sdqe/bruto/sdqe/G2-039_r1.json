@@ -1,0 +1,460 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-039",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 13.03,
+ "chamadas": [
+  {
+   "custo_usd": 0.0547456,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1289,
+     "cache_read_tokens": 10348,
+     "cache_creation_tokens": 3359,
+     "cost_usd": 0.0547456,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:54:07.557438Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "3bd80b7ce3d465f86a7a40a6f5c579b25581bbd9bd8234e04e3415e7e4ff075c",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "A spec não diz em que situações a transferência não deve fazer nenhum dos dois (falha no crédito, conta de destino inexistente, saldo insuficiente etc.). Para testar esse caminho, o teste precisa simular uma falha no meio da operação.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Quais falhas devem levar ao resultado 'não fazer nenhum dos dois'? Como o chamador fica sabendo que a transferência não foi feita?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "A spec não diz se o valor debitado deve ser igual ao valor creditado, nem se há tarifas.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O valor creditado no destino deve ser igual ao valor debitado na origem?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "FRONTEIRA_ABERTA",
+    "message": "Fronteira de \"na mesma operação\" não escrita na spec: A spec não diz se estados intermediários podem ser visíveis durante a operação nem quais falhas levam ao resultado 'não fazer nenhum dos dois'. Cobertura parcial, só com os casos inequívocos: Dentro: após a transferência, a origem foi debitada e o destino foi creditado; ou nenhum dos dois saldos mudou. Fora: a origem foi debitada e o destino não foi creditado, ou o destino foi creditado e a origem não foi debitada (estado parcial observável).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "A spec não diz se estados intermediários podem ser visíveis durante a operação nem quais falhas levam ao resultado 'não fazer nenhum dos dois'.",
+    "prd_reference": null,
+    "term": "na mesma operação",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O título do requisito é \"Reservas\", mas o critério trata de transferência entre contas, e a descrição está vazia.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O título \"Reservas\" está correto para este requisito, ou deveria falar de transferências? A descrição pode explicar o contexto da transferência?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [],
+  "blocked_criteria": [],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "12d6c33c4718286b723ed31d038ec74415d5e817fc5097071c2aa8d305668132"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-bcc22aee",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "A transferência deve debitar a conta de origem e creditar a de destino na mesma operação, ou não fazer nenhum dos dois.",
+    "condition_excerpt": null,
+    "line": 4,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": null,
+    "observation": [],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "liberado",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": null,
+    "example": null,
+    "reasons": [],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004",
+     "AL-005"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "liberado",
+    "testability": "total",
+    "severity": "Warning",
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-001-bcc22aee"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [],
+  "not_applicable_criteria": [],
+  "semantic_problems": [],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-bcc22aee"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-bcc22aee"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-cef58e79",
+    "key": "FRONTEIRA_ABERTA|na mesma operação",
+    "code": "FRONTEIRA_ABERTA",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-bcc22aee"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "na mesma operação"
+    ],
+    "question_id": null
+   },
+   {
+    "id": "CG-db628362",
+    "key": "REDACAO|CA-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-bcc22aee"
+    ],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 5,
+   "affected_criteria": 1,
+   "blocked_obligations": 0,
+   "pending_obligations": 0
+  },
+  "reviews": [],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "a1ba1cea77dcec3651aade71b9cdd8d31ec8130413a1937679b40c2c59a6d0ae"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A spec não diz em que situações a transferência não deve fazer nenhum dos dois (falha no crédito, conta de destino inexistente, saldo insuficiente etc.). Para testar esse caminho, o teste precisa simular uma falha no meio da operação."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A spec não diz se o valor debitado deve ser igual ao valor creditado, nem se há tarifas."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "fronteira_aberta",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Fronteira de \"na mesma operação\" não escrita na spec: A spec não diz se estados intermediários podem ser visíveis durante a operação nem quais falhas levam ao resultado 'não fazer nenhum dos dois'. Cobertura parcial, só com os casos inequívocos: Dentro: após a transferência, a origem foi debitada e o destino foi creditado; ou nenhum dos dois saldos mudou. Fora: a origem foi debitada e o destino não foi creditado, ou o destino foi creditado e a origem não foi debitada (estado parcial observável)."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O título do requisito é \"Reservas\", mas o critério trata de transferência entre contas, e a descrição está vazia."
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "A spec não diz em que situações a transferência não deve fazer nenhum dos dois (falha no crédito, conta de destino inexistente, saldo insuficiente etc.). Para testar esse caminho, o teste precisa simular uma falha no meio da operação.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "A spec não diz se o valor debitado deve ser igual ao valor creditado, nem se há tarifas.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "fronteira_aberta",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "na mesma operação",
+   "justificativa": "Fronteira de \"na mesma operação\" não escrita na spec: A spec não diz se estados intermediários podem ser visíveis durante a operação nem quais falhas levam ao resultado 'não fazer nenhum dos dois'. Cobertura parcial, só com os casos inequívocos: Dentro: após a transferência, a origem foi debitada e o destino foi creditado; ou nenhum dos dois saldos mudou. Fora: a origem foi debitada e o destino não foi creditado, ou o destino foi creditado e a origem não foi debitada (estado parcial observável).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O título do requisito é \"Reservas\", mas o critério trata de transferência entre contas, e a descrição está vazia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": false
+}

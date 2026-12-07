@@ -1,0 +1,166 @@
+{
+ "participante": "spec-kit",
+ "caso": "G2-042",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 34.2,
+ "chamadas": [
+  {
+   "ok": true,
+   "erro": null,
+   "duracao_s": 34.2,
+   "custo_usd": 0.1386712,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 3679,
+     "cache_read_tokens": 2016,
+     "cache_creation_tokens": 8083,
+     "cost_usd": 0.1386712,
+     "cost_basis": "list"
+    }
+   },
+   "modelo_init": "claude-opus-5-5",
+   "isolamento": "isolada",
+   "cli": "2.1.336"
+  }
+ ],
+ "bruto": "## Revisão da especificação RF-001 — Reservas\n\nNão consegui executar o fluxo completo do `clarify`. Nesta execução não posso ler nem gravar arquivos, então não rodei o script de pré-requisitos, não verifiquei `.specify/extensions.yml` (hooks antes e depois), não carreguei a constituição e não validei `checklists/requirements.md`. A especificação também não foi alterada. Usei como base apenas o texto enviado. As perguntas que eu faria aparecem abaixo como problemas.\n\n### Problemas encontrados\n\n1. **Termos que não combinam (alta).** O requisito se chama \"Reservas\", mas o critério fala em \"carrinho\" e \"compra\". Não está claro se o assunto é reserva, compra ou uma reserva feita por um carrinho.\n   - Pergunta: este requisito trata de reservas, de compras ou de reservas feitas por meio de um carrinho?\n\n2. **\"Item\" não está definido (alta).** Não se sabe se o limite conta produtos diferentes ou unidades. Um produto com quantidade 3 pode contar como 1 ou como 3.\n   - Pergunta: o limite de 10 conta produtos diferentes ou a soma das unidades?\n\n3. **Não se sabe quando a validação acontece (alta).** \"O carrinho deve aceitar\" indica um bloqueio ao adicionar. \"A compra deve ser recusada\" indica uma rejeição só no fechamento. As duas leituras levam a comportamentos e testes diferentes. Não está claro se o 11º item pode entrar no carrinho.\n   - Pergunta: o sistema impede adicionar o 11º item, ou permite e recusa só ao finalizar?\n\n4. **O requisito não tem descrição (alta).** O RF-001 tem só um título. Faltam objetivo, quem usa (perfis), escopo, o que fica de fora e o fluxo principal. O único critério de aceitação não cobre o requisito inteiro.\n\n5. **Não diz o que acontece na recusa (média).** Faltam mensagem, código de erro e comportamento na tela. Também não diz se o carrinho fica como está, se o cliente pode corrigir e tentar de novo, ou se a tentativa recusada fica registrada.\n   - Pergunta: ao recusar, que retorno o usuário recebe e o que acontece com o carrinho?\n\n6. **Carrinho vazio (média).** Pela regra, 0 itens é recusado. Mas não está definido se o botão de finalizar fica desabilitado ou se o pedido é enviado e rejeitado, nem que mensagem aparece.\n\n7. **Limite fixo ou configurável (média).** O número 10 aparece fixo. Não se sabe se pode ser configurado, se muda por perfil ou canal (por exemplo, cliente comum ou empresa), ou se há limite por produto.\n   - Pergunta: o limite de 10 é fixo para todos ou configurável?\n\n8. **Mudanças no carrinho e concorrência (média).** Não está definido se a contagem é revista no fechamento quando há alterações em outra aba ou sessão, ou quando itens ficam indisponíveis (por exemplo, um carrinho que cai para 0 ou passa de 10 entre a validação e a confirmação).\n\n9. **Requisitos não funcionais ausentes (baixa).** Não há metas de desempenho, registro de recusas, métricas, segurança nem regra de validação no servidor (além da tela).\n   - Pergunta: a regra precisa valer também no servidor (API)?\n\n### Obrigações que dá para testar no CA-001\n- Aceitar a compra com 1 item.\n- Aceitar a compra com 10 itens.\n- Recusar a compra com 0 itens.\n- Recusar a compra com 11 itens ou mais.\n- Valores de fronteira a testar: 0, 1, 10 e 11.\n\n### Resumo de cobertura\n| Categoria | Status |\n|---|---|\n| Escopo e comportamento funcional | Pendente (sem descrição nem perfis) |\n| Domínio e modelo de dados | Pendente (\"item\" indefinido) |\n| Interação e fluxo de uso | Pendente (momento da validação e retorno da recusa) |\n| Requisitos não funcionais | Pendente (ausentes) |\n| Integrações | Não se aplica / Pendente |\n| Casos de borda e falhas | Parcial (fronteiras numéricas claras; concorrência ausente) |\n| Restrições | Pendente (limite fixo ou configurável) |\n| Terminologia | Pendente (reserva × compra × carrinho) |\n| Sinais de conclusão | Parcial (CA-001 testável, mas ambíguo) |\n\nRecomendo não seguir para o plano ainda. O melhor é resolver primeiro os pontos 1 a 4 e depois rodar o `clarify` de novo, com acesso aos arquivos.\n\n```json\n{\"achados\": [\n{\"requisito\": \"RF-001\", \"categoria\": \"Terminologia/inconsistência\", \"severidade\": \"alta\", \"trecho\": \"RF-001 — Reservas\", \"justificativa\": \"O título fala em reservas e o CA-001 fala em carrinho e compra; o domínio do requisito fica indefinido.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidade\", \"severidade\": \"alta\", \"trecho\": \"aceitar de 1 a 10 itens\", \"justificativa\": \"Não diz se 'item' conta produtos diferentes ou unidades (quantidade).\", \"obrigacoes\": [\"Aceitar compra com 1 item\", \"Aceitar compra com 10 itens\"], \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Ambiguidade/contradição\", \"severidade\": \"alta\", \"trecho\": \"O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.\", \"justificativa\": \"Não se sabe se a validação ocorre ao adicionar ao carrinho ou ao finalizar a compra.\", \"obrigacoes\": [\"Recusar compra com 0 itens\", \"Recusar compra com 11 ou mais itens\"], \"confianca\": \"alta\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Informação ausente\", \"severidade\": \"alta\", \"trecho\": null, \"justificativa\": \"O requisito não tem descrição, objetivo, perfis de usuário, escopo nem fluxo principal.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Tratamento de erro ausente\", \"severidade\": \"média\", \"trecho\": \"a compra deve ser recusada\", \"justificativa\": \"Faltam mensagem, código de erro, estado do carrinho após a recusa e registro da tentativa.\", \"obrigacoes\": null, \"confianca\": \"alta\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Condição de fronteira\", \"severidade\": \"média\", \"trecho\": \"de 1 a 10 itens, inclusive\", \"justificativa\": \"Não define como tratar o carrinho vazio (botão desabilitado ou recusa no envio).\", \"obrigacoes\": [\"Recusar compra com 0 itens\"], \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Restrição indefinida\", \"severidade\": \"média\", \"trecho\": \"de 1 a 10 itens\", \"justificativa\": \"Não diz se o limite é fixo, configurável, varia por perfil ou canal, ou se há limite por produto.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"CA-001\", \"categoria\": \"Concorrência/caso de borda\", \"severidade\": \"média\", \"trecho\": null, \"justificativa\": \"Não define revalidação no fechamento quando há alterações simultâneas ou itens que ficam indisponíveis.\", \"obrigacoes\": null, \"confianca\": \"média\"},\n{\"requisito\": \"RF-001\", \"categoria\": \"Requisito não funcional ausente\", \"severidade\": \"baixa\", \"trecho\": null, \"justificativa\": \"Faltam desempenho, observabilidade, segurança e validação obrigatória no servidor.\", \"obrigacoes\": null, \"confianca\": \"média\"}\n]}\n```",
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "RF-001",
+   "categoria": "contradicao",
+   "categoria_original": "Terminologia/inconsistência",
+   "severidade_original": "alta",
+   "severidade_normalizada": null,
+   "trecho": "RF-001 — Reservas",
+   "justificativa": "O título fala em reservas e o CA-001 fala em carrinho e compra; o domínio do requisito fica indefinido.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Ambiguidade",
+   "severidade_original": "alta",
+   "severidade_normalizada": null,
+   "trecho": "aceitar de 1 a 10 itens",
+   "justificativa": "Não diz se 'item' conta produtos diferentes ou unidades (quantidade).",
+   "obrigacoes": [
+    "Aceitar compra com 1 item",
+    "Aceitar compra com 10 itens"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "contradicao",
+   "categoria_original": "Ambiguidade/contradição",
+   "severidade_original": "alta",
+   "severidade_normalizada": null,
+   "trecho": "O carrinho deve aceitar de 1 a 10 itens, inclusive; fora desse intervalo a compra deve ser recusada.",
+   "justificativa": "Não se sabe se a validação ocorre ao adicionar ao carrinho ou ao finalizar a compra.",
+   "obrigacoes": [
+    "Recusar compra com 0 itens",
+    "Recusar compra com 11 ou mais itens"
+   ],
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "Informação ausente",
+   "severidade_original": "alta",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "O requisito não tem descrição, objetivo, perfis de usuário, escopo nem fluxo principal.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "Tratamento de erro ausente",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": "a compra deve ser recusada",
+   "justificativa": "Faltam mensagem, código de erro, estado do carrinho após a recusa e registro da tentativa.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "alta"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "Condição de fronteira",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": "de 1 a 10 itens, inclusive",
+   "justificativa": "Não define como tratar o carrinho vazio (botão desabilitado ou recusa no envio).",
+   "obrigacoes": [
+    "Recusar compra com 0 itens"
+   ],
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "Restrição indefinida",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": "de 1 a 10 itens",
+   "justificativa": "Não diz se o limite é fixo, configurável, varia por perfil ou canal, ou se há limite por produto.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "Concorrência/caso de borda",
+   "severidade_original": "média",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Não define revalidação no fechamento quando há alterações simultâneas ou itens que ficam indisponíveis.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "spec-kit",
+   "requisito": "RF-001",
+   "categoria": "incompleto",
+   "categoria_original": "Requisito não funcional ausente",
+   "severidade_original": "baixa",
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Faltam desempenho, observabilidade, segurança e validação obrigatória no servidor.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": "média"
+  }
+ ],
+ "adjudicado": true
+}

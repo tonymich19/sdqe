@@ -1,0 +1,596 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-006",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 34.67,
+ "chamadas": [
+  {
+   "custo_usd": 0.07034980000000002,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 2062,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3377,
+     "cost_usd": 0.07034980000000002,
+     "cost_basis": "list"
+    }
+   }
+  },
+  {
+   "custo_usd": 0.061617599999999995,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1601,
+     "cache_read_tokens": 10348,
+     "cache_creation_tokens": 3438,
+     "cost_usd": 0.061617599999999995,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:47:32.950080Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "005ba2cdb7b9496318a4450822e2d59828f8f5e388c050080fc27ad107f1c2a6",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Critical",
+    "code": "TERMO_SEM_DEFINICAO",
+    "message": "\"de forma válida\": A spec não diz quais condições tornam um cancelamento válido (estado da reserva, quem cancela, prazo); o teste teria de adivinhar a pré-condição.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que exatamente \"de forma válida\" inclui, para o teste conferir?",
+    "prd_reference": null,
+    "term": "de forma válida",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério não descreve o que acontece quando o cancelamento não é feito 'de forma válida'.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Qual deve ser o comportamento do sistema ao tentar cancelar uma reserva de forma não válida?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "FRONTEIRA_ABERTA",
+    "message": "Fronteira de \"o recibo deve ser atualizado\" não escrita na spec: Quais campos ou conteúdos do recibo devem mudar após o cancelamento? Cobertura parcial, só com os casos inequívocos: Um recibo idêntico ao existente antes do cancelamento certamente não foi atualizado (fora).",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Quais campos ou conteúdos do recibo devem mudar após o cancelamento?",
+    "prd_reference": null,
+    "term": "o recibo deve ser atualizado",
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [
+   "RF-001"
+  ],
+  "blocked_criteria": [
+   "CA-001"
+  ],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [
+   {
+    "alert_id": "AL-001",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "line": 4,
+    "excerpt": "Ao cancelar uma reserva de forma válida, o status deve mudar para Cancelada e o recibo deve ser atualizado.",
+    "question": "O que exatamente \"de forma válida\" inclui, para o teste conferir?"
+   }
+  ],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "e13c563eb49d5832975195691299f63778d82c38db4f6090d32d44b371e28df3"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-ff515668",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "o status deve mudar para Cancelada",
+    "condition_excerpt": "Ao cancelar uma reserva de forma válida",
+    "line": 4,
+    "implicit": false,
+    "precondition": "Cancelamento de uma reserva de forma válida",
+    "action": "Cancelar a reserva",
+    "expected_result": "Status da reserva igual a Cancelada",
+    "observation": [
+     "Consultar o status da reserva após o cancelamento"
+    ],
+    "constraints": [],
+    "missing_info": [
+     "Critérios que tornam um cancelamento 'de forma válida'"
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "o status deve mudar para Cancelada",
+      "line": 4
+     }
+    ],
+    "severity": "Critical",
+    "testability": "indeterminada",
+    "decision": "bloqueado",
+    "feasibility": "dependente_de_dados",
+    "operational": {
+     "needs": [
+      {
+       "kind": "dados",
+       "excerpt": "Ao cancelar uma reserva de forma válida",
+       "origin": "ia"
+      }
+     ],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "suficiente",
+    "example": null,
+    "reasons": [
+     "critical_atinge_obrigacao",
+     "classificacao_incoerente",
+     "testabilidade_pela_taxonomia"
+    ],
+    "alert_ids": [
+     "AL-001",
+     "AL-003"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-001-5987adff",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "o recibo deve ser atualizado",
+    "condition_excerpt": "Ao cancelar uma reserva de forma válida",
+    "line": 4,
+    "implicit": false,
+    "precondition": "Cancelamento de uma reserva de forma válida, com recibo existente",
+    "action": "Cancelar a reserva",
+    "expected_result": "Recibo atualizado",
+    "observation": [
+     "Comparar o recibo antes e depois do cancelamento"
+    ],
+    "constraints": [],
+    "missing_info": [
+     "Critérios que tornam um cancelamento 'de forma válida'",
+     "Conteúdo esperado do recibo após a atualização"
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "o recibo deve ser atualizado",
+      "line": 4
+     }
+    ],
+    "severity": "Critical",
+    "testability": "indeterminada",
+    "decision": "bloqueado",
+    "feasibility": "dependente_de_dados",
+    "operational": {
+     "needs": [
+      {
+       "kind": "dados",
+       "excerpt": "Ao cancelar uma reserva de forma válida",
+       "origin": "ia"
+      }
+     ],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "suficiente",
+    "example": null,
+    "reasons": [
+     "critical_atinge_obrigacao",
+     "classificacao_incoerente",
+     "testabilidade_pela_taxonomia"
+    ],
+    "alert_ids": [
+     "AL-001",
+     "AL-003",
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "bloqueado",
+    "testability": "indeterminada",
+    "severity": "Critical",
+    "feasibility": "dependente_de_dados",
+    "obligations": [
+     "OB-CA-001-ff515668",
+     "OB-CA-001-5987adff"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "classificacao_incoerente",
+     "critical_atinge_obrigacao",
+     "testabilidade_pela_taxonomia"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [],
+  "not_applicable_criteria": [],
+  "semantic_problems": [],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [
+   {
+    "id": "QS-8d81f615",
+    "version": "52822e01f455",
+    "group_key": "TERMO_SEM_DEFINICAO|de forma válida",
+    "missing": "O que \"de forma válida\" significa de forma verificável.",
+    "why": "Sem isso, o teste das obrigações afetadas teria de adivinhar o resultado esperado.",
+    "decision_needed": "Escrever na spec o que \"de forma válida\" inclui (lista, regra ou medida), ou declarar uma fonte com autoridade \"esclarece\" que o defina.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-5987adff",
+     "OB-CA-001-ff515668"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "Ao cancelar uma reserva de forma válida, o status deve mudar para Cancelada e o recibo deve ser atualizado."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): \"de forma válida\": A spec não diz quais condições tornam um cancelamento válido (estado da reserva, quem cancela, prazo); o teste teria de adivinhar a pré-condição.",
+     "Hipótese da IA (não é regra): O que exatamente \"de forma válida\" inclui, para o teste conferir?"
+    ],
+    "status": "aberta"
+   }
+  ],
+  "cause_groups": [
+   {
+    "id": "CG-8d81f615",
+    "key": "TERMO_SEM_DEFINICAO|de forma válida",
+    "code": "TERMO_SEM_DEFINICAO",
+    "severity": "Critical",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-5987adff",
+     "OB-CA-001-ff515668"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "de forma válida"
+    ],
+    "question_id": "QS-8d81f615"
+   },
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-5987adff",
+     "OB-CA-001-ff515668"
+    ],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-da819e36",
+    "key": "FRONTEIRA_ABERTA|o recibo deve ser atualizado",
+    "code": "FRONTEIRA_ABERTA",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-5987adff"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "o recibo deve ser atualizado"
+    ],
+    "question_id": null
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 4,
+   "unique_causes": 4,
+   "affected_criteria": 1,
+   "blocked_obligations": 2,
+   "pending_obligations": 0
+  },
+  "reviews": [
+   {
+    "criterion_id": "CA-001",
+    "triggers": [
+     "bloqueio_total"
+    ],
+    "outcome": "mantida",
+    "divergent": false,
+    "reason": null,
+    "initial": {
+     "decision": "bloqueado",
+     "testability": "indeterminada",
+     "obligations": [
+      {
+       "id": "OB-CA-001-ff515668",
+       "excerpt": "o status deve mudar para Cancelada",
+       "decision": "bloqueado",
+       "testability": "indeterminada"
+      },
+      {
+       "id": "OB-CA-001-5987adff",
+       "excerpt": "o recibo deve ser atualizado",
+       "decision": "bloqueado",
+       "testability": "indeterminada"
+      }
+     ]
+    },
+    "reviewer": {
+     "decision": "bloqueado",
+     "testability": "indeterminada",
+     "obligations": [
+      {
+       "id": "OB-CA-001-ff515668",
+       "excerpt": "o status deve mudar para Cancelada",
+       "decision": "bloqueado",
+       "testability": "indeterminada"
+      },
+      {
+       "id": "OB-CA-001-5987adff",
+       "excerpt": "o recibo deve ser atualizado",
+       "decision": "bloqueado",
+       "testability": "indeterminada"
+      }
+     ]
+    },
+    "model_effective": "claude-opus-5-5",
+    "cost_usd": 0.061617599999999995,
+    "input_tokens": 6,
+    "output_tokens": 1601,
+    "latency_s": 15.53100000001723
+   }
+  ],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "5b6a252df65840fbba52943601d4bb5aa122a85a85a0c713c0c55d3f542d5eb1"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "termo_sem_definicao",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "\"de forma válida\": A spec não diz quais condições tornam um cancelamento válido (estado da reserva, quem cancela, prazo); o teste teria de adivinhar a pré-condição."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não descreve o que acontece quando o cancelamento não é feito 'de forma válida'."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "fronteira_aberta",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Fronteira de \"o recibo deve ser atualizado\" não escrita na spec: Quais campos ou conteúdos do recibo devem mudar após o cancelamento? Cobertura parcial, só com os casos inequívocos: Um recibo idêntico ao existente antes do cancelamento certamente não foi atualizado (fora)."
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "termo_sem_definicao",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "de forma válida",
+   "justificativa": "\"de forma válida\": A spec não diz quais condições tornam um cancelamento válido (estado da reserva, quem cancela, prazo); o teste teria de adivinhar a pré-condição.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não descreve o que acontece quando o cancelamento não é feito 'de forma válida'.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "fronteira",
+   "categoria_original": "fronteira_aberta",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": "o recibo deve ser atualizado",
+   "justificativa": "Fronteira de \"o recibo deve ser atualizado\" não escrita na spec: Quais campos ou conteúdos do recibo devem mudar após o cancelamento? Cobertura parcial, só com os casos inequívocos: Um recibo idêntico ao existente antes do cancelamento certamente não foi atualizado (fora).",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": false
+}

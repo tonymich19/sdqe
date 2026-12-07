@@ -1,0 +1,792 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-004",
+ "execucao": 1,
+ "cenario": "A",
+ "duracao_s": 29.33,
+ "chamadas": [
+  {
+   "custo_usd": 0.064686,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1774,
+     "cache_read_tokens": 10350,
+     "cache_creation_tokens": 3389,
+     "cost_usd": 0.064686,
+     "cost_basis": "list"
+    }
+   }
+  },
+  {
+   "custo_usd": 0.060345800000000005,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1525,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3469,
+     "cost_usd": 0.060345800000000005,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T05:47:00.246129Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "060fec8eb11400e3c11b58bece50020186f43fff54431f6ac7671d22e0edf03a",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Critical",
+    "code": "TERMO_SEM_DEFINICAO",
+    "message": "\"adequadamente\": Juízo subjetivo sem definição na spec: o teste não sabe o que o recibo deve mostrar, como campos, valores, status ou marcação de cancelamento, para considerar que ele reflete o cancelamento de forma adequada.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que exatamente \"adequadamente\" inclui, para o teste conferir?",
+    "prd_reference": null,
+    "term": "adequadamente",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Critical",
+    "code": "TERMO_SEM_DEFINICAO",
+    "message": "\"refletir\": A spec não diz o que muda no recibo após o cancelamento, por exemplo status, valores, estorno ou data do cancelamento. Assim, não há conteúdo esperado para comparar.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "O que exatamente \"refletir\" inclui, para o teste conferir?",
+    "prd_reference": null,
+    "term": "refletir",
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "O critério não descreve o que acontece ao tentar cancelar uma reserva que já está Cancelada ou que está em um status que não permite cancelamento.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Quais status de reserva permitem cancelamento, e qual deve ser o resultado ao tentar cancelar uma reserva em status não permitido?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "A descrição do requisito RF-001 está vazia, o que deixa sem contexto o que é reserva e o que é recibo.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "semantica",
+    "suggestion": "Qual é o escopo do requisito 'Reservas', e o que é o recibo associado a uma reserva?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [],
+  "blocked_criteria": [],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [
+   {
+    "alert_id": "AL-001",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "line": 4,
+    "excerpt": "Ao cancelar uma reserva, o status deve mudar para Cancelada e o recibo deve refletir adequadamente o cancelamento.",
+    "question": "O que exatamente \"adequadamente\" inclui, para o teste conferir?"
+   },
+   {
+    "alert_id": "AL-002",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "line": 4,
+    "excerpt": "Ao cancelar uma reserva, o status deve mudar para Cancelada e o recibo deve refletir adequadamente o cancelamento.",
+    "question": "O que exatamente \"refletir\" inclui, para o teste conferir?"
+   }
+  ],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "034da0b89e316f4fb83929802710a27886d2ed622f048da2d62d5c46ee5adee2"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-ff515668",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "o status deve mudar para Cancelada",
+    "condition_excerpt": "Ao cancelar uma reserva",
+    "line": 4,
+    "implicit": false,
+    "precondition": "Existe uma reserva que pode ser cancelada.",
+    "action": "Cancelar a reserva.",
+    "expected_result": "O status da reserva muda para Cancelada.",
+    "observation": [
+     "Consultar o status da reserva após o cancelamento, pela interface, pela API ou pelo dado persistido."
+    ],
+    "constraints": [],
+    "missing_info": [
+     "A partir de quais status uma reserva pode ser cancelada."
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "o status deve mudar para Cancelada",
+      "line": 4
+     }
+    ],
+    "severity": "Warning",
+    "testability": "parcial",
+    "decision": "liberado",
+    "feasibility": "viavel",
+    "operational": {
+     "needs": [
+      {
+       "kind": "dados",
+       "excerpt": "Ao cancelar uma reserva",
+       "origin": "ia"
+      }
+     ],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "suficiente",
+    "example": null,
+    "reasons": [
+     "classificacao_incoerente"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "OB-CA-001-1a95d323",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "o recibo deve refletir adequadamente o cancelamento",
+    "condition_excerpt": "Ao cancelar uma reserva",
+    "line": 4,
+    "implicit": false,
+    "precondition": "Existe uma reserva com recibo que foi cancelada.",
+    "action": "Cancelar a reserva e consultar o recibo.",
+    "expected_result": null,
+    "observation": [
+     "Inspecionar o recibo da reserva após o cancelamento."
+    ],
+    "constraints": [],
+    "missing_info": [
+     "O que o recibo deve conter ou mostrar para refletir o cancelamento.",
+     "Critério verificável para 'adequadamente'."
+    ],
+    "depends_on": [],
+    "evidence": [
+     {
+      "source_id": "spec",
+      "excerpt": "o recibo deve refletir adequadamente o cancelamento",
+      "line": 4
+     }
+    ],
+    "severity": "Critical",
+    "testability": "impossivel",
+    "decision": "bloqueado",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [
+      {
+       "kind": "dados",
+       "excerpt": "Ao cancelar uma reserva",
+       "origin": "ia"
+      }
+     ],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "suficiente",
+    "example": null,
+    "reasons": [
+     "critical_atinge_obrigacao",
+     "testabilidade_pela_taxonomia"
+    ],
+    "alert_ids": [
+     "AL-001",
+     "AL-002",
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "liberado_parcialmente",
+    "testability": "parcial",
+    "severity": "Critical",
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-001-ff515668",
+     "OB-CA-001-1a95d323"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "classificacao_incoerente",
+     "critical_atinge_obrigacao",
+     "testabilidade_pela_taxonomia"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [
+   "CA-001"
+  ],
+  "pending_review_criteria": [],
+  "not_applicable_criteria": [],
+  "semantic_problems": [
+   {
+    "code": "classificacao_incoerente",
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-ff515668",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "code": "divergencia_revisor",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A revisão independente divergiu: OB-CA-001-ff515668: liberado/parcial x liberado/total"
+   }
+  ],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [
+   {
+    "id": "QS-b3d77d8e",
+    "version": "c5dccb0ec292",
+    "group_key": "TERMO_SEM_DEFINICAO|adequadamente",
+    "missing": "O que \"adequadamente\" significa de forma verificável.",
+    "why": "Sem isso, o teste das obrigações afetadas teria de adivinhar o resultado esperado.",
+    "decision_needed": "Escrever na spec o que \"adequadamente\" inclui (lista, regra ou medida), ou declarar uma fonte com autoridade \"esclarece\" que o defina.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-1a95d323"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "Ao cancelar uma reserva, o status deve mudar para Cancelada e o recibo deve refletir adequadamente o cancelamento."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): \"adequadamente\": Juízo subjetivo sem definição na spec: o teste não sabe o que o recibo deve mostrar, como campos, valores, status ou marcação de cancelamento, para considerar que ele reflete o cancelamento de forma adequada.",
+     "Hipótese da IA (não é regra): O que exatamente \"adequadamente\" inclui, para o teste conferir?"
+    ],
+    "status": "aberta"
+   },
+   {
+    "id": "QS-343774af",
+    "version": "96a8e258c2b6",
+    "group_key": "TERMO_SEM_DEFINICAO|refletir",
+    "missing": "O que \"refletir\" significa de forma verificável.",
+    "why": "Sem isso, o teste das obrigações afetadas teria de adivinhar o resultado esperado.",
+    "decision_needed": "Escrever na spec o que \"refletir\" inclui (lista, regra ou medida), ou declarar uma fonte com autoridade \"esclarece\" que o defina.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-1a95d323"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "Ao cancelar uma reserva, o status deve mudar para Cancelada e o recibo deve refletir adequadamente o cancelamento."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): \"refletir\": A spec não diz o que muda no recibo após o cancelamento, por exemplo status, valores, estorno ou data do cancelamento. Assim, não há conteúdo esperado para comparar.",
+     "Hipótese da IA (não é regra): O que exatamente \"refletir\" inclui, para o teste conferir?"
+    ],
+    "status": "aberta"
+   },
+   {
+    "id": "QS-27ffb7d9",
+    "version": "3aa8d4f02311",
+    "group_key": "divergencia_revisor|CA-001",
+    "missing": "Qual leitura do critério vale: duas avaliações independentes chegaram a decisões diferentes.",
+    "why": "Sem uma leitura confirmada por pessoa, o teste pode verificar a coisa errada.",
+    "decision_needed": "Confirmar a leitura ou reescrever o critério; as duas avaliações estão no relatório.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-1a95d323",
+     "OB-CA-001-ff515668"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "divergencia_revisor"
+    ],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "Ao cancelar uma reserva, o status deve mudar para Cancelada e o recibo deve refletir adequadamente o cancelamento."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): A revisão independente divergiu: OB-CA-001-ff515668: liberado/parcial x liberado/total"
+    ],
+    "status": "aberta"
+   }
+  ],
+  "cause_groups": [
+   {
+    "id": "CG-b3d77d8e",
+    "key": "TERMO_SEM_DEFINICAO|adequadamente",
+    "code": "TERMO_SEM_DEFINICAO",
+    "severity": "Critical",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-1a95d323"
+    ],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "adequadamente"
+    ],
+    "question_id": "QS-b3d77d8e"
+   },
+   {
+    "id": "CG-343774af",
+    "key": "TERMO_SEM_DEFINICAO|refletir",
+    "code": "TERMO_SEM_DEFINICAO",
+    "severity": "Critical",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-1a95d323"
+    ],
+    "alert_ids": [
+     "AL-002"
+    ],
+    "problem_codes": [],
+    "terms": [
+     "refletir"
+    ],
+    "question_id": "QS-343774af"
+   },
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-1a95d323",
+     "OB-CA-001-ff515668"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-cffc87ed",
+    "key": "REDACAO|RF-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-27ffb7d9",
+    "key": "divergencia_revisor|CA-001",
+    "code": "divergencia_revisor",
+    "severity": null,
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-1a95d323",
+     "OB-CA-001-ff515668"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "divergencia_revisor"
+    ],
+    "terms": [],
+    "question_id": "QS-27ffb7d9"
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 6,
+   "affected_criteria": 1,
+   "blocked_obligations": 1,
+   "pending_obligations": 0
+  },
+  "reviews": [
+   {
+    "criterion_id": "CA-001",
+    "triggers": [
+     "liberacao_parcial"
+    ],
+    "outcome": "pendente_revisao",
+    "divergent": true,
+    "reason": "OB-CA-001-ff515668: liberado/parcial x liberado/total",
+    "initial": {
+     "decision": "liberado_parcialmente",
+     "testability": "parcial",
+     "obligations": [
+      {
+       "id": "OB-CA-001-ff515668",
+       "excerpt": "o status deve mudar para Cancelada",
+       "decision": "liberado",
+       "testability": "parcial"
+      },
+      {
+       "id": "OB-CA-001-1a95d323",
+       "excerpt": "o recibo deve refletir adequadamente o cancelamento",
+       "decision": "bloqueado",
+       "testability": "impossivel"
+      }
+     ]
+    },
+    "reviewer": {
+     "decision": "liberado_parcialmente",
+     "testability": "parcial",
+     "obligations": [
+      {
+       "id": "OB-CA-001-ff515668",
+       "excerpt": "o status deve mudar para Cancelada",
+       "decision": "liberado",
+       "testability": "total"
+      },
+      {
+       "id": "OB-CA-001-1a95d323",
+       "excerpt": "o recibo deve refletir adequadamente o cancelamento",
+       "decision": "bloqueado",
+       "testability": "impossivel"
+      }
+     ]
+    },
+    "model_effective": "claude-opus-5-5",
+    "cost_usd": 0.060345800000000005,
+    "input_tokens": 6,
+    "output_tokens": 1525,
+    "latency_s": 13.514999999955762
+   }
+  ],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "c92b175ad0d64b830b7f7f8afb244d7bb1ffaf2e0d8aad026316196c194aee92"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "termo_sem_definicao",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "\"adequadamente\": Juízo subjetivo sem definição na spec: o teste não sabe o que o recibo deve mostrar, como campos, valores, status ou marcação de cancelamento, para considerar que ele reflete o cancelamento de forma adequada."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "termo_sem_definicao",
+    "severity": "Critical",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "\"refletir\": A spec não diz o que muda no recibo após o cancelamento, por exemplo status, valores, estorno ou data do cancelamento. Assim, não há conteúdo esperado para comparar."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério não descreve o que acontece ao tentar cancelar uma reserva que já está Cancelada ou que está em um status que não permite cancelamento."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "A descrição do requisito RF-001 está vazia, o que deixa sem contexto o que é reserva e o que é recibo."
+   },
+   {
+    "id": "AC-006",
+    "origin": "problema",
+    "ref": "semantic_problems/0",
+    "code": "classificacao_incoerente",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-ff515668",
+    "message": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'."
+   },
+   {
+    "id": "AC-007",
+    "origin": "problema",
+    "ref": "semantic_problems/1",
+    "code": "divergencia_revisor",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "A revisão independente divergiu: OB-CA-001-ff515668: liberado/parcial x liberado/total"
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "termo_sem_definicao",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "adequadamente",
+   "justificativa": "\"adequadamente\": Juízo subjetivo sem definição na spec: o teste não sabe o que o recibo deve mostrar, como campos, valores, status ou marcação de cancelamento, para considerar que ele reflete o cancelamento de forma adequada.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "ambiguidade",
+   "categoria_original": "termo_sem_definicao",
+   "severidade_original": "Critical",
+   "severidade_normalizada": "critico",
+   "trecho": "refletir",
+   "justificativa": "\"refletir\": A spec não diz o que muda no recibo após o cancelamento, por exemplo status, valores, estorno ou data do cancelamento. Assim, não há conteúdo esperado para comparar.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério não descreve o que acontece ao tentar cancelar uma reserva que já está Cancelada ou que está em um status que não permite cancelamento.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "A descrição do requisito RF-001 está vazia, o que deixa sem contexto o que é reserva e o que é recibo.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "classificacao_incoerente",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Testabilidade 'total' com informação ausente declarada: considerada 'parcial'.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "divergencia_revisor",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "A revisão independente divergiu: OB-CA-001-ff515668: liberado/parcial x liberado/total",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": false
+}

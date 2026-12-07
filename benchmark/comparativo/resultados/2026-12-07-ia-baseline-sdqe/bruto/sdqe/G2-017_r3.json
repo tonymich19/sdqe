@@ -1,0 +1,525 @@
+{
+ "participante": "sdqe",
+ "caso": "G2-017",
+ "execucao": 3,
+ "cenario": "A",
+ "duracao_s": 13.5,
+ "chamadas": [
+  {
+   "custo_usd": 0.056369800000000005,
+   "ok": true,
+   "erro": null,
+   "modelos": {
+    "claude-opus-5-5": {
+     "input_tokens": 6,
+     "output_tokens": 1365,
+     "cache_read_tokens": 10349,
+     "cache_creation_tokens": 3372,
+     "cost_usd": 0.056369800000000005,
+     "cost_basis": "list"
+    }
+   }
+  }
+ ],
+ "bruto": {
+  "schema_version": "1.3",
+  "kind": "analysis",
+  "generated_at": "2026-12-07T06:09:48.301091Z",
+  "spec_path": "spec.md",
+  "spec_sha256": "9a2a41b4bd7587eda27fe1bcb8577c52d3e3fc52a20ff2042503f7e79557fa02",
+  "requirements_found": [
+   "RF-001"
+  ],
+  "criteria_found": [
+   "CA-001"
+  ],
+  "alerts": [
+   {
+    "id": "AL-001",
+    "severity": "Warning",
+    "code": "REQ_SEM_DESCRICAO",
+    "message": "Requisito sem a seção 'Descrição' preenchida.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "estrutural",
+    "suggestion": null,
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-002",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "Não está descrito o que acontece com o pedido quando o pagamento não é aprovado ou ainda está pendente no momento em que o processamento noturno roda.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Qual deve ser o status do pedido quando o pagamento não está aprovado no momento do processamento noturno?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-003",
+    "severity": "Warning",
+    "code": "CASO_NAO_COBERTO",
+    "message": "Não está descrito o que acontece se o pagamento for aprovado depois que o processamento noturno da mesma noite já rodou, nem se o processo pode falhar ou ser repetido.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Um pedido aprovado depois da execução noturna passa a \"Faturado\" na execução seguinte? O que acontece se o processamento falhar?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-004",
+    "severity": "Warning",
+    "code": "DETALHE_EM_ABERTO",
+    "message": "O critério depende de um processo agendado (\"quando o processamento noturno rodar\"), mas não diz o horário nem a frequência de execução, nem como dispará-lo no teste. O resultado continua verificável depois que o processo rodar.",
+    "location": {
+     "line": 4,
+     "requirement_id": "RF-001",
+     "criterion_id": "CA-001"
+    },
+    "source": "semantica",
+    "suggestion": "Em que horário e com que frequência roda o \"processamento noturno\"? Há uma forma prevista de dispará-lo ou de controlar o relógio no ambiente de teste?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   },
+   {
+    "id": "AL-005",
+    "severity": "Info",
+    "code": "REDACAO",
+    "message": "O título \"Reservas\" não bate com o critério, que fala de \"pedido\" e faturamento. A descrição está vazia.",
+    "location": {
+     "line": 1,
+     "requirement_id": "RF-001",
+     "criterion_id": null
+    },
+    "source": "semantica",
+    "suggestion": "O requisito trata de reservas ou de pedidos? Que tal preencher a descrição com o escopo do faturamento?",
+    "prd_reference": null,
+    "term": null,
+    "severity_reclassification": null
+   }
+  ],
+  "blocked_requirements": [],
+  "blocked_criteria": [],
+  "semantic_review": "executada",
+  "prd_sha256": null,
+  "prd_comparison": "nao_aplicavel",
+  "clarifications": [],
+  "errors": [],
+  "intake": {
+   "declared_type": "functional_spec",
+   "suggested_type": "functional_spec",
+   "effective_type": "functional_spec",
+   "markers": [
+    "functional_spec:cabecalho_rf",
+    "functional_spec:criterio_ca"
+   ],
+   "functional_checks": true,
+   "may_release": true,
+   "sources": [
+    {
+     "id": "spec",
+     "path": "spec.md",
+     "type": "functional_spec",
+     "purpose": "especificação aprovada: define o comportamento esperado",
+     "authority": "define_comportamento",
+     "sha256": "c9458eebeff3e253623b2207c6c751184e8d5a393bb37675767b8ec73aba8454"
+    }
+   ],
+   "suspected_losses": [],
+   "limitations": []
+  },
+  "obligations": [
+   {
+    "id": "OB-CA-001-66c81b0f",
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "excerpt": "Após o pagamento aprovado, o pedido deve passar a \"Faturado\" quando o processamento noturno rodar.",
+    "condition_excerpt": "Após o pagamento aprovado",
+    "line": 4,
+    "implicit": false,
+    "precondition": null,
+    "action": null,
+    "expected_result": null,
+    "observation": [],
+    "constraints": [],
+    "missing_info": [],
+    "depends_on": [],
+    "evidence": [],
+    "severity": "Warning",
+    "testability": "total",
+    "decision": "liberado",
+    "feasibility": "nao_determinada",
+    "operational": {
+     "needs": [
+      {
+       "kind": "simulacao_de_eventos",
+       "excerpt": "processamento noturno",
+       "origin": "regra"
+      }
+     ],
+     "availability": "nao_determinada",
+     "manual_execution": "nao_determinada",
+     "automation": "nao_determinada"
+    },
+    "condition_kind": "suficiente",
+    "example": null,
+    "reasons": [
+     "assincrono_incompleto"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003",
+     "AL-004"
+    ],
+    "decision_origin": "nova",
+    "reused_from": null,
+    "override": null,
+    "severity_reclassification": null
+   }
+  ],
+  "criterion_decisions": [
+   {
+    "criterion_id": "CA-001",
+    "requirement_id": "RF-001",
+    "decision": "liberado",
+    "testability": "total",
+    "severity": "Warning",
+    "feasibility": "nao_determinada",
+    "obligations": [
+     "OB-CA-001-66c81b0f"
+    ],
+    "unresolved": [],
+    "not_applicable_reason": null,
+    "reasons": [
+     "assincrono_incompleto"
+    ],
+    "decision_origin": "nova",
+    "override_obligations": []
+   }
+  ],
+  "partially_released_criteria": [],
+  "pending_review_criteria": [],
+  "not_applicable_criteria": [],
+  "semantic_problems": [
+   {
+    "code": "assincrono_incompleto",
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-66c81b0f",
+    "message": "Processo assíncrono: a spec não escreve a janela de tempo nem a condição de conclusão. O cenário lógico pode ser gerado; a execução automatizada fica condicionada ao ambiente. O SDQE não inventa prazo, tolerância, espera nem gatilho."
+   }
+  ],
+  "decision_rules_version": "0.2.0-m7.4",
+  "questions": [
+   {
+    "id": "QS-945d89dd",
+    "version": "1c1f9996ad72",
+    "group_key": "assincrono_incompleto|CA-001",
+    "missing": "O gatilho, a condição de conclusão e a janela de tempo do processo assíncrono.",
+    "why": "Sem janela escrita o teste teria de inventar quanto esperar.",
+    "decision_needed": "Escrever na spec quando o processo começa, como se sabe que terminou e o prazo.",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-66c81b0f"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "assincrono_incompleto"
+    ],
+    "source": {
+     "source_id": "spec",
+     "line": 4,
+     "excerpt": "Após o pagamento aprovado, o pedido deve passar a \"Faturado\" quando o processamento noturno rodar."
+    },
+    "hypotheses": [
+     "Hipótese da IA (não é regra): Processo assíncrono: a spec não escreve a janela de tempo nem a condição de conclusão. O cenário lógico pode ser gerado; a execução automatizada fica condicionada ao ambiente. O SDQE não inventa prazo, tolerância, espera nem gatilho."
+    ],
+    "status": "aberta"
+   }
+  ],
+  "cause_groups": [
+   {
+    "id": "CG-6027d2d0",
+    "key": "REQ_SEM_DESCRICAO|RF-001",
+    "code": "REQ_SEM_DESCRICAO",
+    "severity": "Warning",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-001"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-beb1675e",
+    "key": "CASO_NAO_COBERTO|CA-001",
+    "code": "CASO_NAO_COBERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-66c81b0f"
+    ],
+    "alert_ids": [
+     "AL-002",
+     "AL-003"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-831eec65",
+    "key": "DETALHE_EM_ABERTO|CA-001",
+    "code": "DETALHE_EM_ABERTO",
+    "severity": "Warning",
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-66c81b0f"
+    ],
+    "alert_ids": [
+     "AL-004"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-cffc87ed",
+    "key": "REDACAO|RF-001",
+    "code": "REDACAO",
+    "severity": "Info",
+    "criteria": [],
+    "obligations": [],
+    "alert_ids": [
+     "AL-005"
+    ],
+    "problem_codes": [],
+    "terms": [],
+    "question_id": null
+   },
+   {
+    "id": "CG-945d89dd",
+    "key": "assincrono_incompleto|CA-001",
+    "code": "assincrono_incompleto",
+    "severity": null,
+    "criteria": [
+     "CA-001"
+    ],
+    "obligations": [
+     "OB-CA-001-66c81b0f"
+    ],
+    "alert_ids": [],
+    "problem_codes": [
+     "assincrono_incompleto"
+    ],
+    "terms": [],
+    "question_id": "QS-945d89dd"
+   }
+  ],
+  "semantic_summary": {
+   "raw_alerts": 5,
+   "unique_causes": 5,
+   "affected_criteria": 1,
+   "blocked_obligations": 0,
+   "pending_obligations": 0
+  },
+  "reviews": [],
+  "reuse_context": {
+   "config_sha256": "eb9c9fa7a6d7c8c4e1303685dd77667cf8f3cfabd4df0007a4a331d7ad4b7213",
+   "prompt_version": "fc1f12f17901",
+   "model": "claude-opus-5-5",
+   "sources_sha256": {
+    "spec": "87a663f6b34e04036a57b24e0ae24716a07b1a63e892b93bb1f77c4f02a16ce6"
+   }
+  },
+  "unconfirmed_decisions": [],
+  "expired_decisions": [],
+  "unconfirmed_reclassifications": [],
+  "expired_reclassifications": [],
+  "findings": [
+   {
+    "id": "AC-001",
+    "origin": "alerta",
+    "ref": "AL-001",
+    "code": "req_sem_descricao",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "Requisito sem a seção 'Descrição' preenchida."
+   },
+   {
+    "id": "AC-002",
+    "origin": "alerta",
+    "ref": "AL-002",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Não está descrito o que acontece com o pedido quando o pagamento não é aprovado ou ainda está pendente no momento em que o processamento noturno roda."
+   },
+   {
+    "id": "AC-003",
+    "origin": "alerta",
+    "ref": "AL-003",
+    "code": "caso_nao_coberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "Não está descrito o que acontece se o pagamento for aprovado depois que o processamento noturno da mesma noite já rodou, nem se o processo pode falhar ou ser repetido."
+   },
+   {
+    "id": "AC-004",
+    "origin": "alerta",
+    "ref": "AL-004",
+    "code": "detalhe_em_aberto",
+    "severity": "Warning",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": "CA-001",
+    "obligation_id": null,
+    "message": "O critério depende de um processo agendado (\"quando o processamento noturno rodar\"), mas não diz o horário nem a frequência de execução, nem como dispará-lo no teste. O resultado continua verificável depois que o processo rodar."
+   },
+   {
+    "id": "AC-005",
+    "origin": "alerta",
+    "ref": "AL-005",
+    "code": "redacao",
+    "severity": "Info",
+    "severity_source": "alerta",
+    "requirement_id": "RF-001",
+    "criterion_id": null,
+    "obligation_id": null,
+    "message": "O título \"Reservas\" não bate com o critério, que fala de \"pedido\" e faturamento. A descrição está vazia."
+   },
+   {
+    "id": "AC-006",
+    "origin": "problema",
+    "ref": "semantic_problems/0",
+    "code": "assincrono_incompleto",
+    "severity": "Warning",
+    "severity_source": "tabela",
+    "requirement_id": null,
+    "criterion_id": "CA-001",
+    "obligation_id": "OB-CA-001-66c81b0f",
+    "message": "Processo assíncrono: a spec não escreve a janela de tempo nem a condição de conclusão. O cenário lógico pode ser gerado; a execução automatizada fica condicionada ao ambiente. O SDQE não inventa prazo, tolerância, espera nem gatilho."
+   }
+  ]
+ },
+ "normalizado": [
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "estrutura",
+   "categoria_original": "req_sem_descricao",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Requisito sem a seção 'Descrição' preenchida.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Não está descrito o que acontece com o pedido quando o pagamento não é aprovado ou ainda está pendente no momento em que o processamento noturno roda.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "caso_nao_coberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "Não está descrito o que acontece se o pagamento for aprovado depois que o processamento noturno da mesma noite já rodou, nem se o processo pode falhar ou ser repetido.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "outro",
+   "categoria_original": "detalhe_em_aberto",
+   "severidade_original": "Warning",
+   "severidade_normalizada": "medio",
+   "trecho": null,
+   "justificativa": "O critério depende de um processo agendado (\"quando o processamento noturno rodar\"), mas não diz o horário nem a frequência de execução, nem como dispará-lo no teste. O resultado continua verificável depois que o processo rodar.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": null,
+   "categoria": "outro",
+   "categoria_original": "redacao",
+   "severidade_original": "Info",
+   "severidade_normalizada": "baixo",
+   "trecho": null,
+   "justificativa": "O título \"Reservas\" não bate com o critério, que fala de \"pedido\" e faturamento. A descrição está vazia.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  },
+  {
+   "contrato": "achado-normalizado.v1",
+   "participante": "sdqe",
+   "requisito": "CA-001",
+   "categoria": "incompleto",
+   "categoria_original": "assincrono_incompleto",
+   "severidade_original": null,
+   "severidade_normalizada": null,
+   "trecho": null,
+   "justificativa": "Processo assíncrono: a spec não escreve a janela de tempo nem a condição de conclusão. O cenário lógico pode ser gerado; a execução automatizada fica condicionada ao ambiente. O SDQE não inventa prazo, tolerância, espera nem gatilho.",
+   "obrigacoes": null,
+   "relacoes": null,
+   "confianca": null
+  }
+ ],
+ "adjudicado": true
+}

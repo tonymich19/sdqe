@@ -57,30 +57,56 @@ def de_lint(saida: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def de_sdqe(report: Any) -> list[dict[str, Any]]:
-    """AnalysisReport do SDQE -> contrato comum (alertas e problemas semânticos)."""
+    """AnalysisReport do SDQE -> contrato comum (ver ``de_sdqe_dict``)."""
+    return de_sdqe_dict(report.model_dump(mode="json"))
+
+
+def de_sdqe_dict(rel: dict[str, Any]) -> list[dict[str, Any]]:
+    """Relatório do SDQE (JSON) -> contrato comum: alertas e problemas semânticos da spec.
+
+    Diagnósticos internos do motor (``contrato.DIAGNOSTICOS_SDQE``) não são achados da spec
+    e ficam fora (v1.1, desvio D-02); ver ``diagnosticos_sdqe_dict``.
+    """
     achados = [
         contrato.achado(
             "sdqe",
-            a.code.lower(),
-            a.severity.value,
-            requisito=a.location.criterion_id,
-            trecho=getattr(a, "term", None),
-            justificativa=a.message,
+            str(a["code"]).lower(),
+            a.get("severity"),
+            requisito=(a.get("location") or {}).get("criterion_id"),
+            trecho=a.get("term"),
+            justificativa=a.get("message"),
         )
-        for a in report.alerts
+        for a in rel.get("alerts", [])
     ]
-    for p in report.semantic_problems:
+    for p in rel.get("semantic_problems", []):
+        if p["code"] in contrato.DIAGNOSTICOS_SDQE:
+            continue
         achados.append(
             contrato.achado(
                 "sdqe",
-                p.code,
-                getattr(getattr(p, "severity", None), "value", None),
-                requisito=getattr(p, "criterion_id", None),
-                trecho=getattr(p, "excerpt", None),
-                justificativa=getattr(p, "message", None),
+                p["code"],
+                p.get("severity"),
+                requisito=p.get("criterion_id"),
+                trecho=p.get("excerpt"),
+                justificativa=p.get("message"),
             )
         )
     return achados
+
+
+def diagnosticos_sdqe_dict(rel: dict[str, Any]) -> dict[str, int]:
+    """Contagem dos diagnósticos internos do motor, relatada à parte dos achados."""
+    out: dict[str, int] = {}
+    for p in rel.get("semantic_problems", []):
+        if p["code"] in contrato.DIAGNOSTICOS_SDQE:
+            out[p["code"]] = out.get(p["code"], 0) + 1
+    return out
+
+
+def obrigacoes_sdqe_dict(rel: dict[str, Any]) -> list[str] | None:
+    """Obrigações propostas pelo SDQE (trecho literal de cada uma); None se não houver."""
+    obs = [str(o["excerpt"]) for o in rel.get("obligations") or [] if o.get("excerpt")]
+    return obs or None
 
 
 # ------------------------------------------------- participantes LLM (apêndice comum)

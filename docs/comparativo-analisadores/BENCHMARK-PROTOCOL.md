@@ -150,10 +150,70 @@ decisão é NO-GO por falta de evidência, não por desempenho.
 
 ## 11. Desvios
 
-Nenhum até agora.
+Todos achados depois do piloto e da baseline com IA de 07/12/2026. Nenhum exigiu chamada nova
+de IA: as correções foram reaplicadas à saída bruta guardada, e os números antigos (v1.0)
+continuam nas pastas `pontuacao/` e `resumo-piloto-v1.0.json`.
+
+- **D-01 — Precision automática não é interpretável.** Os achados esperados do Golden v2 listam
+  só os defeitos que mudam a decisão. Achados verdadeiros de menor peso (detalhe em aberto, caso
+  não coberto, termo vago sem impacto) contam como FP, para todos os participantes. Por isso
+  precision, F1 e "taxa de FP em specs válidas" (seção 7) só serão relatadas depois da
+  adjudicação humana dos achados não casados. Enquanto isso, relata-se recall, recall de
+  críticos e "achados altos/críticos em specs válidas" (descritivo).
+- **D-02 — Normalização v1.1** (`contrato.NORMALIZACAO_VERSAO`, testes em
+  `tests/test_normalizacao_v11.py`), igual para todos:
+  1. Severidade: rótulo fora da escala própria do participante passa pela escala comum do
+     apêndice, que ganhou "bloqueador", "aviso", "alerta" e "sugestão". Antes, "Alta", "Média",
+     "Aviso" etc. viravam severidade desconhecida (Spec Kit, Spec Auditor, Analyze Spec).
+  2. Categoria: as dimensões declaradas do Spec Auditor em português (completude, critérios de
+     aceitação, dados/estado, verificação, consistência, segurança/privacidade, escopo,
+     arquitetura, robustez para agentes, estrutura), com o mesmo destino dos rótulos em inglês.
+     Tabela de palavras-chave: "consistên" → contradição; "critério(s) de aceita", "verificação"
+     → não testável; "terminolog" → ambiguidade; "completude"/"completeness" → incompleto;
+     "rastreab", "traceab", "redação", "notação" → estrutura (como já era no lint).
+  3. SDQE: os códigos da parte 2 da análise ganham destino (`detalhe_em_aberto` → incompleto,
+     `caso_nao_coberto` → cobertura, `redacao` → estrutura). Vale também para a referência do
+     Golden, que usa os mesmos códigos (3 achados esperados de `detalhe_em_aberto` deixam de ser
+     "outro" e passam a poder casar com "incompleto" de qualquer participante).
+  4. SDQE: diagnósticos internos do motor (`contrato.DIAGNOSTICOS_SDQE`: marcador lógico
+     perdido, obrigação sem resultado, parte material sem obrigação, classificação incoerente,
+     divergência do revisor, trecho não conferido etc.) deixam de contar como achados da spec e
+     são relatados à parte. Eles dizem que a decomposição proposta pela IA foi recusada, não que
+     a spec tem defeito.
+  5. SDQE: as obrigações vêm do relatório (`obligations[].excerpt`); antes o adaptador não as
+     lia e a decomposição do SDQE aparecia como "não suportada".
+  O item 2 corrigiu um erro contra um concorrente (Spec Auditor: recall de 1/5 para 4/5 no nível
+  grupo); os itens 3–5 mudam números do SDQE. Ambos os conjuntos de números são publicados.
+- **D-03 — Decomposição só comparável após adjudicação.** O apêndice comum pede "obrigações
+  testáveis que você identificou" sem exigir trecho literal; a métrica automática usa contenção
+  de texto. Quem parafraseia zera, quem copia o trecho (o SDQE) acerta. O número automático
+  dos outros participantes não é relatado como resultado; as paráfrases vão para a planilha de
+  adjudicação (seção 7). Mudar o apêndice para exigir trecho literal seria mudança de prompt e
+  só pode entrar numa rodada 2, igual para todos.
+- **D-04 — Os casos dev do Golden v2 são dados de treino do SDQE.** Eles foram usados para
+  ajustar prompt e regras do SDQE nas rodadas 1–4 de 05/12 (HUM-016). Resultados do SDQE nesses
+  casos são otimistas e não podem sustentar "SDQE melhor". Comparação justa só na divisão
+  reservada e em casos novos escritos sem ajuste do SDQE (DATASET.md, seção 3).
+- **D-05 — SDQE no piloto.** Em vez de uma 4ª execução, o piloto usa a execução 1 da baseline
+  nos mesmos 5 casos (mesmo modelo, mesmo dia, mesma autorização).
 
 ## 12. Autorizações de custo
 
 | Data (UTC) | Quem | O que | Teto |
 | --- | --- | --- | --- |
 | 07/12/2026 05:38 | Tony (cartão de decisão no projeto) | Piloto + baseline: SDQE nos 33 casos dev × 3; os 7 participantes LLM não-SDQE em 5 casos dev (G2-009, G2-017, G2-040, G2-042, G2-046) × 1 | US$ 15 (estimativa US$ 12) |
+
+Gasto real dessa autorização (preço de API informado pelo CLI; assinatura Max, sem cobrança à
+parte): baseline US$ 7,87 (148 chamadas) + piloto US$ 5,73 (35 chamadas) = **US$ 13,60**.
+
+Estimativa da rodada completa, com o custo **medido** por chamada no piloto (US$ 0,10–0,23;
+média US$ 0,164 entre os 7 participantes LLM; os casos do piloto têm o tamanho médio do dev):
+
+| Rodada | Chamadas | Estimativa |
+| --- | --- | --- |
+| Cenário A, 33 dev × 3, 7 participantes (SDQE já rodou) | 693 | ~US$ 113 |
+| Cenário A, 33 dev × 1, 7 participantes | 231 | ~US$ 38 |
+| Cenário B (só 2 casos dev têm fontes) × 3 | 42 | ~US$ 7 |
+| Reservada, 13 × 3, 8 participantes (só após adjudicação e PoC congelada) | 312 + SDQE | ~US$ 48 |
+
+Nenhuma dessas foi autorizada.

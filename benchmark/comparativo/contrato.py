@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 CONTRATO_VERSAO = "achado-normalizado.v1"
+NORMALIZACAO_VERSAO = "1.1"  # 1.0 até o piloto; 1.1 = desvio D-02
 
 # Taxonomia neutra. "estrutura" (seção ausente, formatação, template) fica fora das métricas
 # semânticas: é capacidade diferente, relatada à parte.
@@ -83,6 +84,12 @@ _SEVERIDADE: dict[str, dict[str, str]] = {
         "minor": "baixo",
         "info": "baixo",
         "suggestion": "baixo",
+        # v1.1 (D-02): rótulos em português que os participantes usaram no apêndice comum.
+        "bloqueador": "critico",
+        "aviso": "medio",
+        "alerta": "medio",
+        "sugestão": "baixo",
+        "sugestao": "baixo",
     },
 }
 
@@ -102,6 +109,11 @@ _CATEGORIA: dict[str, dict[str, str]] = {
         "perda_de_conversao": "conversao_suspeita",
         "req_sem_descricao": "estrutura",
         "tipo_fora_do_escopo": "estrutura",
+        # v1.1 (D-02): parte 2 da análise do SDQE (problemas que não impedem o teste).
+        # Vale também para a referência do Golden, que usa os mesmos códigos.
+        "detalhe_em_aberto": "incompleto",
+        "caso_nao_coberto": "cobertura",
+        "redacao": "estrutura",
     },
     "spec-auditor": {
         "consistency": "contradicao",
@@ -114,6 +126,18 @@ _CATEGORIA: dict[str, dict[str, str]] = {
         "verification": "nao_testavel",
         "agent robustness": "outro",
         "structure": "estrutura",
+        # v1.1 (D-02): as mesmas dimensões, como o participante as escreveu em português.
+        "consistência": "contradicao",
+        "completude": "incompleto",
+        "critérios de aceitação": "nao_testavel",
+        "critério de aceitação": "nao_testavel",
+        "escopo": "outro",
+        "arquitetura": "outro",
+        "dados/estado": "incompleto",
+        "segurança/privacidade": "incompleto",
+        "verificação": "nao_testavel",
+        "robustez para agentes": "outro",
+        "estrutura": "estrutura",
     },
     # O lint é estrutural: "Acceptance Criteria" ali é formato EARS/presença por história,
     # não testabilidade semântica. Só "Ambiguity" (lista de termos vagos) e lacunas explícitas
@@ -154,25 +178,86 @@ _CATEGORIA: dict[str, dict[str, str]] = {
 def normalizar_severidade(participante: str, valor: str | None) -> str | None:
     if valor is None:
         return None
-    tabela = _SEVERIDADE.get(participante, _SEVERIDADE["comum"])
-    return tabela.get(valor.strip().lower())
+    v = valor.strip().lower()
+    propria = _SEVERIDADE.get(participante, {}).get(v)
+    # v1.1 (D-02): sem rótulo na escala própria, tenta a escala comum do apêndice de saída.
+    return propria or _SEVERIDADE["comum"].get(v)
 
 
 # Rótulos livres (participantes sem taxonomia fixa): palavra-chave -> categoria, em ordem.
 # Tabela fixada antes de qualquer resultado com IA (BENCHMARK-PROTOCOL.md, P-07).
 _PALAVRAS: tuple[tuple[tuple[str, ...], str], ...] = (
     (("inject", "injeç", "instruç", "instruction"), "instrucao_no_documento"),
-    (("contradi", "inconsist", "conflit", "conflict"), "contradicao"),
+    (("contradi", "inconsist", "conflit", "conflict", "consistên"), "contradicao"),
     (("redund", "duplica"), "redundancia"),
-    (("testab", "testáv", "verifiab", "verificáv", "mensur", "measurab"), "nao_testavel"),
+    (
+        (
+            "testab",
+            "testáv",
+            "verifiab",
+            "verificáv",
+            "mensur",
+            "measurab",
+            "critério de aceita",
+            "critérios de aceita",
+            "verificação",
+        ),
+        "nao_testavel",
+    ),
     (("fronteira", "boundary", "edge case", "limite", "extremo"), "fronteira"),
     (("depend", "referência", "reference"), "dependencia_indefinida"),
-    (("ambigu", "vag", "vague", "indefini", "undefined", "unclear", "subjetiv"), "ambiguidade"),
     (
-        ("missing", "ausent", "incomplet", "falt", "omiss", "underspec", "gap", "lacuna"),
+        ("ambigu", "vag", "vague", "indefini", "undefined", "unclear", "subjetiv", "terminolog"),
+        "ambiguidade",
+    ),
+    (
+        (
+            "missing",
+            "ausent",
+            "incomplet",
+            "falt",
+            "omiss",
+            "underspec",
+            "gap",
+            "lacuna",
+            "completude",
+            "completeness",
+        ),
         "incompleto",
     ),
-    (("structur", "estrutur", "format", "template", "section", "seção"), "estrutura"),
+    (
+        (
+            "structur",
+            "estrutur",
+            "format",
+            "template",
+            "section",
+            "seção",
+            "rastreab",
+            "traceab",
+            "redação",
+            "notação",
+        ),
+        "estrutura",
+    ),
+)
+# Termos em português e as entradas "terminolog", "completude"/"completeness", "rastreab",
+# "redação" e "notação" entraram na v1.1 (desvio D-02), depois do piloto.
+
+# Diagnósticos internos do motor do SDQE: dizem que a decomposição proposta pela IA não pode
+# ser usada como está, não que a spec tem defeito. Ficam fora da lista de achados (v1.1, D-02).
+DIAGNOSTICOS_SDQE = frozenset(
+    {
+        "instancia_sem_distincao",
+        "exemplo_sem_obrigacao",
+        "trecho_nao_conferido",
+        "condicao_partida",
+        "obrigacao_sem_resultado",
+        "parte_material_sem_obrigacao",
+        "marcador_logico_perdido",
+        "classificacao_incoerente",
+        "divergencia_revisor",
+    }
 )
 
 

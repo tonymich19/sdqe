@@ -15,7 +15,7 @@ from pathlib import Path
 from statistics import mean
 from typing import Any
 
-from benchmark.comparativo import pontuar, referencia
+from benchmark.comparativo import adaptadores, contrato, pontuar, referencia
 
 RAIZ = Path(__file__).resolve().parents[2]
 
@@ -25,6 +25,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--entrada", type=Path, required=True)
     ap.add_argument("--saida", type=Path, required=True)
     ap.add_argument("--golden", type=Path, default=RAIZ / "golden" / "semantica-v2.json")
+    ap.add_argument(
+        "--renormalizar",
+        action="store_true",
+        help="reaplica os adaptadores atuais à saída bruta guardada (sem chamar IA)",
+    )
     a = ap.parse_args(argv)
     refs = {
         c["id"]: referencia.de_caso_golden(c)
@@ -33,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     regs: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for arq in sorted((a.entrada / "bruto").glob("*/*.json")):
         r = json.loads(arq.read_text("utf-8"))
+        if a.renormalizar:
+            r = renormalizar(r)
         regs[r["participante"]].append(r)
 
     linhas: list[dict[str, Any]] = []
@@ -56,15 +63,21 @@ def main(argv: list[str] | None = None) -> int:
             if (
                 d := pontuar.decomposicao(
                     refs[r["caso"]]["obrigacoes"],
-                    _obrigacoes(r["normalizado"]),
+                    obrigacoes_do_registro(r),
                 )
             )
             is not None
         ]
         custo = [sum(c.get("custo_usd") or 0.0 for c in r["chamadas"]) for r in rs]
         tokens = [_tokens(r["chamadas"]) for r in rs]
+        diag: dict[str, int] = defaultdict(int)
+        for r in rs:
+            for k, v in (r.get("diagnosticos") or {}).items():
+                diag[k] += v
         out[p] = {
+            "normalizacao": contrato.NORMALIZACAO_VERSAO if a.renormalizar else "1.0",
             "execucoes": len(rs),
+            "diagnosticos_internos": dict(diag) or None,
             "nao_normalizaveis": [
                 f"{r['caso']}_r{r['execucao']}" for r in rs if r["normalizado"] is None
             ],
@@ -130,11 +143,30 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _obrigacoes(achados: list[dict[str, Any]]) -> list[str] | None:
+def renormalizar(r: dict[str, Any]) -> dict[str, Any]:
+    """Refaz a normalização de um registro a partir da saída bruta guardada (sem IA)."""
+    r = dict(r)
+    bruto = r.get("bruto")
+    if r["participante"] == "sdqe":
+        rel = bruto if isinstance(bruto, dict) else None
+        r["normalizado"] = adaptadores.de_sdqe_dict(rel) if rel is not None else None
+        r["diagnosticos"] = adaptadores.diagnosticos_sdqe_dict(rel) if rel is not None else None
+        r["obrigacoes"] = adaptadores.obrigacoes_sdqe_dict(rel) if rel is not None else None
+    else:
+        txt = bruto if isinstance(bruto, str) else None
+        r["normalizado"] = (
+            adaptadores.de_resposta_llm(r["participante"], txt) if txt is not None else None
+        )
+    return r
+
+
+def obrigacoes_do_registro(r: dict[str, Any]) -> list[str] | None:
+    """Obrigações do registro (SDQE) ou, na falta, as declaradas nos achados."""
+    if r.get("obrigacoes") is not None:
+        return list(r["obrigacoes"])
+    achados = r.get("normalizado") or []
     obs = [o for a in achados if a.get("obrigacoes") is not None for o in a["obrigacoes"]]
-    if obs:
-        return obs
-    return None
+    return obs or None
 
 
 def _tokens(chamadas: list[dict[str, Any]]) -> dict[str, int]:

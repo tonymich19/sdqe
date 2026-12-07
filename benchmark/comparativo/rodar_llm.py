@@ -28,7 +28,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from benchmark.comparativo import adaptadores, prompts, referencia
+from benchmark.comparativo import adaptadores, contrato, prompts, referencia
 
 RAIZ = Path(__file__).resolve().parents[2]
 GOLDEN = RAIZ / "golden" / "semantica-v2.json"
@@ -201,7 +201,11 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915 - roteiro linea
                     "bruto": bruto,
                     "normalizado": pred,
                     "adjudicado": ref["adjudicado"],
+                    "normalizacao": contrato.NORMALIZACAO_VERSAO,
                 }
+                if p == "sdqe" and isinstance(bruto, dict):
+                    registro["diagnosticos"] = adaptadores.diagnosticos_sdqe_dict(bruto)
+                    registro["obrigacoes"] = adaptadores.obrigacoes_sdqe_dict(bruto)
                 destino.write_text(json.dumps(registro, ensure_ascii=False, indent=1), "utf-8")
                 log.write(
                     json.dumps(

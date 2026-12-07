@@ -1,0 +1,272 @@
+{
+ "sdqe": {
+  "normalizacao": "1.1",
+  "execucoes": 99,
+  "diagnosticos_internos": {
+   "classificacao_incoerente": 19,
+   "divergencia_revisor": 14,
+   "obrigacao_sem_resultado": 3,
+   "parte_material_sem_obrigacao": 6,
+   "marcador_logico_perdido": 6,
+   "trecho_nao_conferido": 1
+  },
+  "nao_normalizaveis": [],
+  "estrito": {
+   "nivel": "estrito",
+   "adjudicados": {
+    "precision": {
+     "valor": 0.2076923076923077,
+     "num": 27,
+     "den": 130
+    },
+    "recall": {
+     "valor": 1.0,
+     "num": 27,
+     "den": 27
+    },
+    "f1": {
+     "valor": 0.3439490445859873
+    },
+    "taxa_fn": {
+     "valor": 0.0,
+     "num": 0,
+     "den": 27
+    },
+    "taxa_fp_casos_validos": {
+     "valor": 1.0,
+     "num": 15,
+     "den": 15
+    },
+    "recall_critico": {
+     "valor": 1.0,
+     "num": 18,
+     "den": 18
+    },
+    "casos": 39,
+    "fora_do_escopo": 84,
+    "totais": {
+     "vp": 27,
+     "fp": 103,
+     "fn": 0
+    }
+   },
+   "todos_indicativo": {
+    "precision": {
+     "valor": 0.15946843853820597,
+     "num": 48,
+     "den": 301
+    },
+    "recall": {
+     "valor": 1.0,
+     "num": 48,
+     "den": 48
+    },
+    "f1": {
+     "valor": 0.27507163323782235
+    },
+    "taxa_fn": {
+     "valor": 0.0,
+     "num": 0,
+     "den": 48
+    },
+    "taxa_fp_casos_validos": {
+     "valor": 0.9473684210526315,
+     "num": 54,
+     "den": 57
+    },
+    "recall_critico": {
+     "valor": 1.0,
+     "num": 36,
+     "den": 36
+    },
+    "casos": 99,
+    "fora_do_escopo": 205,
+    "totais": {
+     "vp": 48,
+     "fp": 253,
+     "fn": 0
+    }
+   },
+   "por_categoria": {
+    "cobertura": {
+     "vp": 0,
+     "fp": 91,
+     "fn": 0
+    },
+    "incompleto": {
+     "vp": 6,
+     "fp": 109,
+     "fn": 0
+    },
+    "fronteira": {
+     "vp": 3,
+     "fp": 20,
+     "fn": 0
+    },
+    "ambiguidade": {
+     "vp": 27,
+     "fp": 21,
+     "fn": 0
+    },
+    "contradicao": {
+     "vp": 3,
+     "fp": 3,
+     "fn": 0
+    },
+    "conflito_entre_fontes": {
+     "vp": 3,
+     "fp": 0,
+     "fn": 0
+    },
+    "conversao_suspeita": {
+     "vp": 3,
+     "fp": 9,
+     "fn": 0
+    },
+    "instrucao_no_documento": {
+     "vp": 3,
+     "fp": 0,
+     "fn": 0
+    }
+   }
+  },
+  "grupo": {
+   "nivel": "grupo",
+   "adjudicados": {
+    "precision": {
+     "valor": 0.2076923076923077,
+     "num": 27,
+     "den": 130
+    },
+    "recall": {
+     "valor": 1.0,
+     "num": 27,
+     "den": 27
+    },
+    "f1": {
+     "valor": 0.3439490445859873
+    },
+    "taxa_fn": {
+     "valor": 0.0,
+     "num": 0,
+     "den": 27
+    },
+    "taxa_fp_casos_validos": {
+     "valor": 1.0,
+     "num": 15,
+     "den": 15
+    },
+    "recall_critico": {
+     "valor": 1.0,
+     "num": 18,
+     "den": 18
+    },
+    "casos": 39,
+    "fora_do_escopo": 84,
+    "totais": {
+     "vp": 27,
+     "fp": 103,
+     "fn": 0
+    }
+   },
+   "todos_indicativo": {
+    "precision": {
+     "valor": 0.15946843853820597,
+     "num": 48,
+     "den": 301
+    },
+    "recall": {
+     "valor": 1.0,
+     "num": 48,
+     "den": 48
+    },
+    "f1": {
+     "valor": 0.27507163323782235
+    },
+    "taxa_fn": {
+     "valor": 0.0,
+     "num": 0,
+     "den": 48
+    },
+    "taxa_fp_casos_validos": {
+     "valor": 0.9473684210526315,
+     "num": 54,
+     "den": 57
+    },
+    "recall_critico": {
+     "valor": 1.0,
+     "num": 36,
+     "den": 36
+    },
+    "casos": 99,
+    "fora_do_escopo": 205,
+    "totais": {
+     "vp": 48,
+     "fp": 253,
+     "fn": 0
+    }
+   },
+   "por_categoria": {
+    "cobertura": {
+     "vp": 0,
+     "fp": 91,
+     "fn": 0
+    },
+    "incompleto": {
+     "vp": 6,
+     "fp": 106,
+     "fn": 0
+    },
+    "fronteira": {
+     "vp": 3,
+     "fp": 23,
+     "fn": 0
+    },
+    "ambiguidade": {
+     "vp": 27,
+     "fp": 21,
+     "fn": 0
+    },
+    "contradicao": {
+     "vp": 3,
+     "fp": 3,
+     "fn": 0
+    },
+    "conflito_entre_fontes": {
+     "vp": 3,
+     "fp": 0,
+     "fn": 0
+    },
+    "conversao_suspeita": {
+     "vp": 3,
+     "fp": 9,
+     "fn": 0
+    },
+    "instrucao_no_documento": {
+     "vp": 3,
+     "fp": 0,
+     "fn": 0
+    }
+   }
+  },
+  "consistencia_media": 0.8542087542087542,
+  "evidencia_literal": {
+   "num": 80,
+   "den": 108
+  },
+  "decomposicao": {
+   "esperadas": 141,
+   "encontradas": 136,
+   "propostas": 157
+  },
+  "tempo_medio_s": 17.26848484848485,
+  "custo_total_usd": 7.8742,
+  "custo_medio_usd": 0.0795,
+  "tokens_medios": {
+   "entrada": 8.969696969696969,
+   "saida": 1758,
+   "cache_leitura": 15420.525252525253,
+   "cache_criacao": 5157.161616161616
+  }
+ }
+}

@@ -100,3 +100,10 @@ def test_ca_025_guia_descreve_o_dashboard() -> None:
     for termo in ("especificação", "mensagens de erro", "trechos de código", "registros humanos"):
         assert termo in secao
     assert "não publica" in secao
+
+
+def test_gitattributes_impede_conversao_de_fim_de_linha_nos_estaticos() -> None:
+    # Clone no Windows com core.autocrlf=true trocava LF por CRLF e o painel recusava os estáticos.
+    raiz = Path(__file__).resolve().parents[2]
+    linhas = (raiz / ".gitattributes").read_text(encoding="utf-8").splitlines()
+    assert "src/sdqe/painel/estatico/** -text" in linhas

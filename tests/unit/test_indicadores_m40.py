@@ -255,9 +255,10 @@ def test_ca_120_reclassificacao_separada(runs: Runs, tmp_path: Path) -> None:
 
 
 def test_ca_121_problema_do_motor(runs: Runs) -> None:
-    """O --verificar acusa id_inexistente no item do problema desde a 1.0 (o id AC-001 não está
-    no objeto de semantic_problems): pendência registrada em
-    docs/pendencias/id-do-problema-do-motor.md, fora do escopo do M4.0."""
+    """O id do item (AC-001) é o do achado, que não está no objeto de semantic_problems. Até o M6
+    o --verificar acusava id_inexistente e o documento não era gravado (achado num projeto real,
+    PricePulse S7). Agora a verificação aceita o id quando o achado recalculado do mesmo
+    analysis.json tem esse id e esse ponteiro (docs/pendencias/id-do-problema-do-motor.md)."""
     an = analysis(["C2"])
     an["semantic_problems"] = [
         {"code": "referencia_fabricada", "criterion_id": "C2", "message": "trecho não está na spec"}
@@ -265,7 +266,7 @@ def test_ca_121_problema_do_motor(runs: Runs) -> None:
     runs.run("analisar", {"analysis": an})
     doc = json.loads(canonical_json(calcular(runs.root, reference=ref_inputs())))
     jsonschema.validate(doc, SCHEMA)
-    assert codes(doc, runs.root) == ["id_inexistente"]
+    assert codes(doc, runs.root) == []
     it = next(i for i in ind(doc, "specification_quality")["items"] if i["id"] == "AC-001")
     d = it["detail"]
     assert (d["type"], d["code"], d["message"]) == (
@@ -275,6 +276,9 @@ def test_ca_121_problema_do_motor(runs: Runs) -> None:
     )
     assert source(doc, d, "problema")["pointer"] == "/semantic_problems/0"
     assert ind(doc, "specification_quality")["counts"]["critical_problems"] == 1
+    # um id que não é o do achado desse ponteiro continua sendo violação
+    it["id"] = "AC-999"
+    assert codes(doc, runs.root) == ["id_inexistente"]
 
 
 # ------------------------------------------------------------------ RF-013

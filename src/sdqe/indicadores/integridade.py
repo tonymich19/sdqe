@@ -47,6 +47,31 @@ def _items(data: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+def _achado_do_problema(
+    it: dict[str, Any],
+    e: dict[str, Any],
+    loaded: dict[str, Any],
+    achados: dict[str, dict[str, str]],
+) -> bool:
+    """Item de problema do motor (DEF-ACH-001): o id é o do achado (AC-xxx), que não está no
+    objeto de /semantic_problems/<j>. Aceita quando o achado recalculado do mesmo analysis.json
+    tem esse id e esse ponteiro (docs/pendencias/id-do-problema-do-motor.md, opção 2). O
+    documento não muda."""
+    ptr = str(e.get("pointer", ""))
+    if not ptr.startswith("/semantic_problems/"):
+        return False
+    aid = e["artifact"]
+    if aid not in achados:
+        try:
+            rep = AnalysisReport.model_validate(loaded[aid])
+        except ValueError:
+            rep = None
+        achados[aid] = (
+            {f.id: f"/{f.ref}" for f in rep.findings if f.origin == "problema"} if rep else {}
+        )
+    return achados[aid].get(str(it.get("id"))) == ptr
+
+
 def verificar(data: dict[str, Any], root: Path) -> list[Violation]:
     evidences = {e["id"]: e for e in data.get("evidence") or []}
     artifacts = {a["id"]: a for a in data.get("artifacts") or []}
@@ -86,6 +111,7 @@ def verificar(data: dict[str, Any], root: Path) -> list[Violation]:
                 loaded[aid] = _MISSING
         if resolve(loaded[aid], ptr) is _MISSING:
             out.append(Violation("ponteiro_invalido", eid, aid, ptr))
+    achados: dict[str, dict[str, str]] = {}
     for it in _items(data):
         for eid in (it.get("evidence") or [])[:1]:
             e = evidences.get(eid)
@@ -96,7 +122,7 @@ def verificar(data: dict[str, Any], root: Path) -> list[Violation]:
                 continue
             if json.dumps(str(it.get("id")), ensure_ascii=False) not in json.dumps(
                 value, ensure_ascii=False
-            ):
+            ) and not _achado_do_problema(it, e, loaded, achados):
                 out.append(Violation("id_inexistente", eid, e["artifact"], e["pointer"]))
     if data.get("schema_version") != "1.0":
         out += _verificar_11(data, evidences, artifacts, loaded)

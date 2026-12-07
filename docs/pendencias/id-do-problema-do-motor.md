@@ -1,6 +1,11 @@
 # Pendência do núcleo: item de problema Critical do motor falha no `--verificar` (`id_inexistente`)
 
-Status: **aberta, não corrigida.** Achada no M4.0 do dashboard (06/12/2026), ao escrever o teste
+Status: **corrigida em 07/12/2026 (opção 2)**, porque bloqueou o dashboard num projeto real
+(PricePulse-backend, spec S7: `sdqe painel` recusava o documento). A verificação aceita o id do
+achado quando o ponteiro é de `semantic_problems` e o achado recalculado do mesmo `analysis.json`
+tem esse id e esse ponteiro; o documento não muda. Teste: `test_ca_121_problema_do_motor`.
+
+Histórico: Achada no M4.0 do dashboard (06/12/2026), ao escrever o teste
 do CA-121. Existe desde a publicação dos problemas do motor como itens (DEF-ACH-001), portanto já
 está no commit `92b7614` (indicators 1.0). O M4.0 não corrige: a restrição do M4.0 proíbe correções
 não relacionadas ao enriquecimento do contrato (D-DASH-12).

@@ -81,3 +81,14 @@ def test_projeto_local_usa_config_propria_e_config_c(tmp_path: Path) -> None:
     assert json.loads((c / "sdqe.json").read_text("utf-8"))["test_paths"] == ["existentes"]
     assert not (a / "sdqe.C.json").exists()
     assert not (a / "src/test/kotlin/com/tonycorreia/pricepulsebackend/sdqe").exists()
+
+
+def test_teto_para_antes_da_execucao_paga(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    run = tmp_path / "demo-py" / "A-r1" / "projeto" / ".sdqe" / "runs" / "x"
+    run.mkdir(parents=True)
+    (run / "manifest.json").write_text(json.dumps({"llm": {"cost_usd": 18.0}}), "utf-8")
+    assert bench.custo_acumulado(tmp_path) == 18.0
+    argv = ["rodar", "--saida", str(tmp_path), "--projetos", "demo-ts", "--cenarios", "B"]
+    assert bench.main([*argv, "--executar", "--teto-usd", "20"]) == 3
+    assert "PARADA" in capsys.readouterr().out
+    assert not (tmp_path / "demo-ts").exists()

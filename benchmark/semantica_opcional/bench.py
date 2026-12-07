@@ -77,6 +77,13 @@ def rodar(a: argparse.Namespace) -> int:
         p = PROJETOS[pid]
         for rep in range(1, a.repeticoes + 1):
             for cen in a.cenarios:
+                gasto = custo_acumulado(saida)
+                if cen in PAGOS and a.teto_usd is not None and gasto + a.margem_usd > a.teto_usd:
+                    print(
+                        f"PARADA: custo acumulado US$ {gasto:.2f} + margem US$ {a.margem_usd:.2f} "
+                        f"passa do teto US$ {a.teto_usd:.2f}; {pid} {cen}-r{rep} não rodou."
+                    )
+                    return 3
                 base = saida / pid / f"{cen}-r{rep}"
                 proj = preparar(
                     p,
@@ -122,6 +129,18 @@ def rodar(a: argparse.Namespace) -> int:
                 )
                 print(f"{pid} {cen}-r{rep}: {resumo}")
     return 0
+
+
+def custo_acumulado(saida: Path) -> float:
+    """Soma o custo registrado nos manifests de todas as execuções já gravadas em ``saida``."""
+    total = 0.0
+    for m in saida.glob("*/*-r*/projeto/.sdqe/runs/*/manifest.json"):
+        try:
+            llm = json.loads(m.read_text(encoding="utf-8")).get("llm") or {}
+        except (OSError, ValueError):
+            continue
+        total += float(llm.get("cost_usd") or 0.0)
+    return total
 
 
 def _origem(p: Any, externos: Path | None) -> Path | None:
@@ -188,6 +207,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--timeout", type=int, default=3600)
     r.add_argument("--mutar-spec-ia", action="store_true")
     r.add_argument("--executar", action="store_true", help="autoriza as chamadas pagas")
+    r.add_argument("--teto-usd", type=float, help="para antes de passar do teto autorizado")
+    r.add_argument(
+        "--margem-usd", type=float, default=2.5, help="custo reservado para a próxima execução"
+    )
     c = sub.add_parser("coletar")
     c.add_argument("--saida", type=Path, required=True)
     a = ap.parse_args(argv)

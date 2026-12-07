@@ -11,7 +11,7 @@ sem release sem autorização. `src/sdqe` não muda; o código experimental fica
 | [MATRIZ-COMPONENTES.md](MATRIZ-COMPONENTES.md) | feito |
 | [PROTOCOLO-V2.md](PROTOCOLO-V2.md) | fixado antes de qualquer chamada |
 | [DATASET-COMPLEXO.md](DATASET-COMPLEXO.md) | desenho; depende de decisões suas |
-| [ESTIMATIVA.md](ESTIMATIVA.md) | ~US$ 650 no total, por etapas; nada autorizado |
+| [ESTIMATIVA.md](ESTIMATIVA.md) | ~US$ 665 no total, por etapas; nada autorizado |
 | Resultados comparativos, ablação, proposta de integração, GO/NO-GO | depois das rodadas |
 
 Relatório de licenças: `docs/comparativo-analisadores/LICENSE-REVIEW.md` (PR #23).

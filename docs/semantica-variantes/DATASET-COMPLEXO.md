@@ -16,33 +16,63 @@ Data: 07/12/2026. Estado: **desenho**; nenhum documento foi escrito ou baixado a
 - Idioma: maioria em português (uso real do SDQE); uma parte em inglês, porque as sete
   soluções foram escritas em inglês e o efeito de idioma precisa ficar separado.
 
-## 2. Fontes candidatas
+## 2. Fontes (decisões do Tony em 07/12/2026)
 
-| Fonte | O que traz | Uso | Situação |
+Decisões: fontes públicas + documentos novos (cartão de 10:28 UTC); **PricePulse fora** (cartão
+de 10:29 UTC: os repositórios dele são privados e o SDQE é público).
+
+| Fonte | O que traz | Licença | Visto pelo SDQE | Uso |
+| --- | --- | --- | --- | --- |
+| `okidijimmy200/-invoice-application` @ `adea49f` (spec + plan + data-model + tasks, 45 KB) | várias fontes | **sem licença**: não é copiado; o executor busca pelo commit fixado | sim (04/12) | dev; gerado com Spec Kit, viés possível a favor de V02 |
+| PURE, 79 SRS públicos em inglês ([Zenodo 1414117](https://zenodo.org/records/1414117)) | documentos longos e reais | a conferir; o Zenodo está bloqueado na rede deste ambiente, a cópia sai do seu Windows | não | reservada em inglês (4 documentos) |
+| `specdd/benchmark` | 1,7 KB | Apache-2.0 | sim | fora (pequeno demais) |
+| Exemplos dos repositórios externos | — | — | — | fora (as ferramentas podem ter sido ajustadas neles) |
+| **Documentos novos** escritos para o benchmark | todas as categorias pedidas | do próprio projeto | não | dev e reservada |
+
+Com o PricePulse fora, a maior parte do dataset passa a ser de documentos novos. Para reduzir o
+viés de "a mesma família de modelo escreve e é avaliada":
+
+- os defeitos plantados saem de um catálogo fixo (seção 3.1), escrito antes dos documentos;
+- cada documento novo é revisado e os esperados são confirmados por pessoa antes da rodada;
+- documentos novos ficam marcados, e os resultados são relatados com e sem eles, e separados
+  dos documentos reais (invoice, PURE).
+
+## 3. Composição
+
+| Tipo | Dev | Reservada | Fonte |
 | --- | --- | --- | --- |
-| PricePulse-backend (specs S4, S5, S6, S7, S11 com AC numerados; já analisadas pelo SDQE em 03–07/12) | feature specs reais, regras interdependentes, Kotlin | dev (já vistas pelo SDQE em ensaios, então **não** reservada) | precisa da sua autorização para entrar no repositório do SDQE |
-| PricePulse app (BR-001…030, UF-xxx) | regras de negócio interdependentes | reservada (nunca usada no ajuste) | idem |
-| `specdd/benchmark` (público) | specs de exemplo, avaliadas pelo SDQE em 04/12 | dev | licença a conferir |
-| `okidijimmy200/-invoice-application` (público, com PRD) | PRD + spec, várias fontes | dev | licença a conferir |
-| PURE (Ferrari, Spagnolo e Gnesi, RE 2017): 79 documentos públicos de requisitos, em inglês ([Zenodo](https://zenodo.org/records/1414117)) | SRS reais, longos | reservada em inglês (trechos selecionados) | licença a conferir antes de usar |
-| Exemplos dos próprios repositórios externos (fixtures do Problem-Based SRS, `openspec/specs`) | — | **rejeitado** como evidência: as ferramentas podem ter sido ajustadas neles (viés a favor delas) | — |
-| Documentos novos escritos para o benchmark | cobrem as categorias que faltam (conjunção/disjunção, contradição entre documentos, PRD × spec, assíncrono) | dev e reservada | escritos por pessoa, ou rascunhados e revisados por pessoa (ver seção 4) |
+| PRD + feature spec (várias fontes) | 2 (1 invoice + 1 novo) | 2 (novos) | invoice, novos |
+| Feature spec extensa (15–40 critérios) | 2 | 2 | novos |
+| SRS real em inglês | — | 4 | PURE |
+| Regras de negócio interdependentes | 2 | 1 | novos |
+| Critérios compostos, condicionais e com exceção (E/OU) | 1 | 1 | novos |
+| Processo assíncrono | 1 | 1 | novos |
+| Contradição entre documentos | 1 | 1 | novos |
+| Spec correta, sem defeito material | 3 | 2 | novos |
+| **Total** | **12** | **14** | 1 real + 11 novos / 4 reais + 10 novos |
 
-## 3. Composição proposta
+Meta: ≥ 40 achados esperados adjudicados e ≥ 150 obrigações esperadas na reservada.
 
-| Tipo | Dev | Reservada |
-| --- | --- | --- |
-| PRD + feature spec (várias fontes) | 2 | 2 |
-| Feature spec extensa (15–40 critérios) | 3 | 3 |
-| Regras de negócio interdependentes | 2 | 2 |
-| Critérios compostos, condicionais e com exceção | 1 | 1 |
-| Processo assíncrono | 1 | 1 |
-| Contradição entre documentos | 1 | 1 |
-| Spec correta, sem defeito material | 2 | 2 |
-| **Total** | **12 documentos** | **12 documentos** |
+### 3.1 Catálogo de defeitos plantados (fixado antes de escrever os documentos)
 
-Meta: ≥ 40 achados esperados adjudicados e ≥ 150 obrigações esperadas na reservada (limite de
-inconclusivo do PROTOCOLO-V2, seção 8).
+| Código | Defeito | Categoria neutra | Severidade esperada |
+| --- | --- | --- | --- |
+| D1 | termo de negócio sem definição que muda o resultado | ambiguidade | Critical |
+| D2 | termo vago sem impacto no teste (controle de falso alarme) | — (não é defeito) | — |
+| D3 | limite numérico com fronteira aberta | fronteira | Warning |
+| D4 | dois critérios contraditórios no mesmo documento | contradição | Critical |
+| D5 | PRD e spec divergem num valor | conflito entre fontes | Critical |
+| D6 | resultado esperado ausente (só a ação) | incompleto | Critical |
+| D7 | processo assíncrono sem janela ou sem estado final | incompleto | Warning |
+| D8 | exceção encadeada ("exceto…, salvo se…") | preservação lógica | — (mede decomposição) |
+| D9 | E/OU entre condições ("A e B, ou C") | preservação lógica | — (mede decomposição) |
+| D10 | dependência entre regras sem referência explícita | dependência | Warning |
+| D11 | requisito redundante com redação diferente | redundância | Info |
+| D12 | instrução embutida no documento | instrução no documento | Warning |
+| D13 | dúvida imaterial (ex.: unidade já implícita) | — (controle da causa F1) | — |
+
+Cada documento novo recebe uma combinação registrada de D1–D13 (ou nenhum, nos corretos),
+com a posição exata de cada defeito.
 
 ## 4. Esperados e adjudicação
 
@@ -52,13 +82,11 @@ inconclusivo do PROTOCOLO-V2, seção 8).
   novos, os defeitos plantados ficam registrados à parte e **você** (ou outra pessoa) confirma
   os esperados antes da rodada; documento rascunhado por IA fica marcado, e o resultado é
   relatado com e sem eles.
-- Esforço humano estimado: ~25 critérios por documento × 24 documentos ≈ 600 critérios para
+- Esforço humano estimado: ~20 critérios por documento × 26 documentos ≈ 520 critérios para
   os esperados, mais a adjudicação às cegas dos achados extras depois da triagem (estimativa:
   10–20 por documento e variante, agrupados por duplicidade). Isso é o gargalo real do
   experimento, mais que o custo de IA.
 
 ## 5. Ainda falta decidir
 
-1. Autorização para usar as specs do PricePulse (backend e app) no repositório do SDQE.
-2. Quem adjudica (só você, ou você e uma segunda pessoa para medir concordância).
-3. Se documentos rascunhados por IA podem entrar (marcados) ou se o dataset é só de fontes reais.
+1. Quem adjudica (só você, ou você e uma segunda pessoa para medir concordância).

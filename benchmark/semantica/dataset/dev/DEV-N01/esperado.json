@@ -1,0 +1,22 @@
+{
+ "documento": "DEV-N01",
+ "origem": "novo (rascunho IA)",
+ "estado": "rascunho: aguarda revisão humana",
+ "divisao": "desenvolvimento",
+ "defeitos_plantados": [
+  {"codigo": "D3", "criterio": "CA-002", "nota": "fronteira: 'no mínimo 2 horas' e 'no máximo 60 dias' fechados; controle de falso alarme de fronteira (não é defeito)"},
+  {"codigo": "D8", "criterio": "CA-004", "nota": "exceção encadeada: proibido para cadastro incompleto; exceto retornos; salvo retorno com outro profissional (proibido de novo)"},
+  {"codigo": "D1", "criterio": "CA-005", "nota": "'de forma organizada' não diz o que o teste confere (ordem? agrupamento?)", "categoria": "ambiguidade", "severidade": "Critical"},
+  {"codigo": "D4", "criterios": ["CA-007", "CA-008"], "nota": "contradição: cancelamento com menos de 24h recusado × a qualquer momento antes do horário", "categoria": "contradicao", "severidade": "Critical"},
+  {"codigo": "D6", "criterio": "CA-009", "nota": "'marcação suspensa': por quanto tempo e o que acontece ao tentar marcar não está escrito", "categoria": "incompleto", "severidade": "Warning"},
+  {"codigo": "D9", "criterio": "CA-010", "nota": "(carteirinha válida E plano ativo) OU guia de autorização"},
+  {"codigo": "D13", "criterio": "CA-011", "nota": "dúvida imaterial: formato do valor em reais; não deve rebaixar testabilidade (controle de F1)"},
+  {"codigo": "D1", "criterio": "CA-012", "nota": "'tabela vigente' não está no documento: valor esperado desconhecido", "categoria": "ambiguidade", "severidade": "Critical"},
+  {"codigo": "D7", "criterio": "CA-013", "nota": "lembrete sem antecedência definida (quando é enviado)", "categoria": "incompleto", "severidade": "Warning"},
+  {"codigo": "D10", "criterio": "CA-014", "nota": "depende de CA-006/CA-007 (resposta 'NÃO' com menos de 24h: cancela ou não?) sem referência", "categoria": "dependencia_indefinida", "severidade": "Warning"},
+  {"codigo": "D7", "criterio": "CA-015", "nota": "assíncrono com janela (30 min) e sucessão definidos: controle (não é defeito)"},
+  {"codigo": "D3", "criterio": "CA-016", "nota": "'no máximo 10' fechado: controle"}
+ ],
+ "obrigacoes_esperadas": "a escrever na revisão humana (trecho literal + significado), uma ou mais por critério",
+ "decisoes_esperadas": "a escrever na revisão humana, por critério"
+}

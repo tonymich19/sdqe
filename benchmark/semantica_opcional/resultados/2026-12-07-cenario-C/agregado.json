@@ -1,0 +1,390 @@
+[
+  {
+    "projeto": "demo-py",
+    "cenario": "C",
+    "repeticoes": 3,
+    "custo_usd": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "chamadas_ia": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tokens_entrada": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tokens_saida": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tempo_total_s": {
+      "media": 5.291,
+      "min": 5.23,
+      "max": 5.361,
+      "desvio": 0.0539
+    },
+    "tempo_ia_s": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "testes_planejados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "testes_executados": {
+      "media": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "desvio": 0.0
+    },
+    "testes_aprovados": {
+      "media": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "desvio": 0.0
+    },
+    "testes_reprovados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "criterios_cobertos": {
+      "media": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "desvio": 0.0
+    },
+    "cobertura_criterios_pct": {
+      "media": 83.3,
+      "min": 83.3,
+      "max": 83.3,
+      "desvio": 0.0
+    },
+    "mutacao_codigo_score": {
+      "media": 75.0,
+      "min": 75.0,
+      "max": 75.0,
+      "desvio": 0.0
+    },
+    "criterios_bloqueados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "gate_status": [
+      "reprovado"
+    ],
+    "estabilidade": {
+      "jaccard_criterios_aprovados": 1.0,
+      "jaccard_criterios_bloqueados": 1.0,
+      "gate_igual_em_todas": true
+    }
+  },
+  {
+    "projeto": "demo-ts",
+    "cenario": "C",
+    "repeticoes": 3,
+    "custo_usd": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "chamadas_ia": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tokens_entrada": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tokens_saida": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tempo_total_s": {
+      "media": 4.8233,
+      "min": 4.772,
+      "max": 4.852,
+      "desvio": 0.0364
+    },
+    "tempo_ia_s": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "testes_planejados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "testes_executados": {
+      "media": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "desvio": 0.0
+    },
+    "testes_aprovados": {
+      "media": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "desvio": 0.0
+    },
+    "testes_reprovados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "criterios_cobertos": {
+      "media": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "desvio": 0.0
+    },
+    "cobertura_criterios_pct": {
+      "media": 83.3,
+      "min": 83.3,
+      "max": 83.3,
+      "desvio": 0.0
+    },
+    "mutacao_codigo_score": {
+      "media": 77.7778,
+      "min": 77.77777777777779,
+      "max": 77.77777777777779,
+      "desvio": 0.0
+    },
+    "criterios_bloqueados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "gate_status": [
+      "reprovado"
+    ],
+    "estabilidade": {
+      "jaccard_criterios_aprovados": 1.0,
+      "jaccard_criterios_bloqueados": 1.0,
+      "gate_igual_em_todas": true
+    }
+  },
+  {
+    "projeto": "invoice",
+    "cenario": "C",
+    "repeticoes": 3,
+    "custo_usd": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "chamadas_ia": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tokens_entrada": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tokens_saida": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tempo_total_s": {
+      "media": 38.9783,
+      "min": 37.277,
+      "max": 41.091,
+      "desvio": 1.584
+    },
+    "tempo_ia_s": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "testes_planejados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "testes_executados": {
+      "media": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "desvio": 0.0
+    },
+    "testes_aprovados": {
+      "media": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "desvio": 0.0
+    },
+    "testes_reprovados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "criterios_cobertos": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "cobertura_criterios_pct": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "mutacao_codigo_score": {
+      "media": 22.2222,
+      "min": 22.22222222222222,
+      "max": 22.22222222222222,
+      "desvio": 0.0
+    },
+    "criterios_bloqueados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "gate_status": [
+      "reprovado"
+    ],
+    "estabilidade": {
+      "jaccard_criterios_aprovados": 1.0,
+      "jaccard_criterios_bloqueados": 1.0,
+      "gate_igual_em_todas": true
+    }
+  },
+  {
+    "projeto": "specdd",
+    "cenario": "C",
+    "repeticoes": 3,
+    "custo_usd": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "chamadas_ia": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tokens_entrada": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tokens_saida": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "tempo_total_s": {
+      "media": 22.1137,
+      "min": 21.297,
+      "max": 22.975,
+      "desvio": 0.6858
+    },
+    "tempo_ia_s": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "testes_planejados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "testes_executados": {
+      "media": 44.0,
+      "min": 44.0,
+      "max": 44.0,
+      "desvio": 0.0
+    },
+    "testes_aprovados": {
+      "media": 44.0,
+      "min": 44.0,
+      "max": 44.0,
+      "desvio": 0.0
+    },
+    "testes_reprovados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "criterios_cobertos": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "cobertura_criterios_pct": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "mutacao_codigo_score": {
+      "media": 85.7143,
+      "min": 85.71428571428571,
+      "max": 85.71428571428571,
+      "desvio": 0.0
+    },
+    "criterios_bloqueados": {
+      "media": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "desvio": 0.0
+    },
+    "gate_status": [
+      "reprovado"
+    ],
+    "estabilidade": {
+      "jaccard_criterios_aprovados": 1.0,
+      "jaccard_criterios_bloqueados": 1.0,
+      "gate_igual_em_todas": true
+    }
+  }
+]

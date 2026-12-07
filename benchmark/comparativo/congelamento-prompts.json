@@ -1,0 +1,22 @@
+{
+ "apendice": "saida-comum.v1",
+ "usuario_fixo": "9bd435780090572ec1ed04cd37aeef390410d3f8e843f69a47d97d739617b373",
+ "A": {
+  "claude-sem-skills": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "spec-kit": "c825c2d23dad527c1633ea1133701f188bf690f87392175388be80a92c50fef8",
+  "requirements-clarity": "a5e65b799ba1bfa1f1d2ec3d85bdc75c5a52629e08507505f85612d061391bb4",
+  "spec-auditor": "d96403c46109f1ab986438b695f43e29d2be50c1128dd1e8a174c136b5d40081",
+  "analyze-spec": "b7bdcac206dad8a715c7d58f9513b6fd761632941275a70f2c9db817d0cae15e",
+  "problem-based-srs": "2634f5a43c3b94252feef7bfdd6b5382f99ca71de246c9bc21f3fa55cb8e39dc",
+  "spec-driven-development": "0b10c4c457b868a2df999467b4782d1a6dde451c360c2f8d43c1dfcf5108518a"
+ },
+ "B": {
+  "claude-sem-skills": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "spec-kit": "dce40e43f6a5ae1de9c8e5b304006de86a6503f14e34ea7bb46fd528d0c65add",
+  "requirements-clarity": "a5e65b799ba1bfa1f1d2ec3d85bdc75c5a52629e08507505f85612d061391bb4",
+  "spec-auditor": "d96403c46109f1ab986438b695f43e29d2be50c1128dd1e8a174c136b5d40081",
+  "analyze-spec": "b7bdcac206dad8a715c7d58f9513b6fd761632941275a70f2c9db817d0cae15e",
+  "problem-based-srs": "2634f5a43c3b94252feef7bfdd6b5382f99ca71de246c9bc21f3fa55cb8e39dc",
+  "spec-driven-development": "0b10c4c457b868a2df999467b4782d1a6dde451c360c2f8d43c1dfcf5108518a"
+ }
+}

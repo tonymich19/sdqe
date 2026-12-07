@@ -1,0 +1,101 @@
+{
+ "schema_version": "1.3",
+ "kind": "analysis",
+ "generated_at": "2026-12-07T05:32:48.081704Z",
+ "spec_path": "spec.md",
+ "spec_sha256": "f5509309260eb32e347bda1fdf4a1d815efe439f3c9e865c40629568f6d7ebc3",
+ "requirements_found": [],
+ "criteria_found": [],
+ "alerts": [
+  {
+   "id": "AL-000",
+   "severity": "Warning",
+   "code": "TIPO_FORA_DO_ESCOPO",
+   "message": "Documento do tipo 'process_checklist': fora do escopo de geração de testes. Nenhum critério é liberado; declare outro tipo em 'document_type' se a classificação estiver errada.",
+   "location": {
+    "line": 1,
+    "requirement_id": null,
+    "criterion_id": null
+   },
+   "source": "estrutural",
+   "suggestion": null,
+   "prd_reference": null,
+   "term": null,
+   "severity_reclassification": null
+  }
+ ],
+ "blocked_requirements": [],
+ "blocked_criteria": [],
+ "semantic_review": "nao_executada",
+ "prd_sha256": null,
+ "prd_comparison": "nao_aplicavel",
+ "clarifications": [],
+ "errors": [],
+ "intake": {
+  "declared_type": "process_checklist",
+  "suggested_type": "process_checklist",
+  "effective_type": "process_checklist",
+  "markers": [
+   "process_checklist:caixa_de_selecao"
+  ],
+  "functional_checks": false,
+  "may_release": false,
+  "sources": [
+   {
+    "id": "spec",
+    "path": "spec.md",
+    "type": "process_checklist",
+    "purpose": "especificação aprovada: define o comportamento esperado",
+    "authority": "define_comportamento",
+    "sha256": "f5509309260eb32e347bda1fdf4a1d815efe439f3c9e865c40629568f6d7ebc3"
+   }
+  ],
+  "suspected_losses": [],
+  "limitations": [
+   "sem normalização dedicada para 'process_checklist' nesta versão: o documento não gera critérios de aceitação; revisão humana necessária"
+  ]
+ },
+ "obligations": [],
+ "criterion_decisions": [],
+ "partially_released_criteria": [],
+ "pending_review_criteria": [],
+ "not_applicable_criteria": [],
+ "semantic_problems": [],
+ "decision_rules_version": "0.2.0-m7.4",
+ "questions": [],
+ "cause_groups": [],
+ "semantic_summary": {
+  "raw_alerts": 1,
+  "unique_causes": 1,
+  "affected_criteria": 0,
+  "blocked_obligations": 0,
+  "pending_obligations": 0
+ },
+ "reviews": [],
+ "reuse_context": {
+  "config_sha256": "086137e40e55ec59c7a5d116db51451f389369655919f4115c4a426aea847d21",
+  "prompt_version": "fc1f12f17901",
+  "model": "padrao_da_conta",
+  "sources_sha256": {
+   "spec": "7ad30d431ba95eb76e9cf3c89be4e919b2699b586d068fdf90e1a04bfc10bff9"
+  }
+ },
+ "unconfirmed_decisions": [],
+ "expired_decisions": [],
+ "unconfirmed_reclassifications": [],
+ "expired_reclassifications": [],
+ "findings": [
+  {
+   "id": "AC-001",
+   "origin": "alerta",
+   "ref": "AL-000",
+   "code": "tipo_fora_do_escopo",
+   "severity": "Warning",
+   "severity_source": "alerta",
+   "requirement_id": null,
+   "criterion_id": null,
+   "obligation_id": null,
+   "message": "Documento do tipo 'process_checklist': fora do escopo de geração de testes. Nenhum critério é liberado; declare outro tipo em 'document_type' se a classificação estiver errada."
+  }
+ ]
+}

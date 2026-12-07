@@ -1,0 +1,178 @@
+{
+ "schema_version": "1.3",
+ "kind": "analysis",
+ "generated_at": "2026-12-07T05:32:48.151911Z",
+ "spec_path": "spec.md",
+ "spec_sha256": "51a6485385567fb80b3036dc76c20b83a1bb30dbed45d298a4bdda0f6ecbfe24",
+ "requirements_found": [
+  "RF-001"
+ ],
+ "criteria_found": [
+  "CA-001",
+  "CA-002"
+ ],
+ "alerts": [],
+ "blocked_requirements": [],
+ "blocked_criteria": [],
+ "semantic_review": "nao_executada",
+ "prd_sha256": null,
+ "prd_comparison": "nao_aplicavel",
+ "clarifications": [],
+ "errors": [],
+ "intake": {
+  "declared_type": "manual_test_case",
+  "suggested_type": "manual_test_case",
+  "effective_type": "manual_test_case",
+  "markers": [
+   "manual_test_case:tabela_passo_resultado"
+  ],
+  "functional_checks": true,
+  "may_release": true,
+  "sources": [
+   {
+    "id": "spec",
+    "path": "spec.md",
+    "type": "manual_test_case",
+    "purpose": "especificação aprovada: define o comportamento esperado",
+    "authority": "define_comportamento",
+    "sha256": "51a6485385567fb80b3036dc76c20b83a1bb30dbed45d298a4bdda0f6ecbfe24"
+   }
+  ],
+  "suspected_losses": [],
+  "limitations": []
+ },
+ "obligations": [
+  {
+   "id": "OB-CA-001-b39dda7a",
+   "criterion_id": "CA-001",
+   "requirement_id": "RF-001",
+   "excerpt": "Botão Confirmar habilitado",
+   "condition_excerpt": null,
+   "line": 5,
+   "implicit": true,
+   "precondition": null,
+   "action": null,
+   "expected_result": null,
+   "observation": [],
+   "constraints": [],
+   "missing_info": [],
+   "depends_on": [],
+   "evidence": [],
+   "severity": null,
+   "testability": "indeterminada",
+   "decision": "liberado",
+   "feasibility": "nao_determinada",
+   "operational": {
+    "needs": [],
+    "availability": "nao_determinada",
+    "manual_execution": "nao_determinada",
+    "automation": "nao_determinada"
+   },
+   "condition_kind": null,
+   "example": null,
+   "reasons": [],
+   "alert_ids": [],
+   "decision_origin": "nova",
+   "reused_from": null,
+   "override": null,
+   "severity_reclassification": null
+  },
+  {
+   "id": "OB-CA-002-b014e309",
+   "criterion_id": "CA-002",
+   "requirement_id": "RF-001",
+   "excerpt": "Status exibido \"Confirmada\"",
+   "condition_excerpt": null,
+   "line": 6,
+   "implicit": true,
+   "precondition": null,
+   "action": null,
+   "expected_result": null,
+   "observation": [],
+   "constraints": [],
+   "missing_info": [],
+   "depends_on": [],
+   "evidence": [],
+   "severity": null,
+   "testability": "indeterminada",
+   "decision": "liberado",
+   "feasibility": "nao_determinada",
+   "operational": {
+    "needs": [],
+    "availability": "nao_determinada",
+    "manual_execution": "nao_determinada",
+    "automation": "nao_determinada"
+   },
+   "condition_kind": null,
+   "example": null,
+   "reasons": [],
+   "alert_ids": [],
+   "decision_origin": "nova",
+   "reused_from": null,
+   "override": null,
+   "severity_reclassification": null
+  }
+ ],
+ "criterion_decisions": [
+  {
+   "criterion_id": "CA-001",
+   "requirement_id": "RF-001",
+   "decision": "liberado",
+   "testability": "indeterminada",
+   "severity": null,
+   "feasibility": "nao_determinada",
+   "obligations": [
+    "OB-CA-001-b39dda7a"
+   ],
+   "unresolved": [],
+   "not_applicable_reason": null,
+   "reasons": [],
+   "decision_origin": "nova",
+   "override_obligations": []
+  },
+  {
+   "criterion_id": "CA-002",
+   "requirement_id": "RF-001",
+   "decision": "liberado",
+   "testability": "indeterminada",
+   "severity": null,
+   "feasibility": "nao_determinada",
+   "obligations": [
+    "OB-CA-002-b014e309"
+   ],
+   "unresolved": [],
+   "not_applicable_reason": null,
+   "reasons": [],
+   "decision_origin": "nova",
+   "override_obligations": []
+  }
+ ],
+ "partially_released_criteria": [],
+ "pending_review_criteria": [],
+ "not_applicable_criteria": [],
+ "semantic_problems": [],
+ "decision_rules_version": "0.2.0-m7.4",
+ "questions": [],
+ "cause_groups": [],
+ "semantic_summary": {
+  "raw_alerts": 0,
+  "unique_causes": 0,
+  "affected_criteria": 0,
+  "blocked_obligations": 0,
+  "pending_obligations": 0
+ },
+ "reviews": [],
+ "reuse_context": {
+  "config_sha256": "81209b8b36c23f7c270dc3de8dda5899f755828ed4ad4b45b40cdaeb755edae5",
+  "prompt_version": "fc1f12f17901",
+  "model": "padrao_da_conta",
+  "sources_sha256": {
+   "spec": "9062411c3231aecf0408a5f97d0a66b3de8b196595f737eb1e80cd915f9f71c9"
+  }
+ },
+ "unconfirmed_decisions": [],
+ "expired_decisions": [],
+ "unconfirmed_reclassifications": [],
+ "expired_reclassifications": [],
+ "findings": []
+}

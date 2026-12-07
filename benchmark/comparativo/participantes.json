@@ -1,0 +1,32 @@
+{
+  "versao": "1",
+  "fixado_em": "2026-12-07",
+  "nota": "Commits fixados na Fase 1. Qualquer mudança de commit invalida a comparação (BENCHMARK-PROTOCOL.md, seção 3).",
+  "participantes": [
+    {"id": "claude-sem-skills", "nome": "Claude sem skills", "tipo": "llm", "repo": null, "commit": null, "licenca": null,
+     "artefatos": [], "escopo_declarado": "assistente geral; recebe a mesma instrução neutra de revisão"},
+    {"id": "sdqe", "nome": "SDQE atual", "tipo": "hibrido", "repo": "tonymich19/sdqe", "commit": "b1ac74904ec2", "licenca": "proprietario (repositório do Tony)",
+     "artefatos": ["src/sdqe"], "escopo_declarado": "análise semântica por obrigação + motor determinístico de decisão"},
+    {"id": "spec-kit", "nome": "GitHub Spec Kit", "tipo": "llm+scripts", "repo": "github/spec-kit", "commit": "be0c8d65066b576ddf734ea7a58db0b45c0e0b0f", "licenca": "MIT",
+     "artefatos": ["templates/commands/clarify.md", "templates/commands/analyze.md", "templates/commands/checklist.md"],
+     "escopo_declarado": "clarify (só spec, taxonomia de ambiguidade); analyze (exige spec+plan+tasks)"},
+    {"id": "openspec", "nome": "OpenSpec", "tipo": "deterministico+llm", "repo": "Fission-AI/OpenSpec", "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d", "versao": "2.3.0", "licenca": "MIT",
+     "artefatos": ["src/core/validation", "skills/openspec-verify-change/SKILL.md"],
+     "escopo_declarado": "validação estrutural do formato OpenSpec (SHALL/MUST, cenários); verify compara implementação x change; não declara análise semântica de requisitos"},
+    {"id": "requirements-clarity", "nome": "Requirements Clarity", "tipo": "llm", "repo": "softaworks/agent-toolkit", "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84", "licenca": "MIT",
+     "artefatos": ["skills/requirements-clarity/SKILL.md"],
+     "escopo_declarado": "pontuação de clareza 0-100 e perguntas para gerar PRD; interativo"},
+    {"id": "spec-auditor", "nome": "Spec Auditor", "tipo": "llm+lint", "repo": "lousy-agents/skills", "commit": "7042a57853b52e9c513050e7d5a21dc7108f6146", "versao": "v1.2.0", "licenca": "BSD-2-Clause",
+     "artefatos": ["skills/spec-auditor/SKILL.md", "skills/spec-auditor/references/audit-rubric.md", "skills/spec-auditor/references/output-contract.md", "skills/spec-auditor/scripts/spec_audit_lint.py"],
+     "escopo_declarado": "auditoria adversarial com 10 passes + lint estrutural determinístico; saída JSON declarada"},
+    {"id": "analyze-spec", "nome": "Analyze Spec (agent-alchemy)", "tipo": "llm", "repo": "sequenzia/agent-alchemy", "commit": "fc1a336b8267e70579af8517d14718e626824e54", "licenca": "MIT",
+     "artefatos": ["claude/sdd-tools/skills/analyze-spec/SKILL.md", "claude/sdd-tools/skills/analyze-spec/references/analysis-criteria.md", "claude/sdd-tools/skills/analyze-spec/references/common-issues.md", "claude/sdd-tools/skills/analyze-spec/references/report-template.md", "claude/sdd-tools/agents/spec-analyzer.md"],
+     "escopo_declarado": "4 categorias (inconsistência, informação ausente, ambiguidade, estrutura) por nível de profundidade"},
+    {"id": "problem-based-srs", "nome": "Problem-Based SRS", "tipo": "llm", "repo": "RafaelGorski/Problem-Based-SRS", "commit": "0135262aa5c6ca2dab1db7fdaf8da8cc8aacd0ca", "versao": "1.2.1", "licenca": "MIT",
+     "artefatos": ["skills/problem-based-srs/SKILL.md", "skills/problem-based-srs/reference/validate.md", "skills/problem-based-srs/reference/writing-style.md"],
+     "escopo_declarado": "metodologia geradora CP->CN->FR; 'validate' confere rastreabilidade ZigZag; não declara detecção de defeitos em spec arbitrária"},
+    {"id": "spec-driven-development", "nome": "Spec-Driven Development (agent-skills)", "tipo": "llm", "repo": "addyosmani/agent-skills", "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488", "versao": "0.6.19", "licenca": "MIT",
+     "artefatos": ["skills/spec-driven-development/SKILL.md"],
+     "escopo_declarado": "fluxo de autoria de spec (assumptions, open questions, critérios de sucesso); não é analisador"}
+  ]
+}

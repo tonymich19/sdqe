@@ -63,7 +63,7 @@ Erros da geração são do dashboard, não da análise: documento inexistente se
 O dashboard gerado abre por file:// num navegador, sem internet, sem servidor, sem serviço externo e sem instalar nada. A geração não faz nenhuma requisição de rede e não publica nem transmite nada: nada é enviado para Pull Request, hospedagem ou serviço de mensagem. O comando roda sem CI/CD e sem repositório git.
 
 ### Critérios de aceite
-- CA-020: Dado o dashboard gerado, quando ele é aberto no Chromium por file:// com toda requisição de rede bloqueada, então a página carrega o Overview, o console não tem erro e nenhuma requisição externa é feita.
+- CA-020: Dado o dashboard gerado, quando ele é aberto no Chromium por file:// com toda requisição de rede bloqueada, então a página carrega o Overview (a tela inicial do M3, que prova estar carregada quando o card do Quality Gate, elemento #gate, está visível com os 6 cards de indicador e o link para #/quality-gate abre o Quality Gate Report), o console não tem erro e nenhuma requisição externa é feita.
 - CA-021: Dada uma cópia da demo Python sem pasta .git e sem variáveis de ambiente de CI, quando `sdqe painel` é executado com a rede do processo bloqueada, então o código de saída é 0.
 
 ## RF-007 — Uso por pessoas e por ferramentas

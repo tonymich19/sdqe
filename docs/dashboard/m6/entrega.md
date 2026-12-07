@@ -8,8 +8,9 @@ segue congelada). Sem merge, tag ou release. Evidências em [evidencias/](eviden
 
 O dashboard está completo: Overview (M3), os seis relatórios (M4.1 a M4.6) e a geração local e
 integrada ao fluxo (M5), sem CI/CD e sem cálculo no navegador. As validações que dependem só do
-código passaram. Duas pendências dependem do Tony e continuam abertas: PV-04 (revisão das specs
-com IA, que só roda no computador dele e tem custo) e PV-05 (revisão humana do glossário).
+código passaram. A revisão das specs com IA (PV-04) rodou no computador do Tony em 07/12 e os quatro
+Critical foram corrigidos nas specs. Continua aberta só a PV-05 (revisão humana do glossário), que
+depende dele.
 
 ## 2. Validação funcional (seção 1 do plano)
 
@@ -83,10 +84,10 @@ sem ajuda) só pode ser confirmado por uma pessoa; a documentação para isso es
 | PV-01 | feita: abertura, filtro, pesquisa e painel medidos em Chromium, Firefox e WebKit | [volume.md](evidencias/volume.md) |
 | PV-02 | feita: o job `painel` do CI gera o documento de volume e roda os testes de volume sem passo manual | [volume.md](evidencias/volume.md) |
 | PV-03 | feita | [navegadores.md](evidencias/navegadores.md) |
-| PV-04 | **aberta, depende do Tony**: revisão semântica com IA das specs M4.0 a M4.6 e M5 só roda no computador dele (Remote Control) e tem custo; as specs têm revisão estrutural 0/0/0 | — |
+| PV-04 | feita em 07/12: 8 specs, uma rodada cada, US$ 4,26, 4 Critical / 101 Warning / 9 Info. Os 4 Critical (marca do texto fixo em CA-001 e definição do Overview no CA-020 do M5) foram corrigidos nas specs; os Warnings ficam registrados | [revisao-ia.md](evidencias/revisao-ia.md) |
 | PV-05 | **aberta, depende do Tony**: decisão em cada linha de `docs/dashboard/m4/m4.0/glossario-revisao.md` | — |
 
-Nenhuma verificação feita revelou problema crítico. Achado menor corrigido no M6: a medição da
+Nenhuma verificação revelou problema crítico de comportamento; os Critical da PV-04 eram de redação das specs. Achado menor corrigido no M6: a medição da
 matriz filtrava por um estado que o documento de volume não tem (0 linhas); passou a usar o pior
 caso (todas as linhas ficam).
 
@@ -94,4 +95,5 @@ caso (todas as linhas ficam).
 
 - Merge, tag e release: dependem de autorização (congelamento da main).
 - Suporte declarado a outras tecnologias: sem projeto real autorizado.
-- PV-04 e PV-05: dependem do Tony.
+- PV-05: depende do Tony.
+- Os 101 Warnings da PV-04: registrados como dívida de spec, sem mudança.
